@@ -441,10 +441,15 @@ function sheetHTML(){
     <button class="btn" data-a="saveprof" style="margin-top:16px">Save</button>`;}
   if(s.type==='player'){
     const M=RDLMusic,t=M.tracks[M.cur];if(!t)return '';
-    return `<div class="pbox"><img src="${t.art}" alt=""><div class="pmeta"><div class="mk">${M.playing?'Now playing':'Paused'}</div><div class="title" style="font-size:22px;line-height:1.1">${esc(t.title)}</div><div style="font-size:15px;font-weight:600;margin-top:4px">${esc(t.artist)}</div><div class="mute" style="font-size:12px;margin-top:2px">${t.album?esc(t.album)+' · ':''}30s preview</div></div></div>
-    <div style="margin:16px 0 6px"><div class="pg" style="position:relative;height:5px"><b class="pg-fill"></b></div><div class="row between mute" style="font-size:12px;margin-top:6px"><span id="ptime">${mmss(M.time)} / ${mmss(M.dur)}</span><span>${M.tracks.length>1?(M.cur+1)+' of '+M.tracks.length:''}</span></div></div>
-    <div class="row" style="justify-content:center;gap:14px;margin:6px 0 14px"><button data-a="pprev" class="sqb big" aria-label="Previous">${svg('prev')}</button><button data-a="ptoggle" class="sqb big dk" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play','style="width:26px;height:26px"')}</button><button data-a="pnext" class="sqb big" aria-label="Next">${svg('next')}</button></div>
-    <div style="display:grid;gap:8px"><a class="btn sec sqbtn" href="${t.link}" target="_blank" rel="noopener">Hear the full song in Apple Music</a><button class="btn sqbtn stopb" data-a="pstop">Stop and close player</button></div>`;
+    const pos=[[0,1,0,1,0],[58,.8,32,.8,-90],[98,.62,42,.4,-180]];
+    const cards=M.tracks.map((k,i)=>{const d=i-M.cur,ad=Math.abs(d),p=pos[Math.min(ad,2)],sg=d<0?-1:1,vis=ad<=2;
+      return `<button class="cfc" data-a="ptrack" data-v="${i}" aria-label="${esc(k.title)} by ${esc(k.artist)}" tabindex="${vis?0:-1}" style="transform:translateX(${sg*p[0]}%) translateZ(${p[4]}px) rotateY(${-sg*p[2]}deg) scale(${p[1]});opacity:${vis?p[3]:0};z-index:${10-ad};pointer-events:${vis?'auto':'none'}"><img src="${k.art}" alt=""><span class="cft"><b>${esc(k.title)}</b><i>${esc(k.artist)}</i></span></button>`}).join('');
+    return `<div class="cfbg" style="background-image:url('${t.art}')"></div>
+    <div class="cfbar"><button class="cfi" data-a="close" aria-label="Minimise player">${svg('chev','style="width:18px;height:18px"')}</button><div class="cfmid"><b>${M.playing?'Now playing':'Paused'}</b><span>${M.tracks.length>1?(M.cur+1)+' of '+M.tracks.length+' · ':''}30s preview</span></div><a class="cfi" href="${t.link}" target="_blank" rel="noopener" aria-label="Hear the full song in Apple Music">${svg('ext','style="width:18px;height:18px"')}</a></div>
+    <div class="cfw" id="cfw"><div class="cfs">${cards}</div></div>
+    <div class="cfinfo"><div class="cft2">${esc(t.title)}</div><div class="cfa">${esc(t.artist)}</div></div>
+    <div class="cfpg"><div class="pg" style="position:relative;height:5px"><b class="pg-fill"></b></div><div class="row between" style="font-size:12px;margin-top:6px;opacity:.75"><span id="ptime">${mmss(M.time)} / ${mmss(M.dur)}</span><span>${t.album?esc(t.album):''}</span></div></div>
+    <div class="cfdock"><button data-a="pprev" class="cfb" aria-label="Previous">${svg('prev','style="width:24px;height:24px"')}</button><button data-a="ptoggle" class="cfb main" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play','style="width:26px;height:26px"')}</button><button data-a="pnext" class="cfb" aria-label="Next">${svg('next','style="width:24px;height:24px"')}</button><span class="cfsep"></span><button data-a="pstop" class="cfb" aria-label="Stop and close player">${svg('x','style="width:20px;height:20px"')}</button></div>`;
   }
   if(s.type==='success'){
     const m=s.msg||{};
@@ -785,6 +790,11 @@ RDLMusic.ontick=(t,d)=>{
   const n=$('#ptime');if(n)n.textContent=mmss(t)+' / '+mmss(d);
 };
 
+/* coverflow swipe */
+(()=>{let x0=null;
+document.addEventListener('pointerdown',e=>{x0=e.target.closest('#cfw')?e.clientX:null},true);
+document.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){window.__cfSwipe=Date.now();dx<0?RDLMusic.next():RDLMusic.prev()}},true);
+})();
 /* ---------- actions ---------- */
 const A={
   noop:()=>{},
@@ -835,7 +845,7 @@ const A={
     if(RDLMusic.state!=='ok'){toast('Loading preview…');await RDLMusic.load()}
     if(RDLMusic.tracks.length)RDLMusic.play(Math.min(r.track,RDLMusic.tracks.length-1));
   },
-  player:()=>openSheet('player'),pstop:()=>{RDLMusic.stop();if(S.sheet&&S.sheet.type==='player')closeSheet();toast('Player closed')},ptoggle:()=>RDLMusic.toggle(),pnext:()=>RDLMusic.next(),pprev:()=>RDLMusic.prev(),
+  player:()=>openSheet('player'),pstop:()=>{RDLMusic.stop();if(S.sheet&&S.sheet.type==='player')closeSheet();toast('Player closed')},ptoggle:()=>RDLMusic.toggle(),ptrack:v=>{if(Date.now()-(window.__cfSwipe||0)<350)return;RDLMusic.play(+v)},pnext:()=>RDLMusic.next(),pprev:()=>RDLMusic.prev(),
   cat:v=>{S.cat=v;rerender()},
   prod:v=>{S.prod=+v;S.size='M';S.pq=1;S.pcol=0;openSheet('product')},
   pcol:v=>{S.pcol=+v;refreshSheet()},
