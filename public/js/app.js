@@ -161,7 +161,7 @@ tickets(){
 },
 feed(){
   const v=S.fview,dark=v==='reels';
-  const tabs=`<div class="row" style="gap:10px;align-items:center;min-width:0">${logo(LOGO_H)}<div class="row" style="gap:12px;align-items:baseline">${[['posts','Posts'],['reels','Reels'],['music','Music']].map(([c,l])=>`<button data-a="fview" data-v="${c}" class="title" style="font-size:${v===c?26:18}px;color:${v===c?(dark?'#fff':'#0A0A0F'):(dark?'rgba(255,255,255,.6)':'var(--mute)')};transition:font-size .35s var(--spring),color .25s">${l}</button>`).join('')}</div></div>`;
+  const tabs=`<div class="row" style="gap:10px;align-items:center;min-width:0">${logo(LOGO_H)}<div class="row" style="gap:12px;align-items:baseline">${[['posts','Posts','grid','#ff5c7e'],['reels','Reels','film','#4fa8ff'],['music','Music','music','#5fe3c0']].map(([c,l,ic,col])=>`<button data-a="fview" data-v="${c}" aria-label="${l}" aria-pressed="${v===c}" style="width:${v===c?50:42}px;height:${v===c?50:42}px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:${v===c?col:(dark?'rgba(255,255,255,.14)':'#fff')};color:${v===c?'#0A0A0F':(dark?'rgba(255,255,255,.75)':'var(--mute)')};box-shadow:${v===c?'0 6px 16px '+col+'66':'var(--sh-sm)'};transition:all .35s var(--spring)">${svg(ic,'style="width:'+(v===c?24:20)+'px;height:'+(v===c?24:20)+'px"')}</button>`).join('')}</div></div>`;
   const acts=`<div class="row" style="gap:8px"><button class="circ" data-a="compose" aria-label="New post or reel">${svg('plus')}</button>${bell()}</div>`;
   if(v==='reels'){
     return `<div class="row between" style="position:absolute;left:20px;right:20px;top:max(22px,env(safe-area-inset-top));z-index:3">${tabs}${acts}</div>
