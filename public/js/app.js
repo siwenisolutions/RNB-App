@@ -10,7 +10,7 @@ const S={
   tview:'buy',tcountry:'all',ttype:'all',country:RDLPay.detect(),
   fview:'posts',posts:SAMPLE_POSTS.slice(),reels:SAMPLE_REELS.slice(),likes:{},comments:{},cmt:null,
   cat:'all',cart:[],prod:0,size:'M',pq:1,tix:load('rdl_tix2',[]),
-  pw:null,compose:null,sheet:null
+  pw:null,compose:null,sheet:null,seen:{},sliked:{},saved:{},pl:PLAYLISTS[0].id,rmuted:true
 };
 if(!Array.isArray(S.tix))S.tix=[];
 const ev=()=>EVENTS.find(e=>e.id===S.ev);
@@ -42,7 +42,7 @@ const I={
  next:'<path d="M5 5l10 7-10 7zM19 5v14" />',prev:'<path d="M19 5L9 12l10 7zM5 5v14"/>',
  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  music:'<path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="3"/><circle cx="17.500" cy="16" r="3"/>',
- nav:'<path d="M12 3l7 17-7-4-7 4z"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.500"/>',link:'<path d="M10 14a4 4 0 0 0 5.600 0l3-3a4 4 0 0 0-5.600-5.600l-1 1M14 10a4 4 0 0 0-5.600 0l-3 3a4 4 0 0 0 5.600 5.600l1-1"/>',pin:'<path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'
+ nav:'<path d="M12 3l7 17-7-4-7 4z"/>',bookmark:'<path d="M6 4h12v17l-6-4-6 4z"/>',send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',up:'<path d="M12 20V5M6 11l6-6 6 6"/>',tleft:'<path d="M18 20v-8a3 3 0 0 0-3-3H6M10 5L5 9l5 4"/>',tright:'<path d="M6 20v-8a3 3 0 0 1 3-3h9M14 5l5 4-5 4"/>',uturn:'<path d="M8 20V9a4 4 0 0 1 8 0v4M12 9l4 4 4-4"/>',flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.500"/>',link:'<path d="M10 14a4 4 0 0 0 5.600 0l3-3a4 4 0 0 0-5.600-5.600l-1 1M14 10a4 4 0 0 0-5.600 0l-3 3a4 4 0 0 0 5.600 5.600l1-1"/>',pin:'<path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'
 };
 const svg=(n,x='')=>`<svg class="ic" viewBox="0 0 24 24" ${x} aria-hidden="true">${I[n]}</svg>`;
 const logo=(px,draw)=>`<svg class="logo ${draw?'draw':''}" viewBox="0 0 120 120" width="${px}" height="${px}" role="img" aria-label="RNB Dancehall Lovers"><rect width="120" height="120" rx="32" fill="#0A0A0F"/><g fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 20)"><path pathLength="1" transform="translate(15 0)" d="M3 34V3H12a9 9 0 0 1 0 18H3M12 21L20 34"/><path pathLength="1" transform="translate(47 0)" d="M3 34V3L19 34V3"/><path pathLength="1" transform="translate(77 0)" d="M3 3V34M3 3H12a7.5 7.5 0 0 1 0 15H3M3 18H13a8 8 0 0 1 0 16H3"/></g><g fill="#fff"><rect class="bar" x="30" y="77" width="6" height="10" rx="3"/><rect class="bar" x="42" y="72" width="6" height="20" rx="3"/><rect class="bar" x="54" y="68" width="6" height="28" rx="3"/><rect class="bar" x="66" y="74" width="6" height="16" rx="3"/><rect class="bar" x="78" y="79" width="6" height="8" rx="3"/></g></svg>`;
@@ -120,7 +120,7 @@ event(){
    <svg width="100%" height="300" viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice" style="display:block" aria-hidden="true"><rect width="390" height="300" fill="#EDEFEA"/><path d="M0 0H150C130 40 90 60 60 110C40 140 20 150 0 150Z" fill="#cfe2f4"/><rect x="250" y="70" width="110" height="70" rx="14" fill="#e0ebda"/><g stroke="#fff" stroke-width="12" stroke-linecap="round"><path d="M-10 170L400 120"/><path d="M200 -10L170 310"/><path d="M300 -10L360 310"/></g></svg>
    <div id="evmap" data-keep style="position:absolute;inset:0"></div></div>
   <button class="circ" data-a="back" aria-label="Back" style="position:absolute;left:16px;top:22px;z-index:2">${svg('back')}</button>
-  <div class="row" style="position:absolute;right:16px;top:22px;gap:8px;z-index:2"><button class="btn" data-a="track" data-v="live" style="width:auto;height:44px;padding:0 16px;font-size:14px">${svg('nav','style="width:16px;height:16px"')}Live track</button>${/[?&]demo/.test(location.search)?'<button class="btn sec" data-a="track" data-v="demo" style="width:auto;height:44px;padding:0 14px;font-size:14px;background:#fff;box-shadow:var(--sh-sm)">Demo trip</button>':''}<button class="btn sec" data-a="shareloc" aria-label="Share event location" style="width:auto;height:44px;padding:0 14px;font-size:14px;background:#fff;box-shadow:var(--sh-sm)">${svg('share','style="width:17px;height:17px"')}Share</button></div>
+  <div class="row" style="position:absolute;right:16px;top:22px;gap:8px;z-index:2"><button class="btn" data-a="directions" style="width:auto;height:44px;padding:0 16px;font-size:14px">${svg('nav','style="width:16px;height:16px"')}Directions</button>${/[?&]demo/.test(location.search)?'<button class="btn sec" data-a="track" data-v="demo" style="width:auto;height:44px;padding:0 14px;font-size:14px;background:#fff;box-shadow:var(--sh-sm)">Demo trip</button>':''}<button class="btn sec" data-a="shareloc" aria-label="Share event location" style="width:auto;height:44px;padding:0 14px;font-size:14px;background:#fff;box-shadow:var(--sh-sm)">${svg('share','style="width:17px;height:17px"')}Share</button></div>
   <div style="position:relative;margin-top:-26px;background:#fff;border-radius:34px 34px 0 0;padding:22px 24px 40px;min-height:620px;box-shadow:0 -8px 30px rgba(0,0,0,.1)">
   <div class="row between"><b class="row" style="gap:8px;font-size:15px"><span style="width:28px;height:28px;border-radius:14px;background:#0A0A0F;color:#fff;display:flex;align-items:center;justify-content:center">${svg('ticket','style="width:15px;height:15px"')}</span>${COUNTRIES[e.cc].n}</b><span class="badge blk"><i class="dot"></i>${e.going} going</span></div>
   <div style="position:relative;height:176px;border-radius:24px;overflow:hidden;margin-top:14px">${bg(e.g,e.img,900)}<div class="ovl"></div><a href="${phLink(e.img)}" target="_blank" rel="noopener" style="position:absolute;right:10px;bottom:8px;font-size:10px;color:rgba(255,255,255,.85)">Photo: ${phBy(e.img)} / Unsplash</a></div>
@@ -142,10 +142,12 @@ tickets(){
   return head+`<div class="hs rise" style="--i:2;margin-top:14px">${cc.map(([c,l])=>`<button class="chip ${S.tcountry===c?'on':''}" data-a="tcountry" data-v="${c}">${l}</button>`).join('')}</div>
   <div class="hs rise" style="--i:3;margin-top:8px">${tt.map(([c,l])=>`<button class="chip ${S.ttype===c?'on':''}" data-a="ttype" data-v="${c}">${l}</button>`).join('')}</div>
   <div class="mute rise" style="--i:4;margin:14px 2px 10px;font-size:13px;font-weight:600">${evs.length} upcoming event${evs.length===1?'':'s'}</div>
-  <div style="display:grid;gap:12px">${evs.map((e,i)=>{const show=e.tiers.filter(t=>typeMatch(t,S.ttype));return `<div class="offer rise" style="--i:${5+i}" data-a="offer" data-v="${e.id}" role="button" tabindex="0" aria-label="${e.name} tickets">
-   <div style="position:relative;height:92px">${bg(e.g,e.img)}<div class="ovl"></div><span class="badge" style="position:absolute;left:12px;top:12px">${COUNTRIES[e.cc].n}</span><span class="badge blk" style="position:absolute;right:12px;top:12px">${fmtDate(e.iso)}</span></div>
-   <div style="padding:14px 16px 16px"><div class="title" style="font-size:19px;line-height:1.1">${e.name}</div><div class="mute" style="font-size:13px;margin-top:3px">${e.venue}, ${e.city} · ${fmtTime(e.iso)}</div>
-   <div class="row wrap" style="gap:6px;margin-top:10px">${show.map(t=>`<span class="tpill ${t.type==='early'?'hl':''}">${t.name} <b>${t.price?money(e.cc,t.price):'Free'}</b></span>`).join('')}</div></div></div>`}).join('')||'<div class="mute" style="padding:40px 0;text-align:center">No tickets match these filters.</div>'}</div>`;
+  <div style="display:grid;gap:16px">${evs.map((e,i)=>{const show=e.tiers.filter(t=>typeMatch(t,S.ttype)),lo=Math.min(...show.map(t=>t.price)),sv=!!S.saved[e.id],pp=isoParts(e.iso);return `<div class="tcard rise" style="--i:${5+i}" data-a="offer" data-v="${e.id}" role="button" tabindex="0" aria-label="${esc(e.name)} tickets"><div class="tcph">${bg(e.g,e.img,900)}
+   <span class="badge" style="position:absolute;left:14px;top:14px;z-index:2">${COUNTRIES[e.cc].n}</span>
+   <div class="tcg"><div style="font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.05">${e.name}<span class="vf">${svg('check','style="width:12px;height:12px;stroke-width:3.4"')}</span></div>
+   <div style="font-size:14px;opacity:.82;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.venue}, ${e.city} · ${fmtTime(e.iso)}</div>
+   <div class="stats"><div><b>${lo?money(e.cc,lo):'Free'}</b><span>From</span></div><div><b>${k(e.going)}</b><span>Going</span></div><div><b>${pp.d} ${MN[pp.mo]}</b><span>Date</span></div></div>
+   <div class="cta"><span class="get">Get tickets</span><button class="bm" data-a="save" data-v="${e.id}" aria-label="${sv?'Remove from saved':'Save event'}" aria-pressed="${sv}">${svg('bookmark',`style="width:22px;height:22px;fill:${sv?'currentColor':'none'}"`)}</button></div></div></div></div>`}).join('')||'<div class="mute" style="padding:40px 0;text-align:center">No tickets match these filters.</div>'}</div>`;
 },
 feed(){
   const v=S.fview,dark=v==='reels';
@@ -157,7 +159,7 @@ feed(){
   }
   const head=`<div class="row between rise" style="--i:0">${tabs}${acts}</div>`;
   if(v==='music')return head+musicHTML();
-  return head+`<div class="hs rise" style="--i:1;margin-top:16px">${STORIES.map(([n,g,im],i)=>`<div class="card" data-a="story" data-v="${i}" role="button" tabindex="0" aria-label="Story by ${n}" style="width:86px;height:116px;border-radius:20px">${bg(g,im)}<div class="ovl"></div>${i===0?`<span style="position:absolute;left:6px;top:6px;width:26px;height:26px;border-radius:13px;background:#0A0A0F;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center">${svg('plus','style="width:12px;height:12px;stroke-width:3"')}</span>`:`<span style="position:absolute;left:6px;top:6px;width:26px;height:26px;border-radius:13px;border:2px solid #fff;background:${g}"></span>`}<span style="position:absolute;left:8px;bottom:8px;font-size:12px;font-weight:700;color:#fff">${n}</span></div>`).join('')}</div>
+  return head+`<div class="stries rise" style="--i:1;margin-top:16px">${STORIES.map(([n,g,im],i)=>`<button class="stry ${i===0?'me':''} ${S.seen[i]?'seen':''}" data-a="story" data-v="${i}" aria-label="${i===0?'Your story':'Story by '+n}"><span class="ringo"><span class="ringi">${bg(g,im,200)}</span>${i===0?`<span class="plus">${svg('plus','style="width:11px;height:11px;stroke-width:3.4"')}</span>`:''}</span><b>${n}</b></button>`).join('')}</div>
   ${S.posts.map((p,i)=>postHTML(p,i)).join('')}`;
 },
 shop(){
@@ -204,20 +206,30 @@ function postHTML(p,i){
    <div class="row" style="position:absolute;left:14px;bottom:14px;gap:8px"><button data-a="like" data-v="${p.id}" aria-pressed="${liked}" class="row" style="height:40px;border-radius:20px;padding:0 14px;font-weight:700;gap:6px;background:${liked?'#fff':'rgba(255,255,255,.85)'};color:${liked?'var(--red)':'#0A0A0F'}"><span class="heart ${liked?'on':''}" style="display:flex">${svg('heart',`style="width:18px;height:18px;fill:${liked?'currentColor':'none'}"`)}</span>${k(p.likes+(liked?1:0))}</button><button data-a="comments" data-v="${p.id}" class="row" style="height:40px;border-radius:20px;padding:0 14px;font-weight:700;gap:6px;background:rgba(255,255,255,.85)">${svg('chat','style="width:18px;height:18px"')}${cm}</button><button data-a="sharepost" aria-label="Share" class="row" style="height:40px;border-radius:20px;padding:0 12px;background:rgba(255,255,255,.85)">${svg('share','style="width:18px;height:18px"')}</button></div></div></div>`;
 }
 function reelHTML(r){
-  const t=r.track!=null?RDLMusic.tracks[r.track]:null,liked=!!S.likes[r.id];
-  const media=r.media?`<video src="${r.media}" loop muted playsinline data-reel style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>`:`${bg(r.g,r.img)}`;
-  return `<section class="reel" data-a="reeltap" data-v="${r.id}">${media}<div class="ovl" style="background:linear-gradient(to top,rgba(0,0,0,.75),rgba(0,0,0,0) 55%)"></div>
+  const liked=!!S.likes[r.id];
+  return `<section class="reel" data-rid="${r.id}" data-yt="${r.yt||''}"><div style="position:absolute;inset:0">${bg(r.g,r.img,700)}</div>
+  ${r.media?`<video src="${r.media}" loop muted playsinline data-reel style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>`:''}
+  <div class="yt" data-keep style="position:absolute;inset:0"></div>
+  <div class="rtap" data-a="reeltap" data-v="${r.id}" aria-label="Toggle sound"></div>
+  <div class="ovl" style="pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,0) 42%)"></div>
+  ${r.yt&&S.rmuted?`<span class="badge blk" style="position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:2;pointer-events:none;height:30px;font-size:12px">Tap for sound</span>`:''}
   <div class="ract"><button data-a="like" data-v="${r.id}" aria-label="Like" aria-pressed="${liked}"><span class="heart ${liked?'on':''}" style="display:flex;color:${liked?'#ff5a5f':'#fff'}">${svg('heart',`style="fill:${liked?'currentColor':'none'}"`)}</span>${k(r.likes+(liked?1:0))}</button><button data-a="comments" data-v="${r.id}" aria-label="Comments">${svg('chat')}${(S.comments[r.id]||SAMPLE_COMMENTS).length}</button><button data-a="sharepost" aria-label="Share">${svg('share')}</button></div>
-  <div style="position:absolute;left:16px;right:80px;bottom:112px"><div class="row" style="gap:8px"><span style="width:34px;height:34px;border-radius:17px;background:#fff"></span><b style="font-size:15px;color:#fff">${esc(r.u)}</b></div><div style="margin-top:8px;font-size:14px;line-height:1.35">${esc(r.cap)}</div>
-  <button data-a="reelsound" data-v="${r.id}" class="row" style="margin-top:10px;gap:8px;height:32px;padding:0 12px;border-radius:16px;background:rgba(255,255,255,.2);font-size:13px;font-weight:700;color:#fff;max-width:100%">${svg('music','style="width:14px;height:14px"')}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t?esc(t.title+' · '+t.artist):(r.track!=null?'Play sound (30s preview)':'Original audio')}</span></button></div></section>`;
+  <div class="rinfo" style="position:absolute;left:16px;right:80px;bottom:112px"><div class="row" style="gap:8px"><b style="font-size:15px;color:#fff">${esc(r.u)}</b></div><div style="margin-top:8px;font-size:14px;line-height:1.35;color:#fff">${esc(r.cap)}</div>
+  ${r.yt?`<a href="https://www.youtube.com/shorts/${r.yt}" target="_blank" rel="noopener" class="row" style="margin-top:10px;gap:8px;height:32px;padding:0 12px;border-radius:16px;background:rgba(255,255,255,.2);font-size:13px;font-weight:700;color:#fff;width:max-content">${svg('ext','style="width:14px;height:14px"')}Watch on YouTube</a>`:''}</div></section>`;
 }
 function musicHTML(){
-  const st=RDLMusic.state,tr=RDLMusic.tracks;
-  const intro=`<div class="rise" style="--i:1;margin-top:16px;background:#0A0A0F;color:#fff;border-radius:var(--r-lg);padding:16px 18px"><div style="font-weight:800;font-size:18px;letter-spacing:-.02em">R&amp;B and Dancehall</div><div style="font-size:13px;opacity:.75;margin-top:4px;line-height:1.4">30-second previews from Apple Music. Tap the arrow on a song to hear the full track there.</div></div>`;
-  if(st==='loading'||st==='idle')return intro+`<div style="display:grid;gap:12px;margin-top:16px">${[1,2,3,4,5,6].map(()=>'<div class="skel" style="height:58px"></div>').join('')}</div>`;
-  if(st==='err')return intro+`<div style="text-align:center;padding:40px 0"><div class="mute" style="font-size:14px;margin-bottom:14px">Could not load previews. Check your connection.</div><button class="btn" data-a="musicretry" style="width:auto;padding:0 26px;margin:0 auto">Try again</button></div>`;
-  const sec=(g,l)=>{const rows=tr.map((t,i)=>({t,i})).filter(x=>x.t.genre===g);if(!rows.length)return'';return `<h2 class="title" style="font-size:20px;margin:22px 0 4px">${l}</h2>${rows.map(({t,i})=>{const on=RDLMusic.cur===i;return `<div class="trk" style="color:#0A0A0F"><button data-a="track" data-v="${i}" class="row" style="flex:1;gap:12px;text-align:left;min-width:0" aria-label="${on&&RDLMusic.playing?'Pause':'Play'} ${esc(t.title)}"><img class="art" src="${t.art}" alt="" loading="lazy"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}${t.explicit?' <span class="mute" style="font-size:10px;border:1px solid currentColor;border-radius:3px;padding:0 3px">E</span>':''}</div><div class="mute" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.artist)}</div></div><span style="width:40px;height:40px;border-radius:20px;background:${on?'#0A0A0F':'var(--fill)'};color:${on?'#fff':'#0A0A0F'};display:flex;align-items:center;justify-content:center">${on&&RDLMusic.playing?svg('pause','style="width:16px;height:16px"'):svg('play','style="width:16px;height:16px"')}</span></button><a href="${t.link}" target="_blank" rel="noopener" aria-label="Open ${esc(t.title)} in Apple Music" style="width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--mute)">${svg('arrow','style="width:18px;height:18px"')}</a></div>`}).join('')}`};
-  return intro+sec('rnb','R&amp;B')+sec('dancehall','Dancehall');
+  const intro=`<div class="rise" style="--i:1;margin-top:16px;background:#0A0A0F;color:#fff;border-radius:var(--r-lg);padding:16px 18px"><div style="font-weight:800;font-size:18px;letter-spacing:-.02em">R&amp;B and Dancehall</div><div style="font-size:13px;opacity:.75;margin-top:4px;line-height:1.4">Free playlists on Spotify. Tap one to play it here. Sign in to Spotify inside the player for full songs, otherwise you hear previews.</div></div>`;
+  return intro+`<div class="pls">${PLAYLISTS.map((p,i)=>{const on=S.pl===p.id;return `<div class="plc rise" style="--i:${2+i}"><div style="position:relative"><button class="plh" data-a="plopen" data-v="${p.id}" aria-expanded="${on}" aria-label="${on?'Close':'Open'} ${esc(p.n)}">${bg(p.g,p.img,600)}<span class="ovl" style="background:linear-gradient(to top,rgba(0,0,0,.7),rgba(0,0,0,.1))"></span><span style="flex:1"><b style="display:block;font-size:20px;font-weight:800;letter-spacing:-.02em">${esc(p.n)}</b><span style="font-size:13px;opacity:.85">${esc(p.d)}</span></span><span style="width:44px;height:44px;border-radius:22px;background:#fff;color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg(on?'x':'play','style="width:18px;height:18px"')}</span></button></div>
+   <div class="plf" data-keep data-pid="${p.id}" style="height:0;overflow:hidden;transition:height .45s var(--spring)"></div>
+   <a href="https://open.spotify.com/playlist/${p.id}" target="_blank" rel="noopener" class="row between" style="padding:11px 16px;font-size:13px;font-weight:700;color:#0A0A0F">Open in Spotify<span style="display:flex">${svg('ext','style="width:15px;height:15px"')}</span></a></div>`}).join('')}</div>`;
+}
+function syncPlaylists(){
+  document.querySelectorAll('.plf').forEach(el=>{
+    const open=el.dataset.pid===S.pl;
+    if(open&&!el.firstChild){const f=document.createElement('iframe');f.src='https://open.spotify.com/embed/playlist/'+el.dataset.pid+'?utm_source=generator';f.height='380';f.title='Spotify playlist';f.setAttribute('allow','autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');f.loading='lazy';f.style.cssText='display:block;width:100%;border:0;height:380px';el.appendChild(f)}
+    el.style.height=open?'380px':'0px';
+    if(!open&&el.firstChild){const f=el.firstChild;setTimeout(()=>{if(el.dataset.pid!==S.pl&&f.parentNode===el)f.remove()},500)}
+  });
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
@@ -273,7 +285,7 @@ function afterRender(){
   const em=$('#evmap');if(em&&!em._map)initEventMap(em);
   const xm=$('#exmap');if(xm){if(!xm._map)initExploreMap(xm);else updatePins(xm._map)}
   if(S.screen==='feed'){
-    if(S.fview==='music'&&RDLMusic.state==='idle')RDLMusic.load();
+    if(S.fview==='music')syncPlaylists();
     if(S.fview==='reels')observeReels();
   }
 }
@@ -282,7 +294,7 @@ function initEventMap(el){
   const e=ev();el._map=true;
   RDLMap.load().then(()=>{
     if(!document.body.contains(el))return;
-    const map=RDLMap.create(el,{center:[e.lng,e.lat],zoom:14.6,interactive:false});
+    const map=RDLMap.create(el,{center:[e.lng,e.lat],zoom:14.6,interactive:true});
     el._map=map;liveMaps.push(map);
     new maplibregl.Marker({element:RDLMap.pinEl(e.g,'',e.img?phUrl(e.img,160):''),anchor:'bottom'}).setLngLat([e.lng,e.lat]).addTo(map);
   }).catch(()=>{el._map=null});
@@ -313,10 +325,21 @@ function updatePins(map){
   if(refit&&list.length){const b=new maplibregl.LngLatBounds([list[0].lng,list[0].lat],[list[0].lng,list[0].lat]);list.forEach(e=>b.extend([e.lng,e.lat]));map.fitBounds(b,{padding:{top:70,bottom:110,left:50,right:50},maxZoom:11,duration:700})}
 }
 let reelIO=null;
+function ytSrc(id){return 'https://www.youtube.com/embed/'+id+'?autoplay=1&mute='+(S.rmuted?1:0)+'&loop=1&playlist='+id+'&controls=0&playsinline=1&modestbranding=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)}
+function loadReel(sec){
+  const v=sec.querySelector('video');if(v)v.play().catch(()=>{});
+  const box=sec.querySelector('.yt'),id=sec.dataset.yt;
+  if(box&&id&&!box.firstChild){const f=document.createElement('iframe');f.src=ytSrc(id);f.title='YouTube Short';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:#000';box.appendChild(f)}
+}
+function unloadReel(sec){
+  const v=sec.querySelector('video');if(v)v.pause();
+  const box=sec.querySelector('.yt');if(box&&box.firstChild)box.firstChild.remove();
+}
 function observeReels(){
   const root=$('#reels');if(!root)return;
-  if(!reelIO)reelIO=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target.querySelector('video');if(!v)return;if(en.isIntersecting&&en.intersectionRatio>.6)v.play().catch(()=>{});else v.pause()}),{threshold:[.6]});
-  root.querySelectorAll('.reel').forEach(r=>{if(!r._io){r._io=1;reelIO.observe(r)}});
+  if(reelIO)reelIO.disconnect();
+  reelIO=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&en.intersectionRatio>.6)loadReel(en.target);else if(!en.isIntersecting||en.intersectionRatio<.2)unloadReel(en.target)}),{root,threshold:[0,.2,.6]});
+  root.querySelectorAll('.reel').forEach(r=>reelIO.observe(r));
 }
 
 /* ---------- sheets / modals / toasts ---------- */
@@ -492,25 +515,61 @@ async function startPay(){
   }
 }
 
-/* ---------- story viewer ---------- */
-let storyT;
-function openStory(i){
-  const L=$('#layer'),w=document.createElement('div');w.className='story';w.dataset.i=i;
-  const show=n=>{
-    const [nm,g,im]=STORIES[n];w.dataset.i=n;
-    w.innerHTML=`${bg(g,im)}<div class="ovl"></div><div class="sbars">${STORIES.map((_,j)=>`<i><b style="${j<n?'width:100%':''}"></b></i>`).join('')}</div>
-    <div class="row between" style="position:absolute;left:16px;right:16px;top:44px"><div class="row" style="gap:10px"><span style="width:36px;height:36px;border-radius:18px;background:#fff"></span><b>${nm}</b></div><button data-a="storyclose" aria-label="Close story" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff">${svg('x')}</button></div>
-    <div style="position:absolute;left:20px;right:20px;bottom:60px;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.15">${n===0?'Share your night':'Soundcheck at Skyline. Doors at 8.'}</div>
-    <button data-a="storynext" aria-label="Next story" style="position:absolute;left:0;right:0;top:100px;bottom:120px"></button>`;
-    const b=$('.sbars i:nth-child('+(n+1)+') b',w);
-    if(!REDUCED&&b)b.animate([{width:'0%'},{width:'100%'}],{duration:4500,easing:'linear',fill:'forwards'});
-    clearTimeout(storyT);storyT=setTimeout(()=>nextStory(),4500);
+/* ---------- story viewer (Instagram style) ---------- */
+let sv=null;
+const storyFrames=u=>[STORIES[u][2],STORY_ALT[u]];
+function openStory(u){
+  if(sv)return;
+  const L=$('#layer'),w=document.createElement('div');w.className='story';
+  w.innerHTML=`<div class="sbg" style="position:absolute;inset:0"></div><div class="sgrad"></div><div class="sgrad2"></div><div class="sbars"></div>
+  <div class="shead"></div><div class="scap" style="position:absolute;left:20px;right:20px;bottom:96px;z-index:3;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.15;pointer-events:none"></div><div class="sgest"></div>
+  <div class="sreply"><input id="srep" type="text" placeholder="Send message" autocomplete="off" aria-label="Reply to story"><button data-a="storyheart" aria-label="Like story" id="sheart"></button><button data-a="storysend" aria-label="Send reply">${svg('send','style="width:24px;height:24px"')}</button></div>`;
+  sv={w,u,f:0,anim:null,
+    pause(){this.anim&&this.anim.pause()},resume(){this.anim&&this.anim.play()},
+    next(){const n=storyFrames(this.u).length;if(this.f+1<n)this.show(this.u,this.f+1);else if(this.u+1<STORIES.length)this.show(this.u+1,0);else closeStory()},
+    prev(){if(this.f>0)this.show(this.u,this.f-1);else if(this.u>0)this.show(this.u-1,0);else this.show(0,0)},
+    show(u,f){
+      this.u=u;this.f=f;S.seen[u]=true;
+      const fr=storyFrames(u),[nm,g]=STORIES[u],w=this.w;
+      $('.sbg',w).innerHTML=bg(g,fr[f],900);
+      $('.sbars',w).innerHTML=fr.map((_,j)=>`<i><b style="${j<f?'width:100%':''}"></b></i>`).join('');
+      $('.shead',w).innerHTML=`<div class="row" style="gap:10px"><span class="sav"><i>${bg(g,STORIES[u][2],120)}</i></span><b style="font-size:14px">${u===0?'Your story':nm}</b><span style="font-size:13px;opacity:.7">${STORY_AGO[u]}</span></div><button data-a="storyclose" aria-label="Close story" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff">${svg('x')}</button>`;
+      $('.scap',w).textContent=f===0?STORY_TXT[u]:'';
+      this.heart();
+      const b=$('.sbars i:nth-child('+(f+1)+') b',w);
+      if(this.anim){this.anim.onfinish=null;this.anim.cancel()}
+      this.anim=b.animate([{width:'0%'},{width:'100%'}],{duration:5000,easing:'linear',fill:'forwards'});
+      const me=this;this.anim.onfinish=()=>{if(sv===me)me.next()};
+      if(document.activeElement&&document.activeElement.id==='srep')this.anim.pause();
+    },
+    heart(){const on=!!S.sliked[this.u];$('#sheart',this.w).innerHTML=svg('heart',`style="width:26px;height:26px;fill:${on?'#ff3b5c':'none'};color:${on?'#ff3b5c':'#fff'}"`)}
   };
-  w.show=show;show(i);L.appendChild(w);
-  if(!REDUCED)w.animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'scale(1)'}],{duration:380,easing:SP});
+  L.appendChild(w);sv.show(u,0);
+  const inp=$('#srep',w);
+  inp.addEventListener('focus',()=>sv&&sv.pause());inp.addEventListener('blur',()=>sv&&sv.resume());
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.stopPropagation();A.storysend()}});
+  const g=$('.sgest',w);let x0=0,y0=0,dy=0,moved=false,held=false,hold=null,pid=null;
+  g.addEventListener('pointerdown',e=>{pid=e.pointerId;try{g.setPointerCapture(pid)}catch(_){}x0=e.clientX;y0=e.clientY;dy=0;moved=false;held=false;clearTimeout(hold);hold=setTimeout(()=>{held=true;sv&&sv.pause()},200)});
+  g.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const dx=e.clientX-x0;dy=e.clientY-y0;if(Math.abs(dx)>10||Math.abs(dy)>10)moved=true;
+    if(dy>8&&dy>Math.abs(dx)){clearTimeout(hold);sv&&sv.pause();w.style.transform=`translateY(${dy}px) scale(${1-Math.min(dy,400)/2200})`;w.style.borderRadius=Math.min(dy/5,30)+'px'}});
+  const end=(e,cancel)=>{
+    if(e.pointerId!==pid)return;pid=null;clearTimeout(hold);
+    if(!cancel&&dy>110){closeStory(true);return}
+    if(dy>0){w.style.transition='transform .28s cubic-bezier(.2,.9,.3,1.2),border-radius .28s';w.style.transform='';w.style.borderRadius='';setTimeout(()=>{w.style.transition=''},300)}
+    if(held||moved||cancel){sv&&sv.resume();return}
+    const r=w.getBoundingClientRect();(e.clientX-r.left<r.width*.33)?sv.prev():sv.next();
+  };
+  g.addEventListener('pointerup',e=>end(e,false));g.addEventListener('pointercancel',e=>end(e,true));
+  if(!REDUCED)w.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'scale(1)'}],{duration:320,easing:SP});
 }
-function nextStory(){const w=$('.story');if(!w)return;const n=+w.dataset.i+1;if(n>=STORIES.length)closeStory();else w.show(n)}
-function closeStory(){const w=$('.story');clearTimeout(storyT);if(!w)return;if(REDUCED){w.remove();return}w.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.94)'}],{duration:260,easing:SP,fill:'both'}).onfinish=()=>w.remove()}
+function nextStory(){sv&&sv.next()}
+function closeStory(swiped){
+  const w=sv&&sv.w;if(!w)return;
+  const me=sv;sv=null;if(me.anim){me.anim.onfinish=null;me.anim.cancel()}
+  const done=()=>{w.remove();if(S.screen==='feed')rerender()};
+  if(REDUCED){done();return}
+  w.animate(swiped?[{transform:w.style.transform||'none',opacity:1},{transform:'translateY(100%)',opacity:0}]:[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.92)'}],{duration:240,easing:SP,fill:'both'}).onfinish=done;
+}
 
 /* ---------- gate scanner ---------- */
 let scan=null;
@@ -561,6 +620,84 @@ function closeScanner(){
   if(s.stream)s.stream.getTracks().forEach(t=>t.stop());
   if(REDUCED){s.w.remove();return}
   s.w.animate([{opacity:1},{opacity:0,transform:'translateY(30px)'}],{duration:260,easing:SP,fill:'both'}).onfinish=()=>s.w.remove();
+}
+
+/* ---------- directions to the event ---------- */
+let dr=null;
+const gmapsDir=e=>`https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lng}`;
+const fmtDist=m=>m>=1000?(m/1000).toFixed(m>=10000?0:1)+' km':Math.max(10,Math.round(m/10)*10)+' m';
+function stepText(s){
+  const nm=s.name?' onto '+s.name:'',on=s.name?' on '+s.name:'',mod=s.m||'';
+  switch(s.t){
+    case 'depart':return 'Head'+(mod?' '+(/left|right/.test(mod)?mod:mod):'')+on;
+    case 'arrive':return 'Arrive at your destination';
+    case 'turn':case 'end of road':return mod==='uturn'?'Make a U-turn'+on:'Turn '+(mod||'ahead')+nm;
+    case 'new name':return 'Continue'+nm;
+    case 'continue':return 'Continue '+(mod||'straight')+on;
+    case 'merge':return 'Merge'+(mod?' '+mod:'')+nm;
+    case 'on ramp':return 'Take the ramp'+nm;
+    case 'off ramp':return 'Take the exit'+nm;
+    case 'fork':return 'Keep '+(mod||'ahead')+nm;
+    case 'roundabout':case 'rotary':case 'roundabout turn':return 'At the roundabout, continue'+nm;
+    default:return 'Continue'+nm;
+  }
+}
+function stepIcon(s){const m=s.m||'';if(s.t==='arrive')return 'flag';if(m==='uturn')return 'uturn';if(/left/.test(m))return 'tleft';if(/right/.test(m))return 'tright';return 'up'}
+async function openDirections(){
+  if(dr)return;
+  const e=ev(),L=$('#layer'),w=document.createElement('div');w.className='dirview';
+  w.innerHTML=`<div id="drmap" style="position:absolute;inset:0"></div><div class="mapfb" id="drfb">Loading map…</div>
+  <div class="row between" style="position:absolute;left:14px;right:14px;top:max(18px,env(safe-area-inset-top));z-index:2"><button class="circ" data-a="dirclose" aria-label="Close directions">${svg('x')}</button><div class="row" style="gap:8px"><button class="circ" data-a="shareloc" aria-label="Share event location">${svg('share')}</button><button class="circ" data-a="dircenter" aria-label="Show whole route">${svg('nav')}</button></div></div>
+  <div class="dirpanel"><div class="row between" style="align-items:flex-start;gap:12px"><div style="min-width:0"><div class="mute" style="font-size:12px;font-weight:700">DIRECTIONS TO</div><div class="title" style="font-size:19px;line-height:1.1;margin-top:2px">${e.name}</div><div class="mute" style="font-size:13px;margin-top:2px">${e.venue}, ${e.city}</div></div><div style="text-align:right;flex:none"><div class="title" style="font-size:30px;line-height:1" id="dr-eta">--</div><div class="mute" style="font-size:12px;font-weight:700" id="dr-unit">min</div></div></div>
+  <div class="row between" style="margin-top:10px;font-size:13px;font-weight:600"><span id="dr-dist">Finding your location…</span><span class="mute" id="dr-arr"></span></div>
+  <div class="row" style="gap:8px;margin-top:12px"><a class="btn" href="${gmapsDir(e)}" target="_blank" rel="noopener" style="flex:1;height:48px;font-size:14px">${svg('ext','style="width:16px;height:16px"')}Open in Google Maps</a><button class="btn sec" data-a="drsteps" id="dr-tg" style="width:auto;padding:0 18px;height:48px;font-size:14px;background:var(--fill);display:none">Hide steps</button></div>
+  <div class="dsteps" id="dr-steps" style="display:none;max-height:32vh"></div></div>`;
+  L.appendChild(w);dr={w,e,map:null,coords:null,pos:null,me:null};
+  if(!REDUCED)w.animate([{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],{duration:380,easing:SP});
+  try{await RDLMap.load()}catch(err){$('#drfb',w).textContent='Map unavailable offline';return}
+  if(!dr||dr.w!==w)return;
+  const map=RDLMap.create($('#drmap',w),{center:[e.lng,e.lat],zoom:14,interactive:true});
+  dr.map=map;RDLMap.whenReady(map,()=>{const f=$('#drfb',w);if(f)f.remove()});
+  new maplibregl.Marker({element:RDLMap.pinEl(e.g,'',e.img?phUrl(e.img,160):''),anchor:'bottom'}).setLngLat([e.lng,e.lat]).addTo(map);
+  dirRoute();
+}
+async function dirRoute(){
+  const d=dr;if(!d)return;const {w,e,map}=d;
+  $('#dr-dist',w).textContent='Finding your location…';
+  const pos=await new Promise(res=>{if(!navigator.geolocation){res(null);return}navigator.geolocation.getCurrentPosition(p=>res([p.coords.longitude,p.coords.latitude]),()=>res(null),{enableHighAccuracy:true,timeout:9000,maximumAge:30000})});
+  if(dr!==d)return;
+  const box=$('#dr-steps',w);
+  if(!pos){
+    $('#dr-dist',w).textContent='Location is off';
+    box.style.display='block';box.innerHTML=`<div style="padding:14px 4px;font-size:14px;line-height:1.4">Allow location access to see the route from where you are. You can also open the route in Google Maps.<button class="btn sec" data-a="dirretry" style="margin-top:12px;height:44px;font-size:14px;background:var(--fill)">Try again</button></div>`;return;
+  }
+  d.pos=pos;box.style.display='none';
+  const r=await RDLMap.fetchRoute(pos,[e.lng,e.lat],true);if(dr!==d)return;
+  d.coords=r.coords;RDLMap.setRoute(map,r.coords);
+  if(d.me)d.me.remove();d.me=new maplibregl.Marker({element:RDLMap.meEl(),anchor:'center'}).setLngLat(pos).addTo(map);
+  const mins=Math.max(1,Math.round(r.dur/60));
+  if(r.fallback){$('#dr-eta',w).textContent=fmtDist(r.dist).split(' ')[0];$('#dr-unit',w).textContent=fmtDist(r.dist).split(' ')[1]+' away';$('#dr-dist',w).textContent='Road route unavailable';$('#dr-arr',w).textContent='Straight line shown'}
+  else{
+    $('#dr-eta',w).textContent=mins>=60?Math.floor(mins/60)+'h '+(mins%60)+'m':mins;$('#dr-unit',w).textContent=mins>=60?'drive':(mins===1?'min':'mins');
+    $('#dr-dist',w).textContent=fmtDist(r.dist)+' by road';
+    $('#dr-arr',w).textContent='Arrive '+new Date(Date.now()+r.dur*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    if(r.steps&&r.steps.length){
+      box.innerHTML=r.steps.map(s=>`<div class="dstep"><span class="di">${svg(stepIcon(s))}</span><div><div class="dt">${esc(stepText(s))}</div>${s.t==='arrive'?'':`<div class="dd">${fmtDist(s.d)}</div>`}</div></div>`).join('');
+      box.style.display='block';const tg=$('#dr-tg',w);tg.style.display='';tg.textContent='Hide steps';
+    }
+  }
+  dirFit();
+}
+function dirFit(){
+  const d=dr;if(!d||!d.map||!d.coords)return;
+  const ph=$('.dirpanel',d.w).offsetHeight;
+  RDLMap.fit(d.map,d.coords,{top:90,bottom:ph+40,left:50,right:50});
+}
+function closeDirections(){
+  if(!dr)return;const d=dr;dr=null;
+  const done=()=>{try{d.map&&d.map.remove()}catch(e){}d.w.remove()};
+  if(REDUCED){done();return}
+  d.w.animate([{opacity:1},{opacity:0,transform:'translateY(30px)'}],{duration:240,easing:SP,fill:'both'}).onfinish=done;
 }
 
 /* ---------- live tracking view ---------- */
@@ -657,7 +794,12 @@ const A={
     if(S.screen==='event'&&(v==='live'||v==='demo')){openTrack(v);return}
     const i=+v;if(RDLMusic.cur===i)RDLMusic.toggle();else RDLMusic.play(i);
   },
-  reeltap:()=>{},
+  reeltap:v=>{
+    const sec=document.querySelector('.reel[data-rid="'+v+'"]'),f=sec&&sec.querySelector('.yt iframe');if(!f)return;
+    S.rmuted=!S.rmuted;
+    try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:S.rmuted?'mute':'unMute',args:[]}),'*')}catch(e){}
+    rerender();toast(S.rmuted?'Sound off':'Sound on');
+  },
   reelsound:async v=>{
     const r=S.reels.find(x=>x.id===v);if(!r||r.track==null)return;
     if(RDLMusic.state!=='ok'){toast('Loading preview…');await RDLMusic.load()}
@@ -689,7 +831,13 @@ const A={
   shareopt:v=>{closeSheet();setTimeout(()=>toast(v),250)},
   viewticket:()=>{closeSheet();setTimeout(()=>{S.tview='mine';S.screen==='tickets'?rerender():tab('tickets')},150)},
   close:()=>closeSheet(),
-  story:v=>openStory(+v),storyclose:()=>closeStory(),storynext:()=>nextStory()
+  story:v=>openStory(+v),storyclose:()=>closeStory(),storynext:()=>nextStory(),
+  storyheart:()=>{if(!sv)return;S.sliked[sv.u]=!S.sliked[sv.u];sv.heart();const h=$('#sheart',sv.w);if(h&&!REDUCED&&S.sliked[sv.u])h.animate([{transform:'scale(.6)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:340,easing:SP})},
+  storysend:()=>{const i=$('#srep');if(!i||!i.value.trim()){if(i)i.focus();return}i.value='';i.blur();toast('Message sent')},
+  directions:()=>openDirections(),dirclose:()=>closeDirections(),dircenter:()=>dirFit(),dirretry:()=>dirRoute(),
+  drsteps:()=>{const b=$('#dr-steps'),t=$('#dr-tg');if(!b)return;const hide=b.style.display!=='none';b.style.display=hide?'none':'block';t.textContent=hide?'Show steps':'Hide steps';setTimeout(dirFit,50)},
+  save:v=>{S.saved[v]=!S.saved[v];rerender();toast(S.saved[v]?'Saved to your list':'Removed from saved')},
+  plopen:v=>{S.pl=S.pl===v?null:v;rerender();syncPlaylists()}
 };
 const appEl=document.getElementById('app');
 appEl.addEventListener('click',e=>{
@@ -709,16 +857,73 @@ appEl.addEventListener('change',e=>{
 });
 appEl.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.matches('[data-a][role=button]'))e.target.click();
-  if(e.key==='Escape'){if(scan)closeScanner();else if(tk)closeTrack();else if($('.story'))closeStory();else closeSheet()}
+  if(e.key==='Escape'){if(scan)closeScanner();else if(tk)closeTrack();else if(dr)closeDirections();else if(sv)closeStory();else closeSheet()}
   if(e.key==='Enter'&&e.target.id==='cin')A.send();
 });
+
+/* ---------- onboarding ---------- */
+function showOnboarding(){
+  const L=$('#layer'),w=document.createElement('div');w.className='onb';
+  const scallop=(R,n)=>{let d='';for(let i=0;i<=360;i+=3){const a=i*Math.PI/180,r=R*(1+.07*Math.cos(n*a));d+=(i?'L':'M')+(60+r*Math.cos(a)*.86).toFixed(1)+' '+(60+r*Math.sin(a)*.86).toFixed(1)}return d+'Z'};
+  const top='max(22px,env(safe-area-inset-top))';
+  w.innerHTML=`<div class="track">
+  <section class="sl" style="background:#B6F54B">
+    <div style="position:absolute;left:0;right:0;top:calc(${top} + 30px);height:340px">
+      <div class="stk" style="left:16px;top:36px;width:152px;height:196px;transform:rotate(-8deg);animation:stkin .7s .05s var(--spring) both">${bg(G.a,'dj',500)}</div>
+      <div class="stk" style="right:16px;top:6px;width:164px;height:206px;transform:rotate(7deg);animation:stkin .7s .15s var(--spring) both">${bg(G.c,'dance',500)}</div>
+      <div class="stk" style="left:78px;top:196px;width:190px;height:132px;transform:rotate(-3deg);animation:stkin .7s .25s var(--spring) both">${bg(G.b,'crowd',500)}</div>
+      <div style="position:absolute;left:50%;top:132px;margin-left:-38px;z-index:3;filter:drop-shadow(0 8px 14px rgba(0,0,0,.25));animation:stkin .7s .4s var(--pop) both">${logo(76,false)}</div>
+    </div>
+    <button data-o="skip" style="position:absolute;right:18px;top:${top};height:40px;padding:0 6px;font-weight:700;font-size:15px;color:#0A0A0F;z-index:6">Skip</button>
+    <div style="position:absolute;left:24px;right:24px;bottom:150px"><h1 style="font-size:44px;color:#0A0A0F">Your night out, sorted.</h1><p style="margin:12px 0 0;font-size:16px;line-height:1.4;color:#55575c;font-weight:500">Find R&amp;B and dancehall events, buy tickets and walk in with a QR code.</p></div>
+    <div style="position:absolute;left:24px;right:24px;bottom:62px"><button class="pill" data-o="next">Get started</button></div>
+  </section>
+  <section class="sl" style="background:#1b1030">
+    <div style="position:absolute;inset:0">${bg(G.d,'party',1000)}</div><div class="ovl" style="background:linear-gradient(to top,rgba(10,10,15,.92),rgba(10,10,15,.1) 60%)"></div>
+    <button data-o="skip" style="position:absolute;right:18px;top:${top};height:40px;padding:0 6px;font-weight:700;font-size:15px;color:#fff;z-index:6">Skip</button>
+    <div style="position:absolute;left:24px;top:calc(${top} + 70px);width:132px;height:132px;transform:rotate(-10deg);animation:stkin .7s .1s var(--pop) both"><svg viewBox="0 0 120 120" width="132" height="132" aria-hidden="true"><path d="${scallop(58,14)}" fill="#8B5CF6"/></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:900;font-size:19px;line-height:1;letter-spacing:-.02em">EARLY<br>ACCESS</div></div>
+    <div style="position:absolute;left:24px;right:24px;bottom:150px"><h1 style="font-size:40px;color:#fff">Tickets, tables and early access.</h1><p style="margin:12px 0 0;font-size:16px;line-height:1.4;color:rgba(255,255,255,.8);font-weight:500">Pay with EcoCash, Visa or Mastercard. Your ticket lives in the app.</p></div>
+    <div class="row" style="position:absolute;left:24px;right:24px;bottom:62px;gap:10px"><button data-o="heart" aria-label="Like" style="width:56px;height:56px;border-radius:28px;background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)">${svg('heart','style="width:24px;height:24px"')}</button>
+    <div class="row" style="flex:1;height:56px;border-radius:28px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);padding:0 14px 0 6px;gap:10px;color:#fff;min-width:0"><span style="width:44px;height:44px;border-radius:22px;overflow:hidden;position:relative;flex:none">${bg(G.a,'dj',120)}</span><span style="font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DJ Zola is playing</span></div>
+    <button data-o="next" aria-label="Next" style="width:56px;height:56px;border-radius:28px;background:#B6F54B;color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg('send','style="width:22px;height:22px"')}</button></div>
+  </section>
+  <section class="sl" style="background:#151515;color:#fff">
+    <button data-o="back" aria-label="Back" style="position:absolute;left:18px;top:${top};width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;z-index:6">${svg('back')}</button>
+    <div style="position:absolute;left:24px;right:24px;top:calc(${top} + 70px)"><span style="display:inline-flex;height:32px;padding:0 14px;border-radius:16px;background:#B6F54B;color:#0A0A0F;font-weight:800;font-size:13px;align-items:center">Your sound</span><h1 style="font-size:42px;margin-top:16px;color:#fff">What do you play on repeat?</h1></div>
+    <div style="position:absolute;left:28px;right:28px;bottom:112px">
+      <div style="position:absolute;left:10px;right:10px;top:-14px;height:60px;border-radius:34px;background:#2a2a2a;transform:rotate(-3deg)"></div>
+      <div style="position:relative;background:#fff;border-radius:34px;padding:22px 18px 18px;color:#0A0A0F;box-shadow:0 18px 40px rgba(0,0,0,.4)">
+        <div class="row between"><b style="font-size:19px;letter-spacing:-.02em">Pick your sound</b><span style="font-size:13px;font-weight:700;color:#8e8e93">1/3</span></div>
+        <div style="display:grid;gap:10px;margin-top:16px">
+          <button class="opt" data-o="g" data-g="rnb" style="background:#FFD84A;color:#0A0A0F">R&amp;B</button>
+          <button class="opt" data-o="g" data-g="dancehall" style="background:#0A0A0F;color:#fff">Dancehall</button>
+          <button class="opt" data-o="g" data-g="all" style="background:#F2F2F6;color:#0A0A0F">Both</button></div></div></div>
+  </section></div>
+  <div class="dots" style="bottom:max(26px,env(safe-area-inset-bottom))"><i class="on"></i><i></i><i></i></div>`;
+  L.appendChild(w);
+  let n=0;
+  const go=i=>{n=Math.max(0,Math.min(2,i));$('.track',w).style.transform=`translateX(${-n*33.3333}%)`;w.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j===n));w.classList.toggle('d2',n>0);w.style.background=n===0?'#B6F54B':'#151515'};
+  const finish=()=>{try{localStorage.setItem('rdl_onboarded','1')}catch(e){}if(S.screen==='home')rerender();const rm=()=>w.remove();if(REDUCED)rm();else w.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.04)'}],{duration:380,easing:SP,fill:'both'}).onfinish=rm};
+  w.addEventListener('click',e=>{
+    const b=e.target.closest('[data-o]');if(!b)return;const a=b.dataset.o;
+    if(a==='next')go(n+1);else if(a==='back')go(n-1);else if(a==='skip')finish();
+    else if(a==='heart'){const on=b.dataset.on!=='1';b.dataset.on=on?'1':'';b.style.color=on?'#ff3b5c':'#fff';b.firstChild.style.fill=on?'#ff3b5c':'none';if(!REDUCED)b.animate([{transform:'scale(.7)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:320,easing:SP})}
+    else if(a==='g'){S.genre=b.dataset.g;finish()}
+  });
+  let x0=0,y0=0;
+  w.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  w.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>60&&Math.abs(dy)<50)go(n+(dx<0?1:-1))},{passive:true});
+  w.tabIndex=-1;
+}
+const onboarded=()=>{try{return !!localStorage.getItem('rdl_onboarded')}catch(e){return false}};
+function maybeOnboard(){if(!onboarded()||/[?&]onboard/.test(location.search))showOnboarding()}
 
 /* ---------- boot with splash ---------- */
 (function boot(){
   const sp=$('#splash'),fav=$('link[rel=icon]');
   sp.innerHTML=`${logo(132,true)}<div class="word">RNB Dancehall Lovers</div><div class="sub">R&amp;B · Dancehall · Live</div>`;
-  const enter=()=>{tab('home');if(REDUCED){sp.remove();return}sp.style.pointerEvents='none';sp.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.06)'}],{duration:520,easing:SP,fill:'both'}).onfinish=()=>sp.remove()};
-  if(sessionStorage.getItem('rdl_splash')||REDUCED){sp.remove();tab('home');return}
+  const enter=()=>{tab('home');maybeOnboard();if(REDUCED){sp.remove();return}sp.style.pointerEvents='none';sp.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.06)'}],{duration:520,easing:SP,fill:'both'}).onfinish=()=>sp.remove()};
+  if(sessionStorage.getItem('rdl_splash')||REDUCED){sp.remove();tab('home');maybeOnboard();return}
   try{sessionStorage.setItem('rdl_splash','1')}catch(e){}
   let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);enter()};
   const t=setTimeout(go,2500);sp.addEventListener('click',go);

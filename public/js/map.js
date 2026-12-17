@@ -60,14 +60,14 @@ const RDLMap=(function(){
       map.addLayer({id:'route-line',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#000000','line-width':['interpolate',['linear'],['zoom'],10,3,18,9]}});
     });
   }
-  async function fetchRoute(a,b){
+  async function fetchRoute(a,b,steps){
     const straight=()=>{const c=[];for(let i=0;i<=60;i++){const f=i/60;c.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}const d=dist(a,b);return{coords:c,dist:d,dur:d/8.3,fallback:true}};
     try{
       const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),6500);
-      const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a[0]},${a[1]};${b[0]},${b[1]}?overview=full&geometries=geojson`,{signal:ctl.signal});
+      const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a[0]},${a[1]};${b[0]},${b[1]}?overview=full&geometries=geojson${steps?'&steps=true':''}`,{signal:ctl.signal});
       clearTimeout(t);const j=await r.json();
       const rt=j.routes&&j.routes[0];
-      if(rt&&rt.geometry.coordinates.length>1)return{coords:rt.geometry.coordinates,dist:rt.distance,dur:rt.duration,fallback:false};
+      if(rt&&rt.geometry.coordinates.length>1)return{coords:rt.geometry.coordinates,dist:rt.distance,dur:rt.duration,fallback:false,steps:steps?[].concat(...rt.legs.map(l=>l.steps)).map(x=>({t:x.maneuver.type,m:x.maneuver.modifier||'',name:x.name||'',d:x.distance,loc:x.maneuver.location})):[]};
     }catch(e){}
     return straight();
   }

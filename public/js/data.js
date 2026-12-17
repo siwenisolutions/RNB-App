@@ -48,11 +48,23 @@ const SAMPLE_POSTS=[
  {id:'p3',u:'Nomsa',meta:'Harare · 1d',g:G.b,cap:'Table of 4 sorted for Boxing Day. Come early.',likes:412}
 ];
 const SAMPLE_REELS=[
- {id:'r1',u:'DJ Zola',g:G.a,cap:'Rooftop warm-up set',likes:3400,track:0},
- {id:'r2',u:'Tendai',g:G.c,cap:'Dancehall class before the clash',likes:2100,track:6},
- {id:'r3',u:'Nomsa',g:G.b,cap:'Slow jam mood',likes:1800,track:2},
- {id:'r4',u:'Skyline Rooftop',g:G.d,cap:'Golden hour from the deck',likes:960,track:1}
+ {id:'r1',u:'R&B on Shorts',g:G.a,cap:'10 R&B songs that deserved to be bigger hits',likes:0,yt:'DsC7yzhFSDc'},
+ {id:'r2',u:'Dancehall on Shorts',g:G.c,cap:'Old school dancehall moves',likes:0,yt:'k_RC0g3H1mU'},
+ {id:'r3',u:'R&B on Shorts',g:G.b,cap:'Top 10 best R&B songs of the 2020s',likes:0,yt:'AlBD61dIP_c'},
+ {id:'r4',u:'Dancehall on Shorts',g:G.d,cap:'Can you feel this Jamaican rhythm?',likes:0,yt:'LaNwC7CvSMw'},
+ {id:'r5',u:'R&B on Shorts',g:G.a,cap:'10 R&B songs labels rejected before they became hits',likes:0,yt:'M7MDTcOOnto'},
+ {id:'r6',u:'Dancehall on Shorts',g:G.b,cap:'Dancehall dancer showcase',likes:0,yt:'ImXK-uhz7xg'}
 ];
+const PLAYLISTS=[
+ {id:'37i9dQZF1DX4SBhb3fqCJd',n:'RNB X',d:'Where R&B lives',g:G.a,img:'club'},
+ {id:'37i9dQZF1DX2UgsUIg75Vg',n:'Chilled R&B',d:'Slow, smooth R&B',g:G.c,img:'mic'},
+ {id:'37i9dQZF1DXan38dNVDdl4',n:'Dancehall Official',d:'Dancehall and bashment',g:G.b,img:'dance'},
+ {id:'37i9dQZF1DX7GUbRHVEX42',n:'Irie',d:'Reggae and island vibes',g:G.d,img:'pool'}
+];
+const STORY_TXT=['Share your night','Soundcheck at Skyline. Doors at 8.','Rooftop lights going on','Dance class tonight','Mic check, one two'];
+const STORY_AGO=['Now','2h','4h','7h','9h'];
+const STORY_ALT=['party','fest','crowd','club','dj2'];
+
 const SAMPLE_COMMENTS=[['Nomsa','See you on the roof'],['Tendai','Table of 4 is sorted'],['Kay','Who is DJing the slow set?']];
 
 /* Photos: Unsplash (hotlinked, free licence). key -> [photo id, photographer, page id] */
@@ -79,4 +91,4 @@ EVENTS.forEach((e,i)=>{e.img=EV_IMG[i]});
 ['tee','hoodie','cap','tee2'].forEach((k,i)=>{PRODUCTS[i].img=k});
 ['club','dj','dance','party','mic'].forEach((k,i)=>{STORIES[i][2]=k});
 ['dj','dance','crowd'].forEach((k,i)=>{SAMPLE_POSTS[i].img=k});
-['dj2','pool','mic','fest'].forEach((k,i)=>{SAMPLE_REELS[i].img=k});
+['dj2','pool','mic','fest','dance','party'].forEach((k,i)=>{SAMPLE_REELS[i].img=k});
