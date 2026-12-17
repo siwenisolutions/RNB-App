@@ -152,12 +152,13 @@ tickets(){
   return head+`<div class="hs rise" style="--i:2;margin-top:14px">${cc.map(([c,l])=>`<button class="chip ${S.tcountry===c?'on':''}" data-a="tcountry" data-v="${c}">${l}</button>`).join('')}</div>
   <div class="hs rise" style="--i:3;margin-top:8px">${tt.map(([c,l])=>`<button class="chip ${S.ttype===c?'on':''}" data-a="ttype" data-v="${c}">${l}</button>`).join('')}</div>
   <div class="mute rise" style="--i:4;margin:14px 2px 10px;font-size:13px;font-weight:600">${evs.length} upcoming event${evs.length===1?'':'s'}</div>
-  <div style="display:grid;gap:16px">${evs.map((e,i)=>{const show=e.tiers.filter(t=>typeMatch(t,S.ttype)),lo=Math.min(...show.map(t=>t.price)),sv=!!S.saved[e.id],pp=isoParts(e.iso);return `<div class="tcard rise" style="--i:${5+i}" data-a="offer" data-v="${e.id}" role="button" tabindex="0" aria-label="${esc(e.name)} tickets"><div class="tcph">${bg(e.g,e.img,900)}
-   <span class="badge" style="position:absolute;left:14px;top:14px;z-index:2">${COUNTRIES[e.cc].n}</span>
-   <div class="tcg"><div style="font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.05">${e.name}<span class="vf">${svg('check','style="width:12px;height:12px;stroke-width:3.4"')}</span></div>
-   <div style="font-size:14px;opacity:.82;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.venue}, ${e.city} · ${fmtTime(e.iso)}</div>
-   <div class="stats"><div><b>${lo?money(e.cc,lo):'Free'}</b><span>From</span></div><div><b>${k(e.going)}</b><span>Going</span></div><div><b>${pp.d} ${MN[pp.mo]}</b><span>Date</span></div></div>
-   <div class="cta"><span class="get">Get tickets</span><button class="bm" data-a="save" data-v="${e.id}" aria-label="${sv?'Remove from saved':'Save event'}" aria-pressed="${sv}">${svg('bookmark',`style="width:22px;height:22px;fill:${sv?'currentColor':'none'}"`)}</button></div></div></div></div>`}).join('')||'<div class="mute" style="padding:40px 0;text-align:center">No tickets match these filters.</div>'}</div>`;
+  ${(()=>{const H=[250,180,210,290,200,240,190,270],card=(e,i)=>{const show=e.tiers.filter(t=>typeMatch(t,S.ttype)),lo=Math.min(...show.map(t=>t.price)),sv=!!S.saved[e.id],pp=isoParts(e.iso);return `<div class="mcard rise" style="--i:${5+i}" data-a="offer" data-v="${e.id}" role="button" tabindex="0" aria-label="${esc(e.name)} tickets"><div class="mph" style="height:${H[i%H.length]}px">${bg(e.g,e.img,600)}<div class="ovl"></div>
+   <span class="badge" style="position:absolute;left:10px;top:10px;z-index:2;font-size:11px;height:24px">${COUNTRIES[e.cc].n}</span>
+   <button class="mbm" data-a="save" data-v="${e.id}" aria-label="${sv?'Remove from saved':'Save event'}" aria-pressed="${sv}">${svg('bookmark',`style="width:17px;height:17px;fill:${sv?'currentColor':'none'}"`)}</button>
+   <div class="mtx"><div class="mnm">${e.name}</div><div class="msub">${pp.d} ${MN[pp.mo]} · ${e.city}</div></div></div>
+   <div class="mft"><b>${lo?money(e.cc,lo):'Free'}</b><span>${k(e.going)} going</span></div></div>`};
+  if(!evs.length)return '<div class="mute" style="padding:40px 0;text-align:center">No tickets match these filters.</div>';
+  return `<div class="mas"><div>${evs.filter((_,i)=>i%2===0).map((e)=>card(e,evs.indexOf(e))).join('')}</div><div>${evs.filter((_,i)=>i%2===1).map((e)=>card(e,evs.indexOf(e))).join('')}</div></div>`})()}`;
 },
 feed(){
   const v=S.fview,dark=v==='reels';
