@@ -150,7 +150,7 @@ tickets(){
    <div class="cta"><span class="get">Get tickets</span><button class="bm" data-a="save" data-v="${e.id}" aria-label="${sv?'Remove from saved':'Save event'}" aria-pressed="${sv}">${svg('bookmark',`style="width:22px;height:22px;fill:${sv?'currentColor':'none'}"`)}</button></div></div></div></div>`}).join('')||'<div class="mute" style="padding:40px 0;text-align:center">No tickets match these filters.</div>'}</div>`;
 },
 feed(){
-  const v=S.fview,dark=v==='reels'||v==='music';
+  const v=S.fview,dark=v==='reels';
   const tabs=`<div class="row" style="gap:16px;align-items:baseline">${[['posts','Posts'],['reels','Reels'],['music','Music']].map(([c,l])=>`<button data-a="fview" data-v="${c}" class="title" style="font-size:${v===c?30:20}px;color:${v===c?(dark?'#fff':'#0A0A0F'):(dark?'rgba(255,255,255,.6)':'var(--mute)')};transition:font-size .35s var(--spring),color .25s">${l}</button>`).join('')}</div>`;
   const acts=`<div class="row" style="gap:8px"><button class="circ" data-a="compose" aria-label="New post or reel">${svg('plus')}</button>${bell()}</div>`;
   if(v==='reels'){
@@ -237,7 +237,7 @@ function syncPlaylists(){
   const el=$('#plplayer');if(!el)return;
   let f=el.firstChild;
   if(S.pl){
-    const src='https://open.spotify.com/embed/playlist/'+S.pl+'?utm_source=generator&theme=0';
+    const src='https://open.spotify.com/embed/playlist/'+S.pl+'?utm_source=generator';
     if(!f){f=document.createElement('iframe');f.title='Spotify playlist';f.setAttribute('allow','autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');f.style.cssText='display:block;width:100%;border:0;height:380px;border-radius:12px';f.height='380';f.src=src;el.appendChild(f)}
     else if(f.dataset.pid!==S.pl)f.src=src;
     f.dataset.pid=S.pl;el.style.height='380px';
@@ -247,7 +247,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 
 /* ---------- navigation with transitions ---------- */
 let curEl=null,liveMaps=[];
-function classesFor(name){return{nopad:name==='event',sky:name==='tickets'&&S.tview==='mine',shopbg:name==='shop',reelmode:name==='feed'&&S.fview==='reels',spot:name==='feed'&&S.fview==='music'}}
+function classesFor(name){return{nopad:name==='event',sky:name==='tickets'&&S.tview==='mine',shopbg:name==='shop',reelmode:name==='feed'&&S.fview==='reels'}}
 function applyClasses(el,name){const c=classesFor(name);for(const x in c)el.classList.toggle(x,c[x])}
 function updateNav(){
   const tabs=['home','events','tickets','feed','shop'],nav=$('#nav');
