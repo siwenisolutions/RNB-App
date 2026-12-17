@@ -109,7 +109,7 @@ async function askNotifPermission(manual){
   if(S.sheet&&S.sheet.type==='notif')refreshSheet();
 }
 function maybeAskNotif(){
-  if(permState()!=='default'||localStorage.getItem('rdl_nask'))return;
+  let asked=1;try{asked=localStorage.getItem('rdl_nask')}catch(e){}if(permState()!=='default'||asked)return;
   try{localStorage.setItem('rdl_nask','1')}catch(e){}
   confirmDlg({title:'Stay in the loop?',body:'Get a heads-up when your ticket is ready, an event is about to start or a favourite drops something new.',ok:'Turn on',cancel:'Not now'}).then(y=>{if(y)askNotifPermission(false)});
 }
