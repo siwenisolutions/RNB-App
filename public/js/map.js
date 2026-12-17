@@ -41,7 +41,8 @@ const RDLMap=(function(){
   }
   function create(el,o){
     const map=new maplibregl.Map({container:el,style:style(),center:o.center,zoom:o.zoom||13,attributionControl:false,interactive:o.interactive!==false,dragRotate:false,pitchWithRotate:false,fadeDuration:120,maxPitch:70});
-    map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:ATTR}),'bottom-left');
+    map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-left');
+    map.once('idle',()=>{const a=el.querySelector('.maplibregl-ctrl-attrib');if(a){a.classList.remove('maplibregl-compact-show');a.removeAttribute('open')}});
     return map;
   }
   function whenReady(map,fn){if(map.isStyleLoaded())fn();else map.once('load',fn)}
