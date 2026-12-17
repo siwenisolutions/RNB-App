@@ -21,8 +21,8 @@ postHTML=function(p,i){
   const liked=!!S.likes[p.id],list=cms(p.id),saved=!!S.psaved[p.id],open=!!S.capx[p.id],off=!!p.nocomment,[loc,when]=split(p),sl=p.slides&&p.slides.length>1,n=sl?p.slides.length:(p.medias?p.medias.length:1);
   const one=m=>m.type==='video'?`<video src="${m.url}" muted loop playsinline controls style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${m.css||'none'}"></video>`:`<img src="${m.url}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${m.css||'none'}">`;
   let media;
-  if(p.medias&&p.medias.length>1)media=`<div class="pcar">${p.medias.map(m=>`<div class="pslide">${one(m)}</div>`).join('')}</div><span class="pcnt">1/${p.medias.length}</span>`;
-  else if(sl)media=`<div class="pcar">${p.slides.map((s,x)=>`<div class="pslide">${bg(x?G[['a','b','c','d'][x%4]]:p.g,s,900)}</div>`).join('')}</div><span class="pcnt">1/${p.slides.length}</span>`;
+  if(p.medias&&p.medias.length>1)media=`<div class="pcar" tabindex="0" role="group" aria-label="Photos, swipe for more">${p.medias.map(m=>`<div class="pslide">${one(m)}</div>`).join('')}</div><span class="pcnt">1/${p.medias.length}</span>`;
+  else if(sl)media=`<div class="pcar" tabindex="0" role="group" aria-label="Photos, swipe for more">${p.slides.map((s,x)=>`<div class="pslide">${bg(x?G[['a','b','c','d'][x%4]]:p.g,s,900)}</div>`).join('')}</div><span class="pcnt">1/${p.slides.length}</span>`;
   else if(p.media)media=one({url:p.media,type:p.mtype==='video'?'video':'image',css:p.css});
   else media=bg(p.g,p.img,900);
   const btn='height:40px;border-radius:20px;padding:0 14px;font-weight:700;gap:6px;background:rgba(255,255,255,.88);';
@@ -61,7 +61,7 @@ A.sharepost=v=>{S.shp=v||S.shp;S.sent={};openSheet('share')};
 A.shsend=v=>{S.sent[v]=1;refreshSheet();ok('Sent to '+v)};
 A.shlink=async()=>{const l=postLink(S.shp);try{await navigator.clipboard.writeText(l);closeSheet();setTimeout(()=>ok('Link copied'),250)}catch(e){closeSheet();setTimeout(()=>toast(l),250)}};
 A.shnat=async()=>{const p=postBy(S.shp)||{cap:''};const d={title:'RnB Dancehall Lovers',text:p.cap,url:postLink(S.shp)};if(navigator.share){try{await navigator.share(d);closeSheet()}catch(e){}}else A.shlink()};
-A.shwapost=()=>{const p=postBy(S.shp)||{cap:''};closeSheet();window.open('https://wa.me/?text='+encodeURIComponent((p.cap?p.cap+'\n':'')+postLink(S.shp)),'_blank','noopener')};
+A.shwapost=()=>{const p=postBy(S.shp)||{cap:''};closeSheet();window.open('https://wa.me/?text='+encodeURIComponent((p.cap?p.cap+'\n':'')+postLink(S.shp)),'_blank','noopener,noreferrer')};
 A.pmore=v=>{S.mp=v;openSheet('pmore')};
 A.pm=async v=>{const p=postBy(S.mp);if(!p)return;
   if(v==='save'){closeSheet();setTimeout(()=>A.psave(p.id),250)}

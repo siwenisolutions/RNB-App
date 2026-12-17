@@ -5,7 +5,7 @@ Object.assign(I,{
   dots3:'<circle cx="5" cy="12" r="1.600" fill="currentColor"/><circle cx="12" cy="12" r="1.600" fill="currentColor"/><circle cx="19" cy="12" r="1.600" fill="currentColor"/>'
 });
 const secOf=id=>document.querySelector('.reel[data-rid="'+id+'"]');
-const ytCmd=(sec,func,args)=>{const f=sec&&sec.querySelector('.yt iframe');if(!f)return false;try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'*')}catch(e){}return true};
+const ytCmd=(sec,func,args)=>{const f=sec&&sec.querySelector('.yt iframe');if(!f)return false;try{f.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[]}),'https://www.youtube.com')}catch(e){}return true};
 const vidOf=sec=>sec&&sec.querySelector('video[data-reel]');
 const speaker=()=>svg(S.rmuted?'volx':'vol','style="width:26px;height:26px"');
 
@@ -18,7 +18,7 @@ reelHTML=function(r){
   h=h.replace(/(<button data-a="sharepost"[^>]*>[\s\S]*?<\/button>)(<\/div>)/,`$1<button data-a="pmore" data-v="${r.id}" aria-label="More options">${svg('dots3','style="width:26px;height:26px"')}</button>$2`);
   h=h.replace(/<div class="ract">/,`<div class="ract"><button data-a="rmute" aria-label="${S.rmuted?'Unmute':'Mute'}" class="rmu">${speaker()}</button>`);
   const audio=`<div class="raud">${svg('music','style="width:14px;height:14px"')}<span>Original audio · ${esc(r.u)}</span></div>`;
-  h=h.replace(/<\/div><\/section>\s*$/,`${audio}</div><div class="rpi" aria-hidden="true"></div><div class="rprog" data-rid="${r.id}" role="slider" aria-label="Seek"><b></b></div></section>`);
+  h=h.replace(/<\/div><\/section>\s*$/,`${audio}</div><div class="rpi" aria-hidden="true"></div><div class="rprog" data-rid="${r.id}" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><b></b></div></section>`);
   return h;
 };
 
@@ -69,7 +69,7 @@ loadReel=function(sec){
   const v=vidOf(sec);if(v)v.muted=S.rmuted;
   sec.dataset.paused='0';
   const f=sec.querySelector('.yt iframe');
-  if(f&&!f.dataset.l){f.dataset.l='1';f.addEventListener('load',()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}})}
+  if(f&&!f.dataset.l){f.dataset.l='1';f.addEventListener('load',()=>{try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'https://www.youtube.com')}catch(e){}})}
 };
 
 /* progress */

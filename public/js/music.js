@@ -21,8 +21,11 @@ const RDLMusic=(function(){
     });
   }
   const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
-  const fromItunes=r=>r&&r.previewUrl?{id:'i'+r.trackId,title:r.trackName,artist:r.artistName,art:(r.artworkUrl100||'').replace('100x100','300x300'),url:r.previewUrl,link:r.trackViewUrl,explicit:r.trackExplicitness==='explicit'}:null;
-  const fromDeezer=r=>r&&r.preview?{id:'d'+r.id,title:r.title_short||r.title,artist:r.artist&&r.artist.name,art:r.album&&(r.album.cover_medium||r.album.cover),url:r.preview,link:r.link,explicit:!!r.explicit_lyrics}:null;
+  const fromItunes0=r=>r&&r.previewUrl?{id:'i'+r.trackId,title:r.trackName,artist:r.artistName,art:(r.artworkUrl100||'').replace('100x100','300x300'),url:r.previewUrl,link:r.trackViewUrl,explicit:r.trackExplicitness==='explicit'}:null;
+  const fromDeezer0=r=>r&&r.preview?{id:'d'+r.id,title:r.title_short||r.title,artist:r.artist&&r.artist.name,art:r.album&&(r.album.cover_medium||r.album.cover),url:r.preview,link:r.link,explicit:!!r.explicit_lyrics}:null;
+  /* Never trust third-party API data: plain-text titles and https links on known music hosts only. */
+  const H=RDLSec.MEDIA_HOSTS,safe=t=>t&&(t.url=RDLSec.safeUrl(t.url,H))?Object.assign(t,{id:RDLSec.clean(t.id,40),title:RDLSec.clean(t.title,80),artist:RDLSec.clean(t.artist,60),art:RDLSec.safeUrl(t.art,H),link:RDLSec.safeUrl(t.link,H)}):null;
+  const fromItunes=r=>safe(fromItunes0(r)),fromDeezer=r=>safe(fromDeezer0(r));
   async function itunes(q){
     const u='https://itunes.apple.com/search?media=music&entity=song&limit=1&term='+encodeURIComponent(q);
     let d;
@@ -46,7 +49,7 @@ const RDLMusic=(function(){
     M.state='loading';M.onchange();
     try{
       const c=JSON.parse(localStorage.getItem('rdl_tracks')||'null');
-      if(c&&Date.now()-c.t<864e5&&c.d.length>=6){M.tracks=c.d;M.state='ok';M.onchange();return}
+      if(c&&Date.now()-c.t<864e5&&Array.isArray(c.d)&&c.d.length>=6){M.tracks=c.d.map(t=>Object.assign({},t,{title:RDLSec.clean(t.title,80),artist:RDLSec.clean(t.artist,60),url:RDLSec.safeUrl(t.url,RDLSec.MEDIA_HOSTS)||'',art:RDLSec.safeUrl(t.art,RDLSec.MEDIA_HOSTS)||'',link:RDLSec.safeUrl(t.link,RDLSec.MEDIA_HOSTS)||''}));M.state='ok';M.onchange();return}
     }catch(e){}
     const out=new Array(QUERIES.length);let next=0;
     const worker=async()=>{while(next<QUERIES.length){const i=next++;out[i]=await one(QUERIES[i])}};
@@ -83,7 +86,7 @@ const RDLMusic=(function(){
   }
   M.play=function(i){
     const t=M.tracks[i];if(!t)return;
-    if(!t.url){window.open(t.link,'_blank','noopener');return}
+    if(!t.url){const l=RDLSec.safeUrl(t.link,RDLSec.MEDIA_HOSTS);if(l)window.open(l,'_blank','noopener,noreferrer');return}
     if(M.cur===i&&!audio.paused){return}
     if(M.cur!==i){audio.src=t.url;audio.load();M.cur=i;M.time=0;say('loading')}
     audio.volume=M.volume;

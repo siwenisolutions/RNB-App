@@ -47,10 +47,10 @@ const RDLMap=(function(){
   }
   function whenReady(map,fn){if(map.isStyleLoaded())fn();else map.once('load',fn)}
   function pinEl(g,label,img){
-    const d=document.createElement('div');d.className='rdl-pin';
-    d.innerHTML=`<div class="rdl-pin-head" style="background:${g}">${img?`<img src="${img}" alt="" onerror="this.remove()">`:''}<i></i></div>${label?`<div class="rdl-pin-tag">${label}</div>`:''}`;return d;
+    const d=document.createElement('div');d.className='rdl-pin';d.setAttribute('role','img');
+    d.innerHTML=`<div class="rdl-pin-head" style="background:${g}">${img?`<img src="${img}" alt="" data-rm>`:''}<i></i></div>${label?`<div class="rdl-pin-tag">${label}</div>`:''}`;return d;
   }
-  function meEl(){const d=document.createElement('div');d.className='rdl-me';d.innerHTML='<i class="rdl-me-pulse"></i><div class="rdl-me-dot"></div>';return d}
+  function meEl(){const d=document.createElement('div');d.className='rdl-me';d.setAttribute('role','img');d.innerHTML='<i class="rdl-me-pulse"></i><div class="rdl-me-dot"></div>';return d}
   function setRoute(map,coords){
     const data={type:'Feature',geometry:{type:'LineString',coordinates:coords}};
     whenReady(map,()=>{

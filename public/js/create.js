@@ -12,7 +12,7 @@ const crTitle=()=>cr.mode==='story'?'New story':cr.mode==='reel'?'New reel':'New
 const crCur=()=>cr.items[cr.sel];
 function openCreate(mode){
   if(cr)return;
-  const L=$('#layer'),w=document.createElement('div');w.className='create';
+  const L=$('#layer'),w=document.createElement('div');w.className='create';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Create');
   cr={w,mode:mode||'post',step:'pick',items:[],sel:0,etab:'filter',caption:'',loc:'',tag:'',ev:0,open:'',alsoStory:false,nocomment:false,text:'',multi:false};
   L.appendChild(w);crRender();
   if(!REDUCED)w.animate([{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],{duration:340,easing:SP});
@@ -36,12 +36,12 @@ function crRender(){
 /* ---- step 1: pick ---- */
 function crPick(){
   const it=crCur(),tall=cr.mode!=='post';
-  const accept=cr.mode==='reel'?'video/*':'image/*,video/*';
+  const accept=cr.mode==='reel'?'video/mp4,video/quicktime,video/webm':'image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,video/mp4,video/quicktime,video/webm';
   const prev=it?crMedia(it,crFill+`filter:${crCss(it)}`):`<div class="cremp"><i class="crblob b1"></i><i class="crblob b2"></i><i class="crblob b3"></i><span class="crico">${svg(cr.mode==='reel'?'film':'img','style="width:30px;height:30px"')}</span><b>${cr.mode==='story'?'Share your night':cr.mode==='reel'?'Drop a reel':'Post the vibe'}</b><span>${cr.mode==='reel'?'Pick a video from your library':'Pick a photo or video from your library'}</span><em class="crgo">${svg('plus','style="width:16px;height:16px;stroke-width:2.6"')}Choose from library</em></div>`;
   const tiles=cr.items.map((x,i)=>`<button class="crth ${i===cr.sel?'on':''}" data-a="crsel" data-v="${i}" aria-label="Select item ${i+1}">${x.type==='video'?`<video src="${x.url}" muted playsinline preload="metadata" style="${crFill}"></video>`:`<img src="${x.url}" alt="" style="${crFill}">`}${cr.mode==='post'&&cr.multi?`<i class="crn">${i+1}</i>`:''}<i class="crx" data-a="crdel" data-v="${i}" aria-label="Remove">${svg('x','style="width:12px;height:12px;stroke-width:3"')}</i></button>`).join('');
   return `${crBar(`<button class="crb" data-a="crclose" aria-label="Close">${svg('x','style="width:26px;height:26px"')}</button>`,crTitle(),`<button class="crb crnext" data-a="crnext" ${it?'':'disabled'}>Next</button>`)}
   <div class="crprev ${tall?'tall':''}" ${it?'':`data-a="crpickbtn"`}>${prev}</div>
-  <div class="row between crrec"><b>${svg('clk','style="width:16px;height:16px;color:#c11fd6"')}Recents</b><div class="row" style="gap:8px">${cr.mode==='post'?`<button class="crpill ${cr.multi?'on':''}" data-a="crmulti" aria-pressed="${cr.multi}">${svg('layers','style="width:16px;height:16px"')}Select multiple</button>`:''}<label class="crpill dk" aria-label="Open camera">${svg('cam','style="width:18px;height:18px"')}<input id="crcam" type="file" accept="${accept}" capture hidden></label></div></div>
+  <div class="row between crrec"><b>${svg('clk','style="width:16px;height:16px;color:#c11fd6"')}Recents</b><div class="row" style="gap:8px">${cr.mode==='post'?`<button class="crpill ${cr.multi?'on':''}" data-a="crmulti" aria-pressed="${cr.multi}">${svg('layers','style="width:16px;height:16px"')}Select multiple</button>`:''}<label class="crpill dk" title="Open camera"><span class="sr">Open camera</span>${svg('cam','style="width:18px;height:18px"')}<input id="crcam" type="file"  accept="${accept}" capture hidden></label></div></div>
   <div class="crgrid"><label class="crth add" aria-label="Choose from library">${svg('plus','style="width:28px;height:28px"')}<span>Library</span><input id="crfile" type="file" accept="${accept}" ${cr.mode==='post'?'multiple':''} hidden></label>${tiles}</div>
   <div class="crmode" role="tablist">${[['post','Post','grid'],['story','Story','plus'],['reel','Reel','film']].map(([m,l,ic])=>`<button class="m-${m} ${cr.mode===m?'on':''}" data-a="crmode" data-v="${m}" role="tab" aria-selected="${cr.mode===m}">${svg(ic,'style="width:16px;height:16px"')}${l}</button>`).join('')}</div>`;
 }
@@ -141,18 +141,21 @@ Object.assign(A,{
   crnocom:()=>{cr.caption=($('#crcap',cr.w)||{value:cr.caption}).value;cr.nocomment=!cr.nocomment;crRender()},
   crshare:()=>crShareNow()
 });
-document.addEventListener('change',e=>{
+document.addEventListener('change',async e=>{
   if(!cr||(e.target.id!=='crfile'&&e.target.id!=='crcam'))return;
-  const fs=[...(e.target.files||[])];if(!fs.length)return;
-  const max=cr.mode==='post'?10:1;
+  const input=e.target,raw=[...(input.files||[])];if(!raw.length)return;
+  const max=cr.mode==='post'?10:1,fs=[];
+  for(const f of raw){const bad=RDLSec.checkFile(f,cr.mode==='reel'?'video':null);if(bad){fail(bad);continue}
+    fs.push(f.type.startsWith('image')?Object.assign(await RDLSec.stripImage(f),{_t:'image'}):f)}
+  input.value='';if(!fs.length||!cr)return;
   fs.forEach(f=>{
-    const type=f.type.startsWith('video')?'video':'image';
+    const type=f._t==='image'||(f.type||'').startsWith('image')?'image':'video';
     if(cr.mode==='reel'&&type!=='video')return;
     const item={url:URL.createObjectURL(f),type,filter:'Normal',adj:{b:0,c:0,s:0}};
     if(cr.items.length>=max){if(max===1){URL.revokeObjectURL(cr.items[0].url);cr.items[0]=item}else return}else cr.items.push(item);
   });
   if(fs.some(f=>cr.mode==='reel'&&!f.type.startsWith('video')))fail('Reels need a video');
-  cr.sel=cr.items.length-1;e.target.value='';crRender();
+  cr.sel=cr.items.length-1;crRender();
 });
 document.addEventListener('input',e=>{
   if(!cr)return;const id=e.target.id;
