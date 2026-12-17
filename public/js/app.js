@@ -191,19 +191,18 @@ function exploreMapList(){return EVENTS.filter(e=>S.tcountry==='all'||e.cc===S.t
 /* ----- my tickets ----- */
 function myTickets(){
   if(!S.tix.length)return `<div class="rise" style="--i:2;margin-top:60px;text-align:center"><div style="width:72px;height:72px;border-radius:36px;background:#fff;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-sm)">${svg('ticket','style="width:30px;height:30px"')}</div><h2 class="title" style="font-size:22px">No tickets yet</h2><p class="mute" style="margin:6px 0 18px;font-size:14px">Tickets you buy show up here with a QR code.</p><button class="btn" data-a="tview" data-v="buy" style="width:auto;padding:0 26px;margin:0 auto">Browse tickets</button></div>`;
-  const mask='radial-gradient(circle 15px at 0 232px,#0000 98%,#0A0A0F),radial-gradient(circle 15px at 100% 232px,#0000 98%,#0A0A0F)';
-  return `<div class="hs rise" style="--i:2;margin-top:16px;margin-right:-20px;padding-bottom:14px">${S.tix.map(t=>{
+  return `<div class="hs rise" style="--i:2;margin-top:16px;margin-right:-20px;padding-bottom:46px;margin-bottom:-26px">${S.tix.map(t=>{
     const e=EVENTS.find(x=>x.id===t.ev),tr=e.tiers.find(x=>x.id===t.tier)||e.tiers[0],used=RDLQR.isUsed(t.id);
-    return `<div style="flex:none;width:330px;height:556px;border-radius:30px;background:#fff;box-shadow:0 16px 40px rgba(0,60,120,.2);padding:14px;position:relative;-webkit-mask:${mask};-webkit-mask-composite:source-in;mask:${mask};mask-composite:intersect">
-    <div style="position:relative;height:112px;border-radius:20px;overflow:hidden">${bg(e.g,e.img)}<div class="ovl"></div><span class="badge blk" style="position:absolute;left:12px;bottom:12px">${tr.name}${tr.type==='table'?' · admits 4':''}</span>${used?'<span class="badge" style="position:absolute;right:12px;top:12px;background:#d92d20;color:#fff">Used</span>':''}</div>
-    <div class="row between" style="margin-top:14px;padding:0 6px;gap:8px"><div class="title" style="font-size:19px;line-height:1.1;flex:1">${e.name}</div><div class="title" style="font-size:19px;text-align:right">${e.city}</div></div>
-    <div style="position:absolute;left:30px;right:30px;top:232px;border-top:2px dashed #D6D9E2"></div>
-    <div style="position:absolute;left:14px;right:14px;top:254px">
+    return `<div class="tkw">
+    <div class="tkh tkt"><div style="position:relative;height:112px;border-radius:20px;overflow:hidden">${bg(e.g,e.img)}<div class="ovl"></div><span class="badge blk" style="position:absolute;left:12px;bottom:12px">${tr.name}${tr.type==='table'?' · admits 4':''}</span>${used?'<span class="badge" style="position:absolute;right:12px;top:12px;background:#d92d20;color:#fff">Used</span>':''}</div>
+    <div class="row between" style="margin-top:14px;padding:0 6px;gap:8px"><div class="title" style="font-size:19px;line-height:1.1;flex:1">${e.name}</div><div class="title" style="font-size:19px;text-align:right">${e.city}</div></div></div>
+    <div class="tkh tkb"><div style="position:absolute;left:30px;right:30px;top:0;border-top:2px dashed #D6D9E2"></div>
+    <div style="position:absolute;left:14px;right:14px;top:22px">
      <div class="row between"><b class="title" style="font-size:28px">${fmtTime(e.iso)}</b><span class="mute" style="font-size:13px;font-weight:700">6h</span><b class="title" style="font-size:28px">${fmtTime(e.iso,6)}</b></div>
      <div class="row between mute" style="margin-top:2px;font-size:13px"><span>${fmtDate(e.iso)}</span><span>${e.venue}</span></div>
      <button data-a="qrbig" data-v="${t.id}" class="qrbox" aria-label="Enlarge QR code" style="display:block;margin-top:16px;${used?'opacity:.35':''}">${RDLQR.svg(t.code)}</button>
      <div class="mute" style="margin-top:10px;text-align:center;font-size:12px;letter-spacing:.14em">${t.id}</div>
-     <div class="mute" style="margin-top:2px;text-align:center;font-size:12px">Tap the code to enlarge</div></div></div>`}).join('')}</div>`;
+     <div class="mute" style="margin-top:2px;text-align:center;font-size:12px">Tap the code to enlarge</div></div></div></div>`}).join('')}</div>`;
 }
 
 /* ----- feed pieces ----- */
