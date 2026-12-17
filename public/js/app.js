@@ -45,6 +45,7 @@ const I={
  nav:'<path d="M12 3l7 17-7-4-7 4z"/>',bookmark:'<path d="M6 4h12v17l-6-4-6 4z"/>',send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',up:'<path d="M12 20V5M6 11l6-6 6 6"/>',tleft:'<path d="M18 20v-8a3 3 0 0 0-3-3H6M10 5L5 9l5 4"/>',tright:'<path d="M6 20v-8a3 3 0 0 1 3-3h9M14 5l5 4-5 4"/>',uturn:'<path d="M8 20V9a4 4 0 0 1 8 0v4M12 9l4 4 4-4"/>',flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.500"/>',link:'<path d="M10 14a4 4 0 0 0 5.600 0l3-3a4 4 0 0 0-5.600-5.600l-1 1M14 10a4 4 0 0 0-5.600 0l-3 3a4 4 0 0 0 5.600 5.600l1-1"/>',pin:'<path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'
 };
 const svg=(n,x='')=>`<svg class="ic" viewBox="0 0 24 24" ${x} aria-hidden="true">${I[n]}</svg>`;
+const FEED_VIEWS=['posts','reels','music'];
 const logo=(px,draw)=>`<img class="logo ${draw?'draw':''}" src="logo.png" alt="RNB Dancehall Lovers" height="${px}" style="height:${px}px">`;
 
 /* ---------- DOM patching (keeps elements alive so CSS transitions run) ---------- */
@@ -151,7 +152,8 @@ tickets(){
 },
 feed(){
   const v=S.fview,dark=v==='reels';
-  const tabs=`<div class="row" style="gap:16px;align-items:baseline">${[['posts','Posts'],['reels','Reels'],['music','Music']].map(([c,l])=>`<button data-a="fview" data-v="${c}" class="title" style="font-size:${v===c?30:20}px;color:${v===c?(dark?'#fff':'#0A0A0F'):(dark?'rgba(255,255,255,.6)':'var(--mute)')};transition:font-size .35s var(--spring),color .25s">${l}</button>`).join('')}</div>`;
+  const FT={posts:'Posts',reels:'Reels',music:'Music'},ink=dark?'#fff':'#0A0A0F';
+  const tabs=`<div class="row fhead" style="gap:12px;min-width:0">${logo(44)}<div class="fcol"><h1 class="title fttl" style="font-size:28px;line-height:1.05;color:${ink}">${FT[v]}</h1><div class="fdots ${dark?'lt':''}" role="tablist">${FEED_VIEWS.map(c=>`<button data-a="fview" data-v="${c}" class="${v===c?'on':''}" role="tab" aria-selected="${v===c}" aria-label="${FT[c]}"></button>`).join('')}</div></div></div>`;
   const acts=`<div class="row" style="gap:8px"><button class="circ" data-a="compose" aria-label="New post or reel">${svg('plus')}</button>${bell()}</div>`;
   if(v==='reels'){
     return `<div class="row between" style="position:absolute;left:20px;right:20px;top:max(22px,env(safe-area-inset-top));z-index:3">${tabs}${acts}</div>
@@ -811,7 +813,12 @@ const A={
   paym:v=>{if(S.pw){S.pw.method=v;refreshSheet()}},
   pcountry:v=>{if(!S.pw)return;S.pw.country=v;const m=RDLPay.methodsFor(v);if(!m.find(x=>x[0]===S.pw.method))S.pw.method=m[0][0];refreshSheet()},
   pay:()=>startPay(),
-  fview:v=>{S.fview=v;rerender();const s=curEl;if(s)s.scrollTop=0},
+  fview:v=>{
+    if(v===S.fview||S.fbusy)return;
+    const go=()=>{S.fview=v;rerender();const e=curEl;if(e){e.scrollTop=0;if(!REDUCED)e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>{S.fbusy=false};else S.fbusy=false}else S.fbusy=false};
+    const s=curEl;S.fbusy=true;
+    if(s&&!REDUCED){const an=s.animate([{opacity:1},{opacity:0}],{duration:140,easing:'ease-in',fill:'forwards'});an.onfinish=()=>{an.cancel();go()}}else go();
+  },
   like:v=>{S.likes[v]=!S.likes[v];rerender()},
   comments:v=>{S.cmt=v;if(!S.comments[v])S.comments[v]=SAMPLE_COMMENTS.slice();openSheet('comments')},
   send:()=>{const i=$('#cin'),v=i&&i.value.trim();if(!v)return;S.comments[S.cmt].push(['You',v]);refreshSheet();rerender();const l=$('#clist');if(l)l.scrollTop=l.scrollHeight;const n=$('#cin');if(n)n.focus()},
@@ -959,6 +966,24 @@ function showOnboarding(){
 }
 const onboarded=()=>{try{return !!localStorage.getItem('rdl_onboarded')}catch(e){return false}};
 function maybeOnboard(){if(!onboarded()||/[?&]onboard/.test(location.search))showOnboarding()}
+
+
+/* ---------- swipe between Posts / Reels / Music ---------- */
+(function(){
+  let x0=0,y0=0,t0=0,ok=false;const app=$('#app');
+  const skip='.stries,.sph,.sgs,.rks,input,textarea,#layer,iframe,.mini,.pickbox,video';
+  app.addEventListener('touchstart',e=>{
+    ok=S.screen==='feed'&&e.touches.length===1&&!e.target.closest(skip);
+    if(ok){x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()}
+  },{passive:true});
+  app.addEventListener('touchend',e=>{
+    if(!ok)return;ok=false;
+    const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+    if(Math.abs(dx)<56||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-t0>700)return;
+    const i=FEED_VIEWS.indexOf(S.fview),n=i+(dx<0?1:-1);
+    if(n>=0&&n<FEED_VIEWS.length)A.fview(FEED_VIEWS[n]);
+  },{passive:true});
+})();
 
 /* ---------- boot with splash ---------- */
 (function boot(){
