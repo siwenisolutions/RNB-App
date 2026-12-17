@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="RNB Dancehall Lovers">
-<rect width="120" height="120" rx="32" fill="#000"/>
-<g fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 20)">
-<path transform="translate(15 0)" d="M3 34V3H12a9 9 0 0 1 0 18H3M12 21L20 34"/>
-<path transform="translate(47 0)" d="M3 34V3L19 34V3"/>
-<path transform="translate(77 0)" d="M3 3V34M3 3H12a7.5 7.5 0 0 1 0 15H3M3 18H13a8 8 0 0 1 0 16H3"/>
-</g>
-<g fill="#fff"><rect x="30" y="77" width="6" height="10" rx="3"/><rect x="42" y="72" width="6" height="20" rx="3"/><rect x="54" y="68" width="6" height="28" rx="3"/><rect x="66" y="74" width="6" height="16" rx="3"/><rect x="78" y="79" width="6" height="8" rx="3"/></g>
-</svg>
