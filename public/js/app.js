@@ -6,7 +6,7 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 
 const S={
-  screen:'',stack:[],ev:1,tier:'ga',qty:1,genre:'all',free:false,exview:'list',exsel:null,
+  screen:'',stack:[],ev:1,tier:'ga',qty:1,genre:'all',free:false,exview:'list',exsel:null,msh:'min',mchip:'all',mq:'',
   tview:'buy',tcountry:'all',ttype:'all',country:RDLPay.detect(),
   fview:'posts',posts:SAMPLE_POSTS.slice(),reels:SAMPLE_REELS.slice(),likes:{},comments:{},cmt:null,
   cat:'all',cart:[],prod:0,size:'M',pq:1,tix:load('rdl_tix2',[]),
@@ -102,10 +102,17 @@ home(){
 `;
 },
 map(){
-  const cchips=[['all','All'],['ZW','Zimbabwe'],['ZA','South Africa'],['GB','UK']],sel=EVENTS.find(x=>x.id===S.exsel);
+  const sel=EVENTS.find(x=>x.id===S.exsel),max=S.msh==='max',rows=mapRows(),chips=[['all','All'],['free','Free'],['rnb','R&B'],['dancehall','Dancehall']];
+  const price=e=>lowest(e)?money(e.cc,lowest(e)):'Free';
+  const body=sel?`<div class="row" style="gap:12px;margin-top:4px"><span style="position:relative;width:60px;height:60px;border-radius:18px;overflow:hidden;flex:none">${bg(sel.g,sel.img,200)}</span><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:18px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${sel.name}</div><div class="mute" style="font-size:13px;margin-top:2px">${sel.venue}, ${sel.city}</div></div><button class="circ" data-a="mclear" aria-label="Close" style="width:38px;height:38px;box-shadow:none;background:var(--fill)">${svg('x','style="width:16px;height:16px"')}</button></div>
+   <div class="mstats"><div><b id="mmeta">${fmtMin(evMins(evMeters(sel)))}</b><span id="mdist">${fmtDist(evMeters(sel))} drive</span></div><div><b>${fmtDate(sel.iso)}</b><span>${fmtTime(sel.iso)}</span></div><div><b>${price(sel)}</b><span>Tickets from</span></div></div>
+   <div class="row" style="gap:10px"><button class="btn" data-a="mdir" data-v="${sel.id}" style="flex:1;height:52px;background:#0A0A0F;color:#fff">${svg('nav','style="width:18px;height:18px"')}Directions</button><button class="btn" data-a="event" data-v="${sel.id}" style="flex:1;height:52px">Get tickets</button><button class="circ" data-a="shareloc" data-v="${sel.id}" aria-label="Share location" style="width:52px;height:52px;box-shadow:none;background:var(--fill);flex:none">${svg('share','style="width:20px;height:20px"')}</button></div>`
+  :`<label class="mq">${svg('search','style="width:20px;height:20px"')}<input id="mq" type="search" placeholder="Where to?" value="${esc(S.mq||'')}" aria-label="Search events by name, venue or city" autocomplete="off"></label>
+   <div class="hs" style="margin-top:10px;gap:8px">${chips.map(([c,l])=>`<button class="chip ${S.mchip===c?'on':''}" data-a="mchip" data-v="${c}">${l}</button>`).join('')}</div>
+   <div class="mlist" id="mlist">${mapRowsHTML(rows)}</div>`;
   return `<div class="mapfull"><div class="mapfb">Loading map…</div><div id="exmap" data-keep style="position:absolute;inset:0"></div>
-  <div class="mapctl"><button data-a="mzoom" data-v="1" aria-label="Zoom in">${svg('plus','style="width:20px;height:20px"')}</button><button data-a="mzoom" data-v="-1" aria-label="Zoom out"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="width:20px;height:20px"><path d="M5 12h14"/></svg></button><button data-a="mnorth" aria-label="Reset north" id="mcomp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="width:22px;height:22px"><path d="M12 3l4 9h-8z" fill="#ff5c7e" stroke="#ff5c7e"/><path d="M12 21l-4-9h8z" fill="#9a9aa2" stroke="#9a9aa2"/></svg></button><button data-a="locateme" aria-label="Centre on my location">${svg('nav','style="width:20px;height:20px"')}</button><button data-a="mnear" aria-label="Nearest event">${svg('pin','style="width:20px;height:20px"')}</button></div><div class="maptop"><div class="hs">${cchips.map(([c,l])=>`<button class="chip ${S.tcountry===c?'on':''}" data-a="tcountry" data-v="${c}">${l}</button>`).join('')}</div></div>
-  ${sel?`<div class="row fadein mapsel" style="gap:12px;background:#fff;border-radius:22px;padding:10px;box-shadow:var(--sh-md)"><span style="position:relative;width:54px;height:54px;border-radius:16px;overflow:hidden;flex:none">${bg(sel.g,sel.img,200)}</span><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${sel.name}</div><div class="mute" style="font-size:12px">${fmtDate(sel.iso)} · ${sel.city} · ${offerPrice(sel)}</div></div><button class="circ" data-a="shareloc" data-v="${sel.id}" aria-label="Share location" style="width:40px;height:40px;box-shadow:none;background:var(--fill)">${svg('share','style="width:18px;height:18px"')}</button><button class="btn" data-a="event" data-v="${sel.id}" style="width:auto;height:40px;padding:0 16px;font-size:14px">View</button></div>`:''}</div>`;
+  <button class="mapback" data-a="tab" data-v="home" aria-label="Back to home">${svg('back','style="width:22px;height:22px"')}</button>
+  <div class="msheet ${max&&!sel?'max':''}"><button class="mapfab" data-a="locateme" aria-label="Centre on my location"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:22px;height:22px"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg></button>${sel?'':`<button class="mgrab" data-a="mtoggle" aria-label="${max?'Collapse list':'Show nearby events'}"><i></i></button>`}${body}</div></div>`;
 },
 profile(){
   const P=S.prof,tab=S.ptab;
@@ -190,7 +197,24 @@ shop(){
 };
 function exploreList(){const q=(S.q||'').trim().toLowerCase();return EVENTS.filter(e=>(S.genre==='all'||e.genre===S.genre||e.genre==='both')&&(!S.free||lowest(e)===0)&&(!q||(e.name+' '+e.venue+' '+e.city+' '+COUNTRIES[e.cc].n).toLowerCase().includes(q)))}
 const exCards=l=>l.map(x=>eventCard(x,250,184)).join('')||'<div class="mute" style="padding:30px 0">No events match. Try another search or filter.</div>';
-function exploreMapList(){return EVENTS.filter(e=>S.tcountry==='all'||e.cc===S.tcountry)}
+const evPos=()=>S.me||[EVENTS[0].lng,EVENTS[0].lat];
+const evMeters=e=>RDLMap.dist(evPos(),[e.lng,e.lat]);
+const fmtMin=n=>n>=60?Math.floor(n/60)+' h '+(n%60?(n%60)+' min':''):n+' min';
+const evMins=m=>Math.max(1,Math.round(m/(m<25000?7:18)/60));
+
+function exploreMapList(){const q=(S.mq||'').trim().toLowerCase(),c=S.mchip||'all';return EVENTS.filter(e=>(c==='all'||(c==='free'?lowest(e)===0:e.genre===c||e.genre==='both'))&&(!q||(e.name+' '+e.venue+' '+e.city).toLowerCase().includes(q)))}
+const mapRows=()=>exploreMapList().slice().sort((x,y)=>evMeters(x)-evMeters(y));
+function mapRowsHTML(rows){return rows.length?rows.map(e=>`<button class="mrow" data-a="mpick" data-v="${e.id}"><span style="position:relative;width:52px;height:52px;border-radius:15px;overflow:hidden;flex:none">${bg(e.g,e.img,160)}</span><span style="flex:1;min-width:0;text-align:left"><b>${e.name}</b><i>${e.venue}, ${e.city}</i></span><span class="mre"><b>${fmtMin(evMins(evMeters(e)))}</b><i>${fmtDist(evMeters(e))}</i></span></button>`).join(''):'<div class="mute" style="padding:18px 4px;text-align:center;font-size:14px">No events match.</div>'}
+function clearRoute(map){try{if(map.getSource('route')){map.removeLayer('route-line');map.removeLayer('route-casing');map.removeSource('route')}}catch(e){}}
+async function routeTo(map,e){
+  const tk=map._rt=(map._rt||0)+1;
+  if(!S.me)return;
+  const r=await RDLMap.fetchRoute(S.me,[e.lng,e.lat]);
+  if(tk!==map._rt||S.exsel!==e.id)return;
+  RDLMap.setRoute(map,r.coords);
+  RDLMap.fit(map,[...r.coords,S.me],{top:90,bottom:330,left:40,right:40});
+  const m=document.getElementById('mmeta'),d=document.getElementById('mdist');if(m)m.textContent=fmtMin(Math.max(1,Math.round(r.dur/60)));if(d)d.textContent=fmtDist(r.dist)+' drive';
+}
 
 /* ----- my tickets ----- */
 function myTickets(){
@@ -349,7 +373,7 @@ function locateMe(map,quiet){
   return new Promise(res=>{
     const done=p=>{
       if(!p){if(!quiet)toast('Location is off. Allow it to centre the map on you.');res(null);return}
-      S.me=p;
+      S.me=p;setTimeout(()=>{if(S.screen==='map')rerender()},0);
       if(map._me)map._me.setLngLat(p);else map._me=new maplibregl.Marker({element:RDLMap.meEl(),anchor:'center'}).setLngLat(p).addTo(map);
       map.easeTo({center:p,zoom:11.5,duration:800});res(p)};
     if(!navigator.geolocation)return done(null);
@@ -365,7 +389,6 @@ function initExploreMap(el){
     el._map=map;liveMaps.push(map);map._pins=[];map._key='';
     RDLMap.whenReady(map,()=>{const f=el.parentNode.querySelector('.mapfb');if(f)f.remove()});
     updatePins(map);
-    map.on('rotate',()=>{const c=document.querySelector('#mcomp svg');if(c)c.style.transform='rotate('+(-map.getBearing())+'deg)'});
     locateMe(map,false);
   }).catch(()=>{el._map=null;mapFail(el,'Map unavailable offline')});
 }
@@ -373,19 +396,17 @@ function updatePins(map){
   if(!map||!map._pins)return;
   const list=exploreMapList(),key=list.map(e=>e.id).join(',')+'|'+S.exsel;
   if(map._key===key)return;
-  const refit=map._key!==''&&map._key.split('|')[0]!==key.split('|')[0];
+  const refit=map._key!=='';
   map._key=key;
   map._pins.forEach(m=>m.remove());map._pins=[];
   list.forEach(e=>{
     const el=RDLMap.pinEl(e.g,lowest(e)?money(e.cc,lowest(e)):'Free',e.img?phUrl(e.img,160):'');
     if(e.id===S.exsel){el.firstChild.style.transform='rotate(-45deg) scale(1.2)'}
-    el.addEventListener('click',ev2=>{ev2.stopPropagation();S.exsel=e.id;rerender();map.easeTo({center:[e.lng,e.lat],duration:500})});
+    el.addEventListener('click',ev2=>{ev2.stopPropagation();A.mpick(e.id)});
     map._pins.push(new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([e.lng,e.lat]).addTo(map));
   });
-  if(refit){
-    if(S.tcountry==='all'){if(S.me)map.easeTo({center:S.me,zoom:11.5,duration:700})}
-    else if(list.length){const b=new maplibregl.LngLatBounds([list[0].lng,list[0].lat],[list[0].lng,list[0].lat]);list.forEach(e=>b.extend([e.lng,e.lat]));map.fitBounds(b,{padding:{top:90,bottom:200,left:50,right:50},maxZoom:11,duration:700})}
-  }
+  const se=EVENTS.find(x=>x.id===S.exsel);
+  if(se){routeTo(map,se)}else{map._rt=(map._rt||0)+1;clearRoute(map);if(refit&&S.me)map.easeTo({center:S.me,zoom:11.5,duration:600})}
 }
 let reelIO=null;
 function ytSrc(id){return 'https://www.youtube.com/embed/'+id+'?autoplay=1&mute='+(S.rmuted?1:0)+'&loop=1&playlist='+id+'&controls=0&playsinline=1&modestbranding=1&rel=0&iv_load_policy=3&fs=0&disablekb=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)}
@@ -823,7 +844,13 @@ document.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX
 /* ---------- actions ---------- */
 const A={
   noop:()=>{},
-  tab:v=>tab(v),mzoom:v=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.zoomTo)m.zoomTo(m.getZoom()+(+v),{duration:250})},mnorth:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)m.easeTo({bearing:0,pitch:0,duration:400})},mnear:()=>{const m=$('#exmap')&&$('#exmap')._map;if(!m||!m.easeTo)return;const o=S.me||[m.getCenter().lng,m.getCenter().lat],d=(e)=>Math.hypot(e.lng-o[0],e.lat-o[1]),list=exploreMapList().slice().sort((x,y)=>d(x)-d(y)),e=list[0];if(!e)return;S.exsel=e.id;rerender();m.easeTo({center:[e.lng,e.lat],zoom:13,duration:700})},locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,false)},
+  tab:v=>tab(v),
+  mpick:v=>{const e=EVENTS.find(x=>x.id===+v);if(!e)return;S.exsel=e.id;S.msh='min';rerender();const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)m.easeTo({center:[e.lng,e.lat],duration:500})},
+  mclear:()=>{S.exsel=null;rerender()},
+  mtoggle:()=>{S.msh=S.msh==='max'?'min':'max';rerender()},
+  mchip:v=>{S.mchip=v;rerender()},
+  mdir:v=>{S.ev=+v;openDirections()},
+locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,false)},
   gotickets:()=>{S.tview='buy';tab('tickets')},
   event:v=>{S.ev=+v;const e=ev();S.tier=(e.tiers.find(t=>t.type==='ga')||e.tiers[0]).id;S.qty=1;if(S.screen==='event')rerender();else push('event')},
   offer:v=>{S.ev=+v;const e=ev();const pick=e.tiers.find(t=>typeMatch(t,S.ttype)&&S.ttype!=='all')||e.tiers.find(t=>t.type==='ga')||e.tiers[0];S.tier=pick.id;S.qty=1;push('event')},
@@ -947,28 +974,73 @@ function showOnboarding(){
     <div class="row" style="flex:1;height:56px;border-radius:28px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);padding:0 14px 0 6px;gap:10px;color:#fff;min-width:0"><span style="width:44px;height:44px;border-radius:22px;overflow:hidden;position:relative;flex:none">${bg(G.a,'dj',120)}</span><span style="font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">DJ Zola is playing</span></div>
     <button data-o="next" aria-label="Next" style="width:56px;height:56px;border-radius:28px;background:#B6F54B;color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg('send','style="width:22px;height:22px"')}</button></div>
   </section>
+  <section class="sl" style="background:#ff5c7e">
+    <button data-o="skip" style="position:absolute;right:18px;top:${top};height:40px;padding:0 6px;font-weight:700;font-size:15px;color:#0A0A0F;z-index:6">Skip</button>
+    <div style="position:absolute;left:0;right:0;top:calc(${top} + 60px);height:330px;overflow:hidden">
+      <div style="position:absolute;left:24px;right:24px;top:0;bottom:0;border-radius:32px;background:#ffe3ea;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.18);animation:stkin .7s .1s var(--spring) both">
+        <svg viewBox="0 0 320 330" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-10 250C60 210 90 120 170 140S290 60 340 40" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="M-10 90C80 110 120 190 200 210S290 300 340 290" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/><path d="M60 -10C80 80 70 160 110 340" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M-10 250C60 210 90 120 170 140S290 60 340 40" fill="none" stroke="#0A0A0F" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 12"/></svg>
+        <span style="position:absolute;left:46%;top:128px;width:20px;height:20px;border-radius:50%;background:#4fa8ff;border:4px solid #fff;box-shadow:0 0 0 10px rgba(79,168,255,.25)"></span>
+        <span style="position:absolute;left:62%;top:34px;width:44px;height:44px;border-radius:22px 22px 22px 4px;transform:rotate(-45deg);background:#ffe95f;border:3px solid #0A0A0F"></span>
+        <span style="position:absolute;left:14%;top:176px;width:44px;height:44px;border-radius:22px 22px 22px 4px;transform:rotate(-45deg);background:#aaff5f;border:3px solid #0A0A0F"></span>
+        <span style="position:absolute;left:68%;top:214px;width:44px;height:44px;border-radius:22px 22px 22px 4px;transform:rotate(-45deg);background:#c11fd6;border:3px solid #0A0A0F"></span>
+      </div>
+    </div>
+    <div style="position:absolute;left:24px;right:24px;bottom:150px"><h1 style="font-size:42px;color:#0A0A0F">Find the night near you.</h1><p style="margin:12px 0 0;font-size:16px;line-height:1.4;color:rgba(10,10,15,.72);font-weight:500">See events on the map, check the drive time and get directions in one tap.</p></div>
+    <div class="row" style="position:absolute;left:24px;right:24px;bottom:62px;gap:10px"><button data-o="back" aria-label="Back" style="width:58px;height:58px;border-radius:29px;background:rgba(10,10,15,.12);color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg('back')}</button><button class="pill" data-o="next" style="flex:1">Next</button></div>
+  </section>
+  <section class="sl" style="background:#4fa8ff">
+    <button data-o="skip" style="position:absolute;right:18px;top:${top};height:40px;padding:0 6px;font-weight:700;font-size:15px;color:#0A0A0F;z-index:6">Skip</button>
+    <div style="position:absolute;left:0;right:0;top:calc(${top} + 30px);height:340px">
+      <div class="stk" style="left:22px;top:30px;width:160px;height:200px;transform:rotate(-7deg);animation:stkin .7s .05s var(--spring) both">${bg(G.b,'crowd',500)}</div>
+      <div class="stk" style="right:22px;top:60px;width:150px;height:190px;transform:rotate(8deg);animation:stkin .7s .15s var(--spring) both">${bg(G.c,'dance',500)}</div>
+      <div style="position:absolute;left:50%;top:210px;margin-left:-120px;width:240px;height:84px;border-radius:42px;background:#fff;box-shadow:0 14px 30px rgba(0,0,0,.22);display:flex;align-items:center;gap:12px;padding:0 14px;animation:stkin .7s .3s var(--pop) both"><span style="width:56px;height:56px;border-radius:28px;background:#ffe95f;display:flex;align-items:center;justify-content:center">${svg('music','style="width:26px;height:26px"')}</span><span style="text-align:left;line-height:1.2"><b style="display:block;font-size:16px">Playlists</b><span style="font-size:13px;color:#6c6c70">R&amp;B and dancehall</span></span></div>
+    </div>
+    <div style="position:absolute;left:24px;right:24px;bottom:150px"><h1 style="font-size:42px;color:#0A0A0F">Music, merch and your people.</h1><p style="margin:12px 0 0;font-size:16px;line-height:1.4;color:rgba(10,10,15,.72);font-weight:500">Share posts and reels, hear the playlists and grab the official merch.</p></div>
+    <div class="row" style="position:absolute;left:24px;right:24px;bottom:62px;gap:10px"><button data-o="back" aria-label="Back" style="width:58px;height:58px;border-radius:29px;background:rgba(10,10,15,.12);color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg('back')}</button><button class="pill" data-o="next" style="flex:1">Next</button></div>
+  </section>
   <section class="sl" style="background:#151515;color:#fff">
     <button data-o="back" aria-label="Back" style="position:absolute;left:18px;top:${top};width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;z-index:6">${svg('back')}</button>
-    <div style="position:absolute;left:24px;right:24px;top:calc(${top} + 70px)"><span style="display:inline-flex;height:32px;padding:0 14px;border-radius:16px;background:#B6F54B;color:#0A0A0F;font-weight:800;font-size:13px;align-items:center">Your sound</span><h1 style="font-size:42px;margin-top:16px;color:#fff">What do you play on repeat?</h1></div>
-    <div style="position:absolute;left:28px;right:28px;bottom:112px">
-      <div style="position:absolute;left:10px;right:10px;top:-14px;height:60px;border-radius:34px;background:#2a2a2a;transform:rotate(-3deg)"></div>
-      <div style="position:relative;background:#fff;border-radius:34px;padding:22px 18px 18px;color:#0A0A0F;box-shadow:0 18px 40px rgba(0,0,0,.4)">
-        <div class="row between"><b style="font-size:19px;letter-spacing:-.02em">Pick your sound</b><span style="font-size:13px;font-weight:700;color:#8e8e93">1/3</span></div>
-        <div style="display:grid;gap:10px;margin-top:16px">
-          <button class="opt" data-o="g" data-g="rnb" style="background:#FFD84A;color:#0A0A0F">R&amp;B</button>
-          <button class="opt" data-o="g" data-g="dancehall" style="background:#0A0A0F;color:#fff">Dancehall</button>
-          <button class="opt" data-o="g" data-g="all" style="background:#F2F2F6;color:#0A0A0F">Both</button></div></div></div>
+    <div style="position:absolute;left:24px;right:24px;top:calc(${top} + 70px)"><span id="qb" style="display:inline-flex;height:32px;padding:0 14px;border-radius:16px;background:#B6F54B;color:#0A0A0F;font-weight:800;font-size:13px;align-items:center">Your sound</span><h1 id="qh" style="font-size:42px;margin-top:16px;color:#fff">What do you play on repeat?</h1></div>
+    <div id="qwrap" style="position:absolute;left:28px;right:28px;bottom:112px"></div>
   </section></div>
-  <div class="dots" style="bottom:max(26px,env(safe-area-inset-bottom))"><i class="on"></i><i></i><i></i></div>`;
+  <div class="dots" style="bottom:max(26px,env(safe-area-inset-bottom))"></div>`;
   L.appendChild(w);
+  const SL=[...w.querySelectorAll('.sl')],N=SL.length,TR=$('.track',w);
+  TR.style.width=N*100+'%';SL.forEach(s=>s.style.width=100/N+'%');
+  const dots=$('.dots',w);dots.innerHTML=SL.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
+  const BGS=['#B6F54B','#1b1030','#ff5c7e','#4fa8ff','#151515'];
   let n=0;
-  const go=i=>{n=Math.max(0,Math.min(2,i));$('.track',w).style.transform=`translateX(${-n*33.3333}%)`;w.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j===n));w.classList.toggle('d2',n>0);w.style.background=n===0?'#B6F54B':'#151515'};
-  const finish=()=>{try{localStorage.setItem('rdl_onboarded','1')}catch(e){}if(S.screen==='home')rerender();setTimeout(()=>{if(typeof gateLogin==='function')gateLogin()},120);const rm=()=>w.remove();if(REDUCED)rm();else w.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.04)'}],{duration:380,easing:SP,fill:'both'}).onfinish=rm};
+  const go=i=>{n=Math.max(0,Math.min(N-1,i));TR.style.transform=`translateX(${-n*100/N}%)`;dots.querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===n));w.classList.toggle('d2',n!==0&&n!==2&&n!==3);w.style.background=BGS[n]||'#151515'};
+  const prefs={sound:'all',city:'',want:[]};
+  const STEPS=[
+    {b:'Your sound',h:'What do you play on repeat?',t:'Pick your sound',kind:'one',opts:[['rnb','R&B','#FFD84A','#0A0A0F'],['dancehall','Dancehall','#0A0A0F','#fff'],['all','Both','#F2F2F6','#0A0A0F']]},
+    {b:'Your city',h:'Where do you go out?',t:'Pick your city',kind:'one',opts:[['Bulawayo','Bulawayo','#FF5C7E','#0A0A0F'],['Harare','Harare','#4FA8FF','#0A0A0F'],['Johannesburg','Johannesburg','#AAFF5F','#0A0A0F'],['Other','Somewhere else','#F2F2F6','#0A0A0F']]},
+    {b:'Your plans',h:'What are you here for?',t:'Pick all that fit',kind:'many',opts:[['tickets','Tickets and events'],['music','Music and playlists'],['merch','Merch'],['people','Meeting people']]}
+  ];
+  let qs=0;
+  const qpaint=()=>{
+    const s=STEPS[qs];
+    $('#qb',w).textContent=s.b;$('#qh',w).textContent=s.h;
+    const body=s.kind==='one'
+      ?`<div style="display:grid;gap:10px;margin-top:16px">${s.opts.map(([v,l,bgc,fg])=>`<button class="opt" data-o="q" data-v="${v}" style="background:${bgc};color:${fg}">${l}</button>`).join('')}</div>`
+      :`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">${s.opts.map(([v,l])=>`<button class="opt qm ${prefs.want.includes(v)?'on':''}" data-o="qm" data-v="${v}" style="width:auto;padding:0 20px;height:48px;background:${prefs.want.includes(v)?'#B6F54B':'#F2F2F6'};color:#0A0A0F;font-size:15px">${l}</button>`).join('')}</div><button class="pill" data-o="qdone" style="margin-top:18px">Finish</button>`;
+    $('#qwrap',w).innerHTML=`<div style="position:absolute;left:10px;right:10px;top:-14px;height:60px;border-radius:34px;background:#2a2a2a;transform:rotate(-3deg)"></div><div style="position:relative;background:#fff;border-radius:34px;padding:22px 18px 18px;color:#0A0A0F;box-shadow:0 18px 40px rgba(0,0,0,.4)"><div class="row between"><b style="font-size:19px;letter-spacing:-.02em">${s.t}</b><span style="font-size:13px;font-weight:700;color:#8e8e93">${qs+1}/${STEPS.length}</span></div>${body}</div>`;
+  };
+  qpaint();
+  const finish=()=>{
+    S.genre=prefs.sound;S.prefs=prefs;store('rdl_prefs',prefs);
+    try{localStorage.setItem('rdl_onboarded','1')}catch(e){}
+    if(S.screen==='home')rerender();
+    setTimeout(()=>{if(typeof gateLogin==='function')gateLogin()},120);
+    const rm=()=>w.remove();if(REDUCED)rm();else w.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.04)'}],{duration:380,easing:SP,fill:'both'}).onfinish=rm
+  };
   w.addEventListener('click',e=>{
     const b=e.target.closest('[data-o]');if(!b)return;const a=b.dataset.o;
-    if(a==='next')go(n+1);else if(a==='back')go(n-1);else if(a==='skip')finish();
+    if(a==='next')go(n+1);else if(a==='back'){if(n===N-1&&qs>0){qs--;qpaint()}else go(n-1)}else if(a==='skip')finish();
     else if(a==='heart'){const on=b.dataset.on!=='1';b.dataset.on=on?'1':'';b.style.color=on?'#ff3b5c':'#fff';b.firstChild.style.fill=on?'#ff3b5c':'none';if(!REDUCED)b.animate([{transform:'scale(.7)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:320,easing:SP})}
-    else if(a==='g'){S.genre=b.dataset.g;finish()}
+    else if(a==='q'){if(qs===0)prefs.sound=b.dataset.v;else prefs.city=b.dataset.v;qs++;qpaint()}
+    else if(a==='qm'){const v=b.dataset.v,i=prefs.want.indexOf(v);if(i<0)prefs.want.push(v);else prefs.want.splice(i,1);qpaint()}
+    else if(a==='qdone')finish()
   });
   let x0=0,y0=0;
   w.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
@@ -992,4 +1064,5 @@ RDLPay.locate().then(cc=>{S.country=cc});
 
 document.addEventListener('scroll',e=>{const c=e.target;if(c&&c.classList&&c.classList.contains('pcar')){const n=Math.round(c.scrollLeft/c.clientWidth)+1,t=c.parentNode.querySelector('.pcnt');if(t)t.textContent=n+'/'+c.children.length}},true);
 
-document.addEventListener('input',e=>{if(e.target.id==='pseek'){RDLMusic.seek(e.target.value/1000);e.target.style.setProperty('--v',e.target.value/10+'%');return}if(e.target.id==='pvol'){RDLMusic.setVolume(e.target.value/100);e.target.style.setProperty('--v',e.target.value+'%');return}if(e.target.id==='exq'){S.q=e.target.value;const l=document.getElementById('exlist');if(l)l.innerHTML=exCards(exploreList())}});
+document.addEventListener('focusin',e=>{if(e.target.id==='mq'&&S.msh!=='max'){S.msh='max';const s=document.querySelector('.msheet');if(s)s.classList.add('max')}});
+document.addEventListener('input',e=>{if(e.target.id==='mq'){S.mq=e.target.value;const l=document.getElementById('mlist');if(l)l.innerHTML=mapRowsHTML(mapRows());const m=document.getElementById('exmap');if(m&&m._map&&m._map.easeTo)updatePins(m._map);return}if(e.target.id==='pseek'){RDLMusic.seek(e.target.value/1000);e.target.style.setProperty('--v',e.target.value/10+'%');return}if(e.target.id==='pvol'){RDLMusic.setVolume(e.target.value/100);e.target.style.setProperty('--v',e.target.value+'%');return}if(e.target.id==='exq'){S.q=e.target.value;const l=document.getElementById('exlist');if(l)l.innerHTML=exCards(exploreList())}});

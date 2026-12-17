@@ -126,7 +126,7 @@ const RDLAuth=(function(){
     if(w||user())return;
     st={v:'home',mode:'in',err:'',busy:'',cc:(CODES.find(c=>c[0]===S.country)||CODES[0])[1],phone:'',code:'',pending:null,show:false};
     const L=$('#layer');w=document.createElement('div');w.className='auth';
-    w.innerHTML=`<div class="ahero"><div class="gmv" style="position:absolute;inset:0;background:linear-gradient(120deg,#ff5c7e,#f2994a 60%,#ffe95f)"></div><div style="position:relative;padding-top:${top};display:flex;justify-content:center">${logo(78)}</div><div class="ovedge"></div></div><div class="apanel"><div class="abody"></div></div>`;
+    w.innerHTML=`<div class="abg" style="position:absolute;inset:0">${bg(G.d,'party',1100)}</div><div class="agr"></div><div class="ahero" style="padding-top:${top}">${logo(128)}</div><div class="apanel"><div class="abody"></div></div>`;
     L.appendChild(w);paint();
     w.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;const f=H[b.dataset.u];if(f)f(b)});
     w.addEventListener('input',e=>{if(e.target.id==='a-code'){e.target.value=e.target.value.replace(/\D/g,'');if(e.target.value.length===6)codeGo()}});
