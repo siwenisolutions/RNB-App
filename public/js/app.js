@@ -286,7 +286,7 @@ function musicHTML(){
     <h2 class="spt">Start with these</h2>${[0,1,2,3].map(()=>'<div class="skel" style="height:50px;margin-bottom:12px;border-radius:12px"></div>').join('')}`;
   }
   return `<div class="spf rise" style="--i:1"><div class="mwash"></div>
-  <div class="seg" role="tablist">${segs.map(([c,l])=>`<button class="${S.mf===c?'on':''}" data-a="mf" data-v="${c}" role="tab" aria-selected="${S.mf===c}">${l}</button>`).join('')}</div>
+  <div class="hs fl" role="tablist" style="margin-top:14px">${segs.map(([c,l])=>`<button class="${S.mf===c?'on':''}" data-a="mf" data-v="${c}" role="tab" aria-selected="${S.mf===c}">${l}</button>`).join('')}</div>
   <h1 class="mh">${hi}. Your night starts with <b>${lab}</b>.</h1>
   <h2 class="spt" style="margin-top:26px">Top mixes</h2><div class="sph mixes">${mixes}</div>
   ${pl?`<div class="plbar"><b>${esc(pl.n)}</b><a href="https://open.spotify.com/playlist/${pl.id}" target="_blank" rel="noopener" class="spopen" style="margin:0">Open in Spotify ${svg('ext','style="width:14px;height:14px"')}</a><button data-a="plclose" class="circ" style="width:32px;height:32px;box-shadow:none;background:var(--fill)" aria-label="Close player">${svg('x','style="width:14px;height:14px"')}</button></div>`:''}
