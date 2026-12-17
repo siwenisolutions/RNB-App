@@ -36,7 +36,7 @@ Object.assign(A,{
  ureel:()=>{closeAllPages();S.fview='reels';tab('feed')},
  ustory:v=>{const i=STORIES.findIndex(s=>s[0]===v);closeAllPages();setTimeout(()=>openStory(i>0?i:1+hsh(v)%(STORIES.length-1)),50)},
  upview:v=>{const p=postBy(v);if(!p)return;const n=p.u;
-  const pg=openPage('pusv',()=>({title:'Posts',html:`<div class="pvhead">${pAv(personOf(n)[2],n,34)}<div><b>${esc(personOf(n)[1])}</b><span>${esc(n)}</span></div></div><div style="padding:0 20px 90px">${userPosts(n).map((x,i)=>postHTML(x,i)).join('')}</div>`,after:w=>{const el=w.querySelector(`[data-pid="${v}"]`);if(el&&!w.dataset.ps){w.dataset.ps=1;el.scrollIntoView()}}}));pg.w.dataset.live='pusv'},
+  const pg=openPage('pusv',()=>({title:'Posts',html:`<div style="padding:0 20px 90px">${userPosts(n).map((x,i)=>postHTML(x,i)).join('')}</div>`,after:w=>{const el=w.querySelector(`[data-pid="${v}"]`);if(el&&!w.dataset.ps){w.dataset.ps=1;el.scrollIntoView()}}}));pg.w.dataset.live='pusv'},
  umsg:v=>{S.dmu=v;openSheet('dm')},
  dmsend:()=>{const i=document.getElementById('dmin'),t=i&&i.value.trim();if(!t)return;(S.dm[S.dmu]=S.dm[S.dmu]||[]).push([t,Date.now()]);store('rdl_dm',S.dm);i.value='';refreshSheet();const l=document.getElementById('dmlist');if(l)l.scrollTop=l.scrollHeight;const n=document.getElementById('dmin');if(n)n.focus()},
  umore:v=>{S.umu=v;openSheet('umore')},

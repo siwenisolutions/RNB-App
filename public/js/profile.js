@@ -64,7 +64,7 @@ Object.assign(A,{
   switchacct:()=>toast('You have one account on this device'),
   pfind:()=>A.pfollow('discover'),
   pview:v=>{const items=myItems(),i=items.findIndex(x=>String(x.id)===String(v));if(i<0)return;
-    const pg=openPage('pview',()=>({title:'Posts',html:`<div class="pvhead">${avatar(34,false)}<div><b>${esc(S.prof.handle)}</b><span>${esc(S.prof.name)}</span></div></div><div style="padding:0 20px 90px">${myItems().map(x=>x.kind==='reel'?`<div class="card" data-pid="${x.id}" style="height:440px;margin-top:18px;border-radius:32px;cursor:default"><video src="${x.p.media}" controls playsinline loop style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${x.p.css||'none'}"></video></div>`:postHTML(x.p,S.posts.indexOf(x.p))).join('')||'<div class="pempty"><b>Nothing here</b></div>'}</div>`,after:w=>{const el=w.querySelector(`[data-pid="${v}"]`);if(el&&!w.dataset.ps){w.dataset.ps=1;el.scrollIntoView()}}}));
+    const pg=openPage('pview',()=>({title:'Posts',html:`<div style="padding:0 20px 90px">${myItems().map(x=>x.kind==='reel'?`<div class="card" data-pid="${x.id}" style="height:440px;margin-top:18px;border-radius:32px;cursor:default"><video src="${x.p.media}" controls playsinline loop style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${x.p.css||'none'}"></video></div>`:postHTML(x.p,S.posts.indexOf(x.p))).join('')||'<div class="pempty"><b>Nothing here</b></div>'}</div>`,after:w=>{const el=w.querySelector(`[data-pid="${v}"]`);if(el&&!w.dataset.ps){w.dataset.ps=1;el.scrollIntoView()}}}));
     pg.w.dataset.live='pview'},
   pgback:()=>closePage(),
   pmenu:()=>openSheet('pmenu'),
