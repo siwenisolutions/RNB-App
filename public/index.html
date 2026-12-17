@@ -588,6 +588,24 @@ img[data-bad]{display:none!important}
 .maptop .chip{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:var(--sh-sm)}
 .maptop .chip.on{background:#0A0A0F;color:#fff}
 .mapsel{position:absolute;left:14px;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 82px);z-index:3}
+.maploc{position:absolute;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 164px);z-index:3;width:46px;height:46px}
+.mapfull .maploc{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 94px)}
+#player{left:14px;right:14px;bottom:94px}
+.mini.am{min-height:0;height:64px;padding:8px 10px 8px 8px;gap:12px;border-radius:32px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border:0;box-shadow:var(--sh-md),inset 0 0 0 .5px rgba(0,0,0,.08)}
+.amdisc{position:relative;flex:none;width:48px;height:48px;border-radius:50%;overflow:hidden;background:#0A0A0F;box-shadow:0 2px 8px rgba(0,0,0,.25);animation:amspin 9s linear infinite}
+.amdisc img{width:100%;height:100%;border-radius:50%}
+.amdisc:after{content:"";position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#F4F4F8;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+.am.paused .amdisc{animation-play-state:paused}
+@keyframes amspin{to{transform:rotate(360deg)}}
+.amtx{flex:1;min-width:0}
+.mini.am .mt{font-size:15px}.mini.am .ma{font-size:12.5px;color:var(--mute);font-weight:600}
+.amb{width:42px;height:42px;border-radius:21px;display:flex;align-items:center;justify-content:center;color:#0A0A0F;flex:none}
+.amb:active{background:rgba(0,0,0,.08)}
+.mini.am .pg{position:absolute;left:24px;right:24px;bottom:0;height:3px;background:transparent}
+.mini.am .pg b{display:block;height:100%;background:#0A0A0F;border-radius:2px}
+#player.low{bottom:18px}
+.hasmini .mapsel{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 160px)}
+.hasmini .mapfull .maploc{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 170px)}
 </style>
 </head>
 <body>
