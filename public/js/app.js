@@ -1014,13 +1014,13 @@ function showOnboarding(){
     <div style="position:absolute;left:24px;right:24px;bottom:62px"><button class="pill" data-o="next">Get started</button></div>
   </section>
   <section class="sl" style="background:#1b1030">
-    <div style="position:absolute;inset:0">${bg(G.d,'party',1000)}</div><div class="ovl" style="background:linear-gradient(to top,rgba(10,10,15,.92),rgba(10,10,15,.1) 60%)"></div>
+    <div class="obss" style="position:absolute;inset:0">${['party','dance','crowd','club','fest','dj'].map((k,i)=>`<div class="obsi ${i?'':'on'}">${bg([G.d,G.a,G.b,G.c][i%4],k,1000)}</div>`).join('')}</div><div class="ovl" style="background:linear-gradient(to top,rgba(10,10,15,.92),rgba(10,10,15,.1) 60%)"></div>
     <button data-o="skip" style="position:absolute;right:18px;top:${top};height:40px;padding:0 6px;font-weight:700;font-size:15px;color:#fff;z-index:6">Skip</button>
     <div style="position:absolute;left:24px;top:calc(${top} + 70px);width:132px;height:132px;transform:rotate(-10deg);animation:stkin .7s .1s var(--pop) both"><svg viewBox="0 0 120 120" width="132" height="132" aria-hidden="true"><path d="${scallop(58,14)}" fill="#8B5CF6"/></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:900;font-size:19px;line-height:1;letter-spacing:-.02em">EARLY<br>ACCESS</div></div>
     <div style="position:absolute;left:24px;right:24px;bottom:150px"><h1 style="font-size:40px;color:#fff">Tickets, tables and early access.</h1><p style="margin:12px 0 0;font-size:16px;line-height:1.4;color:rgba(255,255,255,.8);font-weight:500">Pay with EcoCash, Visa or Mastercard. Your ticket lives in the app.</p></div>
     <div class="row" style="position:absolute;left:24px;right:24px;bottom:62px;gap:10px"><button data-o="heart" aria-label="Like" style="width:56px;height:56px;border-radius:28px;background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)">${svg('heart','style="width:24px;height:24px"')}</button>
     <button data-o="obplay" aria-label="Play a song" class="row obpl" style="flex:1;height:56px;border-radius:28px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);padding:0 8px 0 6px;gap:10px;color:#fff;min-width:0;text-align:left"><span class="obart" style="width:44px;height:44px;border-radius:22px;overflow:hidden;position:relative;flex:none">${bg(G.a,'dj',120)}</span><span style="flex:1;min-width:0;display:block"><b class="obti" style="display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Tap to play R&amp;B</b><span class="obsu" style="display:block;font-size:12px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Song previews from Apple Music</span></span><span class="obic" style="width:36px;height:36px;border-radius:18px;background:#fff;color:#0A0A0F;display:flex;align-items:center;justify-content:center;flex:none">${svg('play','style="width:16px;height:16px"')}</span></button>
-    <button data-o="next" aria-label="Next" style="width:56px;height:56px;border-radius:28px;background:#B6F54B;color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg('send','style="width:22px;height:22px"')}</button></div>
+    <button data-o="next" aria-label="Next" style="height:56px;padding:0 18px 0 20px;border-radius:28px;background:#B6F54B;color:#0A0A0F;display:flex;align-items:center;gap:6px;font-weight:800;font-size:16px;flex:none">Next${svg('back','style="width:18px;height:18px;transform:rotate(180deg)"')}</button></div>
   </section>
   <section class="sl" style="background:#ff5c7e">
     <button data-o="skip" style="position:absolute;right:18px;top:${top};height:40px;padding:0 6px;font-weight:700;font-size:15px;color:#0A0A0F;z-index:6">Skip</button>
@@ -1058,7 +1058,12 @@ function showOnboarding(){
   const dots=$('.dots',w);dots.innerHTML=SL.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
   const BGS=['#B6F54B','#1b1030','#ff5c7e','#4fa8ff','#151515'];
   let n=0;
-  const go=i=>{n=Math.max(0,Math.min(N-1,i));TR.style.transform=`translateX(${-n*100/N}%)`;dots.querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===n));w.classList.toggle('d2',n!==0&&n!==2&&n!==3);w.style.background=BGS[n]||'#151515'};
+  RDLMusic.load();let obOn=false,obT=0;
+  const obStop=()=>{if(obOn){obOn=false;RDLMusic.stop()}clearInterval(obT);obT=0};
+  const obStart=()=>{const ss=[...w.querySelectorAll('.obsi')];let k=0;clearInterval(obT);obT=setInterval(()=>{ss[k].classList.remove('on');k=(k+1)%ss.length;ss[k].classList.add('on')},3200);
+    obOn=true;const M=RDLMusic;let i=M.tracks.findIndex(t=>t.url&&t.genre==='rnb');if(i<0)i=M.tracks.findIndex(t=>t.url);
+    if(i>=0)M.play(i);else obPlay()};
+  const go=i=>{const prev=n;n=Math.max(0,Math.min(N-1,i));if(n===1&&prev!==1)obStart();else if(n!==1&&prev===1)obStop();TR.style.transform=`translateX(${-n*100/N}%)`;dots.querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===n));w.classList.toggle('d2',n!==0&&n!==2&&n!==3);w.style.background=BGS[n]||'#151515'};
   const prefs={sound:'all',city:'',want:[]};
   const STEPS=[
     {b:'Your sound',h:'What do you play on repeat?',t:'Pick your sound',kind:'one',opts:[['rnb','R&B','#FFD84A','#0A0A0F'],['dancehall','Dancehall','#0A0A0F','#fff'],['all','Both','#F2F2F6','#0A0A0F']]},
@@ -1076,7 +1081,7 @@ function showOnboarding(){
   };
   qpaint();
   const finish=()=>{
-    S.genre=prefs.sound;S.prefs=prefs;store('rdl_prefs',prefs);
+    obStop();S.genre=prefs.sound;S.prefs=prefs;store('rdl_prefs',prefs);
     try{localStorage.setItem('rdl_onboarded','1')}catch(e){}
     if(S.screen==='home')rerender();
     setTimeout(()=>{if(typeof gateLogin==='function')gateLogin()},120);
@@ -1085,7 +1090,7 @@ function showOnboarding(){
   w.addEventListener('click',e=>{
     const b=e.target.closest('[data-o]');if(!b)return;const a=b.dataset.o;
     if(a==='next')go(n+1);else if(a==='back'){if(n===N-1&&qs>0){qs--;qpaint()}else go(n-1)}else if(a==='skip')finish();
-    else if(a==='obplay'){obPlay()}
+    else if(a==='obplay'){obOn=true;obPlay()}
     else if(a==='heart'){const on=b.dataset.on!=='1';b.dataset.on=on?'1':'';b.style.color=on?'#ff3b5c':'#fff';b.firstChild.style.fill=on?'#ff3b5c':'none';if(!REDUCED)b.animate([{transform:'scale(.7)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:320,easing:SP})}
     else if(a==='q'){if(qs===0)prefs.sound=b.dataset.v;else prefs.city=b.dataset.v;qs++;qpaint()}
     else if(a==='qm'){const v=b.dataset.v,i=prefs.want.indexOf(v);if(i<0)prefs.want.push(v);else prefs.want.splice(i,1);qpaint()}
