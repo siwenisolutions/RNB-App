@@ -1,5 +1,5 @@
 /* Sample data. Venues and events are fictional; coordinates are city centres. */
-const G={a:'linear-gradient(160deg,#B9A7F2,#F2A9C9 60%,#FFC9A3)',b:'linear-gradient(160deg,#9CC7FF,#B9A7F2)',c:'linear-gradient(160deg,#FFC9A3,#F59AB8)',d:'linear-gradient(160deg,#BDEBC4,#9CC7FF)'};
+const G={a:'linear-gradient(160deg,#ff5c7e,#f2994a)',b:'linear-gradient(160deg,#4fa8ff,#c11fd6)',c:'linear-gradient(160deg,#ffe95f,#ff7a6b)',d:'linear-gradient(160deg,#5fe3c0,#4fa8ff)'};
 const COUNTRIES={
   ZW:{n:'Zimbabwe',sym:'$',cur:'USD',tag:'ZW'},
   ZA:{n:'South Africa',sym:'R',cur:'ZAR',tag:'ZA'},
@@ -36,9 +36,12 @@ function fmtTime(iso,add){const p=isoParts(iso);const h24=(p.h+(add||0))%24;cons
 function money(cc,n){const c=COUNTRIES[cc]||COUNTRIES.XX;return c.sym+n.toLocaleString('en-GB')}
 function lowest(e){return Math.min(...e.tiers.map(t=>t.price))}
 const TYPE_LABEL={early:'Early access',ga:'Event',vip:'VIP',table:'Table'};
+const SIZES={S:'Chest 96 cm',M:'Chest 102 cm',L:'Chest 108 cm',XL:'Chest 114 cm'};
 const PRODUCTS=[
- {k:'tees',n:'Velvet Tee',p:18,t:'New',g:G.a},{k:'hoodies',n:'Riddim Hoodie',p:40,t:'Drop 03',g:G.b},
- {k:'caps',n:'Dancehall Cap',p:14,t:'Hot',g:G.c},{k:'tees',n:'Slow Jam Tee',p:18,t:'Tour',g:G.d}
+ {k:'tees',n:'Velvet Tee',p:18,t:'New',g:G.a,desc:'Soft boxy tee with the Velvet Riddim wave print on the chest and the RNB mark on the back.',colors:[['Black','#0A0A0F'],['Pink','#ff5c7e'],['Cream','#efece6']],mat:'100% combed cotton, 220 gsm',fit:'Relaxed unisex fit. Size down for a closer cut.',care:'Machine wash cold, inside out. Do not tumble dry.',sku:'RDL-TEE-01'},
+ {k:'hoodies',n:'Riddim Hoodie',p:40,t:'Drop 03',g:G.b,desc:'Heavyweight hoodie with a double-lined hood, kangaroo pocket and embroidered chest logo.',colors:[['Violet','#5b266c'],['Black','#0A0A0F'],['Sky','#4fa8ff']],mat:'80% cotton, 20% polyester fleece, 380 gsm',fit:'Oversized unisex fit. True to size for a roomy look.',care:'Machine wash cold. Hang dry to keep the print sharp.',sku:'RDL-HOOD-03'},
+ {k:'caps',n:'Dancehall Cap',p:14,t:'Hot',g:G.c,desc:'Six-panel cap with a flat embroidered logo and a curved brim.',colors:[['Yellow','#ffe95f'],['Black','#0A0A0F'],['Coral','#ff7a6b']],mat:'Cotton twill, metal buckle strap',fit:'One size. Adjustable strap fits most heads.',care:'Spot clean with a damp cloth.',sku:'RDL-CAP-02'},
+ {k:'tees',n:'Slow Jam Tee',p:18,t:'Tour',g:G.d,desc:'Tour tee with the Slow Jam lineup on the back and a small wave mark on the front.',colors:[['Mint','#5fe3c0'],['Black','#0A0A0F'],['White','#ffffff']],mat:'100% combed cotton, 200 gsm',fit:'Regular unisex fit.',care:'Machine wash cold. Iron inside out.',sku:'RDL-TEE-04'}
 ];
 const STORIES=[['Your story',G.a],['DJ Zola',G.b],['Skyline',G.c],['Nomsa',G.d],['Tendai',G.a]];
 const NOTIFS=[['Nomsa is going to Velvet Riddim Nights','2m ago'],['Early access for NYE Countdown Bash is open','1h ago'],['New drop: Riddim Hoodie is live','Yesterday']];
