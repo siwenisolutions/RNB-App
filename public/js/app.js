@@ -660,7 +660,7 @@ async function startPay(){
 async function finishPay(pw){const o=pw.order;
   clearInterval(pw.timer);
   if(o.kind==='ticket'){
-    const tix=await issueTickets(o.e,o.t,o.q);
+    const tix=await issueTickets(o.e,o.t,o.q);if(typeof payInfo==='function'){const pi=payInfo(pw,o.t.price);tix.forEach(t=>{t.pay=pi});store('rdl_tix2',S.tix.slice(0,60))}
     closeSheet();updateNav();
     setTimeout(()=>openSheet('success',{msg:{title:"You're in!",body:tix.length+(tix.length===1?' ticket is':' tickets are')+' ready. Each has its own QR code.',cta:'viewticket',ctaLabel:'View tickets'}}),320);
   }else{
