@@ -10,7 +10,7 @@ const S={
   tview:'buy',tcountry:'all',ttype:'all',country:RDLPay.detect(),
   fview:'posts',posts:SAMPLE_POSTS.slice(),reels:SAMPLE_REELS.slice(),likes:{},comments:{},cmt:null,
   cat:'all',cart:[],prod:0,size:'M',pq:1,tix:load('rdl_tix2',[]),
-  pw:null,buy:null,pcol:0,compose:null,sheet:null,seen:{},sliked:{},saved:{},pl:PLAYLISTS[0].id,mf:'all',rmuted:true
+  pw:null,buy:null,pcol:0,compose:null,sheet:null,seen:{},sliked:{},saved:{},pl:null,mf:'all',rmuted:true
 };
 if(!Array.isArray(S.tix))S.tix=[];
 const ev=()=>EVENTS.find(e=>e.id===S.ev);
@@ -218,20 +218,40 @@ function reelHTML(r){
   ${r.yt?`<a href="https://www.youtube.com/shorts/${r.yt}" target="_blank" rel="noopener" class="row" style="margin-top:10px;gap:8px;height:32px;padding:0 12px;border-radius:16px;background:rgba(255,255,255,.2);font-size:13px;font-weight:700;color:#fff;width:max-content">${svg('ext','style="width:14px;height:14px"')}Watch on YouTube</a>`:''}</div></section>`;
 }
 function musicHTML(){
-  const h=new Date().getHours(),hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
-  const pills=[['all','All'],['rnb','R&B'],['dancehall','Dancehall']];
-  const cover=(p,sz)=>`<span class="spc" style="width:${sz};height:${sz}">${bg(p.g,p.img,400)}<b>${esc(p.n)}</b></span>`;
-  const shelf=(t,list)=>list.length?`<h2 class="spt">${t}</h2><div class="sph">${list.map(p=>`<button class="spcard" data-a="plopen" data-v="${p.id}" aria-label="Play ${esc(p.n)}">${cover(p,'142px')}<span class="${S.pl===p.id?'on':''}">${esc(p.n)}</span><em>${esc(p.d)}</em></button>`).join('')}</div>`:'';
-  const rnb=PLAYLISTS.filter(p=>p.k==='rnb'),dh=PLAYLISTS.filter(p=>p.k==='dancehall');
+  const M=RDLMusic,h=new Date().getHours(),hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  const segs=[['all','All'],['rnb','R&B'],['dancehall','Dancehall']];
+  const lab=S.mf==='rnb'?'R&amp;B':S.mf==='dancehall'?'dancehall':'R&amp;B and dancehall';
+  const GR=[G.a,G.b,G.c,G.d],BAND=['#ff5c7e','#4fa8ff','#ffe95f','#5fe3c0'];
   const vis=S.mf==='all'?PLAYLISTS:PLAYLISTS.filter(p=>p.k===S.mf);
-  return `<div class="spf rise" style="--i:1">
-  <div class="row" style="gap:8px;margin-top:16px">${pills.map(([c,l])=>`<button class="sppill ${S.mf===c?'on':''}" data-a="mf" data-v="${c}">${l}</button>`).join('')}</div>
-  <h1 class="spg">${hi}</h1>
-  <div class="spq">${vis.map(p=>`<button class="spt2" data-a="plopen" data-v="${p.id}" aria-label="Play ${esc(p.n)}">${cover(p,'56px').replace('<b>'+esc(p.n)+'</b>','')}<span class="${S.pl===p.id?'on':''}">${esc(p.n)}</span>${S.pl===p.id?'<i class="eq"><u></u><u></u><u></u></i>':''}</button>`).join('')}</div>
-  <div id="plplayer" data-keep style="height:0;overflow:hidden;border-radius:12px;margin-top:18px;transition:height .45s var(--spring)"></div>
-  ${S.pl?`<a href="https://open.spotify.com/playlist/${S.pl}" target="_blank" rel="noopener" class="spopen">Open in Spotify ${svg('ext','style="width:14px;height:14px"')}</a>`:''}
-  ${S.mf!=='dancehall'?shelf('Made for R&amp;B lovers',rnb):''}${S.mf!=='rnb'?shelf('Dancehall and island vibes',dh):''}
-  <div class="spnote">Playlists by Spotify. Sign in to Spotify inside the player for full songs, otherwise you hear previews.</div></div>`;
+  const mixes=vis.map(p=>{const c=BAND[PLAYLISTS.indexOf(p)%4],on=S.pl===p.id;
+    return `<button class="mix ${on?'on':''}" data-a="plopen" data-v="${p.id}" aria-label="Open ${esc(p.n)}"><span class="mixc">${bg(p.g,p.img,420)}<span class="mixb"><u style="background:${c}"></u><b style="background:${c}">${esc(p.n)}</b></span>${on?'<i class="eq mixeq"><u></u><u></u><u></u></i>':''}</span><em>${esc(p.d)}</em></button>`}).join('');
+  const pl=PLAYLISTS.find(p=>p.id===S.pl);
+  const T=M.tracks.map((t,i)=>({...t,i})).filter(t=>S.mf==='all'||t.genre===S.mf);
+  const art=(t,sz,cls)=>`<span class="ta ${cls||''}" style="width:${sz};height:${sz}"><i style="background:${GR[t.i%4]}"></i><img src="${t.art}" alt="" loading="lazy" onerror="this.remove()"></span>`;
+  const gl=t=>t.genre==='rnb'?'R&amp;B':'Dancehall';
+  let body='';
+  if(M.state==='ok'&&T.length){
+    const artists=T.slice(0,6).map((t,n)=>`<button class="rk" data-a="track" data-v="${t.i}" aria-label="Play ${esc(t.artist)}"><i style="background:${GR[t.i%4]}"></i><img src="${t.art}" alt="" loading="lazy" onerror="this.remove()"><b class="rkn">${n+1}</b><span class="rkt"><b>${esc(t.artist)}</b><em>${gl(t)}</em></span></button>`).join('');
+    const songs=T.slice(0,8).map((t,n)=>{const on=M.cur===t.i,pg=on&&M.playing;
+      return `<button class="sg ${on?'on':''}" data-a="track" data-v="${t.i}" aria-label="${pg?'Pause':'Play'} ${esc(t.title)}"><b class="sgn">${n+1}</b>${art(t,'50px')}<span class="sgt"><b>${esc(t.title)}</b><em>${esc(t.artist)}</em></span>${pg?'<i class="eq"><u></u><u></u><u></u></i>':`<span class="sgp">${svg('play','style="width:14px;height:14px"')}</span>`}</button>`}).join('');
+    const more=T.slice(8).map(t=>`<button class="alb" data-a="track" data-v="${t.i}" aria-label="Play ${esc(t.title)}">${art(t,'132px','alr')}<b>${esc(t.title)}</b><em>${esc(t.artist)}</em></button>`).join('');
+    body=`<h2 class="spt">Featured artists</h2><div class="sph rks">${artists}</div>
+    <h2 class="spt">Start with these</h2><div class="sgs">${songs}</div>
+    ${more?`<h2 class="spt">More to play</h2><div class="sph">${more}</div>`:''}`;
+  }else if(M.state==='err'){
+    body=`<div class="mnote"><b>Songs could not load</b><span>Check your connection and try again.</span><button class="btn" data-a="musicretry" style="height:40px;margin-top:10px;padding:0 18px;border-radius:20px;background:#0A0A0F;color:#fff;font-weight:700">Retry</button></div>`;
+  }else{
+    body=`<h2 class="spt">Featured artists</h2><div class="sph">${[0,1,2].map(()=>'<div class="skel" style="flex:none;width:150px;height:210px;border-radius:22px"></div>').join('')}</div>
+    <h2 class="spt">Start with these</h2>${[0,1,2,3].map(()=>'<div class="skel" style="height:50px;margin-bottom:12px;border-radius:12px"></div>').join('')}`;
+  }
+  return `<div class="spf rise" style="--i:1"><div class="mwash"></div>
+  <div class="seg" role="tablist">${segs.map(([c,l])=>`<button class="${S.mf===c?'on':''}" data-a="mf" data-v="${c}" role="tab" aria-selected="${S.mf===c}">${l}</button>`).join('')}</div>
+  <h1 class="mh">${hi}. Your night starts with <b>${lab}</b>.</h1>
+  <h2 class="spt" style="margin-top:26px">Top mixes</h2><div class="sph mixes">${mixes}</div>
+  ${pl?`<div class="plbar"><b>${esc(pl.n)}</b><a href="https://open.spotify.com/playlist/${pl.id}" target="_blank" rel="noopener" class="spopen" style="margin:0">Open in Spotify ${svg('ext','style="width:14px;height:14px"')}</a><button data-a="plclose" class="circ" style="width:32px;height:32px;box-shadow:none;background:var(--fill)" aria-label="Close player">${svg('x','style="width:14px;height:14px"')}</button></div>`:''}
+  <div id="plplayer" data-keep style="height:0;overflow:hidden;border-radius:14px;margin-top:10px;transition:height .45s var(--spring)"></div>
+  ${body}
+  <div class="spnote">Playlists by Spotify, song previews by Apple Music. Sign in to Spotify inside the player for full songs.</div></div>`;
 }
 function syncPlaylists(){
   const el=$('#plplayer');if(!el)return;
@@ -297,7 +317,7 @@ function afterRender(){
   const em=$('#evmap');if(em&&!em._map)initEventMap(em);
   const xm=$('#exmap');if(xm){if(!xm._map)initExploreMap(xm);else updatePins(xm._map)}
   if(S.screen==='feed'){
-    if(S.fview==='music')syncPlaylists();
+    if(S.fview==='music'){syncPlaylists();if(RDLMusic.state==='idle')RDLMusic.load()}
     if(S.fview==='reels')observeReels();
   }
 }
@@ -857,7 +877,8 @@ const A={
   directions:()=>openDirections(),dirclose:()=>closeDirections(),dircenter:()=>dirFit(),dirretry:()=>dirRoute(),
   drsteps:()=>{const b=$('#dr-steps'),t=$('#dr-tg');if(!b)return;const hide=b.style.display!=='none';b.style.display=hide?'none':'block';t.textContent=hide?'Show steps':'Hide steps';setTimeout(dirFit,50)},
   save:v=>{S.saved[v]=!S.saved[v];rerender();toast(S.saved[v]?'Saved to your list':'Removed from saved')},
-  plopen:v=>{S.pl=v;rerender();syncPlaylists()},
+  plopen:v=>{S.pl=v;rerender();syncPlaylists();setTimeout(()=>{const e=$('#plplayer');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},120)},
+  plclose:()=>{S.pl=null;rerender();syncPlaylists()},
   mf:v=>{S.mf=v;rerender()}
 };
 const appEl=document.getElementById('app');
