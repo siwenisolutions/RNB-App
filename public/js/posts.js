@@ -90,7 +90,7 @@ const _sh2=sheetHTML;sheetHTML=function(){
   }
   if(t==='share'){
     const p=postBy(S.shp);
-    return `<h2 class="sh-title">Share</h2><div class="hs" style="gap:14px;margin:0 -20px 14px;padding:0 20px">${PEOPLE.slice(0,6).map(q=>`<button class="shp" data-a="shsend" data-v="${esc(q[0])}" ${S.sent&&S.sent[q[0]]?'disabled':''}>${pAv(q[2],q[0],56)}<span>${esc(q[0].split(' ')[0])}</span><em>${S.sent&&S.sent[q[0]]?'Sent':'Send'}</em></button>`).join('')}</div>
+    return `<h2 class="sh-title">Share</h2><div class="hs" style="gap:14px;margin:0 -20px 14px;padding:0 20px">${PEOPLE.slice(0,6).map(q=>`<button class="shp" data-a="shsend" data-v="${esc(q[0])}" ${S.sent&&S.sent[q[0]]?'disabled':''}>${pAv(q[2],q[0],56)}<span>${esc(q[0].split(' ')[0])}</span><em>${S.sent&&S.sent[q[0]]?svg('check','data-tg style="width:13px;height:13px;flex:none"')+'Sent':svg('send','data-tg style="width:13px;height:13px;flex:none"')+'Send'}</em></button>`).join('')}</div>
     <div style="display:grid;gap:8px"><button class="pay" data-a="shlink">${svg('link')}<span>Copy link</span></button><button class="pay" data-a="shnat">${svg('share')}<span>Share to...</span></button><button class="pay" data-a="shwapost">${svg('chat')}<span>WhatsApp</span></button></div>`;
   }
   if(t==='pmore'){

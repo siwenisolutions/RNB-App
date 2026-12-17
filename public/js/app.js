@@ -63,6 +63,7 @@ const svg=(n,x='')=>`<svg class="ic" viewBox="0 0 24 24" ${x} aria-hidden="true"
 const LOGO_H=40;
 const TAGI={all:'sparkle',rnb:'music',dancehall:'wave',free:'tag',ZW:'pin',ZA:'pin',GB:'pin',early:'bolt',table:'tbl',event:'ticket',vip:'crown',tees:'shirt',hoodies:'hood',caps:'capi',New:'sparkle',Hot:'fire',Tour:'pin',Drop:'bolt'};
 const tg=(k,l,ic)=>{const n=ic||TAGI[k]||TAGI[String(k).split(' ')[0]];return (n&&I[n]?svg(n,'data-tg style="width:15px;height:15px;flex:none;margin-right:6px;stroke-width:2.2"'):'')+l};
+const folL=(on)=>(on?svg('check','data-tg style="width:15px;height:15px;flex:none"')+'Following':svg('userplus','data-tg style="width:15px;height:15px;flex:none"')+'Follow');
 const logo=(px,draw)=>`<img class="logo ${draw?'draw':''}" src="logo.png" alt="RNB Dancehall Lovers" height="${px}" style="height:${px}px">`;
 
 /* ---------- DOM patching (keeps elements alive so CSS transitions run) ---------- */

@@ -13,7 +13,7 @@ const _reelHTML=reelHTML;
 reelHTML=function(r){
   let h=_reelHTML(r);
   const me=r.u===S.prof.handle,fol=!!S.follow[r.u];
-  h=h.replace(/(<b style="font-size:15px;color:#fff">[^<]*<\/b>)/,`<span class="rav">${esc((r.u||'?')[0].toUpperCase())}</span>$1${me?'':`<button class="rfol ${fol?'on':''}" data-a="rfollow" data-v="${r.id}">${fol?'Following':'Follow'}</button>`}`);
+  h=h.replace(/(<b style="font-size:15px;color:#fff">[^<]*<\/b>)/,`<span class="rav">${esc((r.u||'?')[0].toUpperCase())}</span>$1${me?'':`<button class="rfol ${fol?'on':''}" data-a="rfollow" data-v="${r.id}">${folL(fol)}</button>`}`);
   h=h.replace(/data-a="sharepost" aria-label="Share"/,`data-a="sharepost" data-v="${r.id}" aria-label="Share"`);
   h=h.replace(/(<button data-a="sharepost"[^>]*>[\s\S]*?<\/button>)(<\/div>)/,`$1<button data-a="pmore" data-v="${r.id}" aria-label="More options">${svg('dots3','style="width:26px;height:26px"')}</button>$2`);
   h=h.replace(/<div class="ract">/,`<div class="ract"><button data-a="rmute" aria-label="${S.rmuted?'Unmute':'Mute'}" class="rmu">${speaker()}</button>`);
@@ -99,4 +99,4 @@ document.addEventListener('pointerup',endScrub,true);document.addEventListener('
 A.rfollow=async v=>{const r=S.reels.find(x=>x.id===v);if(!r)return;
   if(S.follow[r.u]){const y=await confirmDlg({title:'Unfollow '+r.u+'?',body:'You will stop seeing their reels in your feed.',ok:'Unfollow',danger:true});if(!y)return;S.follow[r.u]=0}else{S.follow[r.u]=1;ok('Following '+r.u)}
   store('rdl_follow',S.follow);
-  document.querySelectorAll('.reel').forEach(sec=>{const rr=S.reels.find(x=>x.id===sec.dataset.rid);const b=sec.querySelector('.rfol');if(b&&rr&&rr.u===r.u){const on=!!S.follow[r.u];b.classList.toggle('on',on);b.textContent=on?'Following':'Follow'}})};
+  document.querySelectorAll('.reel').forEach(sec=>{const rr=S.reels.find(x=>x.id===sec.dataset.rid);const b=sec.querySelector('.rfol');if(b&&rr&&rr.u===r.u){const on=!!S.follow[r.u];b.classList.toggle('on',on);b.innerHTML=folL(on)}})};
