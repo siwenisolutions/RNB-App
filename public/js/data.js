@@ -52,7 +52,7 @@ const SAMPLE_POSTS=[
  {id:'p4',u:'Skyline Rooftop',meta:'Sponsored',g:G.c,cap:'Velvet Riddim Nights. Friday on the rooftop. Early access tickets are almost gone.',likes:2300,ad:true,ev:1,cta:'Get tickets',slides:['party']},
  {id:'p5',u:'Tendai',meta:'Johannesburg · 2d',g:G.a,cap:'Mic check, one two. New R&B set loading. #rnb #livemusic',likes:640,slides:['mic','mic2']},
  {id:'p6',u:'Lindiwe',meta:'Bulawayo · 3d',g:G.d,cap:'Some nights you just stay on the floor till the lights come on.',likes:305,slides:['club']},
- {id:'p7',u:'Mandla',meta:'Harare · 4d',g:G.b,cap:'Dancehall is not a genre, it is a language.',likes:198,textOnly:true}
+ {id:'p7',u:'Mandla',meta:'Harare · 4d',g:G.b,cap:'Dancehall is not a genre, it is a language.',likes:198,slides:['fest2','fest','dance']}
 ];
 const SAMPLE_REELS=[
  {id:'r1',u:'R&B Reels',g:G.a,cap:'10 R&B songs that deserved to be bigger hits',likes:0,yt:'DsC7yzhFSDc'},
@@ -90,8 +90,21 @@ const PH={
  hoodie:['1797406579333-32985cf2f01f','Sajin Bhattarai','n7U1mBi1gzs'],
  tee:['1628157588553-5eeea00af15c','Leio McLaren','L2dTmhQzx4Q'],
  cap:['1792273440287-7091bad79938','Volodymyr Kozhevnikov','q_fan6CdgWI'],
+ av1:['1632765854612-9b02b6ec2b15','Good Faces',''],
+ av2:['1589156191108-c762ff4b96ab','Jeffery Erhunse',''],
+ av3:['1527203561188-dae1bc1a417f','Jessica Felicio',''],
+ av4:['1593351799227-75df2026356b','Divine Effiong',''],
+ av5:['1632765866070-3fadf25d3d5b','Good Faces',''],
+ av6:['1763757321139-e7e4de128cd9','Dion Martins',''],
+ av7:['1570158268183-d296b2892211','Lucas Gouvea',''],
+ av8:['1531901599143-df5010ab9438','Prince Akachi',''],
+ av9:['1596580817363-a4a8f67d4bc8','Dorrell Tibbs',''],
+ av10:['1606459249576-f00b2e5e0917','Dorrell Tibbs',''],
+ av11:['1584119164246-461d43e9bab3','Justin Essah',''],
  tee2:['1778480977007-e1ff1a547984','Deny Hill','cUAZ_GS-xV4']
 };
+const AVMAP={'Nomsa':'av1','Tendai':'av7','DJ Zola':'av8','Skyline Rooftop':'club','Lindiwe':'av2','Tafara':'av9','Mandla':'av10','Rudo':'av3','Sipho':'av11','Chipo':'av4','Kay':'av5'};
+const avKey=n=>AVMAP[n]||'av'+(1+[...String(n)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7)%11);
 const phUrl=(k,w)=>/^(blob:|data:)/.test(k||'')?k:PH[k]?`https://images.unsplash.com/photo-${PH[k][0]}?auto=format&fit=crop&w=${w||640}&q=70`:'';
 const EV_IMG=['dance','fest','mic','pool','dj','dj2','party','fest2','crowd','mic2'];
 EVENTS.forEach((e,i)=>{e.img=EV_IMG[i]});
