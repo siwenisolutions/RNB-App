@@ -691,6 +691,15 @@ img[data-bad]{display:none!important}
 .apw button{background:rgba(255,255,255,.2);color:#fff}
 .arow button{color:#fff}
 .aerr{background:rgba(255,80,110,.22);color:#ffd5dc}
+.maplogo{display:flex;align-items:center;justify-content:center;height:46px;padding:0 14px;border-radius:23px;background:#fff;box-shadow:var(--sh-md)}
+.maplogo .logo{height:30px;width:auto}
+.mlg{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(14px,env(safe-area-inset-top)) + 4px);z-index:3}
+.mapview #nav{z-index:60}
+.mapview:has(.sheet-wrap) #nav{z-index:20}
+.mapview .dirpanel,.mapview .tkpanel{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 82px)}
+.mapview .dirpanel{max-height:46%}
+.mapcl{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(14px,env(safe-area-inset-top)) + 4px);z-index:3}
+.mapview #nav.hide{transform:none;opacity:1;pointer-events:auto}
 </style>
 </head>
 <body>

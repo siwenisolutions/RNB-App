@@ -111,7 +111,7 @@ map(){
    <div class="hs" style="margin-top:10px;gap:8px">${chips.map(([c,l])=>`<button class="chip ${S.mchip===c?'on':''}" data-a="mchip" data-v="${c}">${l}</button>`).join('')}</div>
    <div class="mlist" id="mlist">${mapRowsHTML(rows)}</div>`;
   return `<div class="mapfull"><div class="mapfb">Loading map…</div><div id="exmap" data-keep style="position:absolute;inset:0"></div>
-  <button class="mapback" data-a="tab" data-v="home" aria-label="Back to home">${svg('back','style="width:22px;height:22px"')}</button>
+  <button class="mapback" data-a="tab" data-v="home" aria-label="Back to home">${svg('back','style="width:22px;height:22px"')}</button><span class="maplogo mapcl">${logo(30)}</span><span class="maplogo mlg">${logo(30)}</span>
   <div class="msheet ${max&&!sel?'max':''}"><button class="mapfab" data-a="locateme" aria-label="Centre on my location"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:22px;height:22px"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg></button>${sel?'':`<button class="mgrab" data-a="mtoggle" aria-label="${max?'Collapse list':'Show nearby events'}"><i></i></button>`}${body}</div></div>`;
 },
 profile(){
@@ -311,7 +311,7 @@ function updateNav(){
   const tabs=['home','tickets','map','feed','shop','profile'],nav=$('#nav');
   const icons={home:'home',tickets:'ticket',map:'map',feed:'feed',shop:'bag',profile:'user'},labels={home:'Home',tickets:'Tickets',map:'Map',feed:'Feed',shop:'Merch',profile:'Profile'};
   const idx=Math.max(0,tabs.indexOf(S.screen));
-  const html=`<div class="ind" style="transform:translateX(${idx*100}%);background:${['#ff5c7e','#ffe95f','#4fa8ff','#aaff5f','#5fe3c0','#f2994a'][idx]}"></div><div class="items">${tabs.map(t=>`<button data-a="tab" data-v="${t}" class="${S.screen===t?'on':''}" aria-label="${labels[t]}">${svg(icons[t])}<span>${labels[t]}</span>${t==='tickets'&&S.tix.length?`<i class="cbadge">${S.tix.length}</i>`:''}${t==='shop'&&cartCount()?`<i class="cbadge">${cartCount()}</i>`:''}</button>`).join('')}</div>`;
+  const html=`<div class="ind" style="opacity:${tabs.includes(S.screen)?1:0};transform:translateX(${idx*100}%);background:${['#ff5c7e','#ffe95f','#4fa8ff','#aaff5f','#5fe3c0','#f2994a'][idx]}"></div><div class="items">${tabs.map(t=>`<button data-a="tab" data-v="${t}" class="${S.screen===t?'on':''}" aria-label="${labels[t]}">${svg(icons[t])}<span>${labels[t]}</span>${t==='tickets'&&S.tix.length?`<i class="cbadge">${S.tix.length}</i>`:''}${t==='shop'&&cartCount()?`<i class="cbadge">${cartCount()}</i>`:''}</button>`).join('')}</div>`;
   if(!nav.firstChild)nav.innerHTML=html;else patch(nav,html);
   nav.classList.toggle('hide',S.screen==='event');
   $('#player').classList.toggle('low',S.screen==='event');
@@ -337,7 +337,7 @@ function mount(name,dir){
   const a=el.animate(na,opt);
   a.onfinish=()=>{old.remove();el.style.zIndex='';el.style.boxShadow='';a.cancel();gcMaps()};
 }
-function tab(n){if(n===S.screen&&S.stack.length<=1)return;S.stack=[n];mount(n,'tab')}
+function tab(n){if(typeof dr!=='undefined'&&dr)closeDirections();if(typeof tk!=='undefined'&&tk)closeTrack();if(n===S.screen&&S.stack.length<=1)return;S.stack=[n];mount(n,'tab')}
 function push(n){S.stack.push(n);history.pushState({d:S.stack.length},'');mount(n,'push')}
 function back(){if(S.stack.length>1)history.back()}
 addEventListener('popstate',()=>{if(S.stack.length>1){S.stack.pop();mount(S.stack[S.stack.length-1],'pop')}});
@@ -726,17 +726,16 @@ function stepText(s){
     default:return 'Continue'+nm;
   }
 }
-function stepIcon(s){const m=s.m||'';if(s.t==='arrive')return 'flag';if(m==='uturn')return 'uturn';if(/left/.test(m))return 'tleft';if(/right/.test(m))return 'tright';return 'up'}
 async function openDirections(){
   if(dr)return;
   const e=ev(),L=$('#layer'),w=document.createElement('div');w.className='dirview';
   w.innerHTML=`<div id="drmap" style="position:absolute;inset:0"></div><div class="mapfb" id="drfb">Loading map…</div>
-  <div class="row between" style="position:absolute;left:14px;right:14px;top:max(18px,env(safe-area-inset-top));z-index:2"><button class="circ" data-a="dirclose" aria-label="Close directions">${svg('x')}</button><div class="row" style="gap:8px"><button class="circ" data-a="shareloc" aria-label="Share event location">${svg('share')}</button><button class="circ" data-a="dircenter" aria-label="Show whole route">${svg('nav')}</button></div></div>
+  <div class="row between" style="position:absolute;left:14px;right:14px;top:max(18px,env(safe-area-inset-top));z-index:2"><button class="circ" data-a="dirclose" aria-label="Close directions">${svg('x')}</button><span class="maplogo">${logo(30)}</span><div class="row" style="gap:8px"><button class="circ" data-a="shareloc" aria-label="Share event location">${svg('share')}</button><button class="circ" data-a="dircenter" aria-label="Show whole route">${svg('nav')}</button></div></div>
   <div class="dirpanel"><div class="row between" style="align-items:flex-start;gap:12px"><div style="min-width:0"><div class="mute" style="font-size:12px;font-weight:700">DIRECTIONS TO</div><div class="title" style="font-size:19px;line-height:1.1;margin-top:2px">${e.name}</div><div class="mute" style="font-size:13px;margin-top:2px">${e.venue}, ${e.city}</div></div><div style="text-align:right;flex:none"><div class="title" style="font-size:30px;line-height:1" id="dr-eta">--</div><div class="mute" style="font-size:12px;font-weight:700" id="dr-unit">min</div></div></div>
   <div class="row between" style="margin-top:10px;font-size:13px;font-weight:600"><span id="dr-dist">Finding your location…</span><span class="mute" id="dr-arr"></span></div>
-  <div class="row" style="gap:8px;margin-top:12px"><a class="btn" href="${gmapsDir(e)}" target="_blank" rel="noopener" style="flex:1;height:48px;font-size:14px">${svg('ext','style="width:16px;height:16px"')}Open in Google Maps</a><button class="btn sec" data-a="drsteps" id="dr-tg" style="width:auto;padding:0 18px;height:48px;font-size:14px;background:var(--fill);display:none">Hide steps</button></div>
+  <div class="row" style="gap:8px;margin-top:12px"><a class="btn" href="${gmapsDir(e)}" target="_blank" rel="noopener" style="flex:1;height:48px;font-size:14px">${svg('ext','style="width:16px;height:16px"')}Open in Google Maps</a></div>
   <div class="dsteps" id="dr-steps" style="display:none;max-height:32vh"></div></div>`;
-  L.appendChild(w);dr={w,e,map:null,coords:null,pos:null,me:null};
+  L.appendChild(w);document.body.classList.add('mapview');dr={w,e,map:null,coords:null,pos:null,me:null};
   if(!REDUCED)w.animate([{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],{duration:380,easing:SP});
   try{await RDLMap.load()}catch(err){$('#drfb',w).textContent='Map unavailable offline';return}
   if(!dr||dr.w!==w)return;
@@ -756,7 +755,7 @@ async function dirRoute(){
     box.style.display='block';box.innerHTML=`<div style="padding:14px 4px;font-size:14px;line-height:1.4">Allow location access to see the route from where you are. You can also open the route in Google Maps.<button class="btn sec" data-a="dirretry" style="margin-top:12px;height:44px;font-size:14px;background:var(--fill)">Try again</button></div>`;return;
   }
   d.pos=pos;box.style.display='none';
-  const r=await RDLMap.fetchRoute(pos,[e.lng,e.lat],true);if(dr!==d)return;
+  const r=await RDLMap.fetchRoute(pos,[e.lng,e.lat]);if(dr!==d)return;
   d.coords=r.coords;RDLMap.setRoute(map,r.coords);
   if(d.me)d.me.remove();d.me=new maplibregl.Marker({element:RDLMap.meEl(),anchor:'center'}).setLngLat(pos).addTo(map);
   const mins=Math.max(1,Math.round(r.dur/60));
@@ -765,10 +764,6 @@ async function dirRoute(){
     $('#dr-eta',w).textContent=mins>=60?Math.floor(mins/60)+'h '+(mins%60)+'m':mins;$('#dr-unit',w).textContent=mins>=60?'drive':(mins===1?'min':'mins');
     $('#dr-dist',w).textContent=fmtDist(r.dist)+' by road';
     $('#dr-arr',w).textContent='Arrive '+new Date(Date.now()+r.dur*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-    if(r.steps&&r.steps.length){
-      box.innerHTML=r.steps.map(s=>`<div class="dstep"><span class="di">${svg(stepIcon(s))}</span><div><div class="dt">${esc(stepText(s))}</div>${s.t==='arrive'?'':`<div class="dd">${fmtDist(s.d)}</div>`}</div></div>`).join('');
-      box.style.display='block';const tg=$('#dr-tg',w);tg.style.display='';tg.textContent='Hide steps';
-    }
   }
   dirFit();
 }
@@ -778,7 +773,7 @@ function dirFit(){
   RDLMap.fit(d.map,d.coords,{top:90,bottom:ph+40,left:50,right:50});
 }
 function closeDirections(){
-  if(!dr)return;const d=dr;dr=null;
+  if(!dr)return;const d=dr;dr=null;document.body.classList.remove('mapview');
   const done=()=>{try{d.map&&d.map.remove()}catch(e){}d.w.remove()};
   if(REDUCED){done();return}
   d.w.animate([{opacity:1},{opacity:0,transform:'translateY(30px)'}],{duration:240,easing:SP,fill:'both'}).onfinish=done;
@@ -789,11 +784,11 @@ let tk=null;
 async function openTrack(mode){
   const e=ev(),L=$('#layer'),w=document.createElement('div');w.className='trackview';
   w.innerHTML=`<div id="tkmap" style="position:absolute;inset:0"></div><div class="mapfb" id="tkfb">Loading map…</div>
-  <div class="row between" style="position:absolute;left:14px;right:14px;top:max(18px,env(safe-area-inset-top));z-index:2"><button class="circ" data-a="trackclose" aria-label="Close live map">${svg('x')}</button><span class="badge blk" style="height:34px;padding:0 14px;font-size:13px"><i class="dot"></i>${mode==='demo'?'Demo trip':'Live location'}</span><div class="row" style="gap:8px"><button class="circ" data-a="shareloc" aria-label="Share event location">${svg('share')}</button><button class="circ" data-a="trackcenter" aria-label="Recenter">${svg('nav')}</button></div></div>
+  <div class="row between" style="position:absolute;left:14px;right:14px;top:max(18px,env(safe-area-inset-top));z-index:2"><button class="circ" data-a="trackclose" aria-label="Close live map">${svg('x')}</button><span class="maplogo">${logo(30)}</span><div class="row" style="gap:8px"><button class="circ" data-a="shareloc" aria-label="Share event location">${svg('share')}</button><button class="circ" data-a="trackcenter" aria-label="Recenter">${svg('nav')}</button></div></div>
   <div class="tkpanel"><div class="row between"><div><div class="mute" style="font-size:12px;font-weight:700">HEADING TO</div><div class="title" style="font-size:19px;line-height:1.1;margin-top:2px">${e.name}</div><div class="mute" style="font-size:13px">${e.venue}, ${e.city}</div></div><div style="text-align:right"><div class="title" style="font-size:32px;line-height:1" id="tk-eta">--</div><div class="mute" style="font-size:12px;font-weight:700" id="tk-unit">min</div></div></div>
   <div style="height:5px;border-radius:3px;background:var(--fill);margin:14px 0 10px;overflow:hidden"><b id="tk-bar" style="display:block;height:100%;width:0;background:#0A0A0F;border-radius:3px;transition:width .5s linear"></b></div>
   <div class="row between" style="font-size:13px;font-weight:600"><span id="tk-dist">Finding route…</span><span class="mute" id="tk-arr"></span></div></div>`;
-  L.appendChild(w);tk={w,ctrl:null,map:null};
+  L.appendChild(w);document.body.classList.add('mapview');tk={w,ctrl:null,map:null};
   if(!REDUCED)w.animate([{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],{duration:420,easing:SP});
   try{await RDLMap.load()}catch(err){$('#tkfb',w).textContent='Map unavailable offline';return}
   if(!tk||tk.w!==w)return;
@@ -814,7 +809,7 @@ async function openTrack(mode){
   });
 }
 function closeTrack(){
-  if(!tk)return;const t=tk;tk=null;
+  if(!tk)return;const t=tk;tk=null;document.body.classList.remove('mapview');
   try{t.ctrl&&t.ctrl.stop()}catch(e){}
   const done=()=>{try{t.map&&t.map.remove()}catch(e){}t.w.remove()};
   if(REDUCED){done();return}
@@ -929,7 +924,6 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
   storyheart:()=>{if(!sv)return;S.sliked[sv.u]=!S.sliked[sv.u];sv.heart();const h=$('#sheart',sv.w);if(h&&!REDUCED&&S.sliked[sv.u])h.animate([{transform:'scale(.6)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:340,easing:SP})},
   storysend:()=>{const i=$('#srep');if(!i||!i.value.trim()){if(i)i.focus();return}i.value='';i.blur();ok('Message sent')},
   directions:()=>openDirections(),dirclose:()=>closeDirections(),dircenter:()=>dirFit(),dirretry:()=>dirRoute(),
-  drsteps:()=>{const b=$('#dr-steps'),t=$('#dr-tg');if(!b)return;const hide=b.style.display!=='none';b.style.display=hide?'none':'block';t.textContent=hide?'Show steps':'Hide steps';setTimeout(dirFit,50)},
   save:v=>{S.saved[v]=!S.saved[v];rerender();S.saved[v]?ok('Saved to your list'):toast('Removed from saved')},
   plopen:v=>{S.pl=v;rerender();syncPlaylists();setTimeout(()=>{const e=$('#plplayer');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},120)},
   plclose:()=>{S.pl=null;rerender();syncPlaylists()},
