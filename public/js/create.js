@@ -110,7 +110,7 @@ function crShareNow(){
   fillA.onfinish=()=>{
     notify('post',c.mode==='reel'?'Your reel is live':'Your post is live',{banner:false,a:'tab',v:'feed'});ok(c.mode==='reel'?'Reel shared':'Post shared');
     if(c.mode==='reel')S.reels.unshift({id,u:'You',g:G.a,cap:capt||'New reel',likes:0,media:medias[0].url,css:medias[0].css});
-    else S.posts.unshift({id,u:'You',meta,g:G.d,cap:capt,likes:0,media:medias[0].url,mtype:medias[0].type,css:medias[0].css,medias:medias.length>1?medias:null,textOnly:false});
+    else S.posts.unshift({id,u:'You',ts:Date.now(),loc:c.loc,meta,g:G.d,cap:capt,likes:0,media:medias[0].url,mtype:medias[0].type,css:medias[0].css,medias:medias.length>1?medias:null,textOnly:false});
     bar.querySelector('b').textContent='Shared';
     if(S.screen==='feed'){rerender();if(curEl)curEl.scrollTop=0}
     setTimeout(()=>{bar.animate([{opacity:1},{opacity:0,transform:'translateY(-20px)'}],{duration:260,fill:'forwards'}).onfinish=()=>bar.remove()},900);

@@ -17,7 +17,7 @@ const ev=()=>EVENTS.find(e=>e.id===S.ev);
 const tierOf=(e,id)=>e.tiers.find(t=>t.id===id)||e.tiers[0];
 const cartCount=()=>S.cart.reduce((a,i)=>a+i.q,0);
 const cartTotal=()=>S.cart.reduce((a,i)=>a+i.q*i.p,0);
-const bg=(g,im,w)=>`<div class="ph" style="background:${g}"></div>${im?`<img class="phimg" src="${phUrl(im,w)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}`;
+const bg=(g,im,w)=>`<div class="ph" style="background:${g}"></div>${im?`<img class="phimg" src="${phUrl(im,w)}" alt="" loading="lazy" decoding="async" onerror="this.setAttribute('data-bad','1')">`:''}`;
 const phBy=k=>PH[k]?PH[k][1]:'';const phLink=k=>PH[k]?`https://unsplash.com/photos/${PH[k][2]}?utm_source=rnb_dancehall_lovers&utm_medium=referral`:'#';
 const mapLink=e=>`https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lng}`;
 const shareText=e=>`${e.name}\n${e.venue}, ${e.city}\n${fmtDate(e.iso)}, ${fmtTime(e.iso)}\nFind it here: ${mapLink(e)}`;
@@ -60,7 +60,7 @@ function sync(a,b){
     if(nb.nodeType===3){if(na.data!==nb.data)na.data=nb.data;return}
     if(nb.nodeType!==1)return;
     if(nb.hasAttribute('data-keep')&&na.hasAttribute('data-keep'))return; /* maps own their children */
-    for(const at of [...na.attributes])if(!nb.hasAttribute(at.name))na.removeAttribute(at.name);
+    for(const at of [...na.attributes])if(!nb.hasAttribute(at.name)&&at.name!=='data-bad')na.removeAttribute(at.name);
     for(const at of nb.attributes)if(na.getAttribute(at.name)!==at.value)na.setAttribute(at.name,at.value);
     sync(na,nb);
   });
@@ -179,7 +179,7 @@ shop(){
    <div class="title" style="margin-top:14px;font-size:34px;line-height:1.02">Hi<br>Bulawayo!</div>
    <div class="mute" style="margin-top:6px;font-size:14px;width:150px">Wear the night. New drop is live.</div>
    <div class="stripe" style="position:absolute;left:0;right:0;bottom:0;height:8px;border-radius:0"></div><button class="btn" data-a="cat" data-v="all" style="position:absolute;left:20px;bottom:26px;width:auto;height:44px;padding:0 22px;font-size:15px">Shop now</button>
-   <div style="position:absolute;right:10px;top:84px;width:170px;height:200px"><div style="position:absolute;left:30px;top:0;width:100px;height:116px;border-radius:20px;background:${G.a};transform:rotate(8deg);border:3px solid #fff"></div><div style="position:absolute;left:0;top:90px;width:96px;height:96px;border-radius:20px;background:${G.c};transform:rotate(-7deg);border:3px solid #fff"></div><div style="position:absolute;left:84px;top:100px;width:84px;height:96px;border-radius:20px;background:${G.d};transform:rotate(5deg);border:3px solid #fff"></div></div></div>
+   <div style="position:absolute;right:10px;top:84px;width:170px;height:200px"><div style="position:absolute;left:30px;top:0;width:100px;height:116px;border-radius:20px;overflow:hidden;transform:rotate(8deg);border:3px solid #fff">${bg(PRODUCTS[0].g,PRODUCTS[0].img,300)}</div><div style="position:absolute;left:0;top:90px;width:96px;height:96px;border-radius:20px;overflow:hidden;transform:rotate(-7deg);border:3px solid #fff">${bg(PRODUCTS[2].g,PRODUCTS[2].img,300)}</div><div style="position:absolute;left:84px;top:100px;width:84px;height:96px;border-radius:20px;overflow:hidden;transform:rotate(5deg);border:3px solid #fff">${bg(PRODUCTS[1].g,PRODUCTS[1].img,300)}</div></div></div>
   <div class="hs rise" style="--i:1;margin-top:16px">${[['all','All','#0A0A0F','#fff'],['tees','Tees','#ff5c7e','#0A0A0F'],['hoodies','Hoodies','#4fa8ff','#0A0A0F'],['caps','Caps','#aaff5f','#0A0A0F']].map(([c,l,bgc,fg])=>`<button class="chip ${S.cat===c?'on':''}" data-a="cat" data-v="${c}" style="${S.cat===c?`background:${bgc};color:${fg}`:`background:#fff;box-shadow:inset 0 0 0 2px ${bgc==='#0A0A0F'?'#0A0A0F':bgc}`}">${l}</button>`).join('')}</div>
   <div class="row between rise" style="--i:2;margin-top:18px"><h2 class="title" style="font-size:20px">Featured merch</h2><span class="badge lime">Spend $30, save $5</span></div>
   <div class="hs rise" style="--i:3;margin-top:12px">${list.map(p=>`<div style="flex:none;width:158px"><div class="card" data-a="prod" data-v="${p.i}" role="button" tabindex="0" aria-label="${p.n}, $${p.p}" style="height:136px">${bg(p.g,p.img)}<span class="badge" style="position:absolute;left:10px;top:10px;background:${['#ff5c7e','#ffe95f','#5fe3c0','#4fa8ff'][p.i%4]}">${p.t}</span><span style="position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:20px;background:#0A0A0F;color:#fff;display:flex;align-items:center;justify-content:center">${svg('plus')}</span></div><div style="margin-top:8px;font-weight:700;font-size:15px">${p.n}</div><div class="mute" style="font-size:13px">$${p.p} · ${p.colors.length} colours</div></div>`).join('')}</div>`;
@@ -239,11 +239,11 @@ function musicHTML(){
     return `<button class="mix ${on?'on':''}" data-a="plopen" data-v="${p.id}" aria-label="Open ${esc(p.n)}"><span class="mixc">${bg(p.g,p.img,420)}<span class="mixb"><u style="background:${c}"></u><b style="background:${c}">${esc(p.n)}</b></span>${on?'<i class="eq mixeq"><u></u><u></u><u></u></i>':''}</span><em>${esc(p.d)}</em></button>`}).join('');
   const pl=PLAYLISTS.find(p=>p.id===S.pl);
   const T=M.tracks.map((t,i)=>({...t,i})).filter(t=>S.mf==='all'||t.genre===S.mf);
-  const art=(t,sz,cls)=>`<span class="ta ${cls||''}" style="width:${sz};height:${sz}"><i style="background:${GR[t.i%4]}"></i><img src="${t.art}" alt="" loading="lazy" onerror="this.remove()"></span>`;
+  const art=(t,sz,cls)=>`<span class="ta ${cls||''}" style="width:${sz};height:${sz}"><i style="background:${GR[t.i%4]}"></i><img src="${t.art}" alt="" loading="lazy" onerror="this.setAttribute('data-bad','1')"></span>`;
   const gl=t=>t.genre==='rnb'?'R&amp;B':'Dancehall';
   let body='';
   if(M.state==='ok'&&T.length){
-    const artists=T.slice(0,6).map((t,n)=>`<button class="rk" data-a="track" data-v="${t.i}" aria-label="Play ${esc(t.artist)}"><i style="background:${GR[t.i%4]}"></i><img src="${t.art}" alt="" loading="lazy" onerror="this.remove()"><b class="rkn">${n+1}</b><span class="rkt"><b>${esc(t.artist)}</b><em>${gl(t)}</em></span></button>`).join('');
+    const artists=T.slice(0,6).map((t,n)=>`<button class="rk" data-a="track" data-v="${t.i}" aria-label="Play ${esc(t.artist)}"><i style="background:${GR[t.i%4]}"></i><img src="${t.art}" alt="" loading="lazy" onerror="this.setAttribute('data-bad','1')"><b class="rkn">${n+1}</b><span class="rkt"><b>${esc(t.artist)}</b><em>${gl(t)}</em></span></button>`).join('');
     const songs=T.slice(0,8).map((t,n)=>{const on=M.cur===t.i,pg=on&&M.playing;
       return `<button class="sg ${on?'on':''}" data-a="track" data-v="${t.i}" aria-label="${pg?'Pause':'Play'} ${esc(t.title)}"><b class="sgn">${n+1}</b>${art(t,'50px')}<span class="sgt"><b>${esc(t.title)}</b><em>${esc(t.artist)}</em></span>${pg?'<i class="eq"><u></u><u></u><u></u></i>':`<span class="sgp">${svg('play','style="width:14px;height:14px"')}</span>`}</button>`}).join('');
     const more=T.slice(8).map(t=>`<button class="alb" data-a="track" data-v="${t.i}" aria-label="Play ${esc(t.title)}">${art(t,'132px','alr')}<b>${esc(t.title)}</b><em>${esc(t.artist)}</em></button>`).join('');
