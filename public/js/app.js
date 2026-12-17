@@ -43,7 +43,7 @@ const I={
  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  music:'<path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="3"/><circle cx="17.500" cy="16" r="3"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
- map:'<path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/>',nav:'<path d="M12 3l7 17-7-4-7 4z"/>',bookmark:'<path d="M6 4h12v17l-6-4-6 4z"/>',send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',up:'<path d="M12 20V5M6 11l6-6 6 6"/>',tleft:'<path d="M18 20v-8a3 3 0 0 0-3-3H6M10 5L5 9l5 4"/>',tright:'<path d="M6 20v-8a3 3 0 0 1 3-3h9M14 5l5 4-5 4"/>',uturn:'<path d="M8 20V9a4 4 0 0 1 8 0v4M12 9l4 4 4-4"/>',flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.500"/>',link:'<path d="M10 14a4 4 0 0 0 5.600 0l3-3a4 4 0 0 0-5.600-5.600l-1 1M14 10a4 4 0 0 0-5.600 0l-3 3a4 4 0 0 0 5.600 5.600l1-1"/>',pin:'<path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'
+ vol0:'<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/>',vol1:'<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/>',map:'<path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/>',nav:'<path d="M12 3l7 17-7-4-7 4z"/>',bookmark:'<path d="M6 4h12v17l-6-4-6 4z"/>',send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',up:'<path d="M12 20V5M6 11l6-6 6 6"/>',tleft:'<path d="M18 20v-8a3 3 0 0 0-3-3H6M10 5L5 9l5 4"/>',tright:'<path d="M6 20v-8a3 3 0 0 1 3-3h9M14 5l5 4-5 4"/>',uturn:'<path d="M8 20V9a4 4 0 0 1 8 0v4M12 9l4 4 4-4"/>',flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.500"/>',link:'<path d="M10 14a4 4 0 0 0 5.600 0l3-3a4 4 0 0 0-5.600-5.600l-1 1M14 10a4 4 0 0 0-5.600 0l-3 3a4 4 0 0 0 5.600 5.600l1-1"/>',pin:'<path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'
 };
 const ini=()=>S.prof.name.split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'U';
 const svg=(n,x='')=>`<svg class="ic" viewBox="0 0 24 24" ${x} aria-hidden="true">${I[n]}</svg>`;
@@ -104,7 +104,7 @@ home(){
 map(){
   const cchips=[['all','All'],['ZW','Zimbabwe'],['ZA','South Africa'],['GB','UK']],sel=EVENTS.find(x=>x.id===S.exsel);
   return `<div class="mapfull"><div class="mapfb">Loading map…</div><div id="exmap" data-keep style="position:absolute;inset:0"></div>
-  <button class="circ maploc" data-a="locateme" aria-label="Centre on my location">${svg('nav','style="width:20px;height:20px"')}</button><div class="maptop"><div class="hs">${cchips.map(([c,l])=>`<button class="chip ${S.tcountry===c?'on':''}" data-a="tcountry" data-v="${c}">${l}</button>`).join('')}</div></div>
+  <div class="mapctl"><button data-a="mzoom" data-v="1" aria-label="Zoom in">${svg('plus','style="width:20px;height:20px"')}</button><button data-a="mzoom" data-v="-1" aria-label="Zoom out"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="width:20px;height:20px"><path d="M5 12h14"/></svg></button><button data-a="mnorth" aria-label="Reset north" id="mcomp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="width:22px;height:22px"><path d="M12 3l4 9h-8z" fill="#ff5c7e" stroke="#ff5c7e"/><path d="M12 21l-4-9h8z" fill="#9a9aa2" stroke="#9a9aa2"/></svg></button><button data-a="locateme" aria-label="Centre on my location">${svg('nav','style="width:20px;height:20px"')}</button><button data-a="mnear" aria-label="Nearest event">${svg('pin','style="width:20px;height:20px"')}</button></div><div class="maptop"><div class="hs">${cchips.map(([c,l])=>`<button class="chip ${S.tcountry===c?'on':''}" data-a="tcountry" data-v="${c}">${l}</button>`).join('')}</div></div>
   ${sel?`<div class="row fadein mapsel" style="gap:12px;background:#fff;border-radius:22px;padding:10px;box-shadow:var(--sh-md)"><span style="position:relative;width:54px;height:54px;border-radius:16px;overflow:hidden;flex:none">${bg(sel.g,sel.img,200)}</span><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${sel.name}</div><div class="mute" style="font-size:12px">${fmtDate(sel.iso)} · ${sel.city} · ${offerPrice(sel)}</div></div><button class="circ" data-a="shareloc" data-v="${sel.id}" aria-label="Share location" style="width:40px;height:40px;box-shadow:none;background:var(--fill)">${svg('share','style="width:18px;height:18px"')}</button><button class="btn" data-a="event" data-v="${sel.id}" style="width:auto;height:40px;padding:0 16px;font-size:14px">View</button></div>`:''}</div>`;
 },
 profile(){
@@ -365,6 +365,7 @@ function initExploreMap(el){
     el._map=map;liveMaps.push(map);map._pins=[];map._key='';
     RDLMap.whenReady(map,()=>{const f=el.parentNode.querySelector('.mapfb');if(f)f.remove()});
     updatePins(map);
+    map.on('rotate',()=>{const c=document.querySelector('#mcomp svg');if(c)c.style.transform='rotate('+(-map.getBearing())+'deg)'});
     locateMe(map,false);
   }).catch(()=>{el._map=null;mapFail(el,'Map unavailable offline')});
 }
@@ -464,11 +465,13 @@ function sheetHTML(){
     const cards=M.tracks.map((k,i)=>{const d=i-M.cur,ad=Math.abs(d),p=pos[Math.min(ad,2)],sg=d<0?-1:1,vis=ad<=2;
       return `<button class="cfc" data-a="ptrack" data-v="${i}" aria-label="${esc(k.title)} by ${esc(k.artist)}" tabindex="${vis?0:-1}" style="transform:translateX(${sg*p[0]}%) translateZ(${p[4]}px) rotateY(${-sg*p[2]}deg) scale(${p[1]});opacity:${vis?p[3]:0};z-index:${10-ad};pointer-events:${vis?'auto':'none'}"><img src="${k.art}" alt=""><span class="cft"><b>${esc(k.title)}</b><i>${esc(k.artist)}</i></span></button>`}).join('');
     return `<div class="cfbg" style="background-image:url('${t.art}')"></div>
-    <div class="cfbar"><button class="cfi" data-a="close" aria-label="Minimise player">${svg('chev','style="width:18px;height:18px"')}</button><div class="cfmid"><b>${M.playing?'Now playing':'Paused'}</b><span>${M.tracks.length>1?(M.cur+1)+' of '+M.tracks.length+' · ':''}30s preview</span></div><a class="cfi" href="${t.link}" target="_blank" rel="noopener" aria-label="Hear the full song in Apple Music">${svg('ext','style="width:18px;height:18px"')}</a></div>
+    <div class="cfbar"><button class="cfi" data-a="close" aria-label="Minimise player">${svg('chev','style="width:18px;height:18px"')}</button><div class="cfmid"><b>${M.status==='loading'?'Buffering':M.status==='tap'?'Tap play to start':M.playing?'Now playing':'Paused'}</b><span>${M.tracks.length>1?(M.cur+1)+' of '+M.tracks.length+' · ':''}30s preview</span></div><span class="cfi" style="visibility:hidden"></span></div>
     <div class="cfw" id="cfw"><div class="cfs">${cards}</div></div>
-    <div class="cfinfo"><div class="cft2">${esc(t.title)}</div><div class="cfa">${esc(t.artist)}</div></div>
-    <div class="cfpg"><div class="pg" style="position:relative;height:5px"><b class="pg-fill"></b></div><div class="row between" style="font-size:12px;margin-top:6px;opacity:.75"><span id="ptime">${mmss(M.time)} / ${mmss(M.dur)}</span><span>${t.album?esc(t.album):''}</span></div></div>
-    <div class="cfdock"><button data-a="pprev" class="cfb" aria-label="Previous">${svg('prev','style="width:24px;height:24px"')}</button><button data-a="ptoggle" class="cfb main" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play','style="width:26px;height:26px"')}</button><button data-a="pnext" class="cfb" aria-label="Next">${svg('next','style="width:24px;height:24px"')}</button><span class="cfsep"></span><button data-a="pstop" class="cfb" aria-label="Stop and close player">${svg('x','style="width:20px;height:20px"')}</button></div>`;
+    <div class="cfinfo"><div class="cfti"><div class="cft2">${esc(t.title)}</div><div class="cfa">${esc(t.artist)}</div></div><a class="cfdot" href="${t.link}" target="_blank" rel="noopener" aria-label="Hear the full song in Apple Music">${svg('ext','style="width:18px;height:18px"')}</a></div>
+    <div class="cfpg"><input id="pseek" class="rng" type="range" min="0" max="1000" value="${Math.round(Math.min(1,M.time/(M.dur||30))*1000)}" aria-label="Seek" style="--v:${Math.min(100,M.time/(M.dur||30)*100)}%"><div class="row between"><span id="ptime">${mmss(M.time)}</span><span id="prem">-${mmss(Math.max(0,(M.dur||30)-M.time))}</span></div></div>
+    <div class="tport"><button data-a="pprev" class="cfb" aria-label="Previous">${svg('prev','style="width:34px;height:34px"')}</button><button data-a="ptoggle" class="cfb main" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play','style="width:44px;height:44px"')}</button><button data-a="pnext" class="cfb" aria-label="Next">${svg('next','style="width:34px;height:34px"')}</button></div>
+    <div class="cfvol"><span>${svg('vol0','style="width:18px;height:18px"')}</span><input id="pvol" class="rng" type="range" min="0" max="100" value="${Math.round(M.volume*100)}" aria-label="Volume" style="--v:${Math.round(M.volume*100)}%"><span>${svg('vol1','style="width:18px;height:18px"')}</span></div>
+    <div class="cffoot"><button data-a="pstop" aria-label="Stop and close player">${svg('x','style="width:22px;height:22px"')}<span>Stop</span></button><button data-a="shtrack" aria-label="Share song">${svg('share','style="width:22px;height:22px"')}<span>Share</span></button><a href="${t.link}" target="_blank" rel="noopener" aria-label="Open in Apple Music">${svg('ext','style="width:22px;height:22px"')}<span>Full song</span></a></button></div>`;
   }
   if(s.type==='success'){
     const m=s.msg||{};
@@ -803,12 +806,13 @@ function renderPlayer(){
   document.getElementById('app').classList.toggle('hasmini',!!t);
   if(!t){el.innerHTML='';return}
   const pc=Math.min(100,(M.time/(M.dur||30))*100);
-  patch(el,`<div class="mini am ${M.playing?'':'paused'}" data-a="player" role="button" tabindex="0" aria-label="Open player"><span class="amdisc"><img src="${t.art}" alt=""></span><div class="amtx"><div class="mt">${esc(t.title)}</div><div class="ma">${esc(t.artist)}</div></div><button data-a="ptoggle" class="amb" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play','style="width:22px;height:22px"')}</button><button data-a="pnext" class="amb" aria-label="Next song">${svg('next','style="width:22px;height:22px"')}</button><i class="pg"><b class="pg-fill" style="width:${pc}%"></b></i></div>`);
+  patch(el,`<div class="mini am ${M.playing?'':'paused'}" data-a="player" role="button" tabindex="0" aria-label="Open player"><span class="amdisc"><img src="${t.art}" alt=""></span><div class="amtx"><div class="mt">${esc(t.title)}</div><div class="ma">${esc(t.artist)}</div></div><button data-a="ptoggle" class="amb" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play','style="width:22px;height:22px"')}</button><button data-a="pnext" class="amb" aria-label="Next song">${svg('next','style="width:22px;height:22px"')}</button><button data-a="pstop" class="amb x" aria-label="Close player">${svg('x','style="width:18px;height:18px;stroke-width:2.6"')}</button><i class="pg"><b class="pg-fill" style="width:${pc}%"></b></i></div>`);
 }
 RDLMusic.onchange=()=>{renderPlayer();if(S.screen==='feed')rerender();if(S.sheet&&S.sheet.type==='player')refreshSheet()};
 RDLMusic.ontick=(t,d)=>{
   document.querySelectorAll('.pg-fill').forEach(el=>{el.style.width=Math.min(100,t/d*100)+'%'});
-  const n=$('#ptime');if(n)n.textContent=mmss(t)+' / '+mmss(d);
+  const n=$('#ptime');if(n)n.textContent=mmss(t);const r=$('#prem');if(r)r.textContent='-'+mmss(Math.max(0,d-t));
+  const sk=$('#pseek');if(sk&&!window.__seeking){sk.value=Math.round(Math.min(1,t/d)*1000);sk.style.setProperty('--v',Math.min(100,t/d*100)+'%')}
 };
 
 /* coverflow swipe */
@@ -819,7 +823,7 @@ document.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX
 /* ---------- actions ---------- */
 const A={
   noop:()=>{},
-  tab:v=>tab(v),locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,false)},
+  tab:v=>tab(v),mzoom:v=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.zoomTo)m.zoomTo(m.getZoom()+(+v),{duration:250})},mnorth:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)m.easeTo({bearing:0,pitch:0,duration:400})},mnear:()=>{const m=$('#exmap')&&$('#exmap')._map;if(!m||!m.easeTo)return;const o=S.me||[m.getCenter().lng,m.getCenter().lat],d=(e)=>Math.hypot(e.lng-o[0],e.lat-o[1]),list=exploreMapList().slice().sort((x,y)=>d(x)-d(y)),e=list[0];if(!e)return;S.exsel=e.id;rerender();m.easeTo({center:[e.lng,e.lat],zoom:13,duration:700})},locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,false)},
   gotickets:()=>{S.tview='buy';tab('tickets')},
   event:v=>{S.ev=+v;const e=ev();S.tier=(e.tiers.find(t=>t.type==='ga')||e.tiers[0]).id;S.qty=1;if(S.screen==='event')rerender();else push('event')},
   offer:v=>{S.ev=+v;const e=ev();const pick=e.tiers.find(t=>typeMatch(t,S.ttype)&&S.ttype!=='all')||e.tiers.find(t=>t.type==='ga')||e.tiers[0];S.tier=pick.id;S.qty=1;push('event')},
@@ -866,7 +870,7 @@ const A={
     if(RDLMusic.state!=='ok'){toast('Loading preview…');await RDLMusic.load()}
     if(RDLMusic.tracks.length)RDLMusic.play(Math.min(r.track,RDLMusic.tracks.length-1));
   },
-  player:()=>openSheet('player'),pstop:()=>{RDLMusic.stop();if(S.sheet&&S.sheet.type==='player')closeSheet();toast('Player closed')},ptoggle:()=>RDLMusic.toggle(),ptrack:v=>{if(Date.now()-(window.__cfSwipe||0)<350)return;RDLMusic.play(+v)},pnext:()=>RDLMusic.next(),pprev:()=>RDLMusic.prev(),
+  player:()=>openSheet('player'),shtrack:async()=>{const t=RDLMusic.tracks[RDLMusic.cur];if(!t)return;const d={title:t.title,text:t.title+' by '+t.artist,url:t.link||location.origin};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+' '+d.url);toast('Link copied')}}catch(e){}},pstop:()=>{RDLMusic.stop();if(S.sheet&&S.sheet.type==='player')closeSheet();toast('Player closed')},ptoggle:()=>RDLMusic.toggle(),ptrack:v=>{if(Date.now()-(window.__cfSwipe||0)<350)return;RDLMusic.play(+v)},pnext:()=>RDLMusic.next(),pprev:()=>RDLMusic.prev(),
   cat:v=>{S.cat=v;rerender()},
   prod:v=>{S.prod=+v;S.size='M';S.pq=1;S.pcol=0;openSheet('product')},
   pcol:v=>{S.pcol=+v;refreshSheet()},
@@ -959,7 +963,7 @@ function showOnboarding(){
   L.appendChild(w);
   let n=0;
   const go=i=>{n=Math.max(0,Math.min(2,i));$('.track',w).style.transform=`translateX(${-n*33.3333}%)`;w.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j===n));w.classList.toggle('d2',n>0);w.style.background=n===0?'#B6F54B':'#151515'};
-  const finish=()=>{try{localStorage.setItem('rdl_onboarded','1')}catch(e){}if(S.screen==='home')rerender();const rm=()=>w.remove();if(REDUCED)rm();else w.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.04)'}],{duration:380,easing:SP,fill:'both'}).onfinish=rm};
+  const finish=()=>{try{localStorage.setItem('rdl_onboarded','1')}catch(e){}if(S.screen==='home')rerender();setTimeout(()=>{if(typeof gateLogin==='function')gateLogin()},120);const rm=()=>w.remove();if(REDUCED)rm();else w.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.04)'}],{duration:380,easing:SP,fill:'both'}).onfinish=rm};
   w.addEventListener('click',e=>{
     const b=e.target.closest('[data-o]');if(!b)return;const a=b.dataset.o;
     if(a==='next')go(n+1);else if(a==='back')go(n-1);else if(a==='skip')finish();
@@ -972,7 +976,7 @@ function showOnboarding(){
   w.tabIndex=-1;
 }
 const onboarded=()=>{try{return !!localStorage.getItem('rdl_onboarded')}catch(e){return false}};
-function maybeOnboard(){if(!onboarded()||/[?&]onboard/.test(location.search))showOnboarding()}
+function maybeOnboard(){if(/[?&]noonb/.test(location.search)){if(typeof gateLogin==='function'&&!/[?&]nologin/.test(location.search))gateLogin();return}showOnboarding()}
 
 
 /* ---------- boot with splash ---------- */
@@ -988,4 +992,4 @@ RDLPay.locate().then(cc=>{S.country=cc});
 
 document.addEventListener('scroll',e=>{const c=e.target;if(c&&c.classList&&c.classList.contains('pcar')){const n=Math.round(c.scrollLeft/c.clientWidth)+1,t=c.parentNode.querySelector('.pcnt');if(t)t.textContent=n+'/'+c.children.length}},true);
 
-document.addEventListener('input',e=>{if(e.target.id==='exq'){S.q=e.target.value;const l=document.getElementById('exlist');if(l)l.innerHTML=exCards(exploreList())}});
+document.addEventListener('input',e=>{if(e.target.id==='pseek'){RDLMusic.seek(e.target.value/1000);e.target.style.setProperty('--v',e.target.value/10+'%');return}if(e.target.id==='pvol'){RDLMusic.setVolume(e.target.value/100);e.target.style.setProperty('--v',e.target.value+'%');return}if(e.target.id==='exq'){S.q=e.target.value;const l=document.getElementById('exlist');if(l)l.innerHTML=exCards(exploreList())}});

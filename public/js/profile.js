@@ -105,7 +105,7 @@ Object.assign(A,{
     notif:()=>A.notif(),
     invite:()=>A.shareprof(),
     about:()=>openPage('pabt',aboutPage),
-    logout:async()=>{const y=await confirmDlg({title:'Log out of this device?',body:'Your tickets and posts stay saved on this device.',ok:'Log out',danger:true});if(y){closeAllPages();ok('Logged out');setTimeout(()=>location.reload(),900)}}
+    logout:async()=>{const y=await confirmDlg({title:'Log out of this device?',body:'Your tickets and posts stay saved on this device.',ok:'Log out',danger:true});if(y){RDLAuth.logout();closeAllPages();ok('Logged out');setTimeout(()=>location.reload(),900)}}
   })[v](),260)}
 });
 function closeAllPagesNoAnim(key){const i=pages.findIndex(p=>p.key===key);if(i>=0){pages.splice(i,1)[0].w.remove()}}

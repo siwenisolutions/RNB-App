@@ -56,24 +56,51 @@ const RDLMusic=(function(){
     else M.tracks=got.length?got:fallback();
     M.state='ok';M.onchange();
   };
+  M.status='idle';M.volume=1;
+  audio.setAttribute('playsinline','');audio.setAttribute('webkit-playsinline','');
+  const say=s=>{if(M.status!==s){M.status=s;M.onchange()}};
+  const mediaSession=t=>{if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,artwork:t.art?[{src:t.art,sizes:'300x300'}]:[]});navigator.mediaSession.setActionHandler('nexttrack',()=>M.next());navigator.mediaSession.setActionHandler('previoustrack',()=>M.prev());navigator.mediaSession.setActionHandler('play',()=>M.toggle());navigator.mediaSession.setActionHandler('pause',()=>M.toggle())}catch(e){}}};
+  const start=()=>{
+    const p=audio.play();
+    if(p&&p.then)p.then(()=>{M.playing=true;say('ok');M.onchange()}).catch(err=>{
+      M.playing=false;
+      if(err&&err.name==='NotAllowedError'){say('tap');M.onchange()}
+      else if(err&&err.name==='AbortError'){/* a newer track replaced this one */}
+      else recover(err);
+    });
+  };
+  // If a preview will not load, try the same song from Deezer once, then skip it
+  let tried={};
+  async function recover(err){
+    const t=M.tracks[M.cur];if(!t)return;
+    if(!tried[t.id]){
+      tried[t.id]=1;say('loading');
+      try{const alt=await deezer(t.artist+' '+t.title);if(alt&&alt.url&&alt.url!==t.url&&M.tracks[M.cur]===t){t.url=alt.url;audio.src=alt.url;audio.load();start();return}}catch(e){}
+    }
+    say('error');M.playing=false;M.onchange();
+    if(typeof toast==='function')toast('This preview will not play. Skipping.');
+    setTimeout(()=>{if(M.status==='error'&&M.tracks.length>1)M.next()},900);
+  }
   M.play=function(i){
     const t=M.tracks[i];if(!t)return;
     if(!t.url){window.open(t.link,'_blank','noopener');return}
     if(M.cur===i&&!audio.paused){return}
-    if(M.cur!==i){audio.src=t.url;M.cur=i;M.time=0}
-    audio.play().then(()=>{M.playing=true;M.onchange()}).catch(()=>{M.playing=false;M.onchange()});
-    if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,artwork:t.art?[{src:t.art,sizes:'300x300'}]:[]});navigator.mediaSession.setActionHandler('nexttrack',()=>M.next());navigator.mediaSession.setActionHandler('previoustrack',()=>M.prev())}catch(e){}}
+    if(M.cur!==i){audio.src=t.url;audio.load();M.cur=i;M.time=0;say('loading')}
+    audio.volume=M.volume;
+    start();
+    mediaSession(t);
     M.onchange();
   };
   M.toggle=function(i){
     if(typeof i==='number'&&i!==M.cur){M.play(i);return}
     if(M.cur<0)return;
-    if(audio.paused){audio.play().then(()=>{M.playing=true;M.onchange()}).catch(()=>{})}else{audio.pause();M.playing=false;M.onchange()}
+    if(audio.paused){audio.volume=M.volume;start()}else{audio.pause();M.playing=false;M.onchange()}
   };
   M.next=function(){if(!M.tracks.length)return;M.play((M.cur+1)%M.tracks.length)};
-  M.prev=function(){if(!M.tracks.length)return;M.play((M.cur-1+M.tracks.length)%M.tracks.length)};
-  M.seek=function(f){if(M.cur<0)return;audio.currentTime=Math.max(0,Math.min(M.dur,f*M.dur))};
-  M.stop=function(){audio.pause();M.playing=false;M.cur=-1;M.onchange()};
+  M.prev=function(){if(!M.tracks.length)return;if(audio.currentTime>3){audio.currentTime=0;return}M.play((M.cur-1+M.tracks.length)%M.tracks.length)};
+  M.seek=function(f){if(M.cur<0)return;try{audio.currentTime=Math.max(0,Math.min(M.dur,f*M.dur))}catch(e){}};
+  M.setVolume=function(v){M.volume=Math.max(0,Math.min(1,v));audio.volume=M.volume};
+  M.stop=function(){audio.pause();M.playing=false;M.cur=-1;M.status='idle';M.onchange()};
   audio.addEventListener('timeupdate',()=>{
     M.time=audio.currentTime;M.dur=Math.min(30,audio.duration||30);
     if(M.time>=30){M.next();return}
@@ -82,5 +109,8 @@ const RDLMusic=(function(){
   audio.addEventListener('ended',()=>M.next());
   audio.addEventListener('pause',()=>{M.playing=false;M.onchange()});
   audio.addEventListener('play',()=>{M.playing=true;M.onchange()});
+  audio.addEventListener('playing',()=>say('ok'));
+  audio.addEventListener('waiting',()=>say('loading'));
+  audio.addEventListener('error',()=>{if(audio.src&&M.cur>=0)recover(audio.error)});
   return M;
 })();
