@@ -20,7 +20,7 @@ const cartTotal=()=>S.cart.reduce((a,i)=>a+i.q*i.p,0);
 const bg=(g,im,w)=>`<div class="ph" style="background:${g}"></div>${im?`<img class="phimg" src="${phUrl(im,w)}" alt="" loading="lazy" decoding="async" >`:''}`;
 const phBy=k=>PH[k]?PH[k][1]:'';const phLink=k=>PH[k]?`https://unsplash.com/photos/${PH[k][2]}?utm_source=rnb_dancehall_lovers&utm_medium=referral`:'#';
 const mapLink=e=>`https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lng}`;
-const shareText=e=>`${esc(e.name)}\n${e.venue}, ${e.city}\n${fmtDate(e.iso)}, ${fmtTime(e.iso)}\nFind it here: ${mapLink(e)}`;
+const shareText=e=>`${e.name}\n${e.venue}, ${e.city}\n${fmtDate(e.iso)}, ${fmtTime(e.iso)}\nFind it here: ${mapLink(e)}`;
 const k=n=>n>=1000?(n/1000).toFixed(1).replace('.0','')+'k':String(n);
 const mmss=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 
@@ -171,7 +171,7 @@ event(){
 },
 tickets(){
   const mine=S.tview==='mine';
-  const seg=`<div class="seg tabs ${mine?'lt':''}"><button data-a="tview" data-v="buy" class="${mine?'':'on'}">Buy</button><button data-a="tview" data-v="mine" class="${mine?'on':''}">My tickets${S.tix.length?' ('+S.tix.length+')':''}</button></div>`;
+  const seg=`<div class="seg tabs ${mine?'lt':''}"><button data-a="tview" data-v="buy" class="${mine?'':'on'}">Buy</button><button data-a="tview" data-v="mine" class="${mine?'on':''}">My tickets${activeTix()?' ('+activeTix()+')':''}</button></div>`;
   const head=`<div class="row between rise" style="--i:0"><div class="row" style="gap:10px">${logo(LOGO_H)}<h1 class="title" style="font-size:28px;color:${mine?'#fff':'#0A0A0F'}">Tickets</h1></div></div><div class="rise" style="--i:1;margin-top:10px">${seg}</div>`;
   if(mine)return head+myTickets();
   const evs=EVENTS.filter(e=>(S.tcountry==='all'||e.cc===S.tcountry)&&e.tiers.some(t=>typeMatch(t,S.ttype)));
@@ -236,20 +236,22 @@ async function routeTo(map,e){
 }
 
 /* ----- my tickets ----- */
+function activeTix(){return S.tix.filter(t=>!t.cancelled).length}
 function myTickets(){
   if(!S.tix.length)return `<div class="rise" style="--i:2;margin-top:60px;text-align:center"><div style="width:72px;height:72px;border-radius:36px;background:#fff;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-sm)">${svg('ticket','style="width:30px;height:30px"')}</div><h2 class="title" style="font-size:22px">No tickets yet</h2><p class="mute" style="margin:6px 0 18px;font-size:14px">Tickets you buy show up here with a QR code.</p><button class="btn" data-a="tview" data-v="buy" style="width:auto;padding:0 26px;margin:0 auto">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}Browse tickets</button></div>`;
   return `<div class="hs rise" style="--i:2;margin-top:16px;margin-right:-20px;padding-bottom:46px;margin-bottom:-26px">${S.tix.map(t=>{
-    const e=EVENTS.find(x=>x.id===t.ev),tr=e.tiers.find(x=>x.id===t.tier)||e.tiers[0],used=RDLQR.isUsed(t.id);
+    const e=EVENTS.find(x=>x.id===t.ev);if(!e)return `<div class="tkw tkgone"><div class="tkh tkt" style="display:flex;flex-direction:column;justify-content:center;text-align:center;padding:24px"><b class="title" style="font-size:20px">Event cancelled</b><p class="mute" style="font-size:13px;margin-top:6px">The organiser cancelled this event. Ticket ${esc(t.id)} was refunded.</p></div></div>`;
+    const tr=e.tiers.find(x=>x.id===t.tier)||e.tiers[0],used=RDLQR.isUsed(t.id);
     return `<div class="tkw">
-    <div class="tkh tkt"><div style="position:relative;height:112px;border-radius:20px;overflow:hidden">${bg(e.g,e.img)}<div class="ovl"></div><span class="badge blk" style="position:absolute;left:12px;bottom:12px">${esc(tr.name)}${tr.type==='table'?' · admits 4':''}</span>${used?'<span class="badge" style="position:absolute;right:12px;top:12px;background:#d92d20;color:#fff">Used</span>':''}</div>
+    <div class="tkh tkt"><div style="position:relative;height:112px;border-radius:20px;overflow:hidden">${bg(e.g,e.img)}<div class="ovl"></div><span class="badge blk" style="position:absolute;left:12px;bottom:12px">${esc(tr.name)}${tr.type==='table'?' · admits 4':''}</span>${used?'<span class="badge" style="position:absolute;right:12px;top:12px;background:#d92d20;color:#fff">Used</span>':t.cancelled?'<span class="badge" style="position:absolute;right:12px;top:12px;background:#5f5f6b;color:#fff">Cancelled</span>':''}</div>
     <div class="row between" style="margin-top:14px;padding:0 6px;gap:8px"><div class="title" style="font-size:19px;line-height:1.1;flex:1">${esc(e.name)}</div><div class="title" style="font-size:19px;text-align:right">${e.city}</div></div></div>
     <div class="tkh tkb"><div style="position:absolute;left:30px;right:30px;top:0;border-top:2px dashed #D6D9E2"></div>
     <div style="position:absolute;left:14px;right:14px;top:22px">
      <div class="row between"><b class="title" style="font-size:28px">${fmtTime(e.iso)}</b><span class="mute" style="font-size:13px;font-weight:700">6h</span><b class="title" style="font-size:28px">${fmtTime(e.iso,6)}</b></div>
      <div class="row between mute" style="margin-top:2px;font-size:13px"><span>${fmtDate(e.iso)}</span><span>${e.venue}</span></div>
-     <button data-a="qrbig" data-v="${t.id}" class="qrbox" aria-label="Enlarge QR code" style="display:block;margin-top:16px;${used?'opacity:.35':''}">${RDLQR.svg(t.code)}</button>
+     <button data-a="qrbig" data-v="${t.id}" class="qrbox" aria-label="Enlarge QR code" style="display:block;margin-top:16px;${used||t.cancelled?'opacity:.2;filter:grayscale(1);pointer-events:none':''}">${RDLQR.svg(t.code)}</button>
      <div class="mute" style="margin-top:10px;text-align:center;font-size:12px;letter-spacing:.14em">${t.id}</div>
-     <div class="mute" style="margin-top:2px;text-align:center;font-size:12px">Tap the code to enlarge</div></div></div></div>`}).join('')}</div>`;
+     <div class="mute" style="margin-top:2px;text-align:center;font-size:12px">${t.cancelled?'Cancelled '+fmtDate(new Date(t.cancelled).toISOString()):'Tap the code to enlarge'}</div>${t.cancelled||used?'':`<button class="tkcan" data-a="tcancel" data-v="${t.id}">${svg('x','style="width:14px;height:14px"')}Cancel ticket</button>`}</div></div></div>`}).join('')}</div>`;
 }
 
 /* ----- feed pieces ----- */
@@ -331,7 +333,7 @@ function updateNav(){
   const icons={home:'home',tickets:'ticket',map:'map',feed:'feed',shop:'bag',profile:'user'},labels={home:'Home',tickets:'Tickets',map:'Map',feed:'Feed',shop:'Merch',profile:'Profile'};
   const act=tabs.includes(S.screen)?S.screen:((S.stack||[]).find(x=>tabs.includes(x))||'home');
   const idx=Math.max(0,tabs.indexOf(act));
-  const html=`<div class="ind" style="opacity:1;transform:translateX(${idx*100}%);background:${['#ff5c7e','#ffe95f','#4fa8ff','#aaff5f','#5fe3c0','#f2994a'][idx]}"></div><div class="items">${tabs.map(t=>`<button data-a="tab" data-v="${t}" class="${act===t?'on':''}" aria-label="${labels[t]}">${svg(icons[t])}<span>${labels[t]}</span>${t==='tickets'&&S.tix.length?`<i class="cbadge">${S.tix.length}</i>`:''}${t==='shop'&&cartCount()?`<i class="cbadge">${cartCount()}</i>`:''}</button>`).join('')}</div>`;
+  const html=`<div class="ind" style="opacity:1;transform:translateX(${idx*100}%);background:${['#ff5c7e','#ffe95f','#4fa8ff','#aaff5f','#5fe3c0','#f2994a'][idx]}"></div><div class="items">${tabs.map(t=>`<button data-a="tab" data-v="${t}" class="${act===t?'on':''}" aria-label="${labels[t]}">${svg(icons[t])}<span>${labels[t]}</span>${t==='tickets'&&activeTix()?`<i class="cbadge">${activeTix()}</i>`:''}${t==='shop'&&cartCount()?`<i class="cbadge">${cartCount()}</i>`:''}</button>`).join('')}</div>`;
   if(!nav.firstChild)nav.innerHTML=html;else patch(nav,html);
   nav.classList.remove('hide');
   $('#player').classList.remove('low');
@@ -521,7 +523,7 @@ function sheetHTML(){
   if(s.type==='evinfo'){
     const e=EVENTS.find(x=>x.id===s.id);if(!e)return '';
     const t=tierOf(e,S.tier),q=Math.min(S.qty,Math.max(1,t.left)),pp=isoParts(e.iso);
-    const about=(e.genre==='rnb'?'An R&B night':e.genre==='dancehall'?'A dancehall night':'R&B and dancehall all night')+' at '+e.venue+', '+e.city+'. '+e.going+' people are going.';
+    const about=e.about||(e.genre==='rnb'?'An R&B night':e.genre==='dancehall'?'A dancehall night':'R&B and dancehall all night')+' at '+e.venue+', '+e.city+'. '+e.going+' people are going.';
     return `<div style="height:170px;border-radius:var(--r-lg);overflow:hidden;position:relative;margin-bottom:14px">${bg(e.g,e.img,800)}<div class="ovl"></div><span class="badge" style="position:absolute;left:12px;top:12px">${COUNTRIES[e.cc].tag} · ${e.city}</span></div>
     <h2 class="title" style="font-size:24px;line-height:1.1">${esc(e.name)}</h2>
     <div class="mute" style="font-size:14px;margin-top:6px;line-height:1.45">${fmtDate(e.iso)} · ${fmtTime(e.iso)}<br>${e.venue}, ${e.city}</div>

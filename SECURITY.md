@@ -32,7 +32,9 @@ The app is a static site with no backend yet. Everything below marked **client-s
 4. **Server-side enforcement** of every client-side limit above: rate limits per account and per IP, ticket caps per event, lockouts, content filters and moderation queues.
 5. **Bot protection** on sign-up, login and checkout with Cloudflare Turnstile or hCaptcha, verified on the server.
 6. **Security headers** set at the host (see `render.yaml`).
-7. **Repository hygiene:** make the GitHub repo private, enable secret scanning and Dependabot, and protect the `main` branch.
+7. **Organiser roles.** Organiser accounts (events, ticket tiers, merch) are switched on per device today. On the server, only staff-verified accounts may publish, and every publish, edit and cancellation must be checked against that role and logged.
+8. **Refunds.** Ticket cancellation marks the ticket void in the app. Real refunds must go through the payment provider's refund API, and gates must reject voided tickets.
+9. **Repository hygiene:** make the GitHub repo private, enable secret scanning and Dependabot, and protect the `main` branch.
 
 ## Reporting
 

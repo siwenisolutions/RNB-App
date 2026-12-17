@@ -5,11 +5,12 @@ S.psaved=load('rdl_psaved',{});S.hidden={};S.capx={};
 const saveCm=()=>store('rdl_cmts',S.comments);
 const postBy=id=>S.posts.find(p=>String(p.id)===String(id))||S.reels.find(p=>String(p.id)===String(id))||(window.UPOSTS||[]).find(p=>String(p.id)===String(id));
 const isMe=p=>p&&p.u==='You';
-const dispName=p=>isMe(p)?S.prof.handle:p.u;
+const sameAcct=p=>(p.acct||'me')===(S.acct||'me');
+const dispName=p=>isMe(p)?(sameAcct(p)?S.prof.handle:(typeof otherAcct==='function'?otherAcct().handle:S.prof.handle)):p.u;
 const gradFor=n=>{const q=PEOPLE.find(x=>x[0]===n);return q?q[2]:G.b};
-const cms=id=>{if(!S.comments[id])S.comments[id]=SAMPLE_COMMENTS.map((c,i)=>[c[0],c[1],Date.now()-(i+1)*5400000,0]);return S.comments[id]};
+const cms=id=>{if(!S.comments[id])S.comments[id]=/^u/.test(String(id))?[]:SAMPLE_COMMENTS.map((c,i)=>[c[0],c[1],Date.now()-(i+1)*5400000,0]);return S.comments[id]};
 const postLink=id=>location.origin+location.pathname+'#post-'+id;
-const headAv=p=>isMe(p)?avatar(44,S.myStories.length>0):pAv(gradFor(p.u),p.u,44);
+const headAv=p=>isMe(p)?(sameAcct(p)?avatar(44,S.myStories.length>0):(p.acct==='org'?`<span class="pa orgav" style="width:44px;height:44px"><img src="logo.png" alt=""></span>`:pAv(G.d,dispName(p),44))):pAv(gradFor(p.u),p.u,44);
 const meta=p=>p.ts?((p.loc?p.loc+' · ':'')+ago(p.ts)):p.meta;
 
 S.sgx=load('rdl_sgx',{});
@@ -27,14 +28,14 @@ postHTML=function(p,i){
   else media=bg(p.g,p.img,900);
   const btn='height:40px;border-radius:20px;padding:0 14px;font-weight:700;gap:6px;background:rgba(255,255,255,.88);';
   const last=list[list.length-1];
-  const who=`<button class="ighwho" data-a="puser" data-v="${esc(p.u)}" aria-label="Open ${esc(dispName(p))} profile">${headAv(p)}<span class="ighn"><span class="row" style="gap:6px"><b>${esc(dispName(p))}</b></span><span class="mute ighl">${p.ad?'Sponsored':esc(loc)}</span></span></button>`;
+  const who=`<button class="ighwho" data-a="puser" data-v="${esc(p.u)}" aria-label="Open ${esc(dispName(p))} profile">${headAv(p)}<span class="ighn"><span class="row" style="gap:6px"><b>${esc(dispName(p))}</b></span><span class="mute ighl">${p.ad&&!p.acct?'Sponsored':esc(loc)}</span></span></button>`;
   const AC=['#ff5c7e','#4fa8ff','#5fe3c0','#ffe95f','#aaff5f','#c11fd6'],ac=AC[[...String(p.u)].reduce((h,c)=>h+c.charCodeAt(0),0)%AC.length];
   return `<div class="ig rise" data-pid="${p.id}" style="--i:${Math.min(2+i,8)};margin-top:18px;--ac:${ac}"><div class="row" style="gap:10px">${who}${!isMe(p)&&!p.ad&&!S.follow[p.u]?`<button class="igfol" data-a="pfbtn" data-v="${esc(p.u)}">${svg('userplus','data-tg style="width:15px;height:15px;flex:none"')}Follow</button>`:''}<button class="pmore" data-a="pmore" data-v="${p.id}" aria-label="More options"><i></i><i></i><i></i></button></div>
   <div class="card pmedia ${n>1?'car':''}" data-dbl="${p.id}" style="height:${p.media||!p.textOnly?'330':'180'}px;margin-top:12px;border-radius:32px;cursor:default">${media}<div class="ovl"></div>
    ${p.textOnly&&!p.media&&!p.img?`<div class="ptxt">${rich(p.cap)}</div>`:`<div class="pcapt ${open?'open':''}" data-a="pcap" data-v="${p.id}" style="position:absolute;left:18px;right:18px;bottom:${n>1?78:62}px;color:#fff;font-size:15px;line-height:1.35;cursor:pointer"><b>${esc(dispName(p))}</b> ${rich(p.cap)}</div>`}
    ${n>1?`<span class="pdots">${Array.from({length:n},(_,x)=>`<i class="${x?'':'on'}"></i>`).join('')}</span>`:''}
    <div class="row igrow" style="position:absolute;left:14px;right:14px;bottom:14px;gap:8px"><button data-a="like" data-v="${p.id}" aria-pressed="${liked}" aria-label="Like" class="row pa1 ${liked?'on':''}" style="${btn}padding:0 14px;background:${liked?'#fff':'rgba(255,255,255,.88)'};color:${liked?'var(--red)':'#0A0A0F'}"><span class="heart ${liked?'on':''}" style="display:flex">${svg('heart',`style="width:18px;height:18px;fill:${liked?'currentColor':'none'}"`)}</span>${k(p.likes+(liked?1:0))}</button><button data-a="comments" data-v="${p.id}" aria-label="Comments" class="row pa2" style="${btn}">${svg('chat','style="width:18px;height:18px"')}${list.length}</button><button data-a="sharepost" data-v="${p.id}" aria-label="Share" class="row pa3" style="${btn}padding:0 12px">${svg('share','style="width:18px;height:18px"')}</button><button data-a="psave" data-v="${p.id}" aria-pressed="${saved}" aria-label="${saved?'Unsave':'Save'}" class="row pa4 ${saved?'on':''}" style="${btn}padding:0 12px;margin-left:auto;background:${saved?'#fff':'rgba(255,255,255,.88)'}">${svg('bookmark',`style="width:18px;height:18px;fill:${saved?'#0A0A0F':'none'}"`)}</button></div></div>
-  ${p.ad?`<button class="igcta" data-a="evinfo" data-v="${p.ev}"><span>${esc(p.cta)}</span>${svg('arrow','style="width:18px;height:18px"')}</button>`:''}
+  ${p.ad&&p.cta?`<button class="igcta" data-a="evinfo" data-v="${p.ev}"><span>${esc(p.cta)}</span>${svg('arrow','style="width:18px;height:18px"')}</button>`:''}
   <div class="igb"><button class="iglk" data-a="plikes" data-v="${p.id}">${svg('heart','style="width:14px;height:14px;fill:#ff5c7e;color:#ff5c7e;flex:none"')}${likeLine(p,liked)}</button>
   ${off?'<div class="mute" style="font-size:13px;margin-top:4px">Comments are turned off</div>':`${list.length?`<button class="igvc" data-a="comments" data-v="${p.id}">View all ${list.length} comment${list.length===1?'':'s'}</button><div class="igcm"><b>${esc(last[0])}</b> ${esc(last[1])}</div>`:''}<div class="igadd" data-a="comments" data-v="${p.id}" role="button" tabindex="0">${avatar(24,false)}<span>Add a comment...</span></div>`}
   <div class="igts">${esc(when||'')}</div></div></div>`;

@@ -43,7 +43,7 @@ function crPick(){
   <div class="crprev ${tall?'tall':''}" ${it?'':`data-a="crpickbtn"`}>${prev}</div>
   <div class="row between crrec"><b>${svg('clk','style="width:16px;height:16px;color:#c11fd6"')}Recents</b><div class="row" style="gap:8px">${cr.mode==='post'?`<button class="crpill ${cr.multi?'on':''}" data-a="crmulti" aria-pressed="${cr.multi}">${svg('layers','style="width:16px;height:16px"')}Select multiple</button>`:''}<label class="crpill dk" title="Open camera"><span class="sr">Open camera</span>${svg('cam','style="width:18px;height:18px"')}<input id="crcam" type="file"  accept="${accept}" capture hidden></label></div></div>
   <div class="crgrid"><label class="crth add" aria-label="Choose from library">${svg('plus','style="width:28px;height:28px"')}<span>Library</span><input id="crfile" type="file" accept="${accept}" ${cr.mode==='post'?'multiple':''} hidden></label>${tiles}</div>
-  <div class="crmode" role="tablist">${[['post','Post','grid'],['story','Story','plus'],['reel','Reel','film']].map(([m,l,ic])=>`<button class="m-${m} ${cr.mode===m?'on':''}" data-a="crmode" data-v="${m}" role="tab" aria-selected="${cr.mode===m}">${svg(ic,'style="width:16px;height:16px"')}${l}</button>`).join('')}</div>`;
+  <div class="crmode" role="tablist">${[['post','Post','grid'],['story','Story','plus'],['reel','Reel','film']].concat(S.acct==='org'?[['event','Event','ticket'],['merch','Merch','bag']]:[]).map(([m,l,ic])=>`<button class="m-${m} ${cr.mode===m?'on':''}" data-a="crmode" data-v="${m}" role="tab" aria-selected="${cr.mode===m}">${svg(ic,'style="width:16px;height:16px"')}${l}</button>`).join('')}</div>`;
 }
 /* ---- step 2: edit (post and reel) ---- */
 function crThumb(f,it){
@@ -109,8 +109,8 @@ function crShareNow(){
   const fillA=bar.querySelector('.pbp u').animate([{width:'8%'},{width:'100%'}],{duration:1400,easing:'ease-in-out',fill:'forwards'});
   fillA.onfinish=()=>{
     notify('post',c.mode==='reel'?'Your reel is live':'Your post is live',{banner:false,a:'tab',v:'feed'});ok(c.mode==='reel'?'Reel shared':'Post shared');
-    if(c.mode==='reel')S.reels.unshift({id,u:'You',g:G.a,cap:capt||'New reel',likes:0,media:medias[0].url,css:medias[0].css});
-    else S.posts.unshift({id,u:'You',ts:Date.now(),loc:c.loc,meta,g:G.d,cap:capt,likes:0,media:medias[0].url,mtype:medias[0].type,css:medias[0].css,medias:medias.length>1?medias:null,textOnly:false});
+    if(c.mode==='reel')S.reels.unshift({id,u:'You',acct:S.acct||'me',g:G.a,cap:capt||'New reel',likes:0,media:medias[0].url,css:medias[0].css});
+    else S.posts.unshift({id,u:'You',acct:S.acct||'me',ts:Date.now(),loc:c.loc,meta,g:G.d,cap:capt,likes:0,media:medias[0].url,mtype:medias[0].type,css:medias[0].css,medias:medias.length>1?medias:null,textOnly:false});
     bar.querySelector('b').textContent='Shared';
     if(S.screen==='feed'){rerender();if(curEl)curEl.scrollTop=0}
     setTimeout(()=>{bar.animate([{opacity:1},{opacity:0,transform:'translateY(-20px)'}],{duration:260,fill:'forwards'}).onfinish=()=>bar.remove()},900);

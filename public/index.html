@@ -852,6 +852,23 @@ img[data-bad]{display:none!important}
 :focus-visible{outline:3px solid #4fa8ff;outline-offset:2px;border-radius:8px}
 .ftabs button:not(.on){color:#5f5f6b!important}
 span.nlink{color:#4a4a55}*:disabled span.nlink,[aria-disabled=true] span.nlink{opacity:1}
+
+.orgav{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #c11fd6;overflow:hidden;flex:none}.orgav img{width:80%;height:auto}.orgav.big{width:96px;height:96px;box-shadow:0 0 0 3px #c11fd6}
+.acrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:18px;margin-bottom:6px;background:#F4F4F8}.acrow.on{background:#f6e8fa}.acrow b{display:block;font-size:15px}.acrow .mute{display:block;font-size:13px}.acck{display:flex;width:26px;height:26px;border-radius:13px;background:#c11fd6;color:#fff;align-items:center;justify-content:center;font-style:normal}
+.orgdel{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:46px;margin-top:10px;border-radius:23px;background:#fff0f1;color:#d70015;font-weight:700;font-size:14px}
+.orgdash{margin-top:16px;padding:14px;border-radius:24px;background:#fff;box-shadow:var(--sh-sm);display:grid;gap:12px}.orgdash>.row b{display:flex;align-items:center;gap:6px;font-size:15px}
+.orgstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.orgstats div{background:#F4F4F8;border-radius:16px;padding:10px;text-align:center}.orgstats b{display:block;font-size:20px;font-weight:800}.orgstats span{font-size:12px;color:#5f5f6b}
+.orglist{display:grid;gap:6px}.orgli{display:flex;align-items:center;gap:10px;padding:6px;border-radius:16px;background:#F4F4F8}.orgli b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.orgli .mute{display:block;font-size:12px}.orgli em{font-style:normal;font-size:12px;font-weight:800;color:#c11fd6;padding-right:6px}
+.orgth{position:relative;width:44px;height:44px;border-radius:12px;overflow:hidden;flex:none}.orgth .ph,.orgth .phimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ofbody{padding:14px 16px 120px}.orgimg{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:190px;border-radius:26px;overflow:hidden;background:linear-gradient(135deg,#ff5c7e,#c11fd6 55%,#4fa8ff);color:rgba(255,255,255,.85);cursor:pointer;margin-bottom:8px;font-size:13px}.orgimg b{color:#fff;font-size:17px}.orgimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ofbody .efl{margin-top:12px;flex:1}.ofbody .efl label{display:block;font-size:12px;font-weight:700;color:#5f5f6b;margin-bottom:5px}.ofbody input,.ofbody select,.ofbody textarea{width:100%;box-sizing:border-box;height:48px;border-radius:14px;border:1.5px solid #e2e2e8;background:#fafafc;padding:0 14px;font:inherit;font-size:16px;color:#0A0A0F;outline:0}.ofbody textarea{height:88px;padding:12px 14px;resize:none}.ofbody input:focus,.ofbody select:focus,.ofbody textarea:focus{border-color:#4fa8ff;background:#fff}
+.oftier{display:grid;grid-template-columns:1fr 80px 70px auto;gap:6px;margin-top:6px;align-items:center}.oftier input{height:44px!important;padding:0 10px!important}.oftier button{width:36px;height:36px;border-radius:18px;background:#F4F4F8;display:flex;align-items:center;justify-content:center}
+.ofcol{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 6px;border-radius:17px;background:#F4F4F8;font-size:13px;font-weight:700}.ofcol i{width:22px;height:22px;border-radius:11px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.ofcol.on{background:#c11fd6;color:#fff}
+.tkcan{display:flex;align-items:center;justify-content:center;gap:5px;margin:10px auto 0;height:34px;padding:0 14px;border-radius:17px;background:#fff0f1;color:#d70015;font-size:13px;font-weight:700}
+.tkgone .tkh{background:#fff;border-radius:28px;min-height:200px}
+.tkw{height:600px}.tkb{height:368px}
+.crmode{justify-content:flex-start;overflow-x:auto;padding-left:12px!important;padding-right:12px!important;scrollbar-width:none}.crmode::-webkit-scrollbar{display:none}.crmode button{flex:none}
+.create .crmode:not(:has(.m-event)){justify-content:center}
 </style>
 </head>
 <body>
@@ -876,6 +893,7 @@ span.nlink{color:#4a4a55}*:disabled span.nlink,[aria-disabled=true] span.nlink{o
 <script src="js/posts.js"></script>
 <script src="js/reels.js"></script>
 <script src="js/users.js"></script>
+<script src="js/organiser.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/guard.js"></script>
 </body>

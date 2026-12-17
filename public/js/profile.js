@@ -16,7 +16,7 @@ const nFollowing=()=>PEOPLE.filter(p=>S.follow[p[0]]).length;
 const avatar=(sz,ring,extra='')=>{const P=S.prof,inner=P.photo?`<img src="${P.photo}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:`<span style="font-size:${Math.round(sz/3)}px">${esc(ini())}</span>`;
   return `<span class="pav2 ${ring?'ring':''}" style="width:${sz}px;height:${sz}px;${extra}"><span class="pnn">${inner}</span></span>`};
 const pAv=(g,n,sz=48)=>`<span class="pa" style="width:${sz}px;height:${sz}px;background:${g};font-size:${Math.round(sz/2.7)}px;position:relative;overflow:hidden">${esc(n.slice(0,1))}<img src="${phUrl(avKey(n),Math.max(sz*3,160))}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" data-rm></span>`;
-const myItems=()=>S.posts.filter(p=>p.u==='You').map(p=>({id:p.id,kind:'post',p})).concat(S.reels.filter(r=>r.u==='You').map(r=>({id:r.id,kind:'reel',p:r}))).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+const myItems=()=>S.posts.filter(p=>p.u==='You'&&(p.acct||'me')===(S.acct||'me')).map(p=>({id:p.id,kind:'post',p})).concat(S.reels.filter(r=>r.u==='You').map(r=>({id:r.id,kind:'reel',p:r}))).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
 
 /* ---- page overlays ---- */
 const pages=[];
