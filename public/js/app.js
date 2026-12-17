@@ -10,7 +10,7 @@ const S={
   tview:'buy',tcountry:'all',ttype:'all',country:RDLPay.detect(),
   fview:'posts',posts:SAMPLE_POSTS.slice(),reels:SAMPLE_REELS.slice(),likes:{},comments:{},cmt:null,
   cat:'all',cart:[],prod:0,size:'M',pq:1,tix:load('rdl_tix2',[]),
-  pw:null,buy:null,pcol:0,compose:null,sheet:null,seen:{},sliked:{},saved:{},pl:null,mf:'all',rmuted:true
+  prof:load('rdl_prof',{name:'Thando M',handle:'thando.m',bio:'R&B and dancehall. Bulawayo.'}),ptab:'posts',pw:null,buy:null,pcol:0,compose:null,sheet:null,seen:{},sliked:{},saved:{},pl:null,mf:'all',rmuted:true
 };
 if(!Array.isArray(S.tix))S.tix=[];
 const ev=()=>EVENTS.find(e=>e.id===S.ev);
@@ -42,10 +42,12 @@ const I={
  next:'<path d="M5 5l10 7-10 7zM19 5v14" />',prev:'<path d="M19 5L9 12l10 7zM5 5v14"/>',
  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  music:'<path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="3"/><circle cx="17.500" cy="16" r="3"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
  nav:'<path d="M12 3l7 17-7-4-7 4z"/>',bookmark:'<path d="M6 4h12v17l-6-4-6 4z"/>',send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',up:'<path d="M12 20V5M6 11l6-6 6 6"/>',tleft:'<path d="M18 20v-8a3 3 0 0 0-3-3H6M10 5L5 9l5 4"/>',tright:'<path d="M6 20v-8a3 3 0 0 1 3-3h9M14 5l5 4-5 4"/>',uturn:'<path d="M8 20V9a4 4 0 0 1 8 0v4M12 9l4 4 4-4"/>',flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.500"/>',link:'<path d="M10 14a4 4 0 0 0 5.600 0l3-3a4 4 0 0 0-5.600-5.600l-1 1M14 10a4 4 0 0 0-5.600 0l-3 3a4 4 0 0 0 5.600 5.600l1-1"/>',pin:'<path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'
 };
+const ini=()=>S.prof.name.split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'U';
 const svg=(n,x='')=>`<svg class="ic" viewBox="0 0 24 24" ${x} aria-hidden="true">${I[n]}</svg>`;
-const FEED_VIEWS=['posts','reels','music'];
+const LOGO_H=40;
 const logo=(px,draw)=>`<img class="logo ${draw?'draw':''}" src="logo.png" alt="RNB Dancehall Lovers" height="${px}" style="height:${px}px">`;
 
 /* ---------- DOM patching (keeps elements alive so CSS transitions run) ---------- */
@@ -79,8 +81,8 @@ function typeMatch(t,f){return f==='all'||(f==='early'&&t.type==='early')||(f===
 /* ---------- screens ---------- */
 const SCREENS={
 home(){
-  const e=EVENTS[0];
-  return `<div class="rise" style="--i:0;margin:calc(-1*max(22px,env(safe-area-inset-top))) -20px 0;background:#ffe95f;padding:max(22px,env(safe-area-inset-top)) 20px 28px;border-radius:0 0 34px 34px;position:relative;overflow:hidden"><div style="position:absolute;right:-18px;top:70px;width:120px;height:140px;border-radius:26px;background:${G.a};transform:rotate(12deg);border:4px solid #fff"></div><div style="position:absolute;right:70px;top:108px;width:84px;height:84px;border-radius:24px;background:${G.d};transform:rotate(-9deg);border:4px solid #fff"></div><div style="position:relative"><div class="row between"><div class="row" style="gap:12px">${logo(58)}</div><div style="width:46px;height:46px;border-radius:23px;background:#0A0A0F;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center">TM</div></div>
+  const e=EVENTS[0],map=S.exview==='map',list=exploreList(),chips=[['all','For You'],['rnb','R&B'],['dancehall','Dancehall']],cchips=[['all','All'],['ZW','Zimbabwe'],['ZA','South Africa'],['GB','UK']],sel=EVENTS.find(x=>x.id===S.exsel);
+  return `<div class="rise" style="--i:0;margin:calc(-1*max(22px,env(safe-area-inset-top))) -20px 0;background:#ffe95f;padding:max(22px,env(safe-area-inset-top)) 20px 28px;border-radius:0 0 34px 34px;position:relative;overflow:hidden"><div style="position:absolute;right:-18px;top:70px;width:120px;height:140px;border-radius:26px;background:${G.a};transform:rotate(12deg);border:4px solid #fff"></div><div style="position:absolute;right:70px;top:108px;width:84px;height:84px;border-radius:24px;background:${G.d};transform:rotate(-9deg);border:4px solid #fff"></div><div style="position:relative"><div class="row between"><div class="row" style="gap:12px">${logo(LOGO_H)}</div><button data-a="tab" data-v="profile" aria-label="Profile" style="width:46px;height:46px;border-radius:23px;background:#0A0A0F;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center">${ini()}</button></div>
   <h1 class="title rise" style="--i:1;font-size:34px;line-height:1.05;margin-top:18px">Friday?<br>Say less</h1>
   <button data-a="vibe" class="row rise" style="--i:2;width:100%;gap:12px;margin-top:16px;height:60px;border-radius:30px;background:#fff;padding:0 8px;box-shadow:var(--sh-sm);text-align:left"><span class="lime" style="width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center">${svg('sparkle')}</span><span class="mute" style="font-size:15px">Tell me the vibe, I'll plan your night</span></button></div><div class="stripe" style="position:absolute;left:0;right:0;bottom:0;height:8px;border-radius:0"></div></div>
   <div class="mute rise" style="--i:3;margin-top:26px;font-size:14px;font-weight:500">Up next</div>
@@ -90,30 +92,35 @@ home(){
    <div class="mute" style="margin-top:12px;font-size:13px">${e.venue}, ${e.city}</div></div>
    <div class="card" data-a="event" data-v="1" role="button" tabindex="0" aria-label="Open ${e.name}" style="width:118px;height:118px;background:#fff;box-shadow:var(--sh-md);transform:rotate(6deg)"><svg viewBox="0 0 122 122" width="118" height="118"><g stroke="#E3E4EA" stroke-width="7" stroke-linecap="round"><path d="M-5 40L130 30"/><path d="M40 -5L30 130"/><path d="M90 -5L100 130"/></g><path d="M20 98L55 80L72 88L102 40" fill="none" stroke="#0A0A0F" stroke-width="3"/><circle cx="20" cy="98" r="6" fill="#fff" stroke="#0A0A0F" stroke-width="3"/><circle cx="102" cy="40" r="7" fill="#0A0A0F"/></svg></div>
   </div>
-  <div class="row between rise" style="--i:4;margin-top:26px"><h2 class="title" style="font-size:20px">Events near you</h2><button data-a="tab" data-v="events" class="mute" style="font-size:14px;font-weight:600">See all ›</button></div>
-  <div class="hs rise" style="--i:4;margin-top:12px">${eventCard(EVENTS[1],300,206)}${eventCard(EVENTS[2],300,206)}</div>
+  <div class="row between rise" style="--i:4;margin-top:26px"><h2 class="title" style="font-size:22px">Explore events</h2><div class="seg"><button data-a="exview" data-v="list" class="${map?'':'on'}">List</button><button data-a="exview" data-v="map" class="${map?'on':''}">Map</button></div></div>
+  <div class="hs rise" style="--i:4;margin-top:12px">${map?cchips.map(([c,l])=>`<button class="chip ${S.tcountry===c?'on':''}" data-a="tcountry" data-v="${c}">${l}</button>`).join(''):chips.map(([c,l])=>`<button class="chip ${S.genre===c?'on':''}" data-a="genre" data-v="${c}">${l}</button>`).join('')+`<button class="chip ${S.free?'on':''}" data-a="free">Free</button>`}</div>
+  ${map?`<div class="mapwrap rise" style="--i:5"><div class="mapfb">Loading map…</div><div id="exmap" data-keep style="position:absolute;inset:0"></div>
+   ${sel?`<div class="row fadein" style="position:absolute;left:10px;right:10px;bottom:30px;gap:12px;background:#fff;border-radius:22px;padding:10px;box-shadow:var(--sh-md)"><span style="position:relative;width:54px;height:54px;border-radius:16px;overflow:hidden;flex:none">${bg(sel.g,sel.img,200)}</span><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${sel.name}</div><div class="mute" style="font-size:12px">${fmtDate(sel.iso)} · ${sel.city} · ${offerPrice(sel)}</div></div><button class="circ" data-a="shareloc" data-v="${sel.id}" aria-label="Share location" style="width:40px;height:40px;box-shadow:none;background:var(--fill)">${svg('share','style="width:18px;height:18px"')}</button><button class="btn" data-a="event" data-v="${sel.id}" style="width:auto;height:40px;padding:0 16px;font-size:14px">View</button></div>`:''}</div>`
+  :`<div class="hs rise" style="--i:5;margin-top:14px">${list.map(x=>eventCard(x,250,184)).join('')||'<div class="mute" style="padding:30px 0">No events match. Try another filter.</div>'}</div>`}
   <button data-a="gotickets" class="row between rise" style="--i:5;width:100%;margin-top:18px;background:linear-gradient(135deg,#4fa8ff,#c11fd6);color:#fff;border-radius:var(--r-lg);padding:16px 18px;text-align:left"><div><div style="font-weight:800;font-size:17px;letter-spacing:-.02em">Tickets in Zimbabwe, South Africa and the UK</div><div style="font-size:13px;opacity:.75;margin-top:3px">Early access, event tickets and tables</div></div>${svg('arrow')}</button>
   <h2 class="title rise" style="--i:6;font-size:20px;margin-top:24px">Your people are going</h2>
   <button data-a="event" data-v="1" class="row rise" style="--i:6;width:100%;gap:12px;margin-top:12px;background:#fff;border-radius:var(--r-lg);padding:14px;box-shadow:var(--sh-sm);text-align:left"><div class="row"><span style="width:36px;height:36px;border-radius:18px;background:#F2A9C9;border:2px solid #fff"></span><span style="width:36px;height:36px;border-radius:18px;background:#9CC7FF;border:2px solid #fff;margin-left:-10px"></span><span style="width:36px;height:36px;border-radius:18px;background:#BDEBC4;border:2px solid #fff;margin-left:-10px"></span></div><div><div style="font-weight:700;font-size:15px">Nomsa, Tendai +3 more</div><div class="mute" style="font-size:13px">Going to ${e.name}</div></div></button>`;
 },
-events(){
-  const map=S.exview==='map';
-  const list=exploreList();
-  const chips=[['all','For You'],['rnb','R&B'],['dancehall','Dancehall']];
-  const e=EVENTS[0];
-  const sel=EVENTS.find(x=>x.id===S.exsel);
-  const cchips=[['all','All'],['ZW','Zimbabwe'],['ZA','South Africa'],['GB','UK']];
-  return `<div class="row between rise" style="--i:0"><div class="row" style="gap:10px">${logo(44)}<span style="font-size:17px;font-weight:600">Hi, Thando</span></div><div class="row" style="gap:10px">${bell()}<button class="circ" data-a="filters" aria-label="Filters">${svg('filter')}</button></div></div>
-  <h1 class="title rise" style="--i:1;font-size:40px;line-height:1.04;margin-top:14px">Let's plan<br>your night</h1>
-  <div class="card rise" data-a="event" data-v="1" role="button" tabindex="0" aria-label="${e.name}" style="--i:2;height:230px;margin-top:14px;border-radius:32px;display:block">${bg(e.g,e.img)}<div class="ovl"></div>
-   <span class="badge" style="position:absolute;left:16px;top:16px;height:30px;font-size:13px"><i class="dot"></i>Tomorrow</span>
-   <span style="position:absolute;right:16px;top:16px;width:56px;height:56px;border-radius:28px;background:var(--lime);color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg('arrow')}</span>
-   <div style="position:absolute;left:20px;right:20px;bottom:18px;color:#fff"><div class="title" style="font-size:30px;line-height:1.05">${e.name}</div><div style="margin-top:4px;font-size:15px;opacity:.92">${e.venue}, ${e.city} · ${e.going} going</div></div></div>
-  <div class="row between rise" style="--i:3;margin-top:20px"><h2 class="title" style="font-size:22px">Explore events</h2><div class="seg"><button data-a="exview" data-v="list" class="${map?'':'on'}">List</button><button data-a="exview" data-v="map" class="${map?'on':''}">Map</button></div></div>
-  <div class="hs rise" style="--i:4;margin-top:12px">${map?cchips.map(([c,l])=>`<button class="chip ${S.tcountry===c?'on':''}" data-a="tcountry" data-v="${c}">${l}</button>`).join(''):chips.map(([c,l])=>`<button class="chip ${S.genre===c?'on':''}" data-a="genre" data-v="${c}">${l}</button>`).join('')+`<button class="chip ${S.free?'on':''}" data-a="free">Free</button>`}</div>
-  ${map?`<div class="mapwrap rise" style="--i:5"><div class="mapfb">Loading map…</div><div id="exmap" data-keep style="position:absolute;inset:0"></div>
-   ${sel?`<div class="row fadein" style="position:absolute;left:10px;right:10px;bottom:30px;gap:12px;background:#fff;border-radius:22px;padding:10px;box-shadow:var(--sh-md)"><span style="position:relative;width:54px;height:54px;border-radius:16px;overflow:hidden;flex:none">${bg(sel.g,sel.img,200)}</span><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${sel.name}</div><div class="mute" style="font-size:12px">${fmtDate(sel.iso)} · ${sel.city} · ${offerPrice(sel)}</div></div><button class="circ" data-a="shareloc" data-v="${sel.id}" aria-label="Share location" style="width:40px;height:40px;box-shadow:none;background:var(--fill)">${svg('share','style="width:18px;height:18px"')}</button><button class="btn" data-a="event" data-v="${sel.id}" style="width:auto;height:40px;padding:0 16px;font-size:14px">View</button></div>`:''}</div>`
-  :`<div class="hs rise" style="--i:5;margin-top:14px">${list.map(x=>eventCard(x,176,160)).join('')||'<div class="mute" style="padding:30px 0">No events match. Try another filter.</div>'}</div>`}`;
+profile(){
+  const P=S.prof,tab=S.ptab;
+  const items=S.posts.filter(p=>p.u==='You').map(p=>({id:p.id,kind:'post',media:p.media,mtype:p.mtype,g:p.g,cap:p.cap})).concat(S.reels.filter(r=>r.u==='You').map(r=>({id:r.id,kind:'reel',media:r.media,mtype:'video',g:r.g,cap:r.cap}))).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+  const saved=EVENTS.filter(e=>S.saved[e.id]);
+  const stat=(n,l)=>`<div style="text-align:center"><div style="font-size:19px;font-weight:800;letter-spacing:-.02em">${n}</div><div class="mute" style="font-size:13px">${l}</div></div>`;
+  const tile=i=>`<div class="ptile">${i.media?(i.mtype==='video'?`<video src="${i.media}" muted playsinline preload="metadata"></video>`:`<img src="${i.media}" alt="">`):`<div class="ph" style="background:${i.g}"></div><span class="ptxt">${esc(i.cap||'')}</span>`}${i.kind==='reel'?`<i class="pk">${svg('play','style="width:12px;height:12px"')}</i>`:''}</div>`;
+  let body='';
+  if(tab==='posts')body=items.length?`<div class="pgrid">${items.map(tile).join('')}</div>`:`<div class="pempty"><div class="pcirc">${svg('plus','style="width:26px;height:26px"')}</div><b>Share your first post</b><span>Photos, stories and reels you share show up here.</span><button class="btn" data-a="compose" style="width:auto;height:44px;padding:0 22px;margin-top:6px">Create</button></div>`;
+  else if(tab==='tix')body=S.tix.length?`<div style="display:grid;gap:10px;margin-top:14px">${S.tix.slice(0,12).map(t=>{const e=EVENTS.find(x=>x.id===t.ev)||EVENTS[0];return `<button class="row" data-a="viewticket" style="gap:12px;background:#fff;border-radius:var(--r-lg);padding:10px;box-shadow:var(--sh-sm);text-align:left"><span style="position:relative;width:54px;height:54px;border-radius:14px;overflow:hidden;flex:none">${bg(e.g,e.img,160)}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15px;letter-spacing:-.02em">${e.name}</b><span class="mute" style="font-size:12px">${fmtDate(e.iso)} · ${e.venue}</span></span>${svg('ticket','style="width:20px;height:20px"')}</button>`}).join('')}</div>`:`<div class="pempty"><div class="pcirc">${svg('ticket','style="width:26px;height:26px"')}</div><b>No tickets yet</b><span>Tickets you buy appear here with their QR codes.</span><button class="btn" data-a="gotickets" style="width:auto;height:44px;padding:0 22px;margin-top:6px">Find events</button></div>`;
+  else body=saved.length?`<div style="display:grid;gap:10px;margin-top:14px">${saved.map(e=>`<button class="row" data-a="event" data-v="${e.id}" style="gap:12px;background:#fff;border-radius:var(--r-lg);padding:10px;box-shadow:var(--sh-sm);text-align:left"><span style="position:relative;width:54px;height:54px;border-radius:14px;overflow:hidden;flex:none">${bg(e.g,e.img,160)}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15px;letter-spacing:-.02em">${e.name}</b><span class="mute" style="font-size:12px">${fmtDate(e.iso)} · ${e.venue}</span></span>${svg('bookmark','style="width:20px;height:20px;fill:currentColor"')}</button>`).join('')}</div>`:`<div class="pempty"><div class="pcirc">${svg('bookmark','style="width:26px;height:26px"')}</div><b>Nothing saved</b><span>Tap the bookmark on an event to keep it here.</span></div>`;
+  return `<div class="row between rise" style="--i:0">${logo(LOGO_H)}${bell()}</div>
+  <div class="row rise" style="--i:1;gap:20px;margin-top:18px"><div class="pav"><span>${ini()}</span></div><div class="row between" style="flex:1">${stat(items.length,'Posts')}${stat(S.tix.length,'Tickets')}${stat(saved.length,'Saved')}</div></div>
+  <div class="rise" style="--i:2;margin-top:12px"><b style="font-size:17px;letter-spacing:-.02em">${esc(P.name)}</b><div class="mute" style="font-size:13px;margin-top:1px">@${esc(P.handle)}</div><div style="font-size:14px;margin-top:6px;line-height:1.4">${esc(P.bio)}</div></div>
+  <div class="row rise" style="--i:2;gap:8px;margin-top:14px"><button class="btn sec" data-a="editprof" style="flex:1;height:42px;font-size:14px">Edit profile</button><button class="btn sec" data-a="shareprof" style="flex:1;height:42px;font-size:14px">Share profile</button></div>
+  <div class="ptabs rise" style="--i:3" role="tablist">${[['posts','grid'],['tix','ticket'],['saved','bookmark']].map(([c,i])=>`<button class="${tab===c?'on':''}" data-a="ptab" data-v="${c}" role="tab" aria-selected="${tab===c}" aria-label="${c==='posts'?'Posts':c==='tix'?'Tickets':'Saved'}">${svg(i,'style="width:24px;height:24px"')}</button>`).join('')}</div>
+  ${body}
+  <div class="rise" style="--i:4;margin-top:26px;background:#fff;border-radius:var(--r-lg);box-shadow:var(--sh-sm);overflow:hidden">
+   <div class="row between prow"><span>Payment options</span><span class="mute">${RDLPay.name(S.country)}, automatic</span></div>
+   <button class="row between prow" data-a="shareprof"><span>Invite friends</span>${svg('share','style="width:18px;height:18px"')}</button>
+   <div class="row between prow"><span>About</span><span class="mute">RnB Dancehall Lovers</span></div></div>`;
 },
 event(){
   const e=ev(),t=tierOf(e,S.tier),total=t.price*S.qty,max=Math.max(1,Math.min(8,t.left));
@@ -136,7 +143,7 @@ event(){
 tickets(){
   const mine=S.tview==='mine';
   const seg=`<div class="seg"><button data-a="tview" data-v="buy" class="${mine?'':'on'}">Buy</button><button data-a="tview" data-v="mine" class="${mine?'on':''}">My tickets${S.tix.length?' ('+S.tix.length+')':''}</button></div>`;
-  const head=`<div class="row between rise" style="--i:0"><div class="row" style="gap:10px">${logo(40)}<h1 class="title" style="font-size:28px;color:${mine?'#fff':'#0A0A0F'}">Tickets</h1></div><button class="circ" data-a="scan" aria-label="Scan tickets at the gate">${svg('scan')}</button></div><div class="rise" style="--i:1;margin-top:14px">${seg}</div>`;
+  const head=`<div class="row between rise" style="--i:0"><div class="row" style="gap:10px">${logo(LOGO_H)}<h1 class="title" style="font-size:28px;color:${mine?'#fff':'#0A0A0F'}">Tickets</h1></div><button class="circ" data-a="scan" aria-label="Scan tickets at the gate">${svg('scan')}</button></div><div class="rise" style="--i:1;margin-top:14px">${seg}</div>`;
   if(mine)return head+myTickets();
   const evs=EVENTS.filter(e=>(S.tcountry==='all'||e.cc===S.tcountry)&&e.tiers.some(t=>typeMatch(t,S.ttype)));
   const cc=[['all','All'],['ZW','Zimbabwe'],['ZA','South Africa'],['GB','UK']],tt=[['all','All tickets'],['early','Early access'],['table','Tables'],['event','Event tickets']];
@@ -152,8 +159,7 @@ tickets(){
 },
 feed(){
   const v=S.fview,dark=v==='reels';
-  const FT={posts:'Posts',reels:'Reels',music:'Music'},ink=dark?'#fff':'#0A0A0F';
-  const tabs=`<div class="row fhead" style="gap:12px;min-width:0">${logo(44)}<div class="fcol"><h1 class="title fttl" style="font-size:28px;line-height:1.05;color:${ink}">${FT[v]}</h1><div class="fdots ${dark?'lt':''}" role="tablist">${FEED_VIEWS.map(c=>`<button data-a="fview" data-v="${c}" class="${v===c?'on':''}" role="tab" aria-selected="${v===c}" aria-label="${FT[c]}"></button>`).join('')}</div></div></div>`;
+  const tabs=`<div class="row" style="gap:10px;align-items:center;min-width:0">${logo(LOGO_H)}<div class="row" style="gap:12px;align-items:baseline">${[['posts','Posts'],['reels','Reels'],['music','Music']].map(([c,l])=>`<button data-a="fview" data-v="${c}" class="title" style="font-size:${v===c?26:18}px;color:${v===c?(dark?'#fff':'#0A0A0F'):(dark?'rgba(255,255,255,.6)':'var(--mute)')};transition:font-size .35s var(--spring),color .25s">${l}</button>`).join('')}</div></div>`;
   const acts=`<div class="row" style="gap:8px"><button class="circ" data-a="compose" aria-label="New post or reel">${svg('plus')}</button>${bell()}</div>`;
   if(v==='reels'){
     return `<div class="row between" style="position:absolute;left:20px;right:20px;top:max(22px,env(safe-area-inset-top));z-index:3">${tabs}${acts}</div>
@@ -167,7 +173,7 @@ feed(){
 shop(){
   const list=PRODUCTS.map((p,i)=>({...p,i})).filter(p=>S.cat==='all'||p.k===S.cat);
   return `<div class="rise" style="--i:0;margin:calc(-1*max(22px,env(safe-area-inset-top))) -20px 0;background:#ffe95f;padding:max(22px,env(safe-area-inset-top)) 20px 0;height:320px;position:relative;border-radius:0 0 30px 30px;overflow:hidden">
-   <div class="row between"><div class="row" style="gap:10px">${logo(36)}<b style="font-size:17px">Merch</b></div><button class="circ" data-a="cart" aria-label="Cart, ${cartCount()} items">${svg('bag')}${cartCount()?`<i style="position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#0A0A0F;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px">${cartCount()}</i>`:''}</button></div>
+   <div class="row between"><div class="row" style="gap:10px">${logo(LOGO_H)}<b style="font-size:17px">Merch</b></div><button class="circ" data-a="cart" aria-label="Cart, ${cartCount()} items">${svg('bag')}${cartCount()?`<i style="position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#0A0A0F;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px">${cartCount()}</i>`:''}</button></div>
    <div class="title" style="margin-top:14px;font-size:34px;line-height:1.02">Hi<br>Bulawayo!</div>
    <div class="mute" style="margin-top:6px;font-size:14px;width:150px">Wear the night. New drop is live.</div>
    <div class="stripe" style="position:absolute;left:0;right:0;bottom:0;height:8px;border-radius:0"></div><button class="btn" data-a="cat" data-v="all" style="position:absolute;left:20px;bottom:26px;width:auto;height:44px;padding:0 22px;font-size:15px">Shop now</button>
@@ -272,10 +278,10 @@ let curEl=null,liveMaps=[];
 function classesFor(name){return{nopad:name==='event',sky:name==='tickets'&&S.tview==='mine',shopbg:name==='shop',reelmode:name==='feed'&&S.fview==='reels'}}
 function applyClasses(el,name){const c=classesFor(name);for(const x in c)el.classList.toggle(x,c[x])}
 function updateNav(){
-  const tabs=['home','events','tickets','feed','shop'],nav=$('#nav');
-  const icons={home:'home',events:'globe',tickets:'ticket',feed:'feed',shop:'bag'},labels={home:'Home',events:'Explore',tickets:'Tickets',feed:'Feed',shop:'Merch'};
+  const tabs=['home','tickets','feed','shop','profile'],nav=$('#nav');
+  const icons={home:'home',tickets:'ticket',feed:'feed',shop:'bag',profile:'user'},labels={home:'Home',tickets:'Tickets',feed:'Feed',shop:'Merch',profile:'Profile'};
   const idx=Math.max(0,tabs.indexOf(S.screen));
-  const html=`<div class="ind" style="transform:translateX(${idx*100}%);background:${['#ff5c7e','#4fa8ff','#ffe95f','#aaff5f','#5fe3c0'][idx]}"></div><div class="items">${tabs.map(t=>`<button data-a="tab" data-v="${t}" class="${S.screen===t?'on':''}" aria-label="${labels[t]}">${svg(icons[t])}<span>${labels[t]}</span>${t==='tickets'&&S.tix.length?`<i class="cbadge">${S.tix.length}</i>`:''}${t==='shop'&&cartCount()?`<i class="cbadge">${cartCount()}</i>`:''}</button>`).join('')}</div>`;
+  const html=`<div class="ind" style="transform:translateX(${idx*100}%);background:${['#ff5c7e','#ffe95f','#aaff5f','#5fe3c0','#4fa8ff'][idx]}"></div><div class="items">${tabs.map(t=>`<button data-a="tab" data-v="${t}" class="${S.screen===t?'on':''}" aria-label="${labels[t]}">${svg(icons[t])}<span>${labels[t]}</span>${t==='tickets'&&S.tix.length?`<i class="cbadge">${S.tix.length}</i>`:''}${t==='shop'&&cartCount()?`<i class="cbadge">${cartCount()}</i>`:''}</button>`).join('')}</div>`;
   if(!nav.firstChild)nav.innerHTML=html;else patch(nav,html);
   nav.classList.toggle('hide',S.screen==='event');
   $('#player').classList.toggle('low',S.screen==='event');
@@ -426,6 +432,10 @@ function sheetHTML(){
     <div class="mute" style="font-size:13px;margin:0 2px 12px;line-height:1.4">Your friend gets a map link that opens in Google Maps or Apple Maps. No app needed.</div>
     <div style="display:grid;gap:8px"><button class="pay" data-a="shnative" data-v="${e.id}">${svg('share','style="width:20px;height:20px"')}Share with friends</button><button class="pay" data-a="shwa" data-v="${e.id}">${svg('chat','style="width:20px;height:20px"')}Send on WhatsApp</button><button class="pay" data-a="shcopy" data-v="${e.id}">${svg('link','style="width:20px;height:20px"')}Copy map link</button><a class="pay" href="${mapLink(e)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${svg('pin','style="width:20px;height:20px"')}Open in maps</a></div>`;
   }
+  if(s.type==='editprofile'){const P=S.prof;
+    return `<h2 class="sh-title">Edit profile</h2>
+    <div style="display:grid;gap:10px">${[['pfn','Name',P.name,40],['pfh','Username',P.handle,24],['pfb','Bio',P.bio,120]].map(([id,l,v,m])=>`<label style="display:block"><span class="mute" style="font-size:12px;font-weight:700;display:block;margin:0 4px 6px">${l.toUpperCase()}</span><input id="${id}" value="${esc(v)}" maxlength="${m}" style="width:100%;height:50px;border-radius:25px;border:0;background:var(--fill);padding:0 18px;font:inherit;font-size:16px;outline:0"></label>`).join('')}</div>
+    <button class="btn" data-a="saveprof" style="margin-top:16px">Save</button>`;}
   if(s.type==='compose'){
     const c=S.compose;
     return `<h2 class="sh-title">New post or reel</h2>
@@ -518,10 +528,8 @@ function payHTML(){
   return `<div class="row between"><h2 class="sh-title" style="margin:0">Secure checkout</h2><span class="badge" style="background:var(--fill)">${svg('lock','style="width:12px;height:12px"')}Paynow</span></div>
   ${o.kind==='ticket'?`<div class="row" style="gap:8px;margin:10px 0 0;font-size:13px;color:var(--mute)"><i class="dot" style="background:var(--red)"></i>Tickets held for <b id="holdt" style="color:#0A0A0F">${mmss((pw.until-Date.now())/1000)}</b></div>`:''}
   <div style="background:var(--fill);border-radius:var(--r-md);padding:14px;font-size:14px;font-weight:600;display:grid;gap:8px;margin-top:12px">${o.lines.map(([a,b])=>`<div class="row between"><span>${esc(a)}</span><span>${b}</span></div>`).join('')}<div class="row between" style="border-top:.5px solid var(--line);padding-top:8px;font-size:17px;font-weight:800"><span>Total</span><span>${money_}</span></div></div>
-  <div class="mute" style="font-size:12px;font-weight:700;margin:16px 0 8px">PAYING FROM</div>
-  <div class="row" style="gap:6px;flex-wrap:wrap">${cs.map(([c,l])=>`<button class="chip ${pw.country===c?'on':''}" data-a="pcountry" data-v="${c}" style="height:36px;font-size:13px">${l}</button>`).join('')}</div>
-  <div class="mute" style="font-size:12px;margin-top:8px;line-height:1.4">${pw.country==='ZW'?'All Zimbabwe payment options are available.':'Payments from outside Zimbabwe are by Visa or Mastercard only.'}</div>
-  <div style="display:grid;gap:8px;margin:12px 0">${methods.map(([id,l,kind])=>`<button class="pay ${pw.method===id?'on':''}" data-a="paym" data-v="${id}" aria-pressed="${pw.method===id}"><span style="width:34px;height:34px;border-radius:10px;background:#0A0A0F;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none">${kind==='mobile'?l.slice(0,2):'••'}</span>${l}<i class="radio"></i></button>`).join('')}</div>
+  <div class="row" style="gap:6px;margin-top:14px;font-size:12px;color:var(--mute);line-height:1.4">${svg('pin','style="width:14px;height:14px;flex:none"')}<span>Payment options for ${RDLPay.name(pw.country)}, picked from where you are.${pw.country==='ZW'?'':' Outside Zimbabwe, cards only.'}</span></div>
+  <div style="display:grid;gap:8px;margin:12px 0">${methods.map(([id,l,kind])=>`<button class="pay ${pw.method===id?'on':''}" data-a="paym" data-v="${id}" aria-pressed="${pw.method===id}"><span class="plogo">${RDLPay.logos(id).map(u=>`<img src="${u}" alt="">`).join('')||`<b>${l}</b>`}</span><span style="flex:1;text-align:left">${l}</span><i class="radio"></i></button>`).join('')}</div>
   ${k==='mobile'?`<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number, e.g. 0771 234 567" value="${esc(pw.phone)}" aria-label="Mobile money number" style="width:100%;height:50px;border-radius:25px;border:0;background:var(--fill);padding:0 18px;font:inherit;font-size:16px;outline:0;margin-bottom:12px">`:''}
   <button class="btn" data-a="pay">${k==='mobile'?'Pay '+money_:'Continue to Paynow'}</button>
   <div class="mute" style="text-align:center;margin-top:10px;font-size:12px">Demo only. No money is taken.</div>`;
@@ -811,18 +819,18 @@ const A={
     openPay('ticket');
   },
   paym:v=>{if(S.pw){S.pw.method=v;refreshSheet()}},
-  pcountry:v=>{if(!S.pw)return;S.pw.country=v;const m=RDLPay.methodsFor(v);if(!m.find(x=>x[0]===S.pw.method))S.pw.method=m[0][0];refreshSheet()},
-  pay:()=>startPay(),
-  fview:v=>{
-    if(v===S.fview||S.fbusy)return;
-    const go=()=>{S.fview=v;rerender();const e=curEl;if(e){e.scrollTop=0;if(!REDUCED)e.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>{S.fbusy=false};else S.fbusy=false}else S.fbusy=false};
-    const s=curEl;S.fbusy=true;
-    if(s&&!REDUCED){const an=s.animate([{opacity:1},{opacity:0}],{duration:140,easing:'ease-in',fill:'forwards'});an.onfinish=()=>{an.cancel();go()}}else go();
-  },
+    pay:()=>startPay(),
+  fview:v=>{S.fview=v;rerender();const s=curEl;if(s)s.scrollTop=0},
   like:v=>{S.likes[v]=!S.likes[v];rerender()},
   comments:v=>{S.cmt=v;if(!S.comments[v])S.comments[v]=SAMPLE_COMMENTS.slice();openSheet('comments')},
   send:()=>{const i=$('#cin'),v=i&&i.value.trim();if(!v)return;S.comments[S.cmt].push(['You',v]);refreshSheet();rerender();const l=$('#clist');if(l)l.scrollTop=l.scrollHeight;const n=$('#cin');if(n)n.focus()},
   sharepost:()=>openSheet('share'),
+  ptab:v=>{S.ptab=v;rerender()},
+  editprof:()=>openSheet('editprofile'),
+  saveprof:()=>{const n=($('#pfn')||{}).value||'',h=($('#pfh')||{}).value||'',b=($('#pfb')||{}).value||'';
+    if(!n.trim()){toast('Add your name');return}
+    S.prof={name:n.trim(),handle:(h.trim().replace(/^@/,'').replace(/[^a-zA-Z0-9._]/g,'')||'me').toLowerCase(),bio:b.trim()};store('rdl_prof',S.prof);closeSheet();rerender()},
+  shareprof:async()=>{const t={title:'RnB Dancehall Lovers',text:'Find R&B and dancehall nights near you.',url:location.origin};try{if(navigator.share)await navigator.share(t);else{await navigator.clipboard.writeText(t.url);toast('Link copied')}}catch(e){}},
   compose:()=>{S.compose=null;openSheet('compose')},
   publish:()=>{
     const cap=($('#mcap')||{}).value||'',c=S.compose;
@@ -968,27 +976,11 @@ const onboarded=()=>{try{return !!localStorage.getItem('rdl_onboarded')}catch(e)
 function maybeOnboard(){if(!onboarded()||/[?&]onboard/.test(location.search))showOnboarding()}
 
 
-/* ---------- swipe between Posts / Reels / Music ---------- */
-(function(){
-  let x0=0,y0=0,t0=0,ok=false;const app=$('#app');
-  const skip='.stries,.sph,.sgs,.rks,input,textarea,#layer,iframe,.mini,.pickbox,video';
-  app.addEventListener('touchstart',e=>{
-    ok=S.screen==='feed'&&e.touches.length===1&&!e.target.closest(skip);
-    if(ok){x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()}
-  },{passive:true});
-  app.addEventListener('touchend',e=>{
-    if(!ok)return;ok=false;
-    const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
-    if(Math.abs(dx)<56||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-t0>700)return;
-    const i=FEED_VIEWS.indexOf(S.fview),n=i+(dx<0?1:-1);
-    if(n>=0&&n<FEED_VIEWS.length)A.fview(FEED_VIEWS[n]);
-  },{passive:true});
-})();
-
 /* ---------- boot with splash ---------- */
+RDLPay.locate().then(cc=>{S.country=cc});
 (function boot(){
   const sp=$('#splash'),fav=$('link[rel=icon]');
-  sp.innerHTML=`${logo(150,true)}<div class="sub">R&amp;B · Dancehall · Live</div>`;
+  sp.innerHTML=`<i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i><i class="blob b5"></i>${logo(150,true)}<div class="sub">R&amp;B · Dancehall · Live</div>`;
   const enter=()=>{tab('home');maybeOnboard();if(REDUCED){sp.remove();return}sp.style.pointerEvents='none';sp.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.06)'}],{duration:520,easing:SP,fill:'both'}).onfinish=()=>sp.remove()};
   if(sessionStorage.getItem('rdl_splash')||REDUCED){sp.remove();tab('home');maybeOnboard();return}
   try{sessionStorage.setItem('rdl_splash','1')}catch(e){}
