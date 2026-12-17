@@ -144,14 +144,13 @@ event(){
 },
 tickets(){
   const mine=S.tview==='mine';
-  const seg=`<div class="seg"><button data-a="tview" data-v="buy" class="${mine?'':'on'}">Buy</button><button data-a="tview" data-v="mine" class="${mine?'on':''}">My tickets${S.tix.length?' ('+S.tix.length+')':''}</button></div>`;
-  const head=`<div class="row between rise" style="--i:0"><div class="row" style="gap:10px">${logo(LOGO_H)}<h1 class="title" style="font-size:28px;color:${mine?'#fff':'#0A0A0F'}">Tickets</h1></div><button class="circ" data-a="scan" aria-label="Scan tickets at the gate">${svg('scan')}</button></div><div class="rise" style="--i:1;margin-top:14px">${seg}</div>`;
+  const seg=`<div class="seg tabs ${mine?'lt':''}"><button data-a="tview" data-v="buy" class="${mine?'':'on'}">Buy</button><button data-a="tview" data-v="mine" class="${mine?'on':''}">My tickets${S.tix.length?' ('+S.tix.length+')':''}</button></div>`;
+  const head=`<div class="row between rise" style="--i:0"><div class="row" style="gap:10px">${logo(LOGO_H)}<h1 class="title" style="font-size:28px;color:${mine?'#fff':'#0A0A0F'}">Tickets</h1></div><button class="circ" data-a="scan" aria-label="Scan tickets at the gate">${svg('scan')}</button></div><div class="rise" style="--i:1;margin-top:10px">${seg}</div>`;
   if(mine)return head+myTickets();
   const evs=EVENTS.filter(e=>(S.tcountry==='all'||e.cc===S.tcountry)&&e.tiers.some(t=>typeMatch(t,S.ttype)));
   const cc=[['all','All'],['ZW','Zimbabwe'],['ZA','South Africa'],['GB','UK']],tt=[['all','All tickets'],['early','Early access'],['table','Tables'],['event','Event tickets']];
-  return head+`<div class="hs rise" style="--i:2;margin-top:14px">${cc.map(([c,l])=>`<button class="chip ${S.tcountry===c?'on':''}" data-a="tcountry" data-v="${c}">${l}</button>`).join('')}</div>
-  <div class="hs rise" style="--i:3;margin-top:8px">${tt.map(([c,l])=>`<button class="chip ${S.ttype===c?'on':''}" data-a="ttype" data-v="${c}">${l}</button>`).join('')}</div>
-  <div class="mute rise" style="--i:4;margin:14px 2px 10px;font-size:13px;font-weight:600">${evs.length} upcoming event${evs.length===1?'':'s'}</div>
+  return head+`<div class="hs fl rise" style="--i:2;margin-top:6px">${cc.map(([c,l])=>`<button class="${S.tcountry===c?'on':''}" data-a="tcountry" data-v="${c}">${l}</button>`).join('')}<i class="fld"></i>${tt.filter(x=>x[0]!=='all').map(([c,l])=>`<button class="${S.ttype===c?'on':''}" data-a="ttype" data-v="${S.ttype===c?'all':c}">${l}</button>`).join('')}</div>
+  <div class="mute rise" style="--i:4;margin:12px 2px 10px;font-size:13px;font-weight:600">${evs.length} upcoming event${evs.length===1?'':'s'}</div>
   ${(()=>{const H=[250,180,210,290,200,240,190,270],card=(e,i)=>{const show=e.tiers.filter(t=>typeMatch(t,S.ttype)),lo=Math.min(...show.map(t=>t.price)),sv=!!S.saved[e.id],pp=isoParts(e.iso);return `<div class="mcard rise" style="--i:${5+i}" data-a="offer" data-v="${e.id}" role="button" tabindex="0" aria-label="${esc(e.name)} tickets"><div class="mph" style="height:${H[i%H.length]}px">${bg(e.g,e.img,600)}<div class="ovl"></div>
    <span class="badge" style="position:absolute;left:10px;top:10px;z-index:2;font-size:11px;height:24px">${COUNTRIES[e.cc].n}</span>
    <button class="mbm" data-a="save" data-v="${e.id}" aria-label="${sv?'Remove from saved':'Save event'}" aria-pressed="${sv}">${svg('bookmark',`style="width:17px;height:17px;fill:${sv?'currentColor':'none'}"`)}</button>
