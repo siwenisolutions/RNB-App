@@ -24,7 +24,7 @@ function closeCreate(){
   c.w.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(30px)'}],{duration:240,easing:SP,fill:'both'}).onfinish=done;
 }
 function crBar(left,title,right){
-  return `<div class="crbar">${left}<b class="crt">${title}</b>${right}</div>`;
+  return `<div class="crbar">${left}<b class="crt">${logo(22)}<span>${title}</span></b>${right}</div><div class="crstrip"></div>`;
 }
 function crRender(){
   if(!cr)return;const w=cr.w;let h='';
@@ -37,13 +37,13 @@ function crRender(){
 function crPick(){
   const it=crCur(),tall=cr.mode!=='post';
   const accept=cr.mode==='reel'?'video/*':'image/*,video/*';
-  const prev=it?crMedia(it,crFill+`filter:${crCss(it)}`):`<div class="cremp">${svg('img','style="width:34px;height:34px"')}<b>Choose from your library</b><span>${cr.mode==='reel'?'Pick a video':'Pick a photo or video'}</span></div>`;
+  const prev=it?crMedia(it,crFill+`filter:${crCss(it)}`):`<div class="cremp"><i class="crblob b1"></i><i class="crblob b2"></i><i class="crblob b3"></i><span class="crico">${svg(cr.mode==='reel'?'film':'img','style="width:30px;height:30px"')}</span><b>${cr.mode==='story'?'Share your night':cr.mode==='reel'?'Drop a reel':'Post the vibe'}</b><span>${cr.mode==='reel'?'Pick a video from your library':'Pick a photo or video from your library'}</span><em class="crgo">${svg('plus','style="width:16px;height:16px;stroke-width:2.6"')}Choose from library</em></div>`;
   const tiles=cr.items.map((x,i)=>`<button class="crth ${i===cr.sel?'on':''}" data-a="crsel" data-v="${i}" aria-label="Select item ${i+1}">${x.type==='video'?`<video src="${x.url}" muted playsinline preload="metadata" style="${crFill}"></video>`:`<img src="${x.url}" alt="" style="${crFill}">`}${cr.mode==='post'&&cr.multi?`<i class="crn">${i+1}</i>`:''}<i class="crx" data-a="crdel" data-v="${i}" aria-label="Remove">${svg('x','style="width:12px;height:12px;stroke-width:3"')}</i></button>`).join('');
   return `${crBar(`<button class="crb" data-a="crclose" aria-label="Close">${svg('x','style="width:26px;height:26px"')}</button>`,crTitle(),`<button class="crb crnext" data-a="crnext" ${it?'':'disabled'}>Next</button>`)}
   <div class="crprev ${tall?'tall':''}" ${it?'':`data-a="crpickbtn"`}>${prev}</div>
-  <div class="row between crrec"><b>Recents</b><div class="row" style="gap:8px">${cr.mode==='post'?`<button class="crpill ${cr.multi?'on':''}" data-a="crmulti" aria-pressed="${cr.multi}">${svg('layers','style="width:16px;height:16px"')}Select multiple</button>`:''}<label class="crpill dk" aria-label="Open camera">${svg('cam','style="width:18px;height:18px"')}<input id="crcam" type="file" accept="${accept}" capture hidden></label></div></div>
+  <div class="row between crrec"><b>${svg('clk','style="width:16px;height:16px;color:#c11fd6"')}Recents</b><div class="row" style="gap:8px">${cr.mode==='post'?`<button class="crpill ${cr.multi?'on':''}" data-a="crmulti" aria-pressed="${cr.multi}">${svg('layers','style="width:16px;height:16px"')}Select multiple</button>`:''}<label class="crpill dk" aria-label="Open camera">${svg('cam','style="width:18px;height:18px"')}<input id="crcam" type="file" accept="${accept}" capture hidden></label></div></div>
   <div class="crgrid"><label class="crth add" aria-label="Choose from library">${svg('plus','style="width:28px;height:28px"')}<span>Library</span><input id="crfile" type="file" accept="${accept}" ${cr.mode==='post'?'multiple':''} hidden></label>${tiles}</div>
-  <div class="crmode" role="tablist">${[['post','POST'],['story','STORY'],['reel','REEL']].map(([m,l])=>`<button class="${cr.mode===m?'on':''}" data-a="crmode" data-v="${m}" role="tab" aria-selected="${cr.mode===m}">${l}</button>`).join('')}</div>`;
+  <div class="crmode" role="tablist">${[['post','Post','grid'],['story','Story','plus'],['reel','Reel','film']].map(([m,l,ic])=>`<button class="m-${m} ${cr.mode===m?'on':''}" data-a="crmode" data-v="${m}" role="tab" aria-selected="${cr.mode===m}">${svg(ic,'style="width:16px;height:16px"')}${l}</button>`).join('')}</div>`;
 }
 /* ---- step 2: edit (post and reel) ---- */
 function crThumb(f,it){
