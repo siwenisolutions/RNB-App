@@ -57,7 +57,9 @@ button,input,textarea,select{font-family:inherit}
 .mute{color:var(--mute)}
 .badge{height:26px;padding:0 10px;border-radius:13px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);color:#0A0A0F}
 .badge.blk{background:#0A0A0F;color:#fff}
-.stripe{height:10px;background:repeating-linear-gradient(100deg,#4fa8ff 0 10%,#ff5c7e 10% 20%,#aaff5f 20% 30%,#ffe95f 30% 40%);border-radius:5px}
+.stripe{height:10px;background:linear-gradient(90deg,#4fa8ff 0 25%,#ff5c7e 25% 50%,#aaff5f 50% 75%,#ffe95f 75% 100%);background-size:240px 100%;background-repeat:repeat-x;border-radius:5px;animation:stripeflow 4s linear infinite}
+@keyframes stripeflow{to{background-position-x:240px}}
+@media(prefers-reduced-motion:reduce){.stripe{animation-duration:14s}}
 .dot{width:8px;height:8px;border-radius:4px;background:var(--green);position:relative}
 .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--green);opacity:0;animation:ring 1.8s ease-out infinite}
 @keyframes ring{0%{transform:scale(.4);opacity:.8}100%{transform:scale(1.4);opacity:0}}
