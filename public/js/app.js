@@ -10,7 +10,7 @@ const S={
   tview:'buy',tcountry:'all',ttype:'all',country:RDLPay.detect(),
   fview:'posts',posts:SAMPLE_POSTS.slice(),reels:SAMPLE_REELS.slice(),likes:{},comments:{},cmt:null,
   cat:'all',cart:[],prod:0,size:'M',pq:1,tix:load('rdl_tix2',[]),
-  pw:null,buy:null,pcol:0,compose:null,sheet:null,seen:{},sliked:{},saved:{},pl:PLAYLISTS[0].id,rmuted:true
+  pw:null,buy:null,pcol:0,compose:null,sheet:null,seen:{},sliked:{},saved:{},pl:PLAYLISTS[0].id,mf:'all',rmuted:true
 };
 if(!Array.isArray(S.tix))S.tix=[];
 const ev=()=>EVENTS.find(e=>e.id===S.ev);
@@ -150,7 +150,7 @@ tickets(){
    <div class="cta"><span class="get">Get tickets</span><button class="bm" data-a="save" data-v="${e.id}" aria-label="${sv?'Remove from saved':'Save event'}" aria-pressed="${sv}">${svg('bookmark',`style="width:22px;height:22px;fill:${sv?'currentColor':'none'}"`)}</button></div></div></div></div>`}).join('')||'<div class="mute" style="padding:40px 0;text-align:center">No tickets match these filters.</div>'}</div>`;
 },
 feed(){
-  const v=S.fview,dark=v==='reels';
+  const v=S.fview,dark=v==='reels'||v==='music';
   const tabs=`<div class="row" style="gap:16px;align-items:baseline">${[['posts','Posts'],['reels','Reels'],['music','Music']].map(([c,l])=>`<button data-a="fview" data-v="${c}" class="title" style="font-size:${v===c?30:20}px;color:${v===c?(dark?'#fff':'#0A0A0F'):(dark?'rgba(255,255,255,.6)':'var(--mute)')};transition:font-size .35s var(--spring),color .25s">${l}</button>`).join('')}</div>`;
   const acts=`<div class="row" style="gap:8px"><button class="circ" data-a="compose" aria-label="New post or reel">${svg('plus')}</button>${bell()}</div>`;
   if(v==='reels'){
@@ -218,24 +218,36 @@ function reelHTML(r){
   ${r.yt?`<a href="https://www.youtube.com/shorts/${r.yt}" target="_blank" rel="noopener" class="row" style="margin-top:10px;gap:8px;height:32px;padding:0 12px;border-radius:16px;background:rgba(255,255,255,.2);font-size:13px;font-weight:700;color:#fff;width:max-content">${svg('ext','style="width:14px;height:14px"')}Watch on YouTube</a>`:''}</div></section>`;
 }
 function musicHTML(){
-  const intro=`<div class="rise" style="--i:1;margin-top:16px;background:#0A0A0F;color:#fff;border-radius:var(--r-lg);padding:16px 18px"><div style="font-weight:800;font-size:18px;letter-spacing:-.02em">R&amp;B and Dancehall</div><div style="font-size:13px;opacity:.75;margin-top:4px;line-height:1.4">Free playlists on Spotify. Tap one to play it here. Sign in to Spotify inside the player for full songs, otherwise you hear previews.</div></div>`;
-  return intro+`<div class="pls">${PLAYLISTS.map((p,i)=>{const on=S.pl===p.id;return `<div class="plc rise" style="--i:${2+i}"><div style="position:relative"><button class="plh" data-a="plopen" data-v="${p.id}" aria-expanded="${on}" aria-label="${on?'Close':'Open'} ${esc(p.n)}">${bg(p.g,p.img,600)}<span class="ovl" style="background:linear-gradient(to top,rgba(0,0,0,.7),rgba(0,0,0,.1))"></span><span style="flex:1"><b style="display:block;font-size:20px;font-weight:800;letter-spacing:-.02em">${esc(p.n)}</b><span style="font-size:13px;opacity:.85">${esc(p.d)}</span></span><span style="width:44px;height:44px;border-radius:22px;background:#fff;color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg(on?'x':'play','style="width:18px;height:18px"')}</span></button></div>
-   <div class="plf" data-keep data-pid="${p.id}" style="height:0;overflow:hidden;transition:height .45s var(--spring)"></div>
-   <a href="https://open.spotify.com/playlist/${p.id}" target="_blank" rel="noopener" class="row between" style="padding:11px 16px;font-size:13px;font-weight:700;color:#0A0A0F">Open in Spotify<span style="display:flex">${svg('ext','style="width:15px;height:15px"')}</span></a></div>`}).join('')}</div>`;
+  const h=new Date().getHours(),hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  const pills=[['all','All'],['rnb','R&B'],['dancehall','Dancehall']];
+  const cover=(p,sz)=>`<span class="spc" style="width:${sz};height:${sz}">${bg(p.g,p.img,400)}<b>${esc(p.n)}</b></span>`;
+  const shelf=(t,list)=>list.length?`<h2 class="spt">${t}</h2><div class="sph">${list.map(p=>`<button class="spcard" data-a="plopen" data-v="${p.id}" aria-label="Play ${esc(p.n)}">${cover(p,'142px')}<span class="${S.pl===p.id?'on':''}">${esc(p.n)}</span><em>${esc(p.d)}</em></button>`).join('')}</div>`:'';
+  const rnb=PLAYLISTS.filter(p=>p.k==='rnb'),dh=PLAYLISTS.filter(p=>p.k==='dancehall');
+  const vis=S.mf==='all'?PLAYLISTS:PLAYLISTS.filter(p=>p.k===S.mf);
+  return `<div class="spf rise" style="--i:1">
+  <div class="row" style="gap:8px;margin-top:16px">${pills.map(([c,l])=>`<button class="sppill ${S.mf===c?'on':''}" data-a="mf" data-v="${c}">${l}</button>`).join('')}</div>
+  <h1 class="spg">${hi}</h1>
+  <div class="spq">${vis.map(p=>`<button class="spt2" data-a="plopen" data-v="${p.id}" aria-label="Play ${esc(p.n)}">${cover(p,'56px').replace('<b>'+esc(p.n)+'</b>','')}<span class="${S.pl===p.id?'on':''}">${esc(p.n)}</span>${S.pl===p.id?'<i class="eq"><u></u><u></u><u></u></i>':''}</button>`).join('')}</div>
+  <div id="plplayer" data-keep style="height:0;overflow:hidden;border-radius:12px;margin-top:18px;transition:height .45s var(--spring)"></div>
+  ${S.pl?`<a href="https://open.spotify.com/playlist/${S.pl}" target="_blank" rel="noopener" class="spopen">Open in Spotify ${svg('ext','style="width:14px;height:14px"')}</a>`:''}
+  ${S.mf!=='dancehall'?shelf('Made for R&amp;B lovers',rnb):''}${S.mf!=='rnb'?shelf('Dancehall and island vibes',dh):''}
+  <div class="spnote">Playlists by Spotify. Sign in to Spotify inside the player for full songs, otherwise you hear previews.</div></div>`;
 }
 function syncPlaylists(){
-  document.querySelectorAll('.plf').forEach(el=>{
-    const open=el.dataset.pid===S.pl;
-    if(open&&!el.firstChild){const f=document.createElement('iframe');f.src='https://open.spotify.com/embed/playlist/'+el.dataset.pid+'?utm_source=generator';f.height='380';f.title='Spotify playlist';f.setAttribute('allow','autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');f.loading='lazy';f.style.cssText='display:block;width:100%;border:0;height:380px';el.appendChild(f)}
-    el.style.height=open?'380px':'0px';
-    if(!open&&el.firstChild){const f=el.firstChild;setTimeout(()=>{if(el.dataset.pid!==S.pl&&f.parentNode===el)f.remove()},500)}
-  });
+  const el=$('#plplayer');if(!el)return;
+  let f=el.firstChild;
+  if(S.pl){
+    const src='https://open.spotify.com/embed/playlist/'+S.pl+'?utm_source=generator&theme=0';
+    if(!f){f=document.createElement('iframe');f.title='Spotify playlist';f.setAttribute('allow','autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');f.style.cssText='display:block;width:100%;border:0;height:380px;border-radius:12px';f.height='380';f.src=src;el.appendChild(f)}
+    else if(f.dataset.pid!==S.pl)f.src=src;
+    f.dataset.pid=S.pl;el.style.height='380px';
+  }else{el.style.height='0px';if(f)setTimeout(()=>{if(!S.pl&&f.parentNode===el)f.remove()},500)}
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 /* ---------- navigation with transitions ---------- */
 let curEl=null,liveMaps=[];
-function classesFor(name){return{nopad:name==='event',sky:name==='tickets'&&S.tview==='mine',shopbg:name==='shop',reelmode:name==='feed'&&S.fview==='reels'}}
+function classesFor(name){return{nopad:name==='event',sky:name==='tickets'&&S.tview==='mine',shopbg:name==='shop',reelmode:name==='feed'&&S.fview==='reels',spot:name==='feed'&&S.fview==='music'}}
 function applyClasses(el,name){const c=classesFor(name);for(const x in c)el.classList.toggle(x,c[x])}
 function updateNav(){
   const tabs=['home','events','tickets','feed','shop'],nav=$('#nav');
@@ -845,7 +857,8 @@ const A={
   directions:()=>openDirections(),dirclose:()=>closeDirections(),dircenter:()=>dirFit(),dirretry:()=>dirRoute(),
   drsteps:()=>{const b=$('#dr-steps'),t=$('#dr-tg');if(!b)return;const hide=b.style.display!=='none';b.style.display=hide?'none':'block';t.textContent=hide?'Show steps':'Hide steps';setTimeout(dirFit,50)},
   save:v=>{S.saved[v]=!S.saved[v];rerender();toast(S.saved[v]?'Saved to your list':'Removed from saved')},
-  plopen:v=>{S.pl=S.pl===v?null:v;rerender();syncPlaylists()}
+  plopen:v=>{S.pl=v;rerender();syncPlaylists()},
+  mf:v=>{S.mf=v;rerender()}
 };
 const appEl=document.getElementById('app');
 appEl.addEventListener('click',e=>{

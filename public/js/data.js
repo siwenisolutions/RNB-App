@@ -59,10 +59,10 @@ const SAMPLE_REELS=[
  {id:'r6',u:'Dancehall on Shorts',g:G.b,cap:'Dancehall dancer showcase',likes:0,yt:'ImXK-uhz7xg'}
 ];
 const PLAYLISTS=[
- {id:'37i9dQZF1DX4SBhb3fqCJd',n:'RNB X',d:'Where R&B lives',g:G.a,img:'club'},
- {id:'37i9dQZF1DX2UgsUIg75Vg',n:'Chilled R&B',d:'Slow, smooth R&B',g:G.c,img:'mic'},
- {id:'37i9dQZF1DXan38dNVDdl4',n:'Dancehall Official',d:'Dancehall and bashment',g:G.b,img:'dance'},
- {id:'37i9dQZF1DX7GUbRHVEX42',n:'Irie',d:'Reggae and island vibes',g:G.d,img:'pool'}
+ {id:'37i9dQZF1DX4SBhb3fqCJd',k:'rnb',n:'RNB X',d:'Where R&B lives',g:G.a,img:'club'},
+ {id:'37i9dQZF1DX2UgsUIg75Vg',k:'rnb',n:'Chilled R&B',d:'Slow, smooth R&B',g:G.c,img:'mic'},
+ {id:'37i9dQZF1DXan38dNVDdl4',k:'dancehall',n:'Dancehall Official',d:'Dancehall and bashment',g:G.b,img:'dance'},
+ {id:'37i9dQZF1DX7GUbRHVEX42',k:'dancehall',n:'Irie',d:'Reggae and island vibes',g:G.d,img:'pool'}
 ];
 const STORY_TXT=['Share your night','Soundcheck at Skyline. Doors at 8.','Rooftop lights going on','Dance class tonight','Mic check, one two'];
 const STORY_AGO=['Now','2h','4h','7h','9h'];
