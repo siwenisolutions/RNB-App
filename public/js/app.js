@@ -329,11 +329,12 @@ function applyClasses(el,name){const c=classesFor(name);for(const x in c)el.clas
 function updateNav(){
   const tabs=['home','tickets','map','feed','shop','profile'],nav=$('#nav');
   const icons={home:'home',tickets:'ticket',map:'map',feed:'feed',shop:'bag',profile:'user'},labels={home:'Home',tickets:'Tickets',map:'Map',feed:'Feed',shop:'Merch',profile:'Profile'};
-  const idx=Math.max(0,tabs.indexOf(S.screen));
-  const html=`<div class="ind" style="opacity:${tabs.includes(S.screen)?1:0};transform:translateX(${idx*100}%);background:${['#ff5c7e','#ffe95f','#4fa8ff','#aaff5f','#5fe3c0','#f2994a'][idx]}"></div><div class="items">${tabs.map(t=>`<button data-a="tab" data-v="${t}" class="${S.screen===t?'on':''}" aria-label="${labels[t]}">${svg(icons[t])}<span>${labels[t]}</span>${t==='tickets'&&S.tix.length?`<i class="cbadge">${S.tix.length}</i>`:''}${t==='shop'&&cartCount()?`<i class="cbadge">${cartCount()}</i>`:''}</button>`).join('')}</div>`;
+  const act=tabs.includes(S.screen)?S.screen:((S.stack||[]).find(x=>tabs.includes(x))||'home');
+  const idx=Math.max(0,tabs.indexOf(act));
+  const html=`<div class="ind" style="opacity:1;transform:translateX(${idx*100}%);background:${['#ff5c7e','#ffe95f','#4fa8ff','#aaff5f','#5fe3c0','#f2994a'][idx]}"></div><div class="items">${tabs.map(t=>`<button data-a="tab" data-v="${t}" class="${act===t?'on':''}" aria-label="${labels[t]}">${svg(icons[t])}<span>${labels[t]}</span>${t==='tickets'&&S.tix.length?`<i class="cbadge">${S.tix.length}</i>`:''}${t==='shop'&&cartCount()?`<i class="cbadge">${cartCount()}</i>`:''}</button>`).join('')}</div>`;
   if(!nav.firstChild)nav.innerHTML=html;else patch(nav,html);
-  nav.classList.toggle('hide',S.screen==='event');
-  $('#player').classList.toggle('low',S.screen==='event');
+  nav.classList.remove('hide');
+  $('#player').classList.remove('low');
 }
 function mount(name,dir){
   const stage=$('#stage'),old=curEl;
@@ -356,7 +357,7 @@ function mount(name,dir){
   const a=el.animate(na,opt);
   a.onfinish=()=>{old.remove();el.style.zIndex='';el.style.boxShadow='';a.cancel();gcMaps()};
 }
-function tab(n){if(typeof dr!=='undefined'&&dr)closeDirections();if(typeof tk!=='undefined'&&tk)closeTrack();if(n===S.screen&&S.stack.length<=1)return;S.stack=[n];mount(n,'tab')}
+function tab(n){if(typeof closeAllPages==='function'&&document.querySelector('.ppage'))closeAllPages();if(S.sheet)closeSheet(true);if(typeof dr!=='undefined'&&dr)closeDirections();if(typeof tk!=='undefined'&&tk)closeTrack();if(n===S.screen&&S.stack.length<=1)return;S.stack=[n];mount(n,'tab')}
 function push(n){S.stack.push(n);history.pushState({d:S.stack.length},'');mount(n,'push')}
 function back(){if(S.stack.length>1)history.back()}
 addEventListener('popstate',()=>{if(S.stack.length>1){S.stack.pop();mount(S.stack[S.stack.length-1],'pop')}});
