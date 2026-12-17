@@ -47,7 +47,7 @@ const RDLAuth=(function(){
       ${field('a-name','Your name','text',st.name,'autocomplete="name" maxlength="40"')}
       <button class="abig dark" data-u="name-go">Continue</button>`;
     }
-    return `<h1>Welcome</h1><p>Sign in to keep your tickets, saves and posts with you.</p>${err}
+    return `<h1>${user()?'Welcome back':'Welcome'}</h1><p>Sign in to keep your tickets, saves and posts with you.</p>${err}${user()?`<button class="abig acont" data-u="cont">${svg('user','style="width:20px;height:20px"')}Continue as ${esc((user().name||user().email||'guest').split(' ')[0])}</button><div class="aor"><span>or use another account</span></div>`:''}
     <button class="abig dark" data-u="email">${svg('send','style="width:20px;height:20px"')}Continue with email</button>
     <button class="abig mint" data-u="phone"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Continue with phone</button>
     <div class="aor"><i></i><span>or</span><i></i></div>
@@ -118,12 +118,13 @@ const RDLAuth=(function(){
     'email-go':emailGo,'phone-go':sendCode,'code-go':codeGo,resend:()=>sendCode2(),
     forgot:()=>{const em=(($('#a-email',w)||{}).value||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em))return go('email',{err:'Type your email first, then tap Forgot password.',email:em});go('email',{email:em});if(load(KU,{})[em])ok('Reset link sent to '+em);else fail('No account with that email')},
     soc:b=>social(b.dataset.p),
+    cont:()=>{close();ok('Welcome back'+(user().name?', '+user().name.split(' ')[0]:''))},
     guest:()=>{done({method:'guest',id:'guest',name:''})},
     'name-go':()=>{const n=($('#a-name',w).value||'').trim();if(n.length<2)return go('name',{err:'Enter your name.',name:n});done({...st.pending,name:n})}
   };
   function sendCode2(){st.sent=String(Math.floor(100000+Math.random()*900000));go('code',{code:''});banner({k:'order',t:'Your new code is '+st.sent+'.'})}
   function show(){
-    if(w||user())return;
+    if(w)return;
     st={v:'home',mode:'in',err:'',busy:'',cc:(CODES.find(c=>c[0]===S.country)||CODES[0])[1],phone:'',code:'',pending:null,show:false};
     const L=$('#layer');w=document.createElement('div');w.className='auth';
     w.innerHTML=`<div class="abg" style="position:absolute;inset:0">${bg(G.d,'party',1100)}</div><div class="agr"></div><div class="ahero" style="padding-top:${top}">${logo(128)}</div><div class="apanel"><div class="abody"></div></div>`;

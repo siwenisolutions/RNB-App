@@ -591,21 +591,37 @@ function openPay(kind){
     },1000);
   }
 }
+const luhn=n=>{let s=0,d=false;for(let i=n.length-1;i>=0;i--){let x=+n[i];if(d){x*=2;if(x>9)x-=9}s+=x;d=!d}return n.length>=12&&s%10===0};
+const cardBrand=n=>/^4/.test(n)?'Visa':/^(5[1-5]|2(2[2-9]|[3-6]\d|7[01]|720))/.test(n)?'Mastercard':n.length>3?'Card':'';
+function cardForm(pw){const c=pw.cf||(pw.cf={name:'',num:'',exp:'',cvc:''}),b=cardBrand(c.num.replace(/\D/g,''));
+  return `<div class="cbox"><div class="row between" style="margin-bottom:10px"><b style="font-size:15px">Card details</b><span class="row" style="gap:6px"><img src="pay/visa.svg" alt="Visa" style="height:16px;opacity:${b&&b!=='Visa'?.3:1}"><img src="pay/mastercard.webp" alt="Mastercard" style="height:18px;opacity:${b&&b!=='Mastercard'?.3:1}"></span></div>
+  <label class="clab">Name on card<input id="cc-name" class="cfld" autocomplete="off" placeholder="Thando Moyo" value="${esc(c.name)}"></label>
+  <label class="clab">Card number<span class="cnum"><input id="cc-num" class="cfld" inputmode="numeric" autocomplete="off" placeholder="1234 1234 1234 1234" maxlength="23" value="${esc(c.num)}"><em id="cc-brand">${b}</em></span></label>
+  <div class="row" style="gap:10px"><label class="clab" style="flex:1">Expiry<input id="cc-exp" class="cfld" inputmode="numeric" autocomplete="off" placeholder="MM / YY" maxlength="7" value="${esc(c.exp)}"></label><label class="clab" style="flex:1">Security code<input id="cc-cvc" class="cfld" inputmode="numeric" autocomplete="off" placeholder="CVC" maxlength="4" value="${esc(c.cvc)}"></label></div>
+  ${pw.cerr?`<div class="cerr">${esc(pw.cerr)}</div>`:''}
+  <div class="ctest">Test mode: use <b>4242 4242 4242 4242</b>, any future date and any 3 digits. <b>4000 0000 0000 0002</b> shows a decline.</div></div>`}
 function payHTML(){
   const pw=S.pw;if(!pw)return '';
   const o=pw.order,k=RDLPay.kind(pw.method),label=RDLPay.label(pw.method),money_=o.sym+o.total.toLocaleString('en-GB');
   if(pw.step==='wait')return `<div style="text-align:center;padding:26px 0 12px"><i class="spin" style="display:inline-block;width:44px;height:44px;border-width:5px;border-color:#e5e5ea;border-top-color:#0A0A0F"></i><h2 class="sh-title" style="margin:18px 0 6px">Approve on your phone</h2><p class="mute" style="font-size:14px;line-height:1.45">We sent a ${label} prompt for ${money_} to ${esc(pw.phone)}. Enter your PIN to confirm.</p></div><button class="btn sec" data-a="close">${svg('x','data-tg style="width:17px;height:17px;flex:none"')}Cancel</button>`;
+  if(pw.step==='verify')return `<div style="text-align:center;padding:8px 0 4px"><div style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:22px;background:linear-gradient(135deg,#4fa8ff,#c11fd6);color:#fff">${svg('lock','style="width:28px;height:28px"')}</div><h2 class="sh-title" style="margin:14px 0 4px">Confirm it's you</h2><p class="mute" style="font-size:14px;line-height:1.45;margin:0 8px">Your bank sent a 6-digit code to the phone linked to your ${pw.card.brand} ending in ${pw.card.last4}. Enter it to approve ${money_}.</p></div>
+  <input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="6-digit verification code" class="cfld" style="text-align:center;letter-spacing:.5em;font-size:24px;font-weight:800;margin-top:16px">
+  ${pw.otpErr?`<div class="cerr">${esc(pw.otpErr)}</div>`:''}
+  <div class="ctest">Test mode code: <b>123456</b></div>
+  <button class="btn" data-a="otpgo" style="margin-top:12px">${svg('check','data-tg style="width:17px;height:17px;flex:none"')}Approve payment</button><button class="btn sec" data-a="close" style="margin-top:8px">${svg('x','data-tg style="width:17px;height:17px;flex:none"')}Cancel</button>`;
+  if(pw.step==='auth')return `<div style="text-align:center;padding:26px 0 12px"><i class="spin" style="display:inline-block;width:44px;height:44px;border-width:5px;border-color:#e5e5ea;border-top-color:#4fa8ff"></i><h2 class="sh-title" style="margin:18px 0 6px">Authorising payment</h2><p class="mute" style="font-size:14px;line-height:1.45">Talking to your bank about ${money_} on your ${pw.card.brand} ending in ${pw.card.last4}. Don't close this screen.</p></div>`;
   if(pw.step==='redirect')return `<div style="text-align:center;padding:26px 0 12px"><i class="spin" style="display:inline-block;width:44px;height:44px;border-width:5px;border-color:#e5e5ea;border-top-color:#0A0A0F"></i><h2 class="sh-title" style="margin:18px 0 6px">Opening Paynow</h2><p class="mute" style="font-size:14px;line-height:1.45">You are being sent to Paynow's secure page to pay ${money_} by ${label}. Your card details never touch this app.</p></div><button class="btn sec" data-a="close">${svg('x','data-tg style="width:17px;height:17px;flex:none"')}Cancel</button>`;
   const methods=RDLPay.methodsFor(pw.country);
   const cs=[['ZW','Zimbabwe'],['ZA','South Africa'],['GB','UK'],['XX','Other']];
-  return `<div class="row between"><h2 class="sh-title" style="margin:0">Secure checkout</h2><span class="badge" style="background:var(--fill)">${svg('lock','style="width:12px;height:12px"')}Paynow</span></div>
+  return `<div class="row between"><h2 class="sh-title" style="margin:0">Secure checkout</h2><span class="badge" style="background:var(--fill)">${svg('lock','style="width:12px;height:12px"')}Secure</span></div>
   ${o.kind==='ticket'?`<div class="row" style="gap:8px;margin:10px 0 0;font-size:13px;color:var(--mute)"><i class="dot" style="background:var(--red)"></i>Tickets held for <b id="holdt" style="color:#0A0A0F">${mmss((pw.until-Date.now())/1000)}</b></div>`:''}
   <div style="background:var(--fill);border-radius:var(--r-md);padding:14px;font-size:14px;font-weight:600;display:grid;gap:8px;margin-top:12px">${o.lines.map(([a,b])=>`<div class="row between"><span>${esc(a)}</span><span>${b}</span></div>`).join('')}<div class="row between" style="border-top:.5px solid var(--line);padding-top:8px;font-size:17px;font-weight:800"><span>Total</span><span>${money_}</span></div></div>
   <div class="row" style="gap:6px;margin-top:14px;font-size:12px;color:var(--mute);line-height:1.4">${svg('pin','style="width:14px;height:14px;flex:none"')}<span>Payment options for ${RDLPay.name(pw.country)}, picked from where you are.${pw.country==='ZW'?'':' Outside Zimbabwe, cards only.'}</span></div>
   <div style="display:grid;gap:8px;margin:12px 0">${methods.map(([id,l,kind])=>`<button class="pay ${pw.method===id?'on':''}" data-a="paym" data-v="${id}" aria-pressed="${pw.method===id}"><span class="plogo">${RDLPay.logos(id).map(u=>`<img src="${u}" alt="">`).join('')||`<b>${l}</b>`}</span><span style="flex:1;text-align:left">${l}</span><i class="radio"></i></button>`).join('')}</div>
   ${k==='mobile'?`<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number, e.g. 0771 234 567" value="${esc(pw.phone)}" aria-label="Mobile money number" style="width:100%;height:50px;border-radius:25px;border:0;background:var(--fill);padding:0 18px;font:inherit;font-size:16px;outline:0;margin-bottom:12px">`:''}
-  <button class="btn" data-a="pay">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}${k==='mobile'?'Pay '+money_:'Continue to Paynow'}</button>
-  <div class="mute" style="text-align:center;margin-top:10px;font-size:12px">Demo only. No money is taken.</div>`;
+  ${k==='card'?cardForm(pw):''}
+  <button class="btn" data-a="pay">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Pay ${money_}</button>
+  <div class="row" style="justify-content:center;gap:6px;margin-top:10px;font-size:12px;color:var(--mute)">${svg('lock','style="width:12px;height:12px"')}<span>Encrypted checkout · Test mode, no money is taken</span></div>`;
 }
 async function issueTickets(e,tier,qty){
   const out=[];
@@ -621,10 +637,23 @@ async function startPay(){
   const pw=S.pw;if(!pw||pw.step!=='pick')return;
   const kind=RDLPay.kind(pw.method);
   if(kind==='mobile'&&!/^(\+?263|0)?7\d{8}$/.test(String(pw.phone).replace(/[\s-]/g,''))){fail('Enter a valid mobile number');return}
-  pw.step=kind==='mobile'?'wait':'redirect';refreshSheet();
+  if(kind==='card'){const c=pw.cf||{},num=(c.num||'').replace(/\D/g,''),m=(c.exp||'').match(/^(\d{2}) \/ (\d{2})$/),now=new Date();
+    let err='';
+    if((c.name||'').trim().length<2)err='Enter the name on the card.';
+    else if(!luhn(num))err='That card number is not valid.';
+    else if(!m||+m[1]<1||+m[1]>12)err='Enter the expiry as MM / YY.';
+    else if(new Date(2000+ +m[2],+m[1],1)<=now)err='This card has expired.';
+    else if(!/^\d{3,4}$/.test(c.cvc||''))err='Enter the 3-digit security code.';
+    if(err){pw.cerr=err;refreshSheet();buzz([60,40,60]);return}
+    pw.card={brand:cardBrand(num)==='Card'?'card':cardBrand(num),last4:num.slice(-4),decline:num==='4000000000000002'};pw.cf=null;
+    pw.step='verify';refreshSheet();setTimeout(()=>{const o=document.getElementById('otp');if(o)o.focus()},350);return}
+  pw.step='wait';refreshSheet();
   const o=pw.order;
   try{await RDLPay.pay({amount:o.total,currency:COUNTRIES[o.cc].cur,method:pw.method,phone:pw.phone,country:pw.country})}catch(err){if(S.pw===pw){pw.step='pick';refreshSheet();fail('Payment did not go through. You were not charged.');notify('warn','A payment did not go through. You were not charged.',{banner:false})}return}
   if(pw.cancelled||S.pw!==pw)return;
+  await finishPay(pw);
+}
+async function finishPay(pw){const o=pw.order;
   clearInterval(pw.timer);
   if(o.kind==='ticket'){
     const tix=await issueTickets(o.e,o.t,o.q);
@@ -920,6 +949,11 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
   },
   paym:v=>{if(S.pw){S.pw.method=v;refreshSheet()}},
     pay:()=>startPay(),
+    otpgo:async()=>{const pw=S.pw;if(!pw||pw.step!=='verify')return;const v=(document.getElementById('otp')||{}).value||'';
+      if(v!=='123456'){pw.otpErr=v.length<6?'Enter the 6-digit code.':'That code is not right. Try again.';refreshSheet();buzz([60,40,60]);return}
+      pw.otpErr='';pw.step='auth';refreshSheet();await new Promise(r=>setTimeout(r,2200));if(pw.cancelled||S.pw!==pw)return;
+      if(pw.card.decline){pw.step='pick';pw.cerr='Your card was declined. Try another card. You were not charged.';refreshSheet();fail('Card declined');return}
+      pw.step='pick';await finishPay(pw)},
   fview:v=>{if(v==='reels'){const again=S.fview==='reels';freshReels();if(again){const r=$('#reels');if(r)r.scrollTop=0;rerender();ok('New reels for you');return}}S.fview=v;rerender();const s=curEl;if(s)s.scrollTop=0},
   like:v=>{S.likes[v]=!S.likes[v];rerender()},
   comments:v=>{S.cmt=v;if(!S.comments[v])S.comments[v]=SAMPLE_COMMENTS.slice();openSheet('comments')},
@@ -991,6 +1025,12 @@ appEl.addEventListener('click',e=>{
   const f=A[b.dataset.a];if(f)f(b.dataset.v);
 });
 appEl.addEventListener('input',e=>{if(e.target.id==='phone'&&S.pw)S.pw.phone=e.target.value});
+document.addEventListener('input',e=>{const t=e.target,pw=S.pw;if(!pw||!/^cc-/.test(t.id))return;const c=pw.cf||(pw.cf={name:'',num:'',exp:'',cvc:''});
+  if(t.id==='cc-num'){const d=t.value.replace(/\D/g,'').slice(0,19);t.value=d.replace(/(.{4})/g,'$1 ').trim();c.num=t.value;const be=document.getElementById('cc-brand');if(be)be.textContent=cardBrand(d)}
+  else if(t.id==='cc-exp'){let d=t.value.replace(/\D/g,'').slice(0,4);if(d.length===1&&+d>1)d='0'+d;t.value=d.length>2?d.slice(0,2)+' / '+d.slice(2):d;c.exp=t.value}
+  else if(t.id==='cc-cvc'){t.value=t.value.replace(/\D/g,'').slice(0,4);c.cvc=t.value}
+  else if(t.id==='cc-name')c.name=t.value;
+  if(pw.cerr){pw.cerr='';const er=document.querySelector('.cbox .cerr');if(er)er.remove()}});
 appEl.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.matches('[data-a][role=button]'))e.target.click();
   if(e.key==='Escape'){if(scan)closeScanner();else if(tk)closeTrack();else if(dr)closeDirections();else if(sv)closeStory();else closeSheet()}
@@ -1012,7 +1052,7 @@ function showOnboarding(){
     </div>
     <button data-o="skip" style="position:absolute;right:18px;top:${top};height:40px;padding:0 6px;font-weight:700;font-size:15px;color:#0A0A0F;z-index:6">Skip</button>
     <div style="position:absolute;left:24px;right:24px;bottom:150px"><h1 style="font-size:44px;color:#0A0A0F">Your night out, sorted.</h1><p style="margin:12px 0 0;font-size:16px;line-height:1.4;color:#55575c;font-weight:500">Find R&amp;B and dancehall events, buy tickets and walk in with a QR code.</p></div>
-    <div style="position:absolute;left:24px;right:24px;bottom:62px"><button class="pill" data-o="next">Get started</button></div>
+    <div style="position:absolute;left:24px;right:24px;bottom:62px"><button class="pill" data-o="next" style="background:#c11fd6;color:#fff">Get started</button></div>
   </section>
   <section class="sl" style="background:#1b1030">
     <div class="obss" style="position:absolute;inset:0">${['party','dance','crowd','club','fest','dj'].map((k,i)=>`<div class="obsi ${i?'':'on'}">${bg([G.d,G.a,G.b,G.c][i%4],k,1000)}</div>`).join('')}</div><div class="ovl" style="background:linear-gradient(to top,rgba(10,10,15,.92),rgba(10,10,15,.1) 60%)"></div>
@@ -1035,7 +1075,7 @@ function showOnboarding(){
       </div>
     </div>
     <div style="position:absolute;left:24px;right:24px;bottom:150px"><h1 style="font-size:42px;color:#0A0A0F">Find the night near you.</h1><p style="margin:12px 0 0;font-size:16px;line-height:1.4;color:rgba(10,10,15,.72);font-weight:500">See events on the map, check the drive time and get directions in one tap.</p></div>
-    <div class="row" style="position:absolute;left:24px;right:24px;bottom:62px;gap:10px"><button data-o="back" aria-label="Back" style="width:58px;height:58px;border-radius:29px;background:rgba(10,10,15,.12);color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg('back')}</button><button class="pill" data-o="next" style="flex:1">Next</button></div>
+    <div class="row" style="position:absolute;left:24px;right:24px;bottom:62px;gap:10px"><button data-o="back" aria-label="Back" style="width:58px;height:58px;border-radius:29px;background:rgba(10,10,15,.12);color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg('back')}</button><button class="pill" data-o="next" style="flex:1;background:#ffe95f;color:#0A0A0F">Next</button></div>
   </section>
   <section class="sl" style="background:#4fa8ff">
     <button data-o="skip" style="position:absolute;right:18px;top:${top};height:40px;padding:0 6px;font-weight:700;font-size:15px;color:#0A0A0F;z-index:6">Skip</button>
@@ -1045,7 +1085,7 @@ function showOnboarding(){
       <div style="position:absolute;left:50%;top:210px;margin-left:-120px;width:240px;height:84px;border-radius:42px;background:#fff;box-shadow:0 14px 30px rgba(0,0,0,.22);display:flex;align-items:center;gap:12px;padding:0 14px;animation:stkin .7s .3s var(--pop) both"><span style="width:56px;height:56px;border-radius:28px;background:#ffe95f;display:flex;align-items:center;justify-content:center">${svg('music','style="width:26px;height:26px"')}</span><span style="text-align:left;line-height:1.2"><b style="display:block;font-size:16px">Playlists</b><span style="font-size:13px;color:#6c6c70">R&amp;B and dancehall</span></span></div>
     </div>
     <div style="position:absolute;left:24px;right:24px;bottom:150px"><h1 style="font-size:42px;color:#0A0A0F">Music, merch and your people.</h1><p style="margin:12px 0 0;font-size:16px;line-height:1.4;color:rgba(10,10,15,.72);font-weight:500">Share posts and reels, hear the playlists and grab the official merch.</p></div>
-    <div class="row" style="position:absolute;left:24px;right:24px;bottom:62px;gap:10px"><button data-o="back" aria-label="Back" style="width:58px;height:58px;border-radius:29px;background:rgba(10,10,15,.12);color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg('back')}</button><button class="pill" data-o="next" style="flex:1">Next</button></div>
+    <div class="row" style="position:absolute;left:24px;right:24px;bottom:62px;gap:10px"><button data-o="back" aria-label="Back" style="width:58px;height:58px;border-radius:29px;background:rgba(10,10,15,.12);color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg('back')}</button><button class="pill" data-o="next" style="flex:1;background:#aaff5f;color:#0A0A0F">Next</button></div>
   </section>
   <section class="sl" style="background:#151515;color:#fff">
     <button data-o="back" aria-label="Back" style="position:absolute;left:18px;top:${top};width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;z-index:6">${svg('back')}</button>
