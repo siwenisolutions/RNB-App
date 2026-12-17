@@ -181,7 +181,9 @@ feed(){
   const head=`<div class="row between rise" style="--i:0">${tabs}${acts}</div>`;
   if(v==='music')return head+musicHTML();
   return head+`<div class="stries rise" style="--i:1;margin-top:16px">${STORIES.map(([n,g,im],i)=>`<button class="stry ${i===0&&!S.myStories.length?'me':''} ${S.seen[i]?'seen':''}" data-a="story" data-v="${i}" aria-label="${i===0?'Your story':'Story by '+n}"><span class="ringo"><span class="ringi">${bg(g,i===0&&S.myStories.length?S.myStories[0].url:im,200)}</span>${i===0?`<span class="plus" data-a="newstory" aria-label="Add to your story">${svg('plus','style="width:11px;height:11px;stroke-width:3.4"')}</span>`:''}</span><b>${n}</b></button>`).join('')}</div>
-  ${S.posts.map((p,i)=>postHTML(p,i)).join('')}`;
+  ${(()=>{const vis=S.posts.filter(p=>!S.hidden[p.id]),sg=PEOPLE.filter(q=>!S.follow[q[0]]&&!S.sgx[q[0]]).slice(0,6);
+   const sug=sg.length?`<section class="sugg rise" style="--i:4"><div class="row between"><b>Suggested for you</b><button data-a="pfind" class="seeall">See all</button></div><div class="hs" style="gap:10px;margin:10px -20px 0 0;padding:0 20px 2px 0">${sg.map(q=>`<div class="sgc"><button class="sgx" data-a="sgx" data-v="${esc(q[0])}" aria-label="Dismiss">${svg('x','style="width:14px;height:14px"')}</button>${pAv(q[2],q[0],72)}<b>${esc(q[0])}</b><span class="mute">${esc(q[1])}</span><button class="sgf" data-a="pfbtn" data-v="${esc(q[0])}">Follow</button></div>`).join('')}</div></section>`:'';
+   return vis.map((p,i)=>postHTML(p,i)+(i===1?sug:'')).join('')+(vis.length<2?sug:'')+`<div class="caught"><span>${svg('check','style="width:30px;height:30px;stroke-width:2.6"')}</span><b>You're all caught up</b><div class="mute">You've seen all new posts from the past 3 days.</div></div>`})()}`;
 },
 shop(){
   const list=PRODUCTS.map((p,i)=>({...p,i})).filter(p=>S.cat==='all'||p.k===S.cat);
@@ -1077,7 +1079,7 @@ RDLPay.locate().then(cc=>{S.country=cc});
   const t=setTimeout(go,REDUCED?1600:3200);sp.addEventListener('click',go);
 })();
 
-document.addEventListener('scroll',e=>{const c=e.target;if(c&&c.classList&&c.classList.contains('pcar')){const n=Math.round(c.scrollLeft/c.clientWidth)+1,t=c.parentNode.querySelector('.pcnt');if(t)t.textContent=n+'/'+c.children.length}},true);
+document.addEventListener('scroll',e=>{const c=e.target;if(c&&c.classList&&c.classList.contains('pcar')){const n=Math.round(c.scrollLeft/c.clientWidth)+1,t=c.parentNode.querySelector('.pcnt');if(t)t.textContent=n+'/'+c.children.length;const dd=c.closest('.ig');if(dd)dd.querySelectorAll('.pdots i').forEach((x,m)=>x.classList.toggle('on',m===n-1))}},true);
 
 document.addEventListener('focusin',e=>{if(e.target.id==='mq'&&S.msh!=='max'){S.msh='max';const s=document.querySelector('.msheet');if(s)s.classList.add('max')}});
 document.addEventListener('input',e=>{if(e.target.id==='mq'){S.mq=e.target.value;const l=document.getElementById('mlist');if(l)l.innerHTML=mapRowsHTML(mapRows());const m=document.getElementById('exmap');if(m&&m._map&&m._map.easeTo)updatePins(m._map);return}if(e.target.id==='pseek'){RDLMusic.seek(e.target.value/1000);e.target.style.setProperty('--v',e.target.value/10+'%');return}if(e.target.id==='pvol'){RDLMusic.setVolume(e.target.value/100);e.target.style.setProperty('--v',e.target.value+'%');return}if(e.target.id==='exq'){S.q=e.target.value;const l=document.getElementById('exlist');if(l)l.innerHTML=exCards(exploreList())}});

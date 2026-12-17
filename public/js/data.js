@@ -46,9 +46,13 @@ const PRODUCTS=[
 const STORIES=[['Your story',G.a],['DJ Zola',G.b],['Skyline',G.c],['Nomsa',G.d],['Tendai',G.a]];
 const NOTIFS=[['Nomsa is going to Velvet Riddim Nights','2m ago'],['Early access for NYE Countdown Bash is open','1h ago'],['New drop: Riddim Hoodie is live','Yesterday']];
 const SAMPLE_POSTS=[
- {id:'p1',u:'DJ Zola',meta:'Skyline Rooftop, Bulawayo · 2h',g:G.a,cap:'Soundcheck done. Tomorrow the roof is ours. Who is pulling up?',likes:1200},
- {id:'p2',u:'Skyline Rooftop',meta:'Bulawayo CBD · 5h',g:G.c,cap:'Doors open at 8. Golden hour, slow jams, zero stress.',likes:864},
- {id:'p3',u:'Nomsa',meta:'Harare · 1d',g:G.b,cap:'Table of 4 sorted for Boxing Day. Come early.',likes:412}
+ {id:'p1',u:'DJ Zola',meta:'Skyline Rooftop, Bulawayo · 2h',g:G.a,cap:'Soundcheck done. Tomorrow the roof is ours. Who is pulling up? #velvetriddim #rnb @skylinebyo',likes:1200,slides:['dj','dj2','crowd']},
+ {id:'p2',u:'Skyline Rooftop',meta:'Bulawayo CBD · 5h',g:G.c,cap:'Doors open at 8. Golden hour, slow jams, zero stress. Table of 4 still available.',likes:864,slides:['pool','party']},
+ {id:'p3',u:'Nomsa',meta:'Harare · 1d',g:G.b,cap:'Table of 4 sorted for Boxing Day. Come early. #dancehall #boxingday',likes:412},
+ {id:'p4',u:'Skyline Rooftop',meta:'Sponsored',g:G.c,cap:'Velvet Riddim Nights. Friday on the rooftop. Early access tickets are almost gone.',likes:2300,ad:true,ev:1,cta:'Get tickets',slides:['party']},
+ {id:'p5',u:'Tendai',meta:'Johannesburg · 2d',g:G.a,cap:'Mic check, one two. New R&B set loading. #rnb #livemusic',likes:640,slides:['mic','mic2']},
+ {id:'p6',u:'Lindiwe',meta:'Bulawayo · 3d',g:G.d,cap:'Some nights you just stay on the floor till the lights come on.',likes:305,slides:['club']},
+ {id:'p7',u:'Mandla',meta:'Harare · 4d',g:G.b,cap:'Dancehall is not a genre, it is a language.',likes:198,textOnly:true}
 ];
 const SAMPLE_REELS=[
  {id:'r1',u:'R&B Reels',g:G.a,cap:'10 R&B songs that deserved to be bigger hits',likes:0,yt:'DsC7yzhFSDc'},
@@ -93,5 +97,5 @@ const EV_IMG=['dance','fest','mic','pool','dj','dj2','party','fest2','crowd','mi
 EVENTS.forEach((e,i)=>{e.img=EV_IMG[i]});
 ['tee','hoodie','cap','tee2'].forEach((k,i)=>{PRODUCTS[i].img=k});
 ['club','dj','dance','party','mic'].forEach((k,i)=>{STORIES[i][2]=k});
-['dj','dance','crowd'].forEach((k,i)=>{SAMPLE_POSTS[i].img=k});
+SAMPLE_POSTS.forEach(p=>{if(p.slides)p.img=p.slides[0]});SAMPLE_POSTS[2].img='crowd';
 ['dj2','pool','mic','fest','dance','party'].forEach((k,i)=>{SAMPLE_REELS[i].img=k});
