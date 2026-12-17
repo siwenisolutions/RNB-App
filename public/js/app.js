@@ -866,7 +866,7 @@ const A={
   mpick:v=>{const e=EVENTS.find(x=>x.id===+v);if(!e)return;S.exsel=e.id;S.msh='min';rerender();const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)m.easeTo({center:[e.lng,e.lat],duration:500})},
   mclear:()=>{S.exsel=null;rerender()},
   mtoggle:()=>{S.msh=S.msh==='max'?'min':'max';rerender()},
-  mchip:v=>{S.mchip=v;rerender()},
+  mchip:v=>{S.mchip=v;S.exsel=null;S.msh='max';rerender()},
   mdir:v=>{S.ev=+v;openDirections()},
 locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,false)},
   gotickets:()=>{S.tview='buy';tab('tickets')},
