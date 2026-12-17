@@ -46,11 +46,11 @@ const RDLMap=(function(){
     return map;
   }
   function whenReady(map,fn){if(map.isStyleLoaded())fn();else map.once('load',fn)}
-  function pinEl(g,label){
+  function pinEl(g,label,img){
     const d=document.createElement('div');d.className='rdl-pin';
-    d.innerHTML=`<div class="rdl-pin-dot" style="background:${g}"></div>${label?`<div class="rdl-pin-tag">${label}</div>`:''}`;return d;
+    d.innerHTML=`<div class="rdl-pin-head" style="background:${g}">${img?`<img src="${img}" alt="" onerror="this.remove()">`:''}<i></i></div>${label?`<div class="rdl-pin-tag">${label}</div>`:''}`;return d;
   }
-  function meEl(){const d=document.createElement('div');d.className='rdl-me';d.innerHTML='<i class="rdl-me-pulse"></i><div class="rdl-me-dot"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3l7 17-7-4-7 4z" fill="#fff"/></svg></div>';return d}
+  function meEl(){const d=document.createElement('div');d.className='rdl-me';d.innerHTML='<i class="rdl-me-pulse"></i><div class="rdl-me-dot"></div>';return d}
   function setRoute(map,coords){
     const data={type:'Feature',geometry:{type:'LineString',coordinates:coords}};
     whenReady(map,()=>{
@@ -75,7 +75,7 @@ const RDLMap=(function(){
   /* Live tracking controller. mode: 'live' (GPS) or 'demo' (a simulated drive to the venue). */
   function track(map,dest,o){
     let stopped=false,route=null,cum=[],total=0,me=null,watch=null,raf=null,lastCam=0,lastRoute=0,lastPos=null,bearingSm=0,heading=0;
-    const destMarker=new maplibregl.Marker({element:pinEl(o.g,''),anchor:'center'}).setLngLat(dest).addTo(map);
+    const destMarker=new maplibregl.Marker({element:pinEl(o.g,'',o.img),anchor:'bottom'}).setLngLat(dest).addTo(map);
     const build=r=>{route=r;cum=[0];for(let i=1;i<r.coords.length;i++)cum.push(cum[i-1]+dist(r.coords[i-1],r.coords[i]));total=cum[cum.length-1]||1;setRoute(map,r.coords)};
     const at=d=>{const c=route.coords,n=c.length;if(d<=0)return{p:c[0],b:bearing(c[0],c[1])};if(d>=total)return{p:c[n-1],b:bearing(c[n-2],c[n-1])};let i=1;while(i<n-1&&cum[i]<d)i++;const f=(d-cum[i-1])/((cum[i]-cum[i-1])||1);const a=c[i-1],b=c[i];return{p:[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],b:bearing(a,b)}};
     const place=(p,h)=>{if(!me)me=new maplibregl.Marker({element:meEl(),rotationAlignment:'map',pitchAlignment:'map'}).setLngLat(p).addTo(map);me.setLngLat(p);if(h!=null)me.setRotation(h)};

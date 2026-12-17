@@ -7,7 +7,7 @@
 <title>RNB Dancehall Lovers</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#F4F4F8;--lime:#B6F54B;--panel:#fff;--ink:#0A0A0F;--ink2:#3c3c43;--mute:#6c6c70;--line:rgba(60,60,67,.12);--fill:#f0f0f5;
@@ -50,7 +50,8 @@ button:active,.card:active,[data-a]:active{transform:scale(.96)}
 .btn[disabled]{opacity:.7;pointer-events:none}
 .chip{height:40px;padding:0 16px;border-radius:var(--r-full);background:var(--fill);color:#555;font-weight:700;font-size:14px;flex:none}
 .chip.on{background:#0A0A0F;color:#fff}
-.title{font-family:var(--serif);font-weight:400;letter-spacing:-.01em}
+.title{font-weight:800;letter-spacing:-.03em}
+button,input,textarea,select{font-family:inherit}
 .lime{background:var(--lime)!important;color:#0A0A0F!important}
 .mute{color:var(--mute)}
 .badge{height:26px;padding:0 10px;border-radius:13px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);color:#0A0A0F}
@@ -131,12 +132,16 @@ button:active,.card:active,[data-a]:active{transform:scale(.96)}
 .seg button.on{background:#fff;color:#0A0A0F;box-shadow:var(--sh-sm)}
 .mapwrap{position:relative;height:440px;border-radius:var(--r-lg);overflow:hidden;background:#edeff1;margin-top:14px}
 .mapfb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:13px}
-.rdl-pin{position:relative;width:40px;height:40px}
-.rdl-pin-dot{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:var(--sh-md)}
-.rdl-pin-tag{position:absolute;left:50%;top:44px;transform:translateX(-50%);background:#0A0A0F;color:#fff;font:700 11px var(--font);padding:4px 8px;border-radius:10px;white-space:nowrap}
-.rdl-me{position:relative;width:38px;height:38px}
-.rdl-me-dot{position:absolute;inset:3px;border-radius:50%;background:#0A0A0F;border:3px solid #fff;box-shadow:var(--sh-md);display:flex;align-items:center;justify-content:center}
-.rdl-me-pulse{position:absolute;inset:-8px;border-radius:50%;background:rgba(0,0,0,.18);animation:pulse 2s ease-out infinite}
+.rdl-pin{position:relative;width:34px;height:44px;cursor:pointer}
+.rdl-pin-head{position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);transform-origin:50% 50%;border:2.5px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3);overflow:hidden;background:#0A0A0F;transition:transform .25s var(--spring)}
+.rdl-pin-head img{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);object-fit:cover;transform:rotate(45deg) scale(1.5)}
+.rdl-pin-head i{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.rdl-pin-tag{position:absolute;left:50%;top:46px;transform:translateX(-50%);background:#0A0A0F;color:#fff;font:700 11px var(--font);padding:3px 8px;border-radius:10px;white-space:nowrap}
+.rdl-me{position:relative;width:18px;height:18px}
+.rdl-me-dot{position:absolute;inset:0;border-radius:50%;background:#2F7CF6;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.rdl-me-pulse{position:absolute;inset:-9px;border-radius:50%;background:rgba(47,124,246,.22);animation:pulse 2s ease-out infinite}
+.phimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:imgin .5s ease both}
+@keyframes imgin{from{opacity:0}to{opacity:1}}
 .maplibregl-ctrl-logo{display:none!important}
 .maplibregl-ctrl-attrib{font:500 10px var(--font)!important;border-radius:12px!important;background:rgba(255,255,255,.88)!important;color:#6c6c70!important}
 .maplibregl-ctrl-attrib a{color:#3c3c43!important}

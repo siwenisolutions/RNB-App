@@ -54,3 +54,29 @@ const SAMPLE_REELS=[
  {id:'r4',u:'Skyline Rooftop',g:G.d,cap:'Golden hour from the deck',likes:960,track:1}
 ];
 const SAMPLE_COMMENTS=[['Nomsa','See you on the roof'],['Tendai','Table of 4 is sorted'],['Kay','Who is DJing the slow set?']];
+
+/* Photos: Unsplash (hotlinked, free licence). key -> [photo id, photographer, page id] */
+const PH={
+ dance:['1695128881846-7b5de5d5f32d','Vladyslav Tobolenko','T5VGMbeYYUE'],
+ party:['1762237874410-17ddf6c782a1','Ani Augustine','5zL2N_E_tkQ'],
+ crowd:['1731194807352-402a0130adb5','Aleksandr Popov','poCJoKaymlU'],
+ fest:['1684348406379-950ef79e81c9','Daniela Becerra','SvwmxHVO9ko'],
+ fest2:['1520095972714-909e91b038e5','Krists Luhaers','DSB1MZWsGco'],
+ mic:['1507676385008-e7fb562d11f8','Brunxs','dtqlaz4HyHw'],
+ mic2:['1527261834078-9b37d35a4a32','Matthias Wagner','QrqeusbpFMM'],
+ pool:['1562866470-3774249bef10','Jed Villejo','tEnL33Z0-Ho'],
+ dj:['1679746556827-a4722297a613','Aleksandr Popov','fa5QQ63u5W4'],
+ dj2:['1574155376612-bfa4ed8aabfd','A J.','r3XvSBEQQLo'],
+ club:['1545128485-c400e7702796','Pim Myten','m41k1lTzjVM'],
+ hoodie:['1797406579333-32985cf2f01f','Sajin Bhattarai','n7U1mBi1gzs'],
+ tee:['1628157588553-5eeea00af15c','Leio McLaren','L2dTmhQzx4Q'],
+ cap:['1792273440287-7091bad79938','Volodymyr Kozhevnikov','q_fan6CdgWI'],
+ tee2:['1778480977007-e1ff1a547984','Deny Hill','cUAZ_GS-xV4']
+};
+const phUrl=(k,w)=>PH[k]?`https://images.unsplash.com/photo-${PH[k][0]}?auto=format&fit=crop&w=${w||640}&q=70`:'';
+const EV_IMG=['dance','fest','mic','pool','dj','dj2','party','fest2','crowd','mic2'];
+EVENTS.forEach((e,i)=>{e.img=EV_IMG[i]});
+['tee','hoodie','cap','tee2'].forEach((k,i)=>{PRODUCTS[i].img=k});
+['club','dj','dance','party','mic'].forEach((k,i)=>{STORIES[i][2]=k});
+['dj','dance','crowd'].forEach((k,i)=>{SAMPLE_POSTS[i].img=k});
+['dj2','pool','mic','fest'].forEach((k,i)=>{SAMPLE_REELS[i].img=k});
