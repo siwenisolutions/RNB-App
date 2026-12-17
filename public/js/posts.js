@@ -3,7 +3,7 @@ Object.assign(S.likes,load('rdl_likes',{}));
 const SC=load('rdl_cmts',{});Object.keys(SC).forEach(k=>{S.comments[k]=SC[k]});
 S.psaved=load('rdl_psaved',{});S.hidden={};S.capx={};
 const saveCm=()=>store('rdl_cmts',S.comments);
-const postBy=id=>S.posts.find(p=>String(p.id)===String(id));
+const postBy=id=>S.posts.find(p=>String(p.id)===String(id))||S.reels.find(p=>String(p.id)===String(id));
 const isMe=p=>p&&p.u==='You';
 const dispName=p=>isMe(p)?S.prof.handle:p.u;
 const gradFor=n=>{const q=PEOPLE.find(x=>x[0]===n);return q?q[2]:G.b};

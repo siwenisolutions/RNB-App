@@ -222,7 +222,7 @@ function reelHTML(r){
   <div class="yt" data-keep style="position:absolute;inset:0;overflow:hidden"></div>
   <div class="rtap" data-a="reeltap" data-v="${r.id}" aria-label="Toggle sound"></div>
   <div class="ovl" style="pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,0) 42%)"></div>
-  ${r.yt&&S.rmuted?`<span class="badge blk" style="position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:2;pointer-events:none;height:30px;font-size:12px">Tap for sound</span>`:''}
+  ${r.yt&&S.rmuted?`<span class="badge blk" style="position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:2;pointer-events:none;height:30px;font-size:12px">Sound off · tap the speaker</span>`:''}
   <div class="ract"><button data-a="like" data-v="${r.id}" aria-label="Like" aria-pressed="${liked}"><span class="heart ${liked?'on':''}" style="display:flex;color:${liked?'#ff5a5f':'#fff'}">${svg('heart',`style="fill:${liked?'currentColor':'none'}"`)}</span>${k(r.likes+(liked?1:0))}</button><button data-a="comments" data-v="${r.id}" aria-label="Comments">${svg('chat')}${(S.comments[r.id]||SAMPLE_COMMENTS).length}</button><button data-a="sharepost" aria-label="Share">${svg('share')}</button></div>
   <div class="rinfo" style="position:absolute;left:16px;right:80px;bottom:112px"><div class="row" style="gap:8px"><b style="font-size:15px;color:#fff">${esc(r.u)}</b></div><div style="margin-top:8px;font-size:14px;line-height:1.35;color:#fff">${esc(r.cap)}</div>
   </div></section>`;

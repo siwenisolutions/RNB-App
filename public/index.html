@@ -539,6 +539,19 @@ img[data-bad]{display:none!important}
 /* softer coverflow shadow */
 .cfw{height:410px;margin-bottom:-80px;padding-bottom:0}
 .cfc{box-shadow:0 14px 34px rgba(0,0,0,.22)}
+.rav{width:32px;height:32px;border-radius:50%;background:#fff;color:#0A0A0F;font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.rfol{height:28px;padding:0 12px;border-radius:14px;border:1.5px solid rgba(255,255,255,.85);color:#fff;font-weight:700;font-size:13px;background:transparent;flex:none}.rfol.on{background:rgba(255,255,255,.2);border-color:transparent}
+.rinfo .row{align-items:center}
+.raud{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:600;color:#fff;max-width:230px}.raud span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rmu{width:44px!important;height:44px;border-radius:22px;background:rgba(0,0,0,.35);justify-content:center}
+.rpi{position:absolute;left:50%;top:44%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;z-index:3}
+.rpi.show{animation:rpi .7s ease-out}
+@keyframes rpi{0%{opacity:0;transform:scale(.7)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
+.rprog{position:absolute;left:16px;right:16px;bottom:88px;height:22px;z-index:3;touch-action:none;display:flex;align-items:center}
+.rprog:before{content:"";position:absolute;left:0;right:0;height:3px;border-radius:2px;background:rgba(255,255,255,.35);transition:height .15s}
+.rprog b{position:relative;display:block;height:3px;width:0;border-radius:2px;background:#fff;transition:height .15s}
+.reel.scrubbing .rprog:before,.reel.scrubbing .rprog b{height:7px}
+.ract{bottom:140px}
 </style>
 </head>
 <body>
@@ -561,5 +574,6 @@ img[data-bad]{display:none!important}
 <script src="js/notify.js"></script>
 <script src="js/profile.js"></script>
 <script src="js/posts.js"></script>
+<script src="js/reels.js"></script>
 </body>
 </html>
