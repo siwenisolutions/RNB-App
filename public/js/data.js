@@ -51,12 +51,12 @@ const SAMPLE_POSTS=[
  {id:'p3',u:'Nomsa',meta:'Harare · 1d',g:G.b,cap:'Table of 4 sorted for Boxing Day. Come early.',likes:412}
 ];
 const SAMPLE_REELS=[
- {id:'r1',u:'R&B on Shorts',g:G.a,cap:'10 R&B songs that deserved to be bigger hits',likes:0,yt:'DsC7yzhFSDc'},
- {id:'r2',u:'Dancehall on Shorts',g:G.c,cap:'Old school dancehall moves',likes:0,yt:'k_RC0g3H1mU'},
- {id:'r3',u:'R&B on Shorts',g:G.b,cap:'Top 10 best R&B songs of the 2020s',likes:0,yt:'AlBD61dIP_c'},
- {id:'r4',u:'Dancehall on Shorts',g:G.d,cap:'Can you feel this Jamaican rhythm?',likes:0,yt:'LaNwC7CvSMw'},
- {id:'r5',u:'R&B on Shorts',g:G.a,cap:'10 R&B songs labels rejected before they became hits',likes:0,yt:'M7MDTcOOnto'},
- {id:'r6',u:'Dancehall on Shorts',g:G.b,cap:'Dancehall dancer showcase',likes:0,yt:'ImXK-uhz7xg'}
+ {id:'r1',u:'R&B Reels',g:G.a,cap:'10 R&B songs that deserved to be bigger hits',likes:0,yt:'DsC7yzhFSDc'},
+ {id:'r2',u:'Dancehall Reels',g:G.c,cap:'Old school dancehall moves',likes:0,yt:'k_RC0g3H1mU'},
+ {id:'r3',u:'R&B Reels',g:G.b,cap:'Top 10 best R&B songs of the 2020s',likes:0,yt:'AlBD61dIP_c'},
+ {id:'r4',u:'Dancehall Reels',g:G.d,cap:'Can you feel this Jamaican rhythm?',likes:0,yt:'LaNwC7CvSMw'},
+ {id:'r5',u:'R&B Reels',g:G.a,cap:'10 R&B songs labels rejected before they became hits',likes:0,yt:'M7MDTcOOnto'},
+ {id:'r6',u:'Dancehall Reels',g:G.b,cap:'Dancehall dancer showcase',likes:0,yt:'ImXK-uhz7xg'}
 ];
 const PLAYLISTS=[
  {id:'37i9dQZF1DX4SBhb3fqCJd',k:'rnb',n:'RNB X',d:'Where R&B lives',g:G.a,img:'club'},

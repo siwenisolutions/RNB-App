@@ -219,13 +219,13 @@ function reelHTML(r){
   const liked=!!S.likes[r.id];
   return `<section class="reel" data-rid="${r.id}" data-yt="${r.yt||''}"><div style="position:absolute;inset:0">${bg(r.g,r.img,700)}</div>
   ${r.media?`<video src="${r.media}" loop muted playsinline data-reel style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${r.css||'none'}"></video>`:''}
-  <div class="yt" data-keep style="position:absolute;inset:0"></div>
+  <div class="yt" data-keep style="position:absolute;inset:0;overflow:hidden"></div>
   <div class="rtap" data-a="reeltap" data-v="${r.id}" aria-label="Toggle sound"></div>
   <div class="ovl" style="pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,0) 42%)"></div>
   ${r.yt&&S.rmuted?`<span class="badge blk" style="position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:2;pointer-events:none;height:30px;font-size:12px">Tap for sound</span>`:''}
   <div class="ract"><button data-a="like" data-v="${r.id}" aria-label="Like" aria-pressed="${liked}"><span class="heart ${liked?'on':''}" style="display:flex;color:${liked?'#ff5a5f':'#fff'}">${svg('heart',`style="fill:${liked?'currentColor':'none'}"`)}</span>${k(r.likes+(liked?1:0))}</button><button data-a="comments" data-v="${r.id}" aria-label="Comments">${svg('chat')}${(S.comments[r.id]||SAMPLE_COMMENTS).length}</button><button data-a="sharepost" aria-label="Share">${svg('share')}</button></div>
   <div class="rinfo" style="position:absolute;left:16px;right:80px;bottom:112px"><div class="row" style="gap:8px"><b style="font-size:15px;color:#fff">${esc(r.u)}</b></div><div style="margin-top:8px;font-size:14px;line-height:1.35;color:#fff">${esc(r.cap)}</div>
-  ${r.yt?`<a href="https://www.youtube.com/shorts/${r.yt}" target="_blank" rel="noopener" class="row" style="margin-top:10px;gap:8px;height:32px;padding:0 12px;border-radius:16px;background:rgba(255,255,255,.2);font-size:13px;font-weight:700;color:#fff;width:max-content">${svg('ext','style="width:14px;height:14px"')}Watch on YouTube</a>`:''}</div></section>`;
+  </div></section>`;
 }
 function musicHTML(){
   const M=RDLMusic,h=new Date().getHours(),hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
@@ -367,11 +367,11 @@ function updatePins(map){
   if(refit&&list.length){const b=new maplibregl.LngLatBounds([list[0].lng,list[0].lat],[list[0].lng,list[0].lat]);list.forEach(e=>b.extend([e.lng,e.lat]));map.fitBounds(b,{padding:{top:70,bottom:110,left:50,right:50},maxZoom:11,duration:700})}
 }
 let reelIO=null;
-function ytSrc(id){return 'https://www.youtube.com/embed/'+id+'?autoplay=1&mute='+(S.rmuted?1:0)+'&loop=1&playlist='+id+'&controls=0&playsinline=1&modestbranding=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)}
+function ytSrc(id){return 'https://www.youtube.com/embed/'+id+'?autoplay=1&mute='+(S.rmuted?1:0)+'&loop=1&playlist='+id+'&controls=0&playsinline=1&modestbranding=1&rel=0&iv_load_policy=3&fs=0&disablekb=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)}
 function loadReel(sec){
   const v=sec.querySelector('video');if(v)v.play().catch(()=>{});
   const box=sec.querySelector('.yt'),id=sec.dataset.yt;
-  if(box&&id&&!box.firstChild){const f=document.createElement('iframe');f.src=ytSrc(id);f.title='YouTube Short';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:#000';box.appendChild(f)}
+  if(box&&id&&!box.firstChild){const f=document.createElement('iframe');f.src=ytSrc(id);f.title='Video';f.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.style.cssText='position:absolute;left:0;top:-14%;width:100%;height:128%;border:0;background:#000';box.appendChild(f)}
 }
 function unloadReel(sec){
   const v=sec.querySelector('video');if(v)v.pause();
