@@ -1,11 +1,12 @@
 /* 30-second previews from the Apple iTunes Search API (public, promotional previews).
    We never host or download full songs. Each preview is capped at 30 seconds. */
 const RDLMusic=(function(){
-  const QUERIES=[
-    ['Brent Faiyaz Dead Man Walking','rnb'],['SZA Kill Bill','rnb'],['Summer Walker Playing Games','rnb'],['Usher Yeah','rnb'],
-    ['Beyonce Love On Top','rnb'],['Daniel Caesar Best Part','rnb'],['Chris Brown Under The Influence','rnb'],
-    ['Sean Paul Temperature','dancehall'],['Koffee Toast','dancehall'],['Shaggy Boombastic','dancehall'],['Spice So Mi Like It','dancehall'],['Beenie Man Who Am I','dancehall']
+  const SONGS=[
+    ['Brent Faiyaz','Dead Man Walking','rnb'],['SZA','Kill Bill','rnb'],['Summer Walker','Playing Games','rnb'],['Usher','Yeah','rnb'],
+    ['Beyonce','Love On Top','rnb'],['Daniel Caesar','Best Part','rnb'],['Chris Brown','Under The Influence','rnb'],
+    ['Sean Paul','Temperature','dancehall'],['Koffee','Toast','dancehall'],['Shaggy','Boombastic','dancehall'],['Spice','So Mi Like It','dancehall'],['Beenie Man','Who Am I','dancehall']
   ];
+  const QUERIES=SONGS.map(([a,t,g])=>[a+' '+t,g]);
   const M={tracks:[],state:'idle',cur:-1,playing:false,time:0,dur:30,onchange:()=>{},ontick:()=>{}};
   const audio=new Audio();audio.preload='none';
   function jsonp(url){
@@ -19,21 +20,45 @@ const RDLMusic=(function(){
       s.src=url+'&callback='+cb;document.head.appendChild(s);
     });
   }
+  const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+  const fromItunes=r=>r&&r.previewUrl?{id:'i'+r.trackId,title:r.trackName,artist:r.artistName,art:(r.artworkUrl100||'').replace('100x100','300x300'),url:r.previewUrl,link:r.trackViewUrl,explicit:r.trackExplicitness==='explicit'}:null;
+  const fromDeezer=r=>r&&r.preview?{id:'d'+r.id,title:r.title_short||r.title,artist:r.artist&&r.artist.name,art:r.album&&(r.album.cover_medium||r.album.cover),url:r.preview,link:r.link,explicit:!!r.explicit_lyrics}:null;
+  async function itunes(q){
+    const u='https://itunes.apple.com/search?media=music&entity=song&limit=1&term='+encodeURIComponent(q);
+    let d;
+    try{d=await withTimeout(fetch(u).then(r=>r.json()),7000)}catch(e){d=await jsonp(u)}
+    return fromItunes(d&&d.results&&d.results[0]);
+  }
+  async function deezer(q){
+    const d=await jsonp('https://api.deezer.com/search?limit=1&output=jsonp&q='+encodeURIComponent(q));
+    return fromDeezer(d&&d.data&&d.data[0]);
+  }
+  async function one([q,g]){
+    let t=null;
+    try{t=await itunes(q)}catch(e){}
+    if(!t){try{t=await deezer(q)}catch(e){}}
+    return t?{...t,genre:g}:null;
+  }
+  // Song list shown even when no preview service can be reached: tapping opens the song in Spotify
+  const fallback=()=>SONGS.map(([a,t,g],i)=>({id:'f'+i,title:t,artist:a,art:'',url:'',link:'https://open.spotify.com/search/'+encodeURIComponent(a+' '+t),genre:g,explicit:false}));
   M.load=async function(){
     if(M.state==='loading'||M.state==='ok')return;
     M.state='loading';M.onchange();
     try{
-      const rs=await Promise.all(QUERIES.map(([q,g])=>jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=1&term='+encodeURIComponent(q)).then(d=>{
-        const r=d&&d.results&&d.results[0];
-        return r&&r.previewUrl?{id:String(r.trackId),title:r.trackName,artist:r.artistName,art:(r.artworkUrl100||'').replace('100x100','300x300'),url:r.previewUrl,link:r.trackViewUrl,genre:g,explicit:r.trackExplicitness==='explicit'}:null;
-      }).catch(()=>null)));
-      M.tracks=rs.filter(Boolean);
-      M.state=M.tracks.length?'ok':'err';
-    }catch(e){M.state='err'}
-    M.onchange();
+      const c=JSON.parse(localStorage.getItem('rdl_tracks')||'null');
+      if(c&&Date.now()-c.t<864e5&&c.d.length>=6){M.tracks=c.d;M.state='ok';M.onchange();return}
+    }catch(e){}
+    const out=new Array(QUERIES.length);let next=0;
+    const worker=async()=>{while(next<QUERIES.length){const i=next++;out[i]=await one(QUERIES[i])}};
+    await Promise.all([worker(),worker(),worker(),worker()]);
+    const got=out.filter(Boolean);
+    if(got.length>=6){M.tracks=got;try{localStorage.setItem('rdl_tracks',JSON.stringify({t:Date.now(),d:got}))}catch(e){}}
+    else M.tracks=got.length?got:fallback();
+    M.state='ok';M.onchange();
   };
   M.play=function(i){
     const t=M.tracks[i];if(!t)return;
+    if(!t.url){window.open(t.link,'_blank','noopener');return}
     if(M.cur===i&&!audio.paused){return}
     if(M.cur!==i){audio.src=t.url;M.cur=i;M.time=0}
     audio.play().then(()=>{M.playing=true;M.onchange()}).catch(()=>{M.playing=false;M.onchange()});
