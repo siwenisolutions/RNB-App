@@ -34,8 +34,8 @@ function toast(m,o={}){
   const t=document.createElement('div');t.className='toast '+type;t.setAttribute('role',type==='err'?'alert':'status');
   t.innerHTML=`<span class="ti">${svg(ic,'style="width:15px;height:15px;stroke-width:3"')}</span><span class="tm">${esc(m)}</span>${o.action?`<button class="ta" type="button">${esc(o.action)}</button>`:''}`;
   L.appendChild(t);
-  if(REDUCED)t.style.transform='translateX(-50%)';else t.animate([{opacity:0,transform:'translate(-50%,24px) scale(.95)'},{opacity:1,transform:'translate(-50%,0) scale(1)'}],{duration:420,easing:POP,fill:'both'});
-  const off=()=>{clearTimeout(toastT);if(REDUCED){t.remove();return}t.animate([{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate(-50%,16px)'}],{duration:250,fill:'both'}).onfinish=()=>t.remove()};
+  if(REDUCED)t.style.transform='translateX(-50%)';else t.animate([{opacity:0,transform:'translate(-50%,-140%) scale(.92)'},{opacity:1,transform:'translate(-50%,0) scale(1)'}],{duration:520,easing:POP,fill:'both'});
+  const off=()=>{clearTimeout(toastT);if(REDUCED){t.remove();return}t.animate([{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate(-50%,-120%) scale(.96)'}],{duration:280,easing:'cubic-bezier(.4,0,1,1)',fill:'both'}).onfinish=()=>t.remove()};
   const b=t.querySelector('.ta');if(b)b.onclick=()=>{off();o.fn&&o.fn()};
   toastT=setTimeout(off,o.action?5000:type==='err'?3600:2400);
   if(type==='err')buzz([60,40,60]);

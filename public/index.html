@@ -767,6 +767,31 @@ img[data-bad]{display:none!important}
 #app:has(.ppage) #nav{z-index:64}.ppage .pbody{padding-bottom:120px}
 .screen.nopad:not(.mapmode){padding-bottom:120px}
 .msheet.msel{padding:16px}
+
+/* nav badges sit on their own icon */
+#nav button{position:relative}
+#nav .cbadge{top:7px!important;right:calc(50% - 22px)!important;left:auto!important;border:2px solid #fff;animation:bpop .45s var(--pop) both}
+/* toasts drop from the top */
+.toast{bottom:auto!important;top:calc(max(12px,env(safe-area-inset-top)) + 6px)}
+@media (prefers-reduced-motion:no-preference){
+@keyframes bpop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes chipon{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes navpop{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-3px) scale(1.15)}100%{transform:none}}
+@keyframes imgin{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@keyframes rowin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.btn,.pbtn,.chip,.circ,.fl button,.fbtn,.rfol,.suf,.igfol,.sux,.igpb,.mapfab,.mapback,.pay,.opt,.mrow,.hl,.stry,.mcard,.card,.suc,.tier{transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-color .25s,color .25s,box-shadow .25s}
+.btn:active,.pbtn:active,.chip:active,.circ:active,.fl button:active,.fbtn:active,.rfol:active,.suf:active,.igfol:active,.igpb:active,.mapfab:active,.mapback:active,.opt:active,.sux:active{transform:scale(.94)}
+.mrow:active,.pay:active,.suc:active,.card:active{transform:scale(.98)}
+.chip.on,.fl button.on,.fbtn.on,.rfol.on,[data-a=mchip].on,[data-a=evtier].on{animation:chipon .4s var(--pop)}
+#nav button.on .ic{animation:navpop .5s var(--pop)}
+.nb,.cbadge{animation:bpop .45s var(--pop) both}
+.phimg{animation:imgin .6s ease-out both}
+.mlist .mrow{animation:rowin .4s var(--spring) both}
+.mlist .mrow:nth-child(2){animation-delay:.04s}.mlist .mrow:nth-child(3){animation-delay:.08s}.mlist .mrow:nth-child(4){animation-delay:.12s}.mlist .mrow:nth-child(5){animation-delay:.16s}.mlist .mrow:nth-child(n+6){animation-delay:.2s}
+.pgrid>*{animation:rowin .45s var(--spring) both}.pgrid>*:nth-child(3n+2){animation-delay:.05s}.pgrid>*:nth-child(3n){animation-delay:.1s}
+.dbox{animation:chipon .35s var(--pop)}
+.heart.on svg{animation:bpop .4s var(--pop)}
+}
 </style>
 </head>
 <body>
