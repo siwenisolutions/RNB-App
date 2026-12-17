@@ -142,7 +142,7 @@
       ${fld('of-city','City',`<select id="of-city">${Object.keys(CITY).map(c=>`<option ${mark(c===f.city)}>${c}</option>`).join('')}</select>`)}
       ${fld('of-genre','Sound',`<select id="of-genre"><option value="both" ${mark(f.genre==='both')}>R&amp;B and dancehall</option><option value="rnb" ${mark(f.genre==='rnb')}>R&amp;B</option><option value="dancehall" ${mark(f.genre==='dancehall')}>Dancehall</option></select>`)}
       ${fld('of-about','About',`<textarea id="of-about" maxlength="300" placeholder="Line-up, dress code, what to expect">${esc(f.about)}</textarea>`)}
-      <div class="row between" style="margin:18px 0 6px"><b style="font-size:16px">Ticket tiers</b><button class="crpill" data-a="oftier">${svg('plus','style="width:14px;height:14px"')}Add tier</button></div>
+      <div class="row between" style="margin:18px 0 6px"><b class="hico" style="font-size:16px">${hIc('ticket','#ff5c7e')}Ticket tiers</b><button class="crpill" data-a="oftier">${svg('plus','style="width:14px;height:14px"')}Add tier</button></div>
       ${f.tiers.map((t,i)=>`<div class="oftier"><input id="of-tn-${i}" maxlength="30" value="${esc(t.n)}" placeholder="Tier name" aria-label="Tier name"><input id="of-tp-${i}" inputmode="decimal" value="${esc(t.p)}" placeholder="Price $" aria-label="Price in dollars"><input id="of-tq-${i}" inputmode="numeric" value="${esc(t.q)}" placeholder="Qty" aria-label="Number of tickets">${f.tiers.length>1?`<button data-a="oftierx" data-v="${i}" aria-label="Remove tier">${svg('x','style="width:16px;height:16px"')}</button>`:''}</div>`).join('')}
       <p class="mute" style="font-size:12px;margin:6px 2px 0">Price 0 makes a free RSVP tier. Names with Early, VIP or Table get their own filters.</p>`
     :`${photo}
