@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: rnb-dancehall-lovers-app
+    runtime: static
+    buildCommand: echo "static site"
+    staticPublishPath: public
