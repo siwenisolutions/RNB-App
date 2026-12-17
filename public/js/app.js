@@ -10,7 +10,7 @@ const S={
   tview:'buy',tcountry:'all',ttype:'all',country:RDLPay.detect(),
   fview:'posts',posts:SAMPLE_POSTS.slice(),reels:SAMPLE_REELS.slice(),likes:{},comments:{},cmt:null,
   cat:'all',cart:[],prod:0,size:'M',pq:1,tix:load('rdl_tix2',[]),
-  prof:load('rdl_prof',{name:'Thando M',handle:'thando.m',bio:'R&B and dancehall. Bulawayo.'}),ptab:'posts',pw:null,buy:null,pcol:0,compose:null,sheet:null,seen:{},sliked:{},saved:{},pl:null,mf:'all',rmuted:true
+  prof:load('rdl_prof',{name:'Thando M',handle:'thando.m',bio:'R&B and dancehall. Bulawayo.'}),ptab:'posts',myStories:[],pw:null,buy:null,pcol:0,sheet:null,seen:{},sliked:{},saved:{},pl:null,mf:'all',rmuted:true
 };
 if(!Array.isArray(S.tix))S.tix=[];
 const ev=()=>EVENTS.find(e=>e.id===S.ev);
@@ -167,7 +167,7 @@ feed(){
   }
   const head=`<div class="row between rise" style="--i:0">${tabs}${acts}</div>`;
   if(v==='music')return head+musicHTML();
-  return head+`<div class="stries rise" style="--i:1;margin-top:16px">${STORIES.map(([n,g,im],i)=>`<button class="stry ${i===0?'me':''} ${S.seen[i]?'seen':''}" data-a="story" data-v="${i}" aria-label="${i===0?'Your story':'Story by '+n}"><span class="ringo"><span class="ringi">${bg(g,im,200)}</span>${i===0?`<span class="plus">${svg('plus','style="width:11px;height:11px;stroke-width:3.4"')}</span>`:''}</span><b>${n}</b></button>`).join('')}</div>
+  return head+`<div class="stries rise" style="--i:1;margin-top:16px">${STORIES.map(([n,g,im],i)=>`<button class="stry ${i===0&&!S.myStories.length?'me':''} ${S.seen[i]?'seen':''}" data-a="story" data-v="${i}" aria-label="${i===0?'Your story':'Story by '+n}"><span class="ringo"><span class="ringi">${bg(g,i===0&&S.myStories.length?S.myStories[0].url:im,200)}</span>${i===0?`<span class="plus" data-a="newstory" aria-label="Add to your story">${svg('plus','style="width:11px;height:11px;stroke-width:3.4"')}</span>`:''}</span><b>${n}</b></button>`).join('')}</div>
   ${S.posts.map((p,i)=>postHTML(p,i)).join('')}`;
 },
 shop(){
@@ -207,7 +207,8 @@ function myTickets(){
 /* ----- feed pieces ----- */
 function postHTML(p,i){
   const liked=!!S.likes[p.id],cm=(S.comments[p.id]||SAMPLE_COMMENTS).length;
-  const media=p.media?(p.mtype==='video'?`<video src="${p.media}" muted loop playsinline controls style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>`:`<img src="${p.media}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`):`${bg(p.g,p.img)}`;
+  const one=(m)=>m.type==='video'?`<video src="${m.url}" muted loop playsinline controls style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${m.css||'none'}"></video>`:`<img src="${m.url}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${m.css||'none'}">`;
+  const media=p.medias&&p.medias.length>1?`<div class="pcar">${p.medias.map(m=>`<div class="pslide">${one(m)}</div>`).join('')}</div><span class="pcnt">1/${p.medias.length}</span>`:p.media?(p.mtype==='video'?one({url:p.media,type:'video',css:p.css}):one({url:p.media,type:'image',css:p.css})):`${bg(p.g,p.img)}`;
   return `<div class="rise" style="--i:${2+i};margin-top:18px"><div class="row" style="gap:10px"><span style="width:44px;height:44px;border-radius:22px;background:#0A0A0F;display:block"></span><div><div style="font-size:16px;font-weight:700">${p.u}</div><div class="mute" style="font-size:13px">${p.meta}</div></div></div>
   <div class="card" style="height:${p.media||!p.textOnly?'330':'180'}px;margin-top:12px;border-radius:32px;cursor:default">${media}<div class="ovl"></div>
    <div style="position:absolute;left:18px;right:18px;bottom:62px;color:#fff;font-size:15px;line-height:1.35">${esc(p.cap)}</div>
@@ -216,7 +217,7 @@ function postHTML(p,i){
 function reelHTML(r){
   const liked=!!S.likes[r.id];
   return `<section class="reel" data-rid="${r.id}" data-yt="${r.yt||''}"><div style="position:absolute;inset:0">${bg(r.g,r.img,700)}</div>
-  ${r.media?`<video src="${r.media}" loop muted playsinline data-reel style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>`:''}
+  ${r.media?`<video src="${r.media}" loop muted playsinline data-reel style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${r.css||'none'}"></video>`:''}
   <div class="yt" data-keep style="position:absolute;inset:0"></div>
   <div class="rtap" data-a="reeltap" data-v="${r.id}" aria-label="Toggle sound"></div>
   <div class="ovl" style="pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,0) 42%)"></div>
@@ -436,13 +437,6 @@ function sheetHTML(){
     return `<h2 class="sh-title">Edit profile</h2>
     <div style="display:grid;gap:10px">${[['pfn','Name',P.name,40],['pfh','Username',P.handle,24],['pfb','Bio',P.bio,120]].map(([id,l,v,m])=>`<label style="display:block"><span class="mute" style="font-size:12px;font-weight:700;display:block;margin:0 4px 6px">${l.toUpperCase()}</span><input id="${id}" value="${esc(v)}" maxlength="${m}" style="width:100%;height:50px;border-radius:25px;border:0;background:var(--fill);padding:0 18px;font:inherit;font-size:16px;outline:0"></label>`).join('')}</div>
     <button class="btn" data-a="saveprof" style="margin-top:16px">Save</button>`;}
-  if(s.type==='compose'){
-    const c=S.compose;
-    return `<h2 class="sh-title">New post or reel</h2>
-    <label class="pickbox" aria-label="Add a photo or video">${c?(c.type==='video'?`<video src="${c.url}" muted playsinline></video>`:`<img src="${c.url}" alt="Selected photo">`):`${svg('img','style="width:28px;height:28px"')}<span>Add photo or video</span>`}<input id="mfile" type="file" accept="image/*,video/*" hidden></label>
-    <div class="mute" style="font-size:12px;margin:8px 2px 12px">Photos become posts. Videos become reels.</div>
-    <textarea id="mcap" placeholder="Write a caption" aria-label="Caption"></textarea><button class="btn" data-a="publish" style="margin-top:14px">Post</button>`;
-  }
   if(s.type==='player'){
     const M=RDLMusic,t=M.tracks[M.cur];if(!t)return '';
     return `<img src="${t.art}" alt="" style="width:min(240px,70%);aspect-ratio:1;border-radius:24px;display:block;margin:6px auto 16px;object-fit:cover;box-shadow:var(--sh-md)">
@@ -565,7 +559,7 @@ async function startPay(){
 
 /* ---------- story viewer (Instagram style) ---------- */
 let sv=null;
-const storyFrames=u=>[STORIES[u][2],STORY_ALT[u]];
+const storyFrames=u=>u===0&&S.myStories.length?S.myStories:[STORIES[u][2],STORY_ALT[u]];
 function openStory(u){
   if(sv)return;
   const L=$('#layer'),w=document.createElement('div');w.className='story';
@@ -579,10 +573,11 @@ function openStory(u){
     show(u,f){
       this.u=u;this.f=f;S.seen[u]=true;
       const fr=storyFrames(u),[nm,g]=STORIES[u],w=this.w;
-      $('.sbg',w).innerHTML=bg(g,fr[f],900);
+      const F=fr[f];
+      $('.sbg',w).innerHTML=F&&typeof F==='object'?`<div class="ph" style="background:${g}"></div>${F.type==='video'?`<video src="${F.url}" autoplay muted loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${F.css||'none'}"></video>`:`<img src="${F.url}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${F.css||'none'}">`}`:bg(g,F,900);
       $('.sbars',w).innerHTML=fr.map((_,j)=>`<i><b style="${j<f?'width:100%':''}"></b></i>`).join('');
-      $('.shead',w).innerHTML=`<div class="row" style="gap:10px"><span class="sav"><i>${bg(g,STORIES[u][2],120)}</i></span><b style="font-size:14px">${u===0?'Your story':nm}</b><span style="font-size:13px;opacity:.7">${STORY_AGO[u]}</span></div><button data-a="storyclose" aria-label="Close story" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff">${svg('x')}</button>`;
-      $('.scap',w).textContent=f===0?STORY_TXT[u]:'';
+      $('.shead',w).innerHTML=`<div class="row" style="gap:10px"><span class="sav"><i>${bg(g,u===0&&S.myStories.length?S.myStories[0].url:STORIES[u][2],120)}</i></span><b style="font-size:14px">${u===0?'Your story':nm}</b><span style="font-size:13px;opacity:.7">${STORY_AGO[u]}</span></div><button data-a="storyclose" aria-label="Close story" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff">${svg('x')}</button>`;
+      $('.scap',w).textContent=F&&typeof F==='object'?(F.text||''):(f===0?STORY_TXT[u]:'');
       this.heart();
       const b=$('.sbars i:nth-child('+(f+1)+') b',w);
       if(this.anim){this.anim.onfinish=null;this.anim.cancel()}
@@ -831,17 +826,6 @@ const A={
     if(!n.trim()){toast('Add your name');return}
     S.prof={name:n.trim(),handle:(h.trim().replace(/^@/,'').replace(/[^a-zA-Z0-9._]/g,'')||'me').toLowerCase(),bio:b.trim()};store('rdl_prof',S.prof);closeSheet();rerender()},
   shareprof:async()=>{const t={title:'RnB Dancehall Lovers',text:'Find R&B and dancehall nights near you.',url:location.origin};try{if(navigator.share)await navigator.share(t);else{await navigator.clipboard.writeText(t.url);toast('Link copied')}}catch(e){}},
-  compose:()=>{S.compose=null;openSheet('compose')},
-  publish:()=>{
-    const cap=($('#mcap')||{}).value||'',c=S.compose;
-    if(!cap.trim()&&!c){toast('Add a photo, video or caption');return}
-    const id='u'+Date.now();
-    if(c&&c.type==='video'){S.reels.unshift({id,u:'You',g:G.a,cap:cap.trim()||'New reel',likes:0,media:c.url});S.fview='reels'}
-    else{S.posts.unshift({id,u:'You',meta:'Just now',g:G.d,cap:cap.trim(),likes:0,media:c?c.url:null,mtype:c?'image':null,textOnly:!c});S.fview='posts'}
-    S.compose=null;closeSheet();S.screen==='feed'?rerender():tab('feed');
-    setTimeout(()=>toast(c&&c.type==='video'?'Reel posted':'Posted'),250);
-    if(curEl)curEl.scrollTop=0;
-  },
   musicretry:()=>{RDLMusic.state='idle';RDLMusic.load()},
   track:v=>{
     if(S.screen==='event'&&(v==='live'||v==='demo')){openTrack(v);return}
@@ -886,7 +870,7 @@ const A={
   shareopt:v=>{closeSheet();setTimeout(()=>toast(v),250)},
   viewticket:()=>{closeSheet();setTimeout(()=>{S.tview='mine';S.screen==='tickets'?rerender():tab('tickets')},150)},
   close:()=>closeSheet(),
-  story:v=>openStory(+v),storyclose:()=>closeStory(),storynext:()=>nextStory(),
+  story:v=>{if(+v===0&&!S.myStories.length){openCreate('story');return}openStory(+v)},storyclose:()=>closeStory(),storynext:()=>nextStory(),
   storyheart:()=>{if(!sv)return;S.sliked[sv.u]=!S.sliked[sv.u];sv.heart();const h=$('#sheart',sv.w);if(h&&!REDUCED&&S.sliked[sv.u])h.animate([{transform:'scale(.6)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:340,easing:SP})},
   storysend:()=>{const i=$('#srep');if(!i||!i.value.trim()){if(i)i.focus();return}i.value='';i.blur();toast('Message sent')},
   directions:()=>openDirections(),dirclose:()=>closeDirections(),dircenter:()=>dirFit(),dirretry:()=>dirRoute(),
@@ -903,15 +887,6 @@ appEl.addEventListener('click',e=>{
   const f=A[b.dataset.a];if(f)f(b.dataset.v);
 });
 appEl.addEventListener('input',e=>{if(e.target.id==='phone'&&S.pw)S.pw.phone=e.target.value});
-appEl.addEventListener('change',e=>{
-  if(e.target.id==='mfile'){
-    const f=e.target.files&&e.target.files[0];if(!f)return;
-    if(S.compose&&S.compose.url)URL.revokeObjectURL(S.compose.url);
-    const cap=($('#mcap')||{}).value||'';
-    S.compose={url:URL.createObjectURL(f),type:f.type.startsWith('video')?'video':'image'};
-    refreshSheet();const n=$('#mcap');if(n)n.value=cap;
-  }
-});
 appEl.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.matches('[data-a][role=button]'))e.target.click();
   if(e.key==='Escape'){if(scan)closeScanner();else if(tk)closeTrack();else if(dr)closeDirections();else if(sv)closeStory();else closeSheet()}
@@ -987,3 +962,5 @@ RDLPay.locate().then(cc=>{S.country=cc});
   let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);enter()};
   const t=setTimeout(go,2500);sp.addEventListener('click',go);
 })();
+
+document.addEventListener('scroll',e=>{const c=e.target;if(c&&c.classList&&c.classList.contains('pcar')){const n=Math.round(c.scrollLeft/c.clientWidth)+1,t=c.parentNode.querySelector('.pcnt');if(t)t.textContent=n+'/'+c.children.length}},true);

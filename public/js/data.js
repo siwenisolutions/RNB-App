@@ -88,7 +88,7 @@ const PH={
  cap:['1792273440287-7091bad79938','Volodymyr Kozhevnikov','q_fan6CdgWI'],
  tee2:['1778480977007-e1ff1a547984','Deny Hill','cUAZ_GS-xV4']
 };
-const phUrl=(k,w)=>PH[k]?`https://images.unsplash.com/photo-${PH[k][0]}?auto=format&fit=crop&w=${w||640}&q=70`:'';
+const phUrl=(k,w)=>/^(blob:|data:)/.test(k||'')?k:PH[k]?`https://images.unsplash.com/photo-${PH[k][0]}?auto=format&fit=crop&w=${w||640}&q=70`:'';
 const EV_IMG=['dance','fest','mic','pool','dj','dj2','party','fest2','crowd','mic2'];
 EVENTS.forEach((e,i)=>{e.img=EV_IMG[i]});
 ['tee','hoodie','cap','tee2'].forEach((k,i)=>{PRODUCTS[i].img=k});
