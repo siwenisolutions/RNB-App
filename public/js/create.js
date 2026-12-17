@@ -92,7 +92,7 @@ function crShareNow(){
   if(c.mode==='story'){
     S.myStories.push({url:it.url,type:it.type,css,text:($('#crtext',c.w)||{}).value||c.text||''});
     closeCreate();S.fview='posts';S.screen==='feed'?rerender():tab('feed');
-    setTimeout(()=>toast('Added to your story'),300);return;
+    setTimeout(()=>{ok('Added to your story');notify('story','Your story is live. Friends can see it for 24 hours.',{banner:false,a:'story',v:'0'})},300);return;
   }
   const id='u'+Date.now(),meta=(c.loc?c.loc+' · ':'')+'Just now';
   const evn=c.ev?(EVENTS.find(e=>e.id===c.ev)||{}).name:'';
@@ -108,6 +108,7 @@ function crShareNow(){
   if(!REDUCED)bar.animate([{transform:'translateY(-30px)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:SP});
   const fillA=bar.querySelector('.pbp u').animate([{width:'8%'},{width:'100%'}],{duration:1400,easing:'ease-in-out',fill:'forwards'});
   fillA.onfinish=()=>{
+    notify('post',c.mode==='reel'?'Your reel is live':'Your post is live',{banner:false,a:'tab',v:'feed'});ok(c.mode==='reel'?'Reel shared':'Post shared');
     if(c.mode==='reel')S.reels.unshift({id,u:'You',g:G.a,cap:capt||'New reel',likes:0,media:medias[0].url,css:medias[0].css});
     else S.posts.unshift({id,u:'You',meta,g:G.d,cap:capt,likes:0,media:medias[0].url,mtype:medias[0].type,css:medias[0].css,medias:medias.length>1?medias:null,textOnly:false});
     bar.querySelector('b').textContent='Shared';
@@ -118,7 +119,7 @@ function crShareNow(){
 /* ---- actions ---- */
 Object.assign(A,{
   compose:()=>openCreate('post'),newstory:()=>openCreate('story'),
-  crclose:()=>closeCreate(),
+  crclose:async()=>{if(cr&&cr.items.length&&cr.step!=='done'){const y=await confirmDlg({title:cr.mode==='post'?'Discard post?':'Discard '+cr.mode+'?',body:'If you leave now, your edits will be lost.',ok:'Discard',cancel:'Keep editing',danger:true});if(!y)return}closeCreate()},
   crpickbtn:()=>{const f=$('#crfile',cr.w);f&&f.click()},
   crsel:v=>{cr.sel=+v;crRender()},
   crdel:v=>{const i=+v,x=cr.items[i];if(x)URL.revokeObjectURL(x.url);cr.items.splice(i,1);cr.sel=Math.max(0,Math.min(cr.sel,cr.items.length-1));crRender()},
@@ -150,7 +151,7 @@ document.addEventListener('change',e=>{
     const item={url:URL.createObjectURL(f),type,filter:'Normal',adj:{b:0,c:0,s:0}};
     if(cr.items.length>=max){if(max===1){URL.revokeObjectURL(cr.items[0].url);cr.items[0]=item}else return}else cr.items.push(item);
   });
-  if(fs.some(f=>cr.mode==='reel'&&!f.type.startsWith('video')))toast('Reels need a video');
+  if(fs.some(f=>cr.mode==='reel'&&!f.type.startsWith('video')))fail('Reels need a video');
   cr.sel=cr.items.length-1;e.target.value='';crRender();
 });
 document.addEventListener('input',e=>{
@@ -166,4 +167,4 @@ document.addEventListener('input',e=>{
   if(id==='crtag')cr.tag=e.target.value;
   if(id==='crtext')cr.text=e.target.value;
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cr&&!document.querySelector('.sheet'))closeCreate()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cr&&!document.querySelector('.sheet,.dlg'))A.crclose()});

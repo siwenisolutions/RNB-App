@@ -75,7 +75,7 @@ function eventCard(e,w,h){
   <span class="badge" style="position:absolute;left:12px;top:12px">${COUNTRIES[e.cc].tag} · ${e.city}</span>
   <div style="position:absolute;left:14px;bottom:13px;right:14px;color:#fff"><div style="font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.1">${e.name}</div><div style="margin-top:3px;font-size:12px;opacity:.9">${fmtDate(e.iso)} · ${offerPrice(e)}</div></div></div>`;
 }
-function bell(){return `<button class="circ" data-a="notif" aria-label="Notifications">${svg('bell')}<i style="position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:4px;background:var(--red)"></i></button>`}
+function bell(){return `<button class="circ" data-a="notif" aria-label="Notifications">${svg('bell')}${unread()?`<i class="nb">${unread()>9?'9+':unread()}</i>`:''}</button>`}
 function typeMatch(t,f){return f==='all'||(f==='early'&&t.type==='early')||(f==='table'&&t.type==='table')||(f==='event'&&(t.type==='ga'||t.type==='vip'))}
 
 /* ---------- screens ---------- */
@@ -418,7 +418,7 @@ function sheetHTML(){
     return `<h2 class="sh-title">Comments</h2><div class="list" id="clist" style="max-height:280px;overflow:auto">${list.map(([n,t])=>`<div><span style="width:34px;height:34px;border-radius:17px;background:${G.b};flex:none"></span><div><b style="font-size:14px">${esc(n)}</b><div style="font-size:14px;color:var(--ink2)">${esc(t)}</div></div></div>`).join('')}</div>
     <div class="row" style="gap:8px;margin-top:12px"><input id="cin" placeholder="Add a comment" aria-label="Add a comment" style="flex:1;height:46px;border-radius:23px;border:0;background:var(--fill);padding:0 16px;font:inherit;font-size:16px;outline:0"><button class="btn" data-a="send" style="width:auto;height:46px;padding:0 20px;font-size:15px">Send</button></div>`;
   }
-  if(s.type==='notif')return `<h2 class="sh-title">Notifications</h2><div class="list">${NOTIFS.map(([t,w])=>`<div><span style="width:10px;height:10px;border-radius:5px;background:#0A0A0F;flex:none"></span><div style="flex:1;font-size:15px;font-weight:600">${t}</div><span class="mute" style="font-size:12px">${w}</span></div>`).join('')}</div>`;
+  if(s.type==='notif')return notifSheet();
   if(s.type==='share')return `<h2 class="sh-title">Share</h2><div style="display:grid;gap:8px">${[['Copy link','Link copied'],['Send to a friend','Link copied. Send it to your crew'],['Save to wallet','Demo: wallet pass coming soon']].map(([l,m])=>`<button class="pay" data-a="shareopt" data-v="${m}">${l}</button>`).join('')}</div>`;
   if(s.type==='vibe')return `<h2 class="sh-title">What's the vibe?</h2><div style="display:grid;gap:8px">${[['Party all night',1,'Velvet Riddim Nights'],['Chill with the crew',2,'Sunset Yard Sessions'],['Date night',3,'Slow Jam Sundays']].map(([l,id,n])=>`<button class="pay" data-a="vibepick" data-v="${id}"><span>${l}<br><span class="mute" style="font-weight:500;font-size:13px">${n}</span></span><span style="margin-left:auto">${svg('arrow')}</span></button>`).join('')}</div>`;
   if(s.type==='qrbig'){
@@ -484,14 +484,6 @@ function dragDismiss(w,box){
   const end=()=>{if(y0==null)return;y0=null;if(dy>110){box.style.transform='';closeSheet()}else{box.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:350,easing:SP});box.style.transform='';w.firstChild.style.opacity=''}};
   g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
 }
-let toastT;
-function toast(m){
-  const L=$('#layer');L.querySelectorAll('.toast').forEach(t=>t.remove());clearTimeout(toastT);
-  const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;L.appendChild(t);
-  if(REDUCED){t.style.transform='translateX(-50%)'}else t.animate([{opacity:0,transform:'translate(-50%,24px) scale(.95)'},{opacity:1,transform:'translate(-50%,0) scale(1)'}],{duration:420,easing:POP,fill:'both'});
-  toastT=setTimeout(()=>{if(REDUCED){t.remove();return}t.animate([{opacity:1,transform:'translate(-50%,0)'},{opacity:0,transform:'translate(-50%,16px)'}],{duration:250,fill:'both'}).onfinish=()=>t.remove()},2200);
-}
-
 /* ---------- paywall (one system, curated by the payer's country) ---------- */
 function buildOrder(kind){
   if(kind==='ticket'){const e=ev(),t=tierOf(e,S.tier),q=Math.min(S.qty,Math.max(1,t.left));return{kind,e,t,q,cc:e.cc,sym:COUNTRIES[e.cc].sym,total:t.price*q,lines:[[e.name,''],[t.name+' × '+q,money(e.cc,t.price*q)]]}}
@@ -508,7 +500,7 @@ function openPay(kind){
     pw.timer=setInterval(()=>{
       const left=Math.max(0,Math.round((pw.until-Date.now())/1000)),n=$('#holdt');
       if(n)n.textContent=mmss(left);
-      if(left<=0){clearInterval(pw.timer);if(S.pw===pw&&pw.step==='pick'){closeSheet();toast('Your hold expired. Please try again')}}
+      if(left<=0){clearInterval(pw.timer);if(S.pw===pw&&pw.step==='pick'){closeSheet();fail('Your hold expired. Please try again')}}
     },1000);
   }
 }
@@ -541,10 +533,10 @@ async function issueTickets(e,tier,qty){
 async function startPay(){
   const pw=S.pw;if(!pw||pw.step!=='pick')return;
   const kind=RDLPay.kind(pw.method);
-  if(kind==='mobile'&&!/^(\+?263|0)?7\d{8}$/.test(String(pw.phone).replace(/[\s-]/g,''))){toast('Enter a valid mobile number');return}
+  if(kind==='mobile'&&!/^(\+?263|0)?7\d{8}$/.test(String(pw.phone).replace(/[\s-]/g,''))){fail('Enter a valid mobile number');return}
   pw.step=kind==='mobile'?'wait':'redirect';refreshSheet();
   const o=pw.order;
-  await RDLPay.pay({amount:o.total,currency:COUNTRIES[o.cc].cur,method:pw.method,phone:pw.phone,country:pw.country});
+  try{await RDLPay.pay({amount:o.total,currency:COUNTRIES[o.cc].cur,method:pw.method,phone:pw.phone,country:pw.country})}catch(err){if(S.pw===pw){pw.step='pick';refreshSheet();fail('Payment did not go through. You were not charged.');notify('warn','A payment did not go through. You were not charged.',{banner:false})}return}
   if(pw.cancelled||S.pw!==pw)return;
   clearInterval(pw.timer);
   if(o.kind==='ticket'){
@@ -769,7 +761,7 @@ async function openTrack(mode){
       $('#tk-bar',w).style.width=Math.round(u.f*100)+'%';
     },
     onEnd:()=>{const eta=$('#tk-eta',w);if(eta){eta.innerHTML=svg('check','style="width:34px;height:34px"');$('#tk-unit',w).textContent='Arrived';$('#tk-dist',w).textContent='You have arrived';$('#tk-arr',w).textContent=''}try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}},
-    onError:m=>{toast(m);const d=$('#tk-dist',w);if(d)d.textContent=m}
+    onError:m=>{fail(m);const d=$('#tk-dist',w);if(d)d.textContent=m}
   });
 }
 function closeTrack(){
@@ -823,7 +815,7 @@ const A={
   ptab:v=>{S.ptab=v;rerender()},
   editprof:()=>openSheet('editprofile'),
   saveprof:()=>{const n=($('#pfn')||{}).value||'',h=($('#pfh')||{}).value||'',b=($('#pfb')||{}).value||'';
-    if(!n.trim()){toast('Add your name');return}
+    if(!n.trim()){fail('Add your name');return}
     S.prof={name:n.trim(),handle:(h.trim().replace(/^@/,'').replace(/[^a-zA-Z0-9._]/g,'')||'me').toLowerCase(),bio:b.trim()};store('rdl_prof',S.prof);closeSheet();rerender()},
   shareprof:async()=>{const t={title:'RnB Dancehall Lovers',text:'Find R&B and dancehall nights near you.',url:location.origin};try{if(navigator.share)await navigator.share(t);else{await navigator.clipboard.writeText(t.url);toast('Link copied')}}catch(e){}},
   musicretry:()=>{RDLMusic.state='idle';RDLMusic.load()},
@@ -849,7 +841,7 @@ const A={
   buynow:()=>{const p=PRODUCTS[S.prod];S.buy={n:p.n,p:p.p,q:S.pq,size:p.k==='caps'?'One size':S.size,color:p.colors[S.pcol][0]};openPay('buy')},
   size:v=>{S.size=v;refreshSheet()},
   pq:v=>{S.pq=Math.max(1,Math.min(9,S.pq+ +v));refreshSheet()},
-  addcart:()=>{const p=PRODUCTS[S.prod],size=p.k==='caps'?'One size':S.size;const color=p.colors[S.pcol][0],f=S.cart.find(i=>i.n===p.n&&i.size===size&&i.color===color);if(f)f.q+=S.pq;else S.cart.push({n:p.n,p:p.p,g:p.g,size,color,q:S.pq});closeSheet();updateNav();rerender();setTimeout(()=>{toast(p.n+' added to cart');bump('#nav .cbadge')},200)},
+  addcart:()=>{const p=PRODUCTS[S.prod],size=p.k==='caps'?'One size':S.size;const color=p.colors[S.pcol][0],f=S.cart.find(i=>i.n===p.n&&i.size===size&&i.color===color);if(f)f.q+=S.pq;else S.cart.push({n:p.n,p:p.p,g:p.g,size,color,q:S.pq});closeSheet();updateNav();rerender();setTimeout(()=>{ok(p.n+' added to cart',{action:'View cart',fn:()=>A.cart()});bump('#nav .cbadge')},200)},
   cart:()=>openSheet('cart'),
   cq:v=>{const [n,d]=v.split(':').map(Number);S.cart[n].q+=d;if(S.cart[n].q<=0)S.cart.splice(n,1);refreshSheet();updateNav()},
   'checkout-cart':()=>{if(S.cart.length)openPay('cart')},
@@ -867,15 +859,15 @@ const A={
   search:()=>toast('Search coming soon'),
   vibe:()=>openSheet('vibe'),
   vibepick:v=>{S.ev=+v;closeSheet();setTimeout(()=>{S.tier=(ev().tiers.find(t=>t.type==='ga')||ev().tiers[0]).id;S.qty=1;push('event')},200)},
-  shareopt:v=>{closeSheet();setTimeout(()=>toast(v),250)},
+  shareopt:v=>{closeSheet();setTimeout(()=>ok(v),250)},
   viewticket:()=>{closeSheet();setTimeout(()=>{S.tview='mine';S.screen==='tickets'?rerender():tab('tickets')},150)},
   close:()=>closeSheet(),
   story:v=>{if(+v===0&&!S.myStories.length){openCreate('story');return}openStory(+v)},storyclose:()=>closeStory(),storynext:()=>nextStory(),
   storyheart:()=>{if(!sv)return;S.sliked[sv.u]=!S.sliked[sv.u];sv.heart();const h=$('#sheart',sv.w);if(h&&!REDUCED&&S.sliked[sv.u])h.animate([{transform:'scale(.6)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:340,easing:SP})},
-  storysend:()=>{const i=$('#srep');if(!i||!i.value.trim()){if(i)i.focus();return}i.value='';i.blur();toast('Message sent')},
+  storysend:()=>{const i=$('#srep');if(!i||!i.value.trim()){if(i)i.focus();return}i.value='';i.blur();ok('Message sent')},
   directions:()=>openDirections(),dirclose:()=>closeDirections(),dircenter:()=>dirFit(),dirretry:()=>dirRoute(),
   drsteps:()=>{const b=$('#dr-steps'),t=$('#dr-tg');if(!b)return;const hide=b.style.display!=='none';b.style.display=hide?'none':'block';t.textContent=hide?'Show steps':'Hide steps';setTimeout(dirFit,50)},
-  save:v=>{S.saved[v]=!S.saved[v];rerender();toast(S.saved[v]?'Saved to your list':'Removed from saved')},
+  save:v=>{S.saved[v]=!S.saved[v];rerender();S.saved[v]?ok('Saved to your list'):toast('Removed from saved')},
   plopen:v=>{S.pl=v;rerender();syncPlaylists();setTimeout(()=>{const e=$('#plplayer');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},120)},
   plclose:()=>{S.pl=null;rerender();syncPlaylists()},
   mf:v=>{S.mf=v;rerender()}
