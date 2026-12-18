@@ -22,13 +22,16 @@ const PRODUCTS=[]; /* filled by site.js */
 const STORIES=[['Your story',G.a]]; /* the rest filled by site.js */
 const NOTIFS=[];
 const SAMPLE_POSTS=[]; /* the official account's posts, filled by site.js */
-const SAMPLE_REELS=[
- {id:'r1',u:'R&B Reels',g:G.a,cap:'10 R&B songs that deserved to be bigger hits',likes:0,yt:'DsC7yzhFSDc'},
- {id:'r2',u:'Dancehall Reels',g:G.c,cap:'Old school dancehall moves',likes:0,yt:'k_RC0g3H1mU'},
- {id:'r3',u:'R&B Reels',g:G.b,cap:'Top 10 best R&B songs of the 2020s',likes:0,yt:'AlBD61dIP_c'},
- {id:'r4',u:'Dancehall Reels',g:G.d,cap:'Can you feel this Jamaican rhythm?',likes:0,yt:'LaNwC7CvSMw'},
- {id:'r5',u:'R&B Reels',g:G.a,cap:'10 R&B songs labels rejected before they became hits',likes:0,yt:'M7MDTcOOnto'},
- {id:'r6',u:'Dancehall Reels',g:G.b,cap:'Dancehall dancer showcase',likes:0,yt:'ImXK-uhz7xg'}
+const SAMPLE_REELS=[ /* YouTube Shorts: party, R&B and dancehall crowds. All checked to allow embedding. */
+ {id:'r1',u:'Dancehall Reels',g:G.c,cap:'Jamaica party vibes, the whole yard moving',likes:0,yt:'AW4gc954eG4'},
+ {id:'r2',u:'R&B Reels',g:G.a,cap:'SWV had the whole room singing Weak',likes:0,yt:'Q7b7St3owO0'},
+ {id:'r3',u:'Dancehall Reels',g:G.b,cap:'Sunset dancehall party',likes:0,yt:'fhqnelGtb2k'},
+ {id:'r4',u:'R&B Reels',g:G.d,cap:'Slim of 112 and a crowd that knows every word',likes:0,yt:'meAYmjpC4qw'},
+ {id:'r5',u:'Dancehall Reels',g:G.a,cap:'Spice live, dancehall royalty',likes:0,yt:'4F5q3f3HIhI'},
+ {id:'r6',u:'R&B Reels',g:G.c,cap:'View from an R&B night out',likes:0,yt:'yJvlokYxFXQ'},
+ {id:'r7',u:'Dancehall Reels',g:G.b,cap:'He took over the dance floor',likes:0,yt:'-MpTSrN6F-0'},
+ {id:'r8',u:'R&B Reels',g:G.d,cap:'Take a Bow, everybody singing',likes:0,yt:'0m7gj1H4-v4'},
+ {id:'r9',u:'Dancehall Reels',g:G.a,cap:'Alkaline lights up the place',likes:0,yt:'Spy0a0A7D4U'}
 ];
 const PLAYLISTS=[
  {id:'37i9dQZF1DX4SBhb3fqCJd',k:'rnb',n:'RNB X',d:'Where R&B lives',g:G.a,img:'club'},
@@ -74,4 +77,4 @@ const avKey=n=>AVMAP[n]||'av'+(1+[...String(n)].reduce((h,c)=>(h*31+c.charCodeAt
 /* Photo keys: 'm:<id>' is a photo on the RnB Dancehall Lovers website; other keys are Unsplash photos in PH. */
 const SITE_ORIGIN='https://rnbdancehalllovers.co.zw';
 const phUrl=(k,w)=>/^(blob:|data:)/.test(k||'')?k:/^m:\d+$/.test(k||'')?`${SITE_ORIGIN}/media/${k.slice(2)}.webp${(w||640)<=480?'?size=thumb':''}`:PH[k]?`https://images.unsplash.com/photo-${PH[k][0]}?auto=format&fit=crop&w=${w||640}&q=70`:'';
-['dj2','pool','mic','fest','dance','party'].forEach((k,i)=>{SAMPLE_REELS[i].img=k});
+

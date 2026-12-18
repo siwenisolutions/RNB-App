@@ -46,12 +46,12 @@ function buildPosts(all,gallery){
   all.forEach(e=>{
     const when=e.city;
     if(e.flyers.length){
-      out.push({id:'rdl-f'+e.id,u:OFFICIAL.name,g:e.g,ts:ofMs(e.flyersAt)||at(e),loc:when,likes:0,img:e.flyers[0],slides:e.flyers.length>1?e.flyers.slice():undefined,
+      out.push({id:'rdl-f'+e.id,u:OFFICIAL.name,g:e.g,ts:ofMs(e.flyersAt)||at(e),loc:when,likes:0,img:e.flyers[0],slides:e.flyers.length>1?e.flyers.slice(0,15):undefined,
         cap:`${e.name}\n${e.venue}, ${e.city} · ${fmtDate(e.iso)}, ${fmtTime(e.iso)}\n${e.past?'Thank you to everyone who came.':'Tickets are on Megaticket.'} #rnb #dancehall`,ev:e.past||!e.ticketUrl?undefined:e.id})
     }
     if(e.photos.length){
-      const ts=e.past?Math.max(ofMs(e.photosAt),at(e)):ofMs(e.photosAt)||at(e),more=e.photoCount>e.photos.length;
-      out.push({id:'rdl-p'+e.id,u:OFFICIAL.name,g:e.g,ts,loc:when,likes:0,img:e.photos[0],slides:e.photos.length>1?e.photos.slice():undefined,
+      const ts=e.past?Math.max(ofMs(e.photosAt),at(e)):ofMs(e.photosAt)||at(e),more=e.photoCount>Math.min(15,e.photos.length);
+      out.push({id:'rdl-p'+e.id,u:OFFICIAL.name,g:e.g,ts,loc:when,likes:0,img:e.photos[0],slides:e.photos.length>1?e.photos.slice(0,15):undefined,
         cap:`${e.name}\n${e.venue}, ${e.city} · ${fmtDate(e.iso)}\n${e.past?'Photos from the night.':'Sneak peek.'}${more?` ${e.photoCount} photos in all: see them on rnbdancehalllovers.co.zw.`:''} #rnb #dancehall #oldisthenewvibe`})
     }
   });
@@ -70,6 +70,8 @@ const relAgo=ms=>{const m=Math.max(1,Math.round((Date.now()-ms)/60000));return m
 const HERO_VIDEO=SITE_ORIGIN+'/media/501',HERO_POSTER='m:24';
 const heroVid=()=>`<div class="ph" style="background:#2b2b33"></div><img class="phimg" src="${phUrl(HERO_POSTER,700)}" alt="" decoding="async">`+
   (REDUCED?'':`<video class="phimg" src="${HERO_VIDEO}" poster="${phUrl(HERO_POSTER,700)}" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>`);
+/* Home banner: the header video only, no photo or poster. */
+const homeVid=()=>`<div class="ph" style="background:#2b2b33"></div><video class="phimg" src="${HERO_VIDEO}" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>`;
 /* the first upcoming event, or the latest past one, for hero pictures */
 const heroEv=()=>EVENTS[0]||PAST[0]||{g:G.a,img:'',lng:CITIES[0][3][0],lat:CITIES[0][3][1],name:'RnB Dancehall Lovers',tiers:[]};
 function applySite(d){

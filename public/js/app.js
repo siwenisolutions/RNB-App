@@ -13,6 +13,12 @@ const S={
   prof:load('rdl_prof',{name:'You',handle:'you',bio:'R&B and dancehall.'}),ptab:'posts',myStories:[],pw:null,buy:null,pcol:0,sheet:null,seen:{},sliked:{},saved:{},pl:null,mf:'all',rmuted:true
 };
 if(!Array.isArray(S.tix))S.tix=[];
+/* Only tickets from the real ticket system are kept. Tickets made by the old test checkout are removed,
+   and a cancelled ticket stays on screen for 60 seconds, then goes. */
+const TIX_LINGER=60000;
+const pruneTix=()=>{const n=S.tix.length;S.tix=S.tix.filter(t=>t&&t.real&&(!t.cancelled||Date.now()-t.cancelled<TIX_LINGER));if(S.tix.length!==n)store('rdl_tix2',S.tix.slice(0,60));return S.tix.length!==n};
+pruneTix();
+setInterval(()=>{if(pruneTix()&&typeof rerender==='function'){if(S.screen==='tickets')rerender();if(typeof updateNav==='function')updateNav()}},5000);
 const ev=()=>EVENTS.find(e=>e.id===S.ev)||EVENTS[0]||heroEv();
 const tierOf=(e,id)=>e.tiers.find(t=>t.id===id)||e.tiers[0]||{id:'x',type:'ga',name:'Tickets',price:0,left:0,desc:''};
 const isOfficial=n=>n===OFFICIAL.name;
@@ -104,7 +110,7 @@ function typeMatch(t,f){return f==='all'||(f==='early'&&t.type==='early')||(f===
 const SCREENS={
 home(){
   const e=EVENTS[0],list=exploreList(),chips=[['all','For You'],['rnb','R&B'],['dancehall','Dancehall']];
-  return `<div class="rise" style="--i:0;margin:calc(-1*max(22px,env(safe-area-inset-top))) -20px 0;background:#2b2b33;padding:max(22px,env(safe-area-inset-top)) 20px 44px;border-radius:0;position:relative;overflow:hidden"><div style="position:absolute;inset:0">${heroVid()}</div><div style="position:absolute;inset:0;background:rgba(10,10,15,.42)"></div><div style="position:relative"><div class="row between"><div class="row" style="gap:12px">${logo(LOGO_H)}</div><button data-a="tab" data-v="profile" aria-label="Profile" style="width:46px;height:46px;border-radius:23px;background:#c11fd6;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0"><img src="logo.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;background:#0A0A0F"></button></div>
+  return `<div class="rise" style="--i:0;margin:calc(-1*max(22px,env(safe-area-inset-top))) -20px 0;background:#2b2b33;padding:max(22px,env(safe-area-inset-top)) 20px 44px;border-radius:0;position:relative;overflow:hidden"><div style="position:absolute;inset:0">${homeVid()}</div><div style="position:absolute;inset:0;background:rgba(10,10,15,.42)"></div><div style="position:relative"><div class="row between"><div class="row" style="gap:12px">${logo(LOGO_H)}</div><button data-a="tab" data-v="profile" aria-label="Profile" style="width:46px;height:46px;border-radius:23px;background:#c11fd6;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0"><img src="logo.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;background:#0A0A0F"></button></div>
   <h1 class="title rise wh" style="--i:1;font-size:34px;line-height:1.05;margin-top:18px">Old is the<br>new vibe</h1></div><div class="ovedge"></div></div>
   <div class="row between rise" style="--i:3;margin-top:2px"><h2 class="title hico" style="font-size:22px">${hIc('globe','#ff5c7e')}Explore events</h2><button data-a="tab" data-v="map" class="row" style="gap:6px;font-size:14px;font-weight:700;color:var(--mute)">${svg('pin','style="width:16px;height:16px"')}Map</button></div>
   <label class="exsearch rise" style="--i:4">${svg('search','style="width:18px;height:18px"')}<input id="exq" type="search" placeholder="Search events" value="${esc(S.q||'')}" aria-label="Search events" autocomplete="off"><button class="exvibe" data-a="vibe" aria-label="Plan my night">${svg('sparkle','style="width:16px;height:16px"')}<span>Plan my night</span></button></label>
@@ -275,7 +281,7 @@ function postHTML(p,i){
 }
 function reelHTML(r){
   const liked=!!S.likes[r.id];
-  return `<section class="reel" data-rid="${r.id}" data-yt="${r.yt||''}"><div style="position:absolute;inset:0">${bg(r.g,r.img,700)}</div>
+  return `<section class="reel" data-rid="${r.id}" data-yt="${r.yt||''}"><div style="position:absolute;inset:0">${r.yt?`<div class="ph" style="background:${r.g}"></div><img class="phimg" src="https://i.ytimg.com/vi/${r.yt}/hq2.jpg" alt="" loading="lazy" decoding="async">`:bg(r.g,r.img,700)}</div>
   ${r.media?`<video src="${r.media}" loop muted playsinline data-reel style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${r.css||'none'}"></video>`:''}
   <div class="yt" data-keep style="position:absolute;inset:0;overflow:hidden"></div>
   <div class="rtap" data-a="reeltap" data-v="${r.id}" role="button" tabindex="0" aria-label="Toggle sound"></div>
@@ -963,9 +969,8 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
   buy:async()=>{
     const e=ev();
     if(e.ticketUrl){openSiteWindow(e.ticketUrl,'Tickets');return}
-    const t=tierOf(e,S.tier),q=Math.min(S.qty,Math.max(1,t.left));
-    if(t.price===0){const tix=await issueTickets(e,t,q);updateNav();openSheet('success',{msg:{title:'Spot reserved',body:'Your free ticket is ready. Show its QR code at the gate.',cta:'viewticket',ctaLabel:'View ticket'}});return}
-    openPay('ticket');
+    /* Tickets are only sold through the real ticket system. No ticket link yet means no sales yet. */
+    toast('Tickets for this event are not on sale yet. We will let you know when they are.');
   },
   paym:v=>{if(S.pw){S.pw.method=v;refreshSheet()}},
     pay:()=>startPay(),
@@ -1005,13 +1010,13 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
   cat:v=>{S.cat=v;rerender()},
   prod:v=>{S.prod=+v;S.size='M';S.pq=1;S.pcol=0;openSheet('product')},
   pcol:v=>{S.pcol=+v;refreshSheet()},
-  buynow:()=>{const p=PRODUCTS[S.prod];S.buy={n:p.n,p:p.p,q:S.pq,size:p.k==='caps'?'One size':S.size,color:p.colors[S.pcol][0]};openPay('buy')},
+  buynow:()=>{const p=PRODUCTS[S.prod];if(!p)return;openSiteWindow(SITE_ORIGIN+'/shop'+(p.siteId?'?item='+p.siteId:''),'Merch')},
   size:v=>{S.size=v;refreshSheet()},
   pq:v=>{S.pq=Math.max(1,Math.min(9,S.pq+ +v));refreshSheet()},
   addcart:()=>{const p=PRODUCTS[S.prod],size=p.k==='caps'?'One size':S.size;const color=p.colors[S.pcol][0],f=S.cart.find(i=>i.n===p.n&&i.size===size&&i.color===color);if(f)f.q+=S.pq;else S.cart.push({n:p.n,p:p.p,g:p.g,size,color,q:S.pq});closeSheet();updateNav();rerender();setTimeout(()=>{ok(p.n+' added to cart',{action:'View cart',fn:()=>A.cart()});bump('#nav .cbadge')},200)},
   cart:()=>openSheet('cart'),
   cq:v=>{const [n,d]=v.split(':').map(Number);S.cart[n].q+=d;if(S.cart[n].q<=0)S.cart.splice(n,1);refreshSheet();updateNav()},
-  'checkout-cart':()=>{if(S.cart.length)openPay('cart')},
+  'checkout-cart':()=>{if(!S.cart.length)return;const p=PRODUCTS.find(x=>x.n===S.cart[0].n);openSiteWindow(SITE_ORIGIN+'/shop'+(S.cart.length===1&&p&&p.siteId?'?item='+p.siteId:''),'Merch')},
   qrbig:v=>openSheet('qrbig',{id:v}),
   scanclose:()=>closeScanner(),
   scanman:()=>{const i=$('#scman');if(i&&i.value.trim())checkCode(i.value)},

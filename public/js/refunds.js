@@ -7,7 +7,7 @@
    On the real backend this must call the payment provider's refund API and be confirmed by webhook. */
 (function(){
   'use strict';
-  S.refunds=load('rdl_refunds',[]);S.wallet=+load('rdl_wallet',0)||0;
+  S.refunds=(load('rdl_refunds',[])||[]).filter(r=>r&&r.real);S.wallet=0;store('rdl_refunds',S.refunds);store('rdl_wallet',0);
   const saveR=()=>{store('rdl_refunds',S.refunds.slice(0,100));store('rdl_wallet',Math.round(S.wallet*100)/100)};
   const cents=n=>Math.round(n*100)/100;
 
