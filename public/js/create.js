@@ -66,7 +66,7 @@ function crStory(){
   <input id="crtext" class="crtxt" type="text" placeholder="${cr.textOn?'Type something':''}" maxlength="80" value="${esc(cr.text||'')}" aria-label="Story text" style="${cr.textOn||cr.text?'':'display:none'}">
   <div class="crtop"><button class="crb lt" data-a="crback" aria-label="Back">${svg('back','style="width:26px;height:26px"')}</button><button class="crb lt crAa" data-a="crtext" aria-label="Add text">Aa</button></div>
   <div class="crsbot"><div class="crfs sm">${FILTERS.map(f=>crThumb(f,it)).join('')}</div>
-  <div class="row" style="gap:10px;padding:0 16px"><button class="crpost" data-a="crshare" style="flex:1"><span class="crav">${esc(ini())}</span>Your story</button><button class="crpost sec" data-a="crshare" aria-label="Share to story" style="width:56px;flex:none">${svg('send','style="width:22px;height:22px"')}</button></div></div></div>`;
+  <div class="row" style="gap:10px;padding:0 16px"><button class="crpost" data-a="crshare" style="flex:1"><span class="crav" style="overflow:hidden;padding:0"><img src="logo.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;background:#0A0A0F"></span>Your story</button><button class="crpost sec" data-a="crshare" aria-label="Share to story" style="width:56px;flex:none">${svg('send','style="width:22px;height:22px"')}</button></div></div></div>`;
 }
 /* ---- step 3: details and share ---- */
 const CR_PLACES=['Skyline Rooftop, Bulawayo','Bulawayo','Harare','Johannesburg','London'];

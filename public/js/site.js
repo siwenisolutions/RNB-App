@@ -66,6 +66,10 @@ function buildProducts(list){
   })
 }
 const relAgo=ms=>{const m=Math.max(1,Math.round((Date.now()-ms)/60000));return m<60?m+'m':m<1440?Math.round(m/60)+'h':Math.round(m/1440)+'d'};
+/* Banner video: the website's own header video (media 501), poster = a real event photo. Never a flyer. */
+const HERO_VIDEO=SITE_ORIGIN+'/media/501',HERO_POSTER='m:24';
+const heroVid=()=>`<div class="ph" style="background:#2b2b33"></div><img class="phimg" src="${phUrl(HERO_POSTER,700)}" alt="" decoding="async">`+
+  (REDUCED?'':`<video class="phimg" src="${HERO_VIDEO}" poster="${phUrl(HERO_POSTER,700)}" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>`);
 /* the first upcoming event, or the latest past one, for hero pictures */
 const heroEv=()=>EVENTS[0]||PAST[0]||{g:G.a,img:'',lng:CITIES[0][3][0],lat:CITIES[0][3][1],name:'RnB Dancehall Lovers',tiers:[]};
 function applySite(d){

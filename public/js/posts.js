@@ -23,7 +23,7 @@ postHTML=function(p,i){
   const one=m=>m.type==='video'?`<video src="${m.url}" muted loop playsinline controls style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${m.css||'none'}"></video>`:`<img src="${m.url}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${m.css||'none'}">`;
   let media;
   if(p.medias&&p.medias.length>1)media=`<div class="pcar" tabindex="0" role="group" aria-label="Photos, swipe for more">${p.medias.map(m=>`<div class="pslide">${one(m)}</div>`).join('')}</div><span class="pcnt">1/${p.medias.length}</span>`;
-  else if(sl)media=`<div class="pcar" tabindex="0" role="group" aria-label="Photos, swipe for more">${p.slides.map((s,x)=>`<div class="pslide">${bg(x?G[['a','b','c','d'][x%4]]:p.g,s,900)}</div>`).join('')}</div><span class="pcnt">1/${p.slides.length}</span>`;
+  else if(sl)media=`<div class="pcar" tabindex="0" role="group" aria-label="Photos, swipe for more">${p.slides.map((s,x)=>x<2?`<div class="pslide">${bg(x?G[['a','b','c','d'][x%4]]:p.g,s,900)}</div>`:`<div class="pslide" data-lz="${esc(s)}" data-lg="${x%4}"><div class="ph" style="background:${G[['a','b','c','d'][x%4]]}"></div></div>`).join('')}</div><span class="pcnt">1/${p.slides.length}</span>`;
   else if(p.media)media=one({url:p.media,type:p.mtype==='video'?'video':'image',css:p.css});
   else media=bg(p.g,p.img,900);
   const btn='height:40px;border-radius:20px;padding:0 14px;font-weight:700;gap:6px;background:rgba(255,255,255,.88);';
@@ -108,3 +108,9 @@ const _sh2=sheetHTML;sheetHTML=function(){
 const _sav=savedPage;savedPage=function(){const r=_sav();const sp=S.posts.filter(p=>S.psaved[p.id]);
   if(sp.length)r.html=(r.html.includes('pempty')?'':r.html)+`<div class="shd hico">${hIc('grid','#ff5c7e')}Posts</div><div style="display:grid;gap:10px;padding:0 16px 14px">${sp.map(p=>`<div class="row" style="gap:12px;background:#fff;border-radius:var(--r-lg);padding:10px;box-shadow:var(--sh-sm)"><span style="position:relative;width:54px;height:54px;border-radius:14px;overflow:hidden;flex:none">${p.media?`<img src="${p.media}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:bg(p.g,p.img,160)}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:14px">${esc(dispName(p))}</b><span class="mute" style="font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.cap)}</span></span></div>`).join('')}</div>`;
   return r};
+
+/* Long photo carousels (up to 40 photos) only load the pictures around the one being viewed, so the feed stays light on phones. */
+function lzFill(c){
+  const i=Math.round(c.scrollLeft/Math.max(1,c.clientWidth));
+  [...c.children].slice(i,i+3).forEach(d=>{const k=d.dataset&&d.dataset.lz;if(!k)return;d.removeAttribute('data-lz');d.innerHTML=bg(G[['a','b','c','d'][(+d.dataset.lg||0)]],k,900)})
+}
