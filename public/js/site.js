@@ -1,0 +1,93 @@
+/* Live data from the RnB Dancehall Lovers website (rnbdancehalllovers.co.zw/api/app): events, tickets, photos,
+   merch and the official account's posts. Loads before app.js so the first screen already has real content:
+   the last good copy is kept in localStorage, and a bundled snapshot (snapshot.js) is used on first run. */
+const OFFICIAL={name:'RnB Dancehall Lovers',handle:'rnbdancehalllovers'};
+const PAST=[];                 /* events that have finished (photos only, no tickets) */
+const SITE={};                 /* contact details and bio from the website */
+const STORY_FR={};             /* story frames by story index */
+const CITIES=[                 /* city centres: the website has no venue coordinates, so maps use these */
+  ['harare','Harare','ZW',[31.0522,-17.8292]],['bulawayo','Bulawayo','ZW',[28.6265,-20.1325]],
+  ['johannesburg','Johannesburg','ZA',[28.0473,-26.2041]],['sandton','Sandton','ZA',[28.0567,-26.1076]],
+  ['cape town','Cape Town','ZA',[18.4241,-33.9249]],['durban','Durban','ZA',[31.0218,-29.8587]],['pretoria','Pretoria','ZA',[28.1881,-25.7479]],
+  ['london','London','GB',[-0.1276,51.5072]],['manchester','Manchester','GB',[-2.2426,53.4808]]];
+const TZ_H={ZW:2,ZA:2,GB:0,XX:2};
+const mk=id=>'m:'+id;
+const titleCase=s=>s===s.toUpperCase()?s.toLowerCase().replace(/(^|[\s(-])([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase()):s;
+const cleanName=s=>titleCase(String(s||'').replace(/[*_`]+/g,' ').replace(/^[\s\-–—,]+|[\s\-–—,]+$/g,'').replace(/\s+/g,' ').trim());
+function shiftIso(iso,cc){const t=Date.parse(iso);if(isNaN(t))return '2026-01-01T00:00:00';return new Date(t+(TZ_H[cc]||0)*3600000).toISOString().slice(0,19)}
+function placeOf(ev){
+  const hit=s=>CITIES.find(c=>new RegExp('\\b'+c[0]+'\\b','i').test(s||''));
+  const c=hit(ev.place)||hit(ev.venue)||hit(ev.title);
+  const parts=String(ev.venue||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const isCity=x=>CITIES.some(c=>c[0]===x.toLowerCase()||c[1].toLowerCase()===x.toLowerCase());
+  const city=parts.filter(isCity);
+  const venue=cleanName(parts.filter(x=>!isCity(x)).join(', '))||cleanName(ev.title);
+  const cityLabel=city.length?city.map(cleanName).join(', '):(c?c[1]:'Zimbabwe');
+  const base=c||CITIES[0];
+  return{venue,city:cityLabel,cc:c?c[2]:'ZW',lng:base[3][0],lat:base[3][1]}
+}
+function tiersOf(ev){
+  const list=(ev.tiers||[]).map((t,i)=>({id:'t'+i,type:/vip/i.test(t.name)?'vip':/package|table/i.test(t.name)?'table':'ga',name:cleanName(t.name),
+    price:+t.price||0,left:t.sold_out?0:99,desc:t.note||'',cur:t.currency||'USD'}));
+  return list.length?list:[{id:'mt',type:'ga',name:'Tickets on Megaticket',price:0,left:99,desc:'Prices are shown at checkout.',unknown:true}]
+}
+const gOf=i=>[G.a,G.b,G.c,G.d][i%4];
+function mapEvent(ev,i){
+  const p=placeOf(ev),cc=p.cc,iso=shiftIso(ev.starts_at,cc),end=ev.ends_at?Date.parse(ev.ends_at):Date.parse(ev.starts_at)+8*3600000;
+  const flyers=(ev.flyer_ids||[]).map(mk),all=(ev.photo_ids||[]).map(mk),photos=all.filter(k=>!flyers.includes(k));
+  return{id:ev.id,name:cleanName(ev.title),iso,city:p.city,cc,venue:p.venue,lng:p.lng,lat:p.lat,approx:true,genre:'both',g:gOf(i),going:0,
+    img:flyers[0]||photos[0]||'',about:ev.description||'',ticketUrl:ev.ticket_url||'',tablesUrl:ev.tables_url||'',
+    flyers,photos,photoCount:ev.photo_count||photos.length,flyersAt:ev.flyers_at,photosAt:ev.photos_at,startMs:Date.parse(ev.starts_at),past:Date.now()>end,
+    tiers:ev.ticket_url?tiersOf(ev):[]}
+}
+const ofMs=s=>{const t=Date.parse(s||'');return isNaN(t)?0:t};
+function buildPosts(all,gallery){
+  const out=[],at=e=>e.startMs;
+  all.forEach(e=>{
+    const when=e.city;
+    if(e.flyers.length){
+      out.push({id:'rdl-f'+e.id,u:OFFICIAL.name,g:e.g,ts:ofMs(e.flyersAt)||at(e),loc:when,likes:0,img:e.flyers[0],slides:e.flyers.length>1?e.flyers.slice():undefined,
+        cap:`${e.name}\n${e.venue}, ${e.city} · ${fmtDate(e.iso)}, ${fmtTime(e.iso)}\n${e.past?'Thank you to everyone who came.':'Tickets are on Megaticket.'} #rnb #dancehall`,ev:e.past||!e.ticketUrl?undefined:e.id})
+    }
+    if(e.photos.length){
+      const ts=e.past?Math.max(ofMs(e.photosAt),at(e)):ofMs(e.photosAt)||at(e),more=e.photoCount>e.photos.length;
+      out.push({id:'rdl-p'+e.id,u:OFFICIAL.name,g:e.g,ts,loc:when,likes:0,img:e.photos[0],slides:e.photos.length>1?e.photos.slice():undefined,
+        cap:`${e.name}\n${e.venue}, ${e.city} · ${fmtDate(e.iso)}\n${e.past?'Photos from the night.':'Sneak peek.'}${more?` ${e.photoCount} photos in all: see them on rnbdancehalllovers.co.zw.`:''} #rnb #dancehall #oldisthenewvibe`})
+    }
+  });
+  if(gallery.length){const g=gallery.slice(0,10).map(x=>mk(x.id));out.push({id:'rdl-g',u:OFFICIAL.name,g:G.b,ts:Math.max(...gallery.map(x=>ofMs(x.at))),loc:'Zimbabwe',likes:0,img:g[0],slides:g.length>1?g:undefined,cap:'More from our nights. Old is the new vibe. #rnb #dancehall'})}
+  return out.sort((a,b)=>b.ts-a.ts)
+}
+function buildProducts(list){
+  return list.map((p,i)=>{
+    const n=cleanName(p.name),k=/cap/i.test(n)?'caps':/jersey/i.test(n)?'jerseys':'accessories';
+    return{k,n,p:p.price_cents>0?p.price_cents/100:0,t:k==='caps'?'Cap':k==='jerseys'?'Jersey':'Merch',lbl:k==='caps'?'Cap':k==='jerseys'?'Jersey':'Accessory',g:gOf(i),
+      desc:p.description||'',colors:[['Standard','#c11fd6']],img:p.photo_ids&&p.photo_ids.length?mk(p.photo_ids[0]):'',sku:'RDL-'+p.id,siteId:p.id,inStock:p.in_stock!==false,sizes:p.sizes||''}
+  })
+}
+const relAgo=ms=>{const m=Math.max(1,Math.round((Date.now()-ms)/60000));return m<60?m+'m':m<1440?Math.round(m/60)+'h':Math.round(m/1440)+'d'};
+/* the first upcoming event, or the latest past one, for hero pictures */
+const heroEv=()=>EVENTS[0]||PAST[0]||{g:G.a,img:'',lng:CITIES[0][3][0],lat:CITIES[0][3][1],name:'RnB Dancehall Lovers',tiers:[]};
+function applySite(d){
+  if(!d||!Array.isArray(d.events))return false;
+  const all=d.events.map(mapEvent).sort((a,b)=>a.startMs-b.startMs);
+  EVENTS.length=0;PAST.length=0;
+  all.filter(e=>!e.past).forEach(e=>EVENTS.push(e));
+  all.filter(e=>e.past).reverse().forEach(e=>PAST.push(e));
+  Object.keys(SITE).forEach(k=>delete SITE[k]);Object.assign(SITE,d.site||{});
+  PRODUCTS.length=0;buildProducts(d.products||[]).forEach(p=>PRODUCTS.push(p));
+  SAMPLE_POSTS.length=0;buildPosts(all,d.gallery||[]).forEach(p=>SAMPLE_POSTS.push(p));
+  /* story: flyers of what is coming up first, then photos from the latest nights */
+  const frames=[];
+  EVENTS.forEach(e=>e.flyers.slice(0,2).forEach(k=>frames.push({url:phUrl(k,900),text:e.name+' · '+fmtDate(e.iso)})));
+  PAST.slice(0,3).forEach(e=>e.photos.slice(0,3).forEach(k=>frames.push({url:phUrl(k,900),text:e.name})));
+  STORIES.length=1;for(const k in STORY_FR)delete STORY_FR[k];
+  if(frames.length){STORIES.push([OFFICIAL.name,G.b,heroEv().img]);STORY_FR[1]=frames;
+    STORY_AGO[1]=relAgo(Math.max(...SAMPLE_POSTS.map(p=>p.ts)));STORY_TXT[1]=frames[0].text}
+  NOTIFS.length=0;
+  EVENTS.forEach(e=>NOTIFS.push([`${e.name}: ${e.venue}, ${fmtDate(e.iso)}`,'Upcoming']));
+  PAST.filter(e=>e.photos.length>=10).slice(0,1).forEach(e=>{const q=SAMPLE_POSTS.find(x=>x.id==='rdl-p'+e.id);NOTIFS.push([`Photos from ${e.name} are up`,q?relAgo(q.ts)+' ago':''])});
+  return true
+}
+function loadSaved(){try{const s=JSON.parse(localStorage.getItem('rdl_site')||'null');return s&&s.events?s:null}catch(e){return null}}
+applySite(loadSaved()||window.RDL_SNAPSHOT);

@@ -6,15 +6,19 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 
 const S={
-  screen:'',stack:[],ev:1,tier:'ga',qty:1,genre:'all',free:false,exview:'list',exsel:null,msh:'min',mchip:'all',mq:'',
+  screen:'',stack:[],ev:(EVENTS[0]||{}).id||0,tier:'ga',qty:1,genre:'all',free:false,exview:'list',exsel:null,msh:'min',mchip:'all',mq:'',
   tview:'buy',tcountry:'all',ttype:'all',country:RDLPay.detect(),
   fview:'posts',posts:SAMPLE_POSTS.slice(),reels:SAMPLE_REELS.slice(),likes:{},comments:{},cmt:null,
   cat:'all',cart:[],prod:0,size:'M',pq:1,tix:load('rdl_tix2',[]),
-  prof:load('rdl_prof',{name:'Thando M',handle:'thando.m',bio:'R&B and dancehall. Bulawayo.'}),ptab:'posts',myStories:[],pw:null,buy:null,pcol:0,sheet:null,seen:{},sliked:{},saved:{},pl:null,mf:'all',rmuted:true
+  prof:load('rdl_prof',{name:'You',handle:'you',bio:'R&B and dancehall.'}),ptab:'posts',myStories:[],pw:null,buy:null,pcol:0,sheet:null,seen:{},sliked:{},saved:{},pl:null,mf:'all',rmuted:true
 };
 if(!Array.isArray(S.tix))S.tix=[];
-const ev=()=>EVENTS.find(e=>e.id===S.ev);
-const tierOf=(e,id)=>e.tiers.find(t=>t.id===id)||e.tiers[0];
+const ev=()=>EVENTS.find(e=>e.id===S.ev)||EVENTS[0]||heroEv();
+const tierOf=(e,id)=>e.tiers.find(t=>t.id===id)||e.tiers[0]||{id:'x',type:'ga',name:'Tickets',price:0,left:0,desc:''};
+const isOfficial=n=>n===OFFICIAL.name;
+const allSold=e=>e.tiers.length>0&&e.tiers.every(t=>t.left<1);
+const tierPrice=(e,t)=>t.unknown?'See prices':t.price?money(e.cc,t.price):'Free';
+const tierState=t=>t.unknown?'On sale':t.left<1?'Sold out':t.left<=15?'Only '+t.left+' left':'Available';
 const cartCount=()=>S.cart.reduce((a,i)=>a+i.q,0);
 const cartTotal=()=>S.cart.reduce((a,i)=>a+i.q*i.p,0);
 const bg=(g,im,w)=>`<div class="ph" style="background:${g}"></div>${im?`<img class="phimg" src="${phUrl(im,w)}" alt="" loading="lazy" decoding="async" >`:''}`;
@@ -87,7 +91,7 @@ function sync(a,b){
 function patch(parent,html){const t=document.createElement('template');t.innerHTML=html;sync(parent,t.content)}
 
 /* ---------- shared components ---------- */
-function offerPrice(e){const p=lowest(e);return p===0?'Free':'from '+money(e.cc,p)}
+function offerPrice(e){if(!e.tiers.length)return 'Details';if(allSold(e))return 'Sold out';const p=lowest(e);return p===null?'On sale':p===0?'Free':'from '+money(e.cc,p)}
 function eventCard(e,w,h){
   return `<div class="card" data-a="evinfo" data-v="${e.id}" role="button" tabindex="0" aria-label="${esc(e.name)}" style="width:${w}px;height:${h}px">${bg(e.g,e.img)}<div class="ovl"></div>
   <span class="badge" style="position:absolute;left:12px;top:12px">${tg(0,COUNTRIES[e.cc].tag+' · '+e.city,'pin')}</span>
@@ -100,27 +104,25 @@ function typeMatch(t,f){return f==='all'||(f==='early'&&t.type==='early')||(f===
 const SCREENS={
 home(){
   const e=EVENTS[0],list=exploreList(),chips=[['all','For You'],['rnb','R&B'],['dancehall','Dancehall']];
-  return `<div class="rise" style="--i:0;margin:calc(-1*max(22px,env(safe-area-inset-top))) -20px 0;background:#2b2b33;padding:max(22px,env(safe-area-inset-top)) 20px 28px;border-radius:0;position:relative;overflow:hidden"><div style="position:absolute;inset:0">${bg('#2b2b33',EVENTS[0].img,700)}</div><div style="position:absolute;inset:0;background:rgba(10,10,15,.42)"></div><div style="position:relative"><div class="row between"><div class="row" style="gap:12px">${logo(LOGO_H)}</div><button data-a="tab" data-v="profile" aria-label="Profile" style="width:46px;height:46px;border-radius:23px;background:#c11fd6;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center">${ini()}</button></div>
-  <h1 class="title rise wh" style="--i:1;font-size:34px;line-height:1.05;margin-top:18px">Friday?<br>Say less</h1></div><div class="ovedge"></div></div>
+  return `<div class="rise" style="--i:0;margin:calc(-1*max(22px,env(safe-area-inset-top))) -20px 0;background:#2b2b33;padding:max(22px,env(safe-area-inset-top)) 20px 28px;border-radius:0;position:relative;overflow:hidden"><div style="position:absolute;inset:0">${bg('#2b2b33',heroEv().img,700)}</div><div style="position:absolute;inset:0;background:rgba(10,10,15,.42)"></div><div style="position:relative"><div class="row between"><div class="row" style="gap:12px">${logo(LOGO_H)}</div><button data-a="tab" data-v="profile" aria-label="Profile" style="width:46px;height:46px;border-radius:23px;background:#c11fd6;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center">${ini()}</button></div>
+  <h1 class="title rise wh" style="--i:1;font-size:34px;line-height:1.05;margin-top:18px">Old is the<br>new vibe</h1></div><div class="ovedge"></div></div>
   <div class="row between rise" style="--i:3;margin-top:2px"><h2 class="title hico" style="font-size:22px">${hIc('globe','#ff5c7e')}Explore events</h2><button data-a="tab" data-v="map" class="row" style="gap:6px;font-size:14px;font-weight:700;color:var(--mute)">${svg('pin','style="width:16px;height:16px"')}Map</button></div>
   <label class="exsearch rise" style="--i:4">${svg('search','style="width:18px;height:18px"')}<input id="exq" type="search" placeholder="Search events" value="${esc(S.q||'')}" aria-label="Search events" autocomplete="off"><button class="exvibe" data-a="vibe" aria-label="Plan my night">${svg('sparkle','style="width:16px;height:16px"')}<span>Plan my night</span></button></label>
   <div class="hs rise" style="--i:4;margin-top:12px">${chips.map(([c,l])=>`<button class="chip ${S.genre===c?'on':''}" data-a="genre" data-v="${c}">${tg(c,l)}</button>`).join('')+`<button class="chip ${S.free?'on':''}" data-a="free">${tg('free','Free')}</button>`}</div>
   <div class="hs rise" id="exlist" style="--i:5;margin-top:14px">${exCards(list)}</div>
-  <div class="mute rise hico" style="--i:3;margin-top:26px;font-size:14px;font-weight:500;gap:6px">${hIc('clk','#ff5c7e')}Up next</div>
+  ${e?`<div class="mute rise hico" style="--i:3;margin-top:26px;font-size:14px;font-weight:500;gap:6px">${hIc('clk','#ff5c7e')}Up next</div>
   <div class="row between rise" style="--i:3;gap:12px;margin-top:4px">
    <div><div class="title" style="font-size:28px;line-height:1.05">${esc(e.name)}</div>
-   <div class="row" style="gap:8px;margin-top:12px"><span class="badge" style="height:30px;padding:0 14px;font-size:13px;background:#ff5c7e;color:#0A0A0F">${tg(0,'Tomorrow','cal')}</span><span class="badge" style="height:30px;padding:0 14px;font-size:13px;background:var(--fill)">${tg(0,fmtTime(e.iso),'clk')}</span></div>
+   <div class="row" style="gap:8px;margin-top:12px"><span class="badge" style="height:30px;padding:0 14px;font-size:13px;background:#ff5c7e;color:#0A0A0F">${tg(0,fmtDate(e.iso),'cal')}</span><span class="badge" style="height:30px;padding:0 14px;font-size:13px;background:var(--fill)">${tg(0,fmtTime(e.iso),'clk')}</span></div>
    <div class="mute" style="margin-top:12px;font-size:13px">${e.venue}, ${e.city}</div></div>
-   <div class="card" data-a="event" data-v="1" role="button" tabindex="0" aria-label="Open ${esc(e.name)}" style="width:118px;height:118px;box-shadow:var(--sh-md);transform:rotate(6deg);border:4px solid #fff">${bg(e.g,e.img,300)}</div>
-  </div>
-  <h2 class="title rise hico" style="--i:3;font-size:20px;margin-top:26px">${hIc('user','#4fa8ff')}Your people are going</h2>
-  <button data-a="event" data-v="1" class="row rise" style="--i:3;width:100%;gap:12px;margin-top:12px;background:#fff;border-radius:var(--r-lg);padding:14px;box-shadow:var(--sh-sm);text-align:left"><div class="row"><span style="width:36px;height:36px;border-radius:18px;background:#F2A9C9;border:2px solid #fff"></span><span style="width:36px;height:36px;border-radius:18px;background:#9CC7FF;border:2px solid #fff;margin-left:-10px"></span><span style="width:36px;height:36px;border-radius:18px;background:#BDEBC4;border:2px solid #fff;margin-left:-10px"></span></div><div><div style="font-weight:700;font-size:15px">Nomsa, Tendai +3 more</div><div class="mute" style="font-size:13px">Going to ${esc(e.name)}</div></div></button>
-  <button data-a="gotickets" class="rise" style="--i:4;position:relative;overflow:hidden;display:block;width:100%;height:158px;margin-top:20px;border-radius:var(--r-lg);color:#fff;text-align:left;background:#0A0A0F">${bg(EVENTS[1].g,EVENTS[1].img,800)}<div class="ovl"></div><div style="position:absolute;left:18px;right:18px;bottom:16px"><div style="font-weight:800;font-size:19px;letter-spacing:-.02em;line-height:1.15">Tickets in Zimbabwe, South Africa and the UK</div><div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${['Zimbabwe','South Africa','UK'].map(c=>`<span class="badge" style="height:26px;font-size:12px">${tg(0,c,'globe')}</span>`).join('')}<span style="margin-left:auto">${svg('arrow')}</span></div></div></button>
+   <div class="card" data-a="event" data-v="${e.id}" role="button" tabindex="0" aria-label="Open ${esc(e.name)}" style="width:118px;height:118px;box-shadow:var(--sh-md);transform:rotate(6deg);border:4px solid #fff">${bg(e.g,e.img,300)}</div>
+  </div>`:`<div class="mute rise" style="--i:3;margin-top:26px;font-size:14px;line-height:1.5">No upcoming events right now. See photos from our past nights in the Feed.</div>`}
+  <button data-a="gotickets" class="rise" style="--i:4;position:relative;overflow:hidden;display:block;width:100%;height:158px;margin-top:20px;border-radius:var(--r-lg);color:#fff;text-align:left;background:#0A0A0F">${bg(G.b,(PAST[0]&&PAST[0].photos[0])||heroEv().img,800)}<div class="ovl"></div><div style="position:absolute;left:18px;right:18px;bottom:16px"><div style="font-weight:800;font-size:19px;letter-spacing:-.02em;line-height:1.15">Tickets for our next nights</div><div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${[...new Set(EVENTS.map(x=>COUNTRIES[x.cc].n))].map(c=>`<span class="badge" style="height:26px;font-size:12px">${tg(0,c,'globe')}</span>`).join('')}<span style="margin-left:auto">${svg('arrow')}</span></div></div></button>
 `;
 },
 map(){
   const sel=EVENTS.find(x=>x.id===S.exsel),max=S.msh==='max',rows=mapRows(),chips=[['all','All'],['free','Free'],['rnb','R&B'],['dancehall','Dancehall']];
-  const price=e=>lowest(e)?money(e.cc,lowest(e)):'Free';
+  const price=e=>{const l=lowest(e);return l===null?(allSold(e)?'Sold out':'On sale'):l?money(e.cc,l):'Free'};
   const body=sel?`<div class="row" style="gap:12px"><span style="position:relative;width:60px;height:60px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #ff5c7e">${bg(sel.g,sel.img,200)}</span><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:18px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sel.name)}</div><div class="mute" style="font-size:13px;margin-top:2px">${sel.venue}, ${sel.city}</div></div><button class="circ" data-a="mclear" aria-label="Close" style="width:38px;height:38px;box-shadow:none;background:var(--fill)">${svg('x','style="width:16px;height:16px"')}</button></div>
    <div class="mstats"><div><b id="mmeta">${fmtMin(evMins(evMeters(sel)))}</b><span id="mdist">${fmtDist(evMeters(sel))} drive</span></div><div><b>${fmtDate(sel.iso)}</b><span>${fmtTime(sel.iso)}</span></div><div><b>${price(sel)}</b><span>Tickets from</span></div></div>
    <div class="row" style="gap:10px"><button class="btn" data-a="mdir" data-v="${sel.id}" style="flex:1;height:52px;background:#4fa8ff;color:#0A0A0F">${svg('nav','style="width:18px;height:18px"')}Directions</button><button class="btn" data-a="mgo" data-v="${sel.id}" style="flex:1;height:52px">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}Prepay</button><button class="circ" data-a="shareloc" data-v="${sel.id}" aria-label="Share location" style="width:52px;height:52px;box-shadow:none;background:var(--fill);flex:none">${svg('share','style="width:20px;height:20px"')}</button></div>`
@@ -160,15 +162,16 @@ event(){
   <button class="circ" data-a="back" aria-label="Back" style="position:absolute;left:16px;top:22px;z-index:2">${svg('back')}</button>
   <div class="row" style="position:absolute;right:16px;top:22px;gap:8px;z-index:2"><button class="btn" data-a="directions" style="width:auto;height:44px;padding:0 16px;font-size:14px">${svg('nav','style="width:16px;height:16px"')}Directions</button>${/[?&]demo/.test(location.search)?'<button class="btn sec" data-a="track" data-v="demo" style="width:auto;height:44px;padding:0 14px;font-size:14px;background:#fff;box-shadow:var(--sh-sm)">Demo trip</button>':''}<button class="btn sec" data-a="shareloc" aria-label="Share event location" style="width:auto;height:44px;padding:0 14px;font-size:14px;background:#fff;box-shadow:var(--sh-sm)">${svg('share','style="width:17px;height:17px"')}Share</button></div>
   <div style="position:relative;margin-top:-26px;background:#fff;border-radius:34px 34px 0 0;padding:22px 24px 40px;min-height:620px;box-shadow:0 -8px 30px rgba(0,0,0,.1)">
-  <div class="row between"><b class="row" style="gap:8px;font-size:15px"><span style="width:28px;height:28px;border-radius:14px;background:#0A0A0F;color:#fff;display:flex;align-items:center;justify-content:center">${svg('ticket','style="width:15px;height:15px"')}</span>${COUNTRIES[e.cc].n}</b><span class="badge blk"><i class="dot"></i>${e.going} going</span></div>
-  <div style="position:relative;height:176px;border-radius:24px;overflow:hidden;margin-top:14px">${bg(e.g,e.img,900)}<div class="ovl"></div><a href="${phLink(e.img)}" target="_blank" rel="noopener noreferrer" style="position:absolute;right:10px;bottom:8px;font-size:10px;color:rgba(255,255,255,.85)">Photo: ${phBy(e.img)} / Unsplash</a></div>
+  <div class="row between"><b class="row" style="gap:8px;font-size:15px"><span style="width:28px;height:28px;border-radius:14px;background:#0A0A0F;color:#fff;display:flex;align-items:center;justify-content:center">${svg('ticket','style="width:15px;height:15px"')}</span>${COUNTRIES[e.cc].n}</b>${e.going?`<span class="badge blk"><i class="dot"></i>${e.going} going</span>`:''}</div>
+  <div style="position:relative;height:176px;border-radius:24px;overflow:hidden;margin-top:14px">${bg(e.g,e.img,900)}<div class="ovl"></div>${PH[e.img]?`<a href="${phLink(e.img)}" target="_blank" rel="noopener noreferrer" style="position:absolute;right:10px;bottom:8px;font-size:10px;color:rgba(255,255,255,.85)">Photo: ${phBy(e.img)} / Unsplash</a>`:''}</div>
   <h1 class="title" style="font-size:31px;line-height:1.05;margin-top:14px">${esc(e.name)}</h1>
   <div class="mute" style="margin-top:10px;font-size:14px;font-weight:500">${fmtDate(e.iso)} · ${fmtTime(e.iso)} · ${e.venue}, ${e.city}</div>
-  <div style="display:grid;gap:8px;margin-top:16px">${e.tiers.map(x=>`<button class="trow ${x.id===t.id?'on':''}" data-a="tier" data-v="${x.id}" aria-pressed="${x.id===t.id}" ${x.left<1?'disabled':''}><div style="flex:1"><div style="font-weight:800;font-size:16px;letter-spacing:-.02em">${esc(x.name)}</div><div class="mute" style="font-size:12px;margin-top:2px">${x.desc}</div></div><div style="text-align:right"><div style="font-weight:800;font-size:18px;letter-spacing:-.02em">${x.price?money(e.cc,x.price):'Free'}</div><div style="font-size:11px;font-weight:700;color:${x.left<=10?'var(--red)':'var(--mute)'}">${x.left<1?'Sold out':x.left<=15?'Only '+x.left+' left':'Available'}</div></div></button>`).join('')}</div>
-  <div class="row between" style="margin-top:14px"><b style="font-size:16px">${t.type==='table'?'Tables':'Tickets'}</b><div class="row" style="gap:14px"><button class="circ" style="box-shadow:none;border:1px solid var(--line)" data-a="qty" data-v="-1" aria-label="Fewer">${svg('minus')}</button><b id="qtyn" style="min-width:20px;text-align:center;font-size:19px">${Math.min(S.qty,max)}</b><button class="circ" style="box-shadow:none;border:1px solid var(--line)" data-a="qty" data-v="1" aria-label="More">${svg('plus')}</button></div></div>
-  ${t.type==='table'?'<div class="mute" style="font-size:12px;margin-top:6px">One table QR code admits 4 guests.</div>':''}
-  <button class="btn" data-a="buy" style="margin-top:14px">${svg('arrow','data-tg style="width:17px;height:17px;flex:none"')}${total?'Continue · '+money(e.cc,total):'Reserve free ticket'}</button>
-  <div class="mute row" style="justify-content:center;gap:6px;margin-top:10px;font-size:12px">${svg('lock','style="width:13px;height:13px"')}Secure checkout with Paynow</div></div>`;
+  ${e.about?`<div style="font-size:14px;line-height:1.5;margin-top:14px;white-space:pre-line">${esc(e.about)}</div>`:''}
+  ${e.ticketUrl?`<div style="display:grid;gap:8px;margin-top:16px">${e.tiers.map(x=>`<div class="trow" style="cursor:default"><div style="flex:1"><div style="font-weight:800;font-size:16px;letter-spacing:-.02em">${esc(x.name)}</div><div class="mute" style="font-size:12px;margin-top:2px">${esc(x.desc||'')}</div></div><div style="text-align:right"><div style="font-weight:800;font-size:18px;letter-spacing:-.02em">${tierPrice(e,x)}</div><div style="font-size:11px;font-weight:700;color:${x.left<1?'var(--red)':'var(--mute)'}">${tierState(x)}</div></div></div>`).join('')}</div>
+  <button class="btn" data-a="buy" style="margin-top:16px">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}${allSold(e)?'Sold out. See on Megaticket':'Get tickets'}</button>
+  ${e.tablesUrl?`<button class="btn sec" data-a="sitetables" data-v="${e.id}" style="margin-top:10px;background:var(--fill)">Book a table</button>`:''}
+  <div class="mute row" style="justify-content:center;gap:6px;margin-top:10px;font-size:12px">${svg('lock','style="width:13px;height:13px"')}Tickets are sold securely on Megaticket</div>`
+  :`<div class="mute" style="margin-top:16px;font-size:14px">Tickets for this night are not on sale in the app.</div>`}</div>`;
 },
 tickets(){
   const mine=S.tview==='mine';
@@ -179,11 +182,11 @@ tickets(){
   const cc=[['all','All'],['ZW','Zimbabwe'],['ZA','South Africa'],['GB','UK']],tt=[['all','All tickets'],['early','Early access'],['table','Tables'],['event','Event tickets']];
   return head+`<div class="hs fl rise" style="--i:2;margin-top:6px">${cc.map(([c,l])=>`<button class="${S.tcountry===c?'on':''}" data-a="tcountry" data-v="${c}">${tg(c,l)}</button>`).join('')}<i class="fld"></i>${tt.filter(x=>x[0]!=='all').map(([c,l])=>`<button class="${S.ttype===c?'on':''}" data-a="ttype" data-v="${S.ttype===c?'all':c}">${tg(c,l)}</button>`).join('')}</div>
   <div class="mute rise" style="--i:4;margin:12px 2px 10px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px">${hIc('cal','#4fa8ff')}${evs.length} upcoming event${evs.length===1?'':'s'}</div>
-  ${(()=>{const H=[250,180,210,290,200,240,190,270],card=(e,i)=>{const show=e.tiers.filter(t=>typeMatch(t,S.ttype)),lo=Math.min(...show.map(t=>t.price)),sv=!!S.saved[e.id],pp=isoParts(e.iso);return `<div class="mcard rise" style="--i:${5+i}" data-a="evinfo" data-v="${e.id}"><button class="sr" data-a="evinfo" data-v="${e.id}">${esc(e.name)} details</button><div class="mph" style="height:${H[i%H.length]}px">${bg(e.g,e.img,600)}<div class="ovl"></div>
+  ${(()=>{const H=[250,180,210,290,200,240,190,270],card=(e,i)=>{const show=e.tiers.filter(t=>typeMatch(t,S.ttype)),lo=lowest(e),sv=!!S.saved[e.id],pp=isoParts(e.iso);return `<div class="mcard rise" style="--i:${5+i}" data-a="evinfo" data-v="${e.id}"><button class="sr" data-a="evinfo" data-v="${e.id}">${esc(e.name)} details</button><div class="mph" style="height:${H[i%H.length]}px">${bg(e.g,e.img,600)}<div class="ovl"></div>
    <span class="badge" style="position:absolute;left:10px;top:10px;z-index:2;font-size:11px;height:24px">${COUNTRIES[e.cc].n}</span>
    <button class="mbm" data-a="save" data-v="${e.id}" aria-label="${sv?'Remove from saved':'Save event'}" aria-pressed="${sv}">${svg('bookmark',`style="width:17px;height:17px;fill:${sv?'currentColor':'none'}"`)}</button>
    <div class="mtx"><div class="mnm">${esc(e.name)}</div><div class="msub mic"><span>${svg('cal','style="width:12px;height:12px;flex:none"')}${pp.d} ${MN[pp.mo]}</span><span>${svg('pin','style="width:12px;height:12px;flex:none"')}${e.city}</span></div></div></div>
-   <div class="mft"><span class="mlp"><span class="mlav">${logo(16)}</span><em>${k(e.going)} going</em></span><b>${lo?money(e.cc,lo):'Free'}</b></div></div>`};
+   <div class="mft"><span class="mlp"><span class="mlav">${logo(16)}</span><em>${esc(e.venue)}</em></span><b style="white-space:nowrap">${offerPrice(e).replace('from ','')}</b></div></div>`};
   if(!evs.length)return '<div class="mute" style="padding:40px 0;text-align:center">No tickets match these filters.</div>';
   return `<div class="mas"><div>${evs.filter((_,i)=>i%2===0).map((e)=>card(e,evs.indexOf(e))).join('')}</div><div>${evs.filter((_,i)=>i%2===1).map((e)=>card(e,evs.indexOf(e))).join('')}</div></div>`})()}`;
 },
@@ -199,19 +202,19 @@ feed(){
   if(v==='music')return head+musicHTML();
   return head+`<div class="stries rise" style="--i:1;margin-top:16px">${STORIES.map(([n,g,im],i)=>`<button class="stry ${i===0&&!S.myStories.length?'me':''} ${S.seen[i]?'seen':''}" data-a="story" data-v="${i}" aria-label="${i===0?'Your story':'Story by '+n}"><span class="ringo"><span class="ringi">${bg(g,i===0&&S.myStories.length?S.myStories[0].url:im,200)}</span>${i===0?`<span class="plus" data-a="newstory" aria-label="Add to your story">${svg('plus','style="width:11px;height:11px;stroke-width:3.4"')}</span>`:''}</span><b>${n}</b></button>`).join('')}</div>
   ${(()=>{const vis=S.posts.filter(p=>!S.hidden[p.id]),sg=PEOPLE.filter(q=>!S.follow[q[0]]&&!S.sgx[q[0]]).slice(0,6);
-   const sug=sg.length?`<section class="sugg rise" style="--i:4"><div class="row between"><b class="hico">${hIc('userplus','#c11fd6')}Suggested for you</b><button data-a="pfind" class="seeall">See all</button></div><div class="hs" style="gap:12px;margin:12px -20px 0 0;padding:0 20px 2px 0">${sg.map(q=>{const I=uinfo(q),ver=q[0]==='DJ Zola'||q[0]==='Skyline Rooftop';return `<div class="suc"><button class="suo" data-a="puser" data-v="${esc(q[0])}" aria-label="Open ${esc(q[0])}">${bg(q[2],avKey(q[0]),700)}<span class="sus"></span></button><button class="sux" data-a="sux" data-v="${esc(q[0])}" aria-label="Dismiss">${svg('x','style="width:14px;height:14px"')}</button><div class="sut"><div class="sun"><b>${esc(q[0])}</b>${ver?`<i class="suv">${svg('check','style="width:11px;height:11px;stroke-width:3.4"')}</i>`:''}</div><div class="sud">${esc(uinfo(q).cat)} · ${esc(q[1])}</div><div class="row sur"><span class="sum">${svg('user','style="width:15px;height:15px"')}${fmtN(I.fol)}</span><span class="sum">${svg('grid','style="width:15px;height:15px"')}${userPosts(q[0]).length}</span><button class="suf" data-a="pfbtn" data-v="${esc(q[0])}">Follow ${svg('plus','style="width:15px;height:15px;stroke-width:2.6"')}</button></div></div></div>`}).join('')}</div></section>`:'';
+   const sug=sg.length?`<section class="sugg rise" style="--i:4"><div class="row between"><b class="hico">${hIc('userplus','#c11fd6')}Suggested for you</b><button data-a="pfind" class="seeall">See all</button></div><div class="hs" style="gap:12px;margin:12px -20px 0 0;padding:0 20px 2px 0">${sg.map(q=>{const I=uinfo(q),ver=isOfficial(q[0]);return `<div class="suc"><button class="suo" data-a="puser" data-v="${esc(q[0])}" aria-label="Open ${esc(q[0])}">${bg(q[2],avKey(q[0]),700)}<span class="sus"></span></button><button class="sux" data-a="sux" data-v="${esc(q[0])}" aria-label="Dismiss">${svg('x','style="width:14px;height:14px"')}</button><div class="sut"><div class="sun"><b>${esc(q[0])}</b>${ver?`<i class="suv">${svg('check','style="width:11px;height:11px;stroke-width:3.4"')}</i>`:''}</div><div class="sud">${esc(uinfo(q).cat)} · ${esc(q[1])}</div><div class="row sur"><span class="sum">${svg('user','style="width:15px;height:15px"')}${fmtN(I.fol)}</span><span class="sum">${svg('grid','style="width:15px;height:15px"')}${userPosts(q[0]).length}</span><button class="suf" data-a="pfbtn" data-v="${esc(q[0])}">Follow ${svg('plus','style="width:15px;height:15px;stroke-width:2.6"')}</button></div></div></div>`}).join('')}</div></section>`:'';
    return vis.map((p,i)=>postHTML(p,i)+(i===1?sug:'')).join('')+(vis.length<2?sug:'')+`<div id="feedend" style="height:60px"></div>`})()}`;
 },
 shop(){
   const list=PRODUCTS.map((p,i)=>({...p,i})).filter(p=>S.cat==='all'||p.k===S.cat);
-  return `<div class="rise" style="--i:0;margin:calc(-1*max(22px,env(safe-area-inset-top))) -20px 0;background:#2b2b33;padding:max(22px,env(safe-area-inset-top)) 20px 0;height:304px;position:relative;isolation:isolate;border-radius:0;overflow:hidden"><div style="position:absolute;inset:0;z-index:-1">${bg('#2b2b33',PRODUCTS[0].img,700)}</div><div style="position:absolute;inset:0;z-index:-1;background:rgba(10,10,15,.42)"></div>
+  return `<div class="rise" style="--i:0;margin:calc(-1*max(22px,env(safe-area-inset-top))) -20px 0;background:#2b2b33;padding:max(22px,env(safe-area-inset-top)) 20px 0;height:304px;position:relative;isolation:isolate;border-radius:0;overflow:hidden"><div style="position:absolute;inset:0;z-index:-1">${bg('#2b2b33',(PRODUCTS[0]||{}).img||heroEv().img,700)}</div><div style="position:absolute;inset:0;z-index:-1;background:rgba(10,10,15,.42)"></div>
    <div class="row between"><div class="row" style="gap:10px">${logo(LOGO_H)}<b class="wh" style="font-size:17px">Merch</b></div><button class="circ" data-a="cart" aria-label="Cart, ${cartCount()} items">${svg('bag')}${cartCount()?`<i style="position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#0A0A0F;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px">${cartCount()}</i>`:''}</button></div>
-   <div class="title wh" style="margin-top:14px;font-size:34px;line-height:1.02">Hi<br>Bulawayo!</div>
-   <div class="wh" style="margin-top:6px;font-size:14px;width:150px;font-weight:500">Wear the night. New drop is live.</div>
+   <div class="title wh" style="margin-top:14px;font-size:34px;line-height:1.02">Official<br>merch</div>
+   <div class="wh" style="margin-top:6px;font-size:14px;width:150px;font-weight:500">Old is the new vibe.</div>
    <div class="ovedge"></div><button class="btn" data-a="cat" data-v="all" style="position:absolute;left:20px;bottom:30px;width:auto;height:44px;padding:0 22px;font-size:15px">${svg('bag','data-tg style="width:17px;height:17px;flex:none"')}Shop now</button></div>
-  <div class="hs rise" style="--i:1;margin-top:16px">${[['all','All','#c11fd6','#fff'],['tees','Tees','#ff5c7e','#0A0A0F'],['hoodies','Hoodies','#4fa8ff','#0A0A0F'],['caps','Caps','#aaff5f','#0A0A0F']].map(([c,l,bgc,fg])=>`<button class="chip ${S.cat===c?'on':''}" data-a="cat" data-v="${c}" style="${S.cat===c?`background:${bgc};color:${fg}`:`background:#fff;box-shadow:inset 0 0 0 2px ${bgc==='#0A0A0F'?'#0A0A0F':bgc}`}">${tg(c,l)}</button>`).join('')}</div>
-  <div class="row between rise" style="--i:2;margin-top:18px"><h2 class="title hico" style="font-size:20px">${hIc('sparkle','#c11fd6')}Featured merch</h2><span class="badge lime">Spend $30, save $5</span></div>
-  ${(()=>{const H=[250,176,210,270,190,230],cols=['#ff5c7e','#ffe95f','#5fe3c0','#4fa8ff'],card=(p,n)=>`<div class="mcard rise" style="--i:${3+n}" data-a="prod" data-v="${p.i}"><button class="sr" data-a="prod" data-v="${p.i}">${esc(p.n)}, $${p.p}</button><div class="mph" style="height:${H[n%H.length]}px">${bg(p.g,p.img,600)}<div class="ovl"></div><span style="position:absolute;left:10px;top:10px;z-index:2;height:24px;padding:0 10px;border-radius:12px;background:${cols[p.i%4]};color:#0A0A0F;font-size:11px;font-weight:800;display:flex;align-items:center;gap:4px">${tg(p.t,p.t)}</span><span style="position:absolute;right:10px;bottom:10px;z-index:2;width:38px;height:38px;border-radius:19px;background:#fff;color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg('plus')}</span><div class="mtx" style="right:56px"><div class="mnm">${esc(p.n)}</div><div class="msub">${p.colors.length} colours</div></div></div><div class="mft"><span class="mlp"><span class="mlav">${logo(16)}</span><em>${p.k==='tees'?'Tee':p.k==='hoodies'?'Hoodie':'Cap'}</em></span><b>$${p.p}</b></div></div>`;
+  <div class="hs rise" style="--i:1;margin-top:16px">${[['all','All','#c11fd6','#fff'],['jerseys','Jerseys','#ff5c7e','#0A0A0F'],['caps','Caps','#aaff5f','#0A0A0F'],['accessories','Accessories','#4fa8ff','#0A0A0F']].map(([c,l,bgc,fg])=>`<button class="chip ${S.cat===c?'on':''}" data-a="cat" data-v="${c}" style="${S.cat===c?`background:${bgc};color:${fg}`:`background:#fff;box-shadow:inset 0 0 0 2px ${bgc==='#0A0A0F'?'#0A0A0F':bgc}`}">${tg(c,l)}</button>`).join('')}</div>
+  <div class="row between rise" style="--i:2;margin-top:18px"><h2 class="title hico" style="font-size:20px">${hIc('sparkle','#c11fd6')}Featured merch</h2></div>
+  ${(()=>{const H=[250,176,210,270,190,230],cols=['#ff5c7e','#ffe95f','#5fe3c0','#4fa8ff'],card=(p,n)=>`<div class="mcard rise" style="--i:${3+n}" data-a="prod" data-v="${p.i}"><button class="sr" data-a="prod" data-v="${p.i}">${esc(p.n)}${p.p?', $'+p.p:''}</button><div class="mph" style="height:${H[n%H.length]}px">${bg(p.g,p.img,600)}<div class="ovl"></div><span style="position:absolute;left:10px;top:10px;z-index:2;height:24px;padding:0 10px;border-radius:12px;background:${cols[p.i%4]};color:#0A0A0F;font-size:11px;font-weight:800;display:flex;align-items:center;gap:4px">${tg(p.t,p.t)}</span><span style="position:absolute;right:10px;bottom:10px;z-index:2;width:38px;height:38px;border-radius:19px;background:#fff;color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg('plus')}</span><div class="mtx" style="right:56px"><div class="mnm">${esc(p.n)}</div><div class="msub">${p.p?'$'+p.p:'Enquire'}</div></div></div><div class="mft"><span class="mlp"><span class="mlav">${logo(16)}</span><em>${esc(p.lbl||'Merch')}</em></span><b>${p.p?'$'+p.p:''}</b></div></div>`;
   return list.length?`<div class="mas" style="margin-top:12px"><div>${list.filter((_,n)=>n%2===0).map(p=>card(p,list.indexOf(p))).join('')}</div><div>${list.filter((_,n)=>n%2===1).map(p=>card(p,list.indexOf(p))).join('')}</div></div>`:'<div class="mute" style="padding:40px 0;text-align:center">Nothing here yet.</div>'})()}`;
 }
 };
@@ -465,6 +468,14 @@ function sheetHTML(){
     return `<h2 class="sh-title">Your cart</h2>${S.cart.length?`<div class="list">${S.cart.map((i,n)=>`<div><span style="width:48px;height:48px;border-radius:14px;background:${i.g};flex:none"></span><div style="flex:1"><div style="font-weight:700;font-size:15px">${i.n}</div><div class="mute" style="font-size:13px">${i.size==='One size'?'One size':'Size '+i.size}${i.color?' · '+i.color:''} · $${i.p}</div></div><div class="row" style="gap:10px"><button class="circ" style="width:34px;height:34px;box-shadow:none;border:1px solid var(--line)" data-a="cq" data-v="${n}:-1" aria-label="Less">${svg('minus','style="width:16px;height:16px"')}</button><b>${i.q}</b><button class="circ" style="width:34px;height:34px;box-shadow:none;border:1px solid var(--line)" data-a="cq" data-v="${n}:1" aria-label="More">${svg('plus','style="width:16px;height:16px"')}</button></div></div>`).join('')}</div>
     <div class="row between" style="margin:12px 0;font-size:17px;font-weight:800"><span>Total</span><span>$${cartTotal()}</span></div><button class="btn" data-a="checkout-cart">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Checkout</button>`:`<div class="mute" style="padding:30px 0;text-align:center">Your cart is empty. Add some merch.</div><button class="btn sec" data-a="close">${svg('bag','data-tg style="width:17px;height:17px;flex:none"')}Keep shopping</button>`}`;
   }
+  if(s.type==='product'&&PRODUCTS[S.prod]&&PRODUCTS[S.prod].siteId){
+    const p=PRODUCTS[S.prod];
+    return `<div style="height:260px;border-radius:var(--r-lg);overflow:hidden;margin-bottom:14px;position:relative">${bg(p.g,p.img,800)}<span class="badge" style="position:absolute;left:12px;top:12px">${p.lbl}</span></div>
+    <div class="row between"><h2 class="title" style="font-size:24px">${esc(p.n)}</h2><b style="font-size:18px;white-space:nowrap">${p.p?'$'+p.p:'Enquire'}</b></div>
+    <div class="mute" style="margin:8px 0 16px;font-size:14px;line-height:1.5">${esc(p.desc)}</div>
+    <button class="btn" data-a="siteenquire" data-v="${S.prod}">${svg('chat','data-tg style="width:17px;height:17px;flex:none"')}Enquire on WhatsApp</button>
+    <button class="btn sec" data-a="siteshop" style="margin-top:8px;background:var(--fill)">${svg('bag','data-tg style="width:17px;height:17px;flex:none"')}Open the website shop</button>`;
+  }
   if(s.type==='product'){
     const p=PRODUCTS[S.prod],col=p.colors[S.pcol]||p.colors[0],cap=p.k==='caps';
     const row=(l,v)=>`<div class="row" style="gap:12px;align-items:flex-start;padding:10px 0;border-bottom:.5px solid var(--line)"><span class="mute" style="width:78px;flex:none;font-size:13px;font-weight:700">${l}</span><span style="font-size:14px;line-height:1.35">${v}</span></div>`;
@@ -490,7 +501,7 @@ function sheetHTML(){
   }
   if(s.type==='notif')return notifSheet();
   if(s.type==='share')return `<h2 class="sh-title">Share</h2><div style="display:grid;gap:8px">${[['Copy link','Link copied'],['Send to a friend','Link copied. Send it to your crew'],['Save to wallet','Demo: wallet pass coming soon']].map(([l,m])=>`<button class="pay" data-a="shareopt" data-v="${m}">${l}</button>`).join('')}</div>`;
-  if(s.type==='vibe')return `<h2 class="sh-title">What's the vibe?</h2><div style="display:grid;gap:8px">${[['Party all night',1,'Velvet Riddim Nights'],['Chill with the crew',2,'Sunset Yard Sessions'],['Date night',3,'Slow Jam Sundays']].map(([l,id,n])=>`<button class="pay" data-a="vibepick" data-v="${id}"><span>${l}<br><span class="mute" style="font-weight:500;font-size:13px">${n}</span></span><span style="margin-left:auto">${svg('arrow')}</span></button>`).join('')}</div>`;
+  if(s.type==='vibe')return `<h2 class="sh-title">Plan my night</h2><div style="display:grid;gap:8px">${EVENTS.length?EVENTS.slice(0,4).map(e=>`<button class="pay" data-a="vibepick" data-v="${e.id}"><span>${esc(e.name)}<br><span class="mute" style="font-weight:500;font-size:13px">${fmtDate(e.iso)} · ${esc(e.venue)}, ${esc(e.city)}</span></span><span style="margin-left:auto">${svg('arrow')}</span></button>`).join(''):'<div class="mute" style="padding:12px 0">No upcoming events right now.</div>'}</div>`;
   if(s.type==='qrbig'){
     const t=S.tix.find(x=>x.id===s.id);if(!t)return '';
     const e=EVENTS.find(x=>x.id===t.ev);
@@ -524,14 +535,13 @@ function sheetHTML(){
   if(s.type==='evinfo'){
     const e=EVENTS.find(x=>x.id===s.id);if(!e)return '';
     const t=tierOf(e,S.tier),q=Math.min(S.qty,Math.max(1,t.left)),pp=isoParts(e.iso);
-    const about=e.about||(e.genre==='rnb'?'An R&B night':e.genre==='dancehall'?'A dancehall night':'R&B and dancehall all night')+' at '+e.venue+', '+e.city+'. '+e.going+' people are going.';
+    const about=esc(e.about||'R&B and dancehall at '+e.venue+', '+e.city+'.');
     return `<div style="height:170px;border-radius:var(--r-lg);overflow:hidden;position:relative;margin-bottom:14px">${bg(e.g,e.img,800)}<div class="ovl"></div><span class="badge" style="position:absolute;left:12px;top:12px">${COUNTRIES[e.cc].tag} · ${e.city}</span></div>
     <h2 class="title" style="font-size:24px;line-height:1.1">${esc(e.name)}</h2>
     <div class="mute" style="font-size:14px;margin-top:6px;line-height:1.45">${fmtDate(e.iso)} · ${fmtTime(e.iso)}<br>${e.venue}, ${e.city}</div>
-    <div style="font-size:14px;line-height:1.45;margin-top:10px">${about}</div>
-    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${e.tiers.map(x=>`<button class="chip ${x.id===t.id?'on':''}" data-a="evtier" data-v="${x.id}" aria-pressed="${x.id===t.id}" ${x.left<1?'disabled':''} style="height:38px;font-size:13px">${esc(x.name)} · ${x.price?money(e.cc,x.price):'Free'}</button>`).join('')}</div>
-    <div class="mute" style="font-size:13px;margin-top:8px">${t.desc}${t.left<20?' · '+t.left+' left':''}</div>
-    <div class="row" style="gap:10px;margin-top:16px"><div class="row" style="gap:6px;background:var(--fill);border-radius:27px;padding:4px"><button class="circ" style="width:42px;height:42px;box-shadow:none" data-a="evqty" data-v="-1" aria-label="Fewer">${svg('minus')}</button><b style="min-width:18px;text-align:center">${q}</b><button class="circ" style="width:42px;height:42px;box-shadow:none" data-a="evqty" data-v="1" aria-label="More">${svg('plus')}</button></div><button class="btn" data-a="buy" style="flex:1;height:54px">${svg('arrow','data-tg style="width:17px;height:17px;flex:none"')}Go · ${t.price?money(e.cc,t.price*q):'Free'}</button></div>
+    <div style="font-size:14px;line-height:1.45;margin-top:10px;white-space:pre-line;max-height:120px;overflow:auto">${about}</div>
+    ${e.ticketUrl?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${e.tiers.map(x=>`<span class="chip" style="height:38px;font-size:13px;${x.left<1?'opacity:.5':''}">${esc(x.name)} · ${tierPrice(e,x)}${x.left<1?' · Sold out':''}</span>`).join('')}</div>
+    <button class="btn" data-a="buy" style="margin-top:16px;height:54px">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}${allSold(e)?'Sold out. See on Megaticket':'Get tickets'}</button>`:''}
     <button class="btn sec" data-a="evdir" data-v="${e.id}" style="margin-top:10px;background:var(--fill)">${svg('nav','style="width:18px;height:18px"')}Show directions</button>
     <button data-a="evfull" data-v="${e.id}" style="display:block;margin:12px auto 0;font-weight:700;font-size:14px;color:var(--mute);padding:6px 12px">Full event page</button>`;
   }
@@ -670,7 +680,7 @@ async function finishPay(pw){const o=pw.order;
 
 /* ---------- story viewer (Instagram style) ---------- */
 let sv=null;
-const storyFrames=u=>u===0&&S.myStories.length?S.myStories:[STORIES[u][2],STORY_ALT[u]];
+const storyFrames=u=>u===0&&S.myStories.length?S.myStories:STORY_FR[u]||[STORIES[u][2]];
 function openStory(u){
   if(sv)return;
   const L=$('#layer'),w=document.createElement('div');w.className='story';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Story');
@@ -688,7 +698,7 @@ function openStory(u){
       $('.sbg',w).innerHTML=F&&typeof F==='object'?`<div class="ph" style="background:${g}"></div>${F.type==='video'?`<video src="${F.url}" autoplay muted loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${F.css||'none'}"></video>`:`<img src="${F.url}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${F.css||'none'}">`}`:bg(g,F,900);
       $('.sbars',w).innerHTML=fr.map((_,j)=>`<i><b style="${j<f?'width:100%':''}"></b></i>`).join('');
       $('.shead',w).innerHTML=`<div class="row" style="gap:10px"><span class="sav"><i>${bg(g,u===0&&S.myStories.length?S.myStories[0].url:STORIES[u][2],120)}</i></span><b style="font-size:14px">${u===0?'Your story':nm}</b><span style="font-size:13px;opacity:.7">${STORY_AGO[u]}</span></div><button data-a="storyclose" aria-label="Close story" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff">${svg('x')}</button>`;
-      $('.scap',w).textContent=F&&typeof F==='object'?(F.text||''):(f===0?STORY_TXT[u]:'');
+      $('.scap',w).textContent=F&&typeof F==='object'?(F.text||''):(f===0?(STORY_TXT[u]||''):'');
       this.heart();
       const b=$('.sbars i:nth-child('+(f+1)+') b',w);
       if(this.anim){this.anim.onfinish=null;this.anim.cancel()}
@@ -946,7 +956,9 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
   tier:v=>{S.tier=v;S.qty=1;rerender()},
   qty:v=>{const e=ev(),t=tierOf(e,S.tier);S.qty=Math.max(1,Math.min(8,t.left,S.qty+ +v));rerender();bump('#qtyn')},
   buy:async()=>{
-    const e=ev(),t=tierOf(e,S.tier),q=Math.min(S.qty,Math.max(1,t.left));
+    const e=ev();
+    if(e.ticketUrl){openSiteWindow(e.ticketUrl,'Tickets');return}
+    const t=tierOf(e,S.tier),q=Math.min(S.qty,Math.max(1,t.left));
     if(t.price===0){const tix=await issueTickets(e,t,q);updateNav();openSheet('success',{msg:{title:'Spot reserved',body:'Your free ticket is ready. Show its QR code at the gate.',cta:'viewticket',ctaLabel:'View ticket'}});return}
     openPay('ticket');
   },
@@ -1012,6 +1024,9 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
   shareopt:v=>{closeSheet();setTimeout(()=>ok(v),250)},
   viewticket:()=>{closeSheet();setTimeout(()=>{S.tview='mine';S.screen==='tickets'?rerender():tab('tickets')},150)},
   close:()=>closeSheet(),
+  sitetables:v=>{const e=EVENTS.find(x=>x.id===+v);if(e&&e.tablesUrl)openSiteWindow(e.tablesUrl,'Tables')},
+  siteenquire:v=>{const p=PRODUCTS[+v];if(!p)return;window.open('https://wa.me/'+waNumber()+'?text='+encodeURIComponent('Hi! I would like the '+p.n+'.'),'_blank','noopener,noreferrer')},
+  siteshop:()=>openSiteWindow(SITE_ORIGIN+'/shop','Merch'),
   story:v=>{if(+v===0&&!S.myStories.length){openCreate('story');return}openStory(+v)},storyclose:()=>closeStory(),storynext:()=>nextStory(),
   storyheart:()=>{if(!sv)return;S.sliked[sv.u]=!S.sliked[sv.u];sv.heart();const h=$('#sheart',sv.w);if(h&&!REDUCED&&S.sliked[sv.u])h.animate([{transform:'scale(.6)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:340,easing:SP})},
   storysend:()=>{const i=$('#srep');if(!i||!i.value.trim()){if(i)i.focus();return}i.value='';i.blur();ok('Message sent')},

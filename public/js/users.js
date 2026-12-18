@@ -2,16 +2,18 @@
 const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'');
 const hsh=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
 S.blocked=load('rdl_blocked',{});S.dm=load('rdl_dm',{});S.utab='posts';
-const BIOS={'Nomsa':['Fan and party planner','Harare. Table of 4 enthusiast.\nDancehall on weekends.'],'Tendai':['Singer','R&B vocalist. Johannesburg.\nNew set loading.'],'DJ Zola':['DJ','Slow jams to bashment.\nResident at Skyline Rooftop.\nBookings open.'],'Skyline Rooftop':['Venue','Bulawayo CBD rooftop.\nGolden hour, live DJs, tables.\nDoors open at 8.'],'Lindiwe':['Dancer','Dance floor till the lights come on.'],'Tafara':['Producer','Beats and basslines. Harare.'],'Mandla':['Selector','Dancehall is a language.'],'Rudo':['Singer','Soft R&B and soul covers.'],'Sipho':['Music lover','Collecting vibes, one night at a time.'],'Chipo':['Dance coach','Dancehall classes every Thursday.']};
+const BIOS={}; /* the official account's bio comes from the website (see uinfo) */
 const CAPS=['Last night was something else.','Rehearsal energy.','Golden hour on the roof.','Who is pulling up this Friday?','New set, new sound.','Behind the scenes.','Crowd on fire.','Slow jams only.','Throwback to the best night.','Dance floor never lies.'];
 const KEYS=['dance','party','crowd','fest','fest2','mic','mic2','pool','dj','dj2','club'];
 const UPOSTS=window.UPOSTS=[];
 const personOf=n=>PEOPLE.find(q=>q[0]===n||q[1]===n)||(()=>{const q=[n,slug(n),[G.a,G.b,G.c,G.d][hsh(n)%4]];PEOPLE.push(q);return q})();
-const ensureUser=q=>{const n=q[0];if(UPOSTS.some(p=>p.u===n))return;const h=hsh(n),c=3+h%4;
+const ensureUser=q=>{const n=q[0];if(isOfficial(n)||UPOSTS.some(p=>p.u===n))return;const h=hsh(n),c=3+h%4;
   for(let i=0;i<c;i++){const key=KEYS[(h+i*3)%KEYS.length];UPOSTS.push({id:'u-'+slug(n)+'-'+i,u:n,g:q[2],img:key,cap:CAPS[(h+i)%CAPS.length]+(i%2?' #rnb':' #dancehall'),likes:60+(h*(i+3))%900,meta:(BIOS[n]?'Bulawayo':'Harare')+' · '+(i+2)+'d',slides:i===1?[key,KEYS[(h+5)%KEYS.length]]:undefined})}};
 PEOPLE.forEach(ensureUser);
 const userPosts=n=>S.posts.filter(p=>p.u===n&&!p.ad).concat(UPOSTS.filter(p=>p.u===n));
-const uinfo=q=>{const n=q[0],h=hsh(n),b=BIOS[n]||['Music lover','R&B and dancehall.'];return{cat:b[0],bio:b[1],fol:300+h%9000+(S.follow[n]?1:0),ing:80+h%400}};
+const uinfo=q=>{const n=q[0],h=hsh(n);
+  if(isOfficial(n)){const bio=(SITE.hero_text||'OLD IS THE NEW VIBE.').replace(/\s+/g,' ').replace(/^OLD IS THE NEW VIBE\.\s*/,'Old is the new vibe. ').trim();return{cat:'Music · Live events',bio:bio.slice(0,150)+'\n'+(SITE.address||'Zimbabwe'),fol:S.follow[n]?1:0,ing:0,link:SITE_ORIGIN.replace('https://','')}}
+  const b=BIOS[n]||['Music lover','R&B and dancehall.'];return{cat:b[0],bio:b[1],fol:S.follow[n]?1:0,ing:0}};
 const tileU=p=>`<button class="ptile" data-a="upview" data-v="${p.id}" aria-label="Open post">${bg(p.g,p.img,400)}${p.slides&&p.slides.length>1?`<i class="pk">${svg('layers','style="width:14px;height:14px"')}</i>`:''}</button>`;
 const userPage=name=>()=>{
   const q=personOf(name),n=q[0],I=uinfo(q),tab=S.utab,posts=userPosts(n),fl=!!S.follow[n];

@@ -3,9 +3,7 @@
 const NKEY='rdl_notifs2';
 const NICON={ticket:'ticket',order:'bag',post:'feed',story:'img',info:'bell',warn:'flag',people:'user',offer:'sparkle'};
 const NCOL={ticket:'#aaff5f',order:'#5fe3c0',post:'#4fa8ff',story:'#c11fd6',info:'#ffe95f',warn:'#ff5c7e',people:'#f2994a',offer:'#ffe95f'};
-const SEED=[{id:'s1',k:'people',t:'Nomsa is going to Velvet Riddim Nights',ts:Date.now()-120000,a:'event',v:'1'},
-  {id:'s2',k:'offer',t:'Early access for NYE Countdown Bash is open',ts:Date.now()-3600000,a:'gotickets'},
-  {id:'s3',k:'order',t:'New drop: Riddim Hoodie is live',ts:Date.now()-86400000,a:'tab',v:'shop'}];
+const SEED=NOTIFS.map((n,i)=>({id:'site'+i,k:i<EVENTS.length?'offer':'post',t:n[0],ts:Date.now()-i*3600000,a:i<EVENTS.length?'event':'tab',v:i<EVENTS.length?String(EVENTS[i].id):'feed'}));
 S.notifs=load(NKEY,null)||SEED;
 const saveN=()=>store(NKEY,S.notifs.slice(0,40));
 const unread=()=>S.notifs.filter(n=>!n.r).length;

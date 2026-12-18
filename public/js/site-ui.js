@@ -1,0 +1,34 @@
+/* Live link to the website: fetches the public /api/app feed, keeps a copy for offline use,
+   and provides the in-app window used for ticket pages. */
+const waNumber=()=>'263771674200';
+function openSiteWindow(url,title){
+  if(!/^https:\/\//.test(url))return;
+  const w=document.createElement('div');
+  w.setAttribute('role','dialog');w.setAttribute('aria-label',title||'Website');
+  w.style.cssText='position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column';
+  w.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #eee;background:#fff">
+    <button data-x style="font-weight:700;font-size:15px;padding:8px 12px">Close</button>
+    <div style="flex:1;text-align:center;font-weight:700;font-size:15px"></div>
+    <a data-o target="_blank" rel="noopener noreferrer" style="font-size:13px;font-weight:700;padding:8px 12px">Open in browser</a></div>
+    <iframe style="flex:1;border:0;width:100%" referrerpolicy="no-referrer" allow="payment"></iframe>`;
+  w.children[0].children[1].textContent=title||'';
+  w.querySelector('[data-o]').href=url;
+  w.querySelector('iframe').src=url;
+  w.querySelector('[data-x]').onclick=()=>w.remove();
+  document.body.appendChild(w);
+}
+async function syncSite(){
+  try{
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+    const r=await fetch(SITE_ORIGIN+'/api/app',{signal:c.signal,cache:'no-cache'});clearTimeout(t);
+    if(!r.ok)return;
+    const d=await r.json();
+    if(!d||!d.events)return;
+    localStorage.setItem('rdl_site',JSON.stringify(d));
+    const before=JSON.stringify([EVENTS.length,PAST.length,SAMPLE_POSTS.length,PRODUCTS.length]);
+    applySite(d);
+    if(S.screen&&!S.sheet&&typeof rerender==='function'&&JSON.stringify([EVENTS.length,PAST.length,SAMPLE_POSTS.length,PRODUCTS.length])!==before)rerender();
+  }catch(e){}
+}
+syncSite();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSite()});
