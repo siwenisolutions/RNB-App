@@ -545,9 +545,9 @@ function sheetHTML(){
 function openSheet(type,extra={}){
   closeSheet(true);
   S.sheet={type,...extra};
-  const L=$('#layer'),w=document.createElement('div'),modal=type==='success';
+  const L=$('#layer'),w=document.createElement('div'),modal=type==='success'||type==='refund';
   w.className='sheet-wrap';w.style.cssText='position:absolute;inset:0';
-  w.innerHTML=`<div class="scrim" data-a="${modal?'noop':'close'}"></div><div class="${modal?'modal':'sheet'}${type==='player'?' sq':''}" role="dialog" aria-modal="true" aria-label="${({pay:'Checkout',evinfo:'Event details',product:'Product',cart:'Your cart',comments:'Comments',share:'Share',pmore:'Post options',plikes:'Likes',filters:'Filters',notif:'Notifications',pmenu:'Menu',editprofile:'Edit profile',dm:'Messages',umore:'Profile options',player:'Now playing',success:'Done',qrbig:'Ticket QR code',shareloc:'Share location',vibe:'Plan my night'})[type]||'Dialog'}">${modal?'':'<div class="grab" aria-hidden="true"></div>'}<div class="sbody">${sheetHTML()}</div></div>`;
+  w.innerHTML=`<div class="scrim" data-a="${modal&&type!=='refund'?'noop':'close'}"></div><div class="${modal?'modal':'sheet'}${type==='player'?' sq':''}${type==='refund'?' rfmodal':''}" role="dialog" aria-modal="true" aria-label="${({pay:'Checkout',evinfo:'Event details',product:'Product',cart:'Your cart',comments:'Comments',share:'Share',pmore:'Post options',plikes:'Likes',filters:'Filters',notif:'Notifications',pmenu:'Menu',editprofile:'Edit profile',dm:'Messages',umore:'Profile options',player:'Now playing',success:'Done',qrbig:'Ticket QR code',shareloc:'Share location',vibe:'Plan my night'})[type]||'Dialog'}">${modal?'':'<div class="grab" aria-hidden="true"></div>'}<div class="sbody">${sheetHTML()}</div></div>`;
   L.appendChild(w);sheetEl=w;
   const sc=w.firstChild,box=w.lastChild;
   if(modal)box.style.transform='translate(-50%,-50%)';

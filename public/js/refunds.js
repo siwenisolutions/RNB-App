@@ -33,18 +33,12 @@
   setInterval(tick,3000);tick();
 
   /* cancel = refund sheet */
-  A.tcancel=async v=>{
+  A.tcancel=v=>{
     const t=S.tix.find(x=>x.id===v);if(!t||t.cancelled)return;
-    const e=EVENTS.find(x=>x.id===t.ev),tr=e&&(e.tiers.find(x=>x.id===t.tier)||e.tiers[0]);
-    if(RDLQR.isUsed(t.id))return fail('This ticket was already scanned at the door.');
-    if(!e)return;
-    const p=policy(e);if(!p.ok)return fail('Tickets can\'t be cancelled in the 24 hours before the event.');
-    const price=t.pay?t.pay.price:(tr?tr.price:0);
-    if(!price){
-      const y=await confirmDlg({title:'Cancel this ticket?',body:'Your free spot will go to someone else, and the QR code stops working straight away.',ok:'Cancel ticket',cancel:'Keep ticket',danger:true});
-      if(!y)return;voidTicket(t,tr,e);ok('Ticket cancelled');return;
-    }
-    S.rf={id:t.id,method:'orig'};openSheet('refund');
+    const e=EVENTS.find(x=>x.id===t.ev);if(!e)return;
+    const tr=e.tiers.find(x=>x.id===t.tier)||e.tiers[0],price=t.pay?t.pay.price:(tr?tr.price:0),p=policy(e);
+    const mode=RDLQR.isUsed(t.id)?'used':!p.ok?'blocked':!price?'free':'refund';
+    S.rf={id:t.id,method:'orig',mode};openSheet('refund');
   };
   function voidTicket(t,tr,e){t.cancelled=Date.now();if(tr)tr.left++;store('rdl_tix2',S.tix.slice(0,60));if(e&&e.mine&&typeof saveEv==='function')saveEv();rerender();updateNav()}
 
@@ -77,20 +71,26 @@
     saveR();store('rdl_tix2',S.tix.slice(0,60));
   };
 
-  /* sheet: refund options and breakdown */
+  /* pop-up: the refund amount up front, then the choice */
+  A.rffree=()=>{const t=S.tix.find(x=>x.id===S.rf.id);if(!t)return closeSheet();const e=EVENTS.find(x=>x.id===t.ev),tr=e&&(e.tiers.find(x=>x.id===t.tier)||e.tiers[0]);voidTicket(t,tr,e);closeSheet();ok('Ticket cancelled. Your spot was released.')};
   const _sh=sheetHTML;
   sheetHTML=function(){
     if(!S.sheet||S.sheet.type!=='refund')return _sh.apply(this,arguments);
     const t=S.tix.find(x=>x.id===S.rf.id);if(!t)return '';
-    const e=EVENTS.find(x=>x.id===t.ev),tr=e.tiers.find(x=>x.id===t.tier)||e.tiers[0],p=policy(e),price=t.pay?t.pay.price:tr.price;
-    const credit=S.rf.method==='credit',amount=cents(credit?price:price*p.rate),kind=t.pay?t.pay.kind:'card',to=t.pay?t.pay.to:'Original payment method';
-    const opt=(v,ic,title,sub,amt)=>`<button class="pay ${S.rf.method===v?'on':''}" data-a="rfm" data-v="${v}" aria-pressed="${S.rf.method===v}"><span class="plogo" style="color:#c11fd6">${svg(ic,'style="width:22px;height:22px"')}</span><span style="flex:1;text-align:left"><b style="display:block;font-size:15px">${title}</b><span class="mute" style="font-size:12px">${sub}</span></span><b style="font-size:15px;margin-right:8px">${amt}</b><i class="radio"></i></button>`;
-    return `<h2 class="sh-title">Cancel and refund</h2>
-    <div class="rfcard"><div class="row between"><b>${esc(e.name)}</b><span>${esc(tr.name)}</span></div><div class="mute" style="font-size:13px;margin-top:2px">${fmtDate(e.iso)} · ${p.days} day${p.days===1?'':'s'} away · Ticket ${esc(t.id)}</div></div>
-    <div class="rfrows"><div><span>Ticket price</span><span>${money(e.cc,price)}</span></div><div><span>Refund rate</span><span>${credit?'100% as credit':p.rate===1?'100%':'50% (within 7 days of the event)'}</span></div><div class="tot"><span>You get back</span><span>${money(e.cc,amount)}</span></div></div>
-    <div style="display:grid;gap:8px;margin:12px 0">${opt('orig','refresh','Refund to '+esc(to),'Arrives '+eta(kind),money(e.cc,cents(price*p.rate)))}${opt('credit','sparkle','RnB Dancehall Lovers credit','Instant, 100% of the price, for any ticket or merch',money(e.cc,price))}</div>
-    <p class="mute" style="font-size:12px;line-height:1.45;margin:0 2px 12px">Full refunds up to 7 days before the event, 50% after that, and no cancellations in the last 24 hours. Your QR code stops working as soon as you confirm. Test mode: no real money moves.</p>
-    <button class="btn" data-a="rfgo" style="background:#ff5c7e">${svg('check','data-tg style="width:17px;height:17px;flex:none"')}Cancel ticket and refund ${money(e.cc,amount)}</button>
+    const e=EVENTS.find(x=>x.id===t.ev),tr=e.tiers.find(x=>x.id===t.tier)||e.tiers[0],p=policy(e),price=t.pay?t.pay.price:tr.price,mode=S.rf.mode;
+    const head=(amt,label,sub,col)=>`<div class="rfhero" style="--c:${col}"><span class="rfring">${svg(mode==='refund'?'refresh':mode==='free'?'ticket':'lock','style="width:30px;height:30px"')}</span><div class="rflab">${label}</div><div class="rfamt">${amt}</div><div class="rfsub">${sub}</div></div>`;
+    const tick=`<div class="rfcard"><div class="row between"><b>${esc(e.name)}</b><span>${esc(tr.name)}</span></div><div class="mute" style="font-size:12px;margin-top:2px">${fmtDate(e.iso)}, ${fmtTime(e.iso)} · Ticket ${esc(t.id)}</div></div>`;
+    if(mode==='used')return head(money(e.cc,0),'No refund','This ticket was already scanned at the door.','#5f5f6b')+tick+`<button class="btn" data-a="close" style="margin-top:14px">Got it</button>`;
+    if(mode==='blocked'){const h=Math.max(0,Math.round((new Date(e.iso)-Date.now())/36e5));
+      return head(money(e.cc,0),'No refund available',h?`The event starts in ${h} hour${h===1?'':'s'}. Cancellations close 24 hours before.`:'This event has already started.','#5f5f6b')+tick+`<p class="mute rfnote">Can't make it? Message the organiser about transferring your ticket to a friend.</p><button class="btn" data-a="close" style="margin-top:4px">Keep my ticket</button>`;}
+    if(mode==='free')return head(money(e.cc,0),'Free ticket','Nothing to refund. Your spot goes to someone on the waiting list.','#4fa8ff')+tick+`<button class="btn" data-a="rffree" style="margin-top:14px;background:#ff5c7e">${svg('x','data-tg style="width:17px;height:17px;flex:none"')}Cancel my spot</button><button class="btn sec" data-a="close" style="margin-top:8px;background:var(--fill)">Keep my ticket</button>`;
+    const credit=S.rf.method==='credit',amount=cents(credit?price:price*p.rate),kind=t.pay?t.pay.kind:'card',to=t.pay?t.pay.to:'your original payment method';
+    const opt=(v,title,sub,amt)=>`<button class="rfopt ${S.rf.method===v?'on':''}" data-a="rfm" data-v="${v}" aria-pressed="${S.rf.method===v}"><i class="radio"></i><span style="flex:1;text-align:left;min-width:0"><b>${title}</b><span>${sub}</span></span><b>${amt}</b></button>`;
+    return head(money(e.cc,amount),'You\'ll get back',credit?'As RnB credit, available instantly':'To '+esc(to)+', '+eta(kind),'#ff5c7e')+tick+
+    `<div class="rfrows"><div><span>Ticket price</span><span>${money(e.cc,price)}</span></div><div><span>Refund rate</span><span>${credit?'100% as credit':p.rate===1?'100% (7+ days before)':'50% (under 7 days before)'}</span></div>${!credit&&p.rate<1?`<div><span>Kept by organiser</span><span>${money(e.cc,cents(price-amount))}</span></div>`:''}<div class="tot"><span>Refund</span><span>${money(e.cc,amount)}</span></div></div>
+    <div style="display:grid;gap:6px;margin:12px 0 8px">${opt('orig','Original payment','Arrives '+eta(kind),money(e.cc,cents(price*p.rate)))}${opt('credit','RnB credit','Instant, 100%',money(e.cc,price))}</div>
+    <p class="mute rfnote">Your QR code stops working when you confirm. Test mode: no real money moves.</p>
+    <button class="btn" data-a="rfgo" style="background:#ff5c7e">${svg('check','data-tg style="width:17px;height:17px;flex:none"')}Cancel and refund ${money(e.cc,amount)}</button>
     <button class="btn sec" data-a="close" style="margin-top:8px;background:var(--fill)">Keep my ticket</button>`;
   };
 
