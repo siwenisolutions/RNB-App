@@ -76,5 +76,8 @@ const AVMAP={'Nomsa':'av1','Tendai':'av7','DJ Zola':'av8','Skyline Rooftop':'clu
 const avKey=n=>AVMAP[n]||'av'+(1+[...String(n)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7)%11);
 /* Photo keys: 'm:<id>' is a photo on the RnB Dancehall Lovers website; other keys are Unsplash photos in PH. */
 const SITE_ORIGIN='https://rnbdancehalllovers.co.zw';
-const phUrl=(k,w)=>/^(blob:|data:)/.test(k||'')?k:/^m:\d+$/.test(k||'')?`${SITE_ORIGIN}/media/${k.slice(2)}.webp${(w||640)<=480?'?size=thumb':''}`:PH[k]?`https://images.unsplash.com/photo-${PH[k][0]}?auto=format&fit=crop&w=${w||640}&q=70`:'';
+/* No stock photos: any old stock key resolves to a real photo from the RnB Dancehall Lovers events. */
+const REAL_PH=[24,36,48,485,463,55,42,30,496,472,26,29,33,39,45,51,57,61,465,470,478,488,492,499];
+const realKey=k=>{if(!PH[k])return k;let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;return 'm:'+REAL_PH[h%REAL_PH.length]};
+const phUrl=(k,w)=>(k=realKey(k),/^(blob:|data:)/.test(k||'')?k:/^m:\d+$/.test(k||'')?`${SITE_ORIGIN}/media/${k.slice(2)}.webp${(w||640)<=480?'?size=thumb':''}`:PH[k]?`https://images.unsplash.com/photo-${PH[k][0]}?auto=format&fit=crop&w=${w||640}&q=70`:'');
 

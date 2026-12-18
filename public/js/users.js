@@ -20,7 +20,9 @@ const userPage=name=>()=>{
   const reels=S.reels.slice(hsh(n)%3,hsh(n)%3+2);
   const empty=(ic,t,s)=>`<div class="pempty"><div class="pcirc">${svg(ic,'style="width:26px;height:26px"')}</div><b>${t}</b><span>${s}</span></div>`;
   let body='';
-  if(tab==='posts')body=posts.length?`<div class="pgrid">${posts.map(tileU).join('')}</div>`:empty('cam2','No posts yet','When '+esc(n)+' shares photos, they appear here.');
+  const offPh=isOfficial(n)?posts.flatMap(p=>(p.slides||[p.img]).filter(Boolean).map(k=>({p,k}))):null;
+  if(tab==='posts'&&offPh&&offPh.length)body=`<div class="pgrid">${offPh.map(x=>`<button class="ptile" data-a="upview" data-v="${x.p.id}" aria-label="Open photo">${bg(x.p.g,x.k,300)}</button>`).join('')}</div>`;
+  else if(tab==='posts')body=posts.length?`<div class="pgrid">${posts.map(tileU).join('')}</div>`:empty('cam2','No posts yet','When '+esc(n)+' shares photos, they appear here.');
   else if(tab==='reels')body=`<div class="pgrid">${reels.map(r=>`<button class="ptile rl" data-a="ureel" aria-label="Open reel">${bg(r.g,r.img,400)}<i class="pk">${svg('play','style="width:12px;height:12px"')}</i></button>`).join('')}</div>`;
   else body=empty('tag','No tagged posts','Photos of '+esc(n)+' will appear here.');
   const hl=[['Nights',0],['Crew',1],['Merch',2]];

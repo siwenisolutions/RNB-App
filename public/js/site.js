@@ -41,6 +41,8 @@ function mapEvent(ev,i){
     tiers:ev.ticket_url?tiersOf(ev):[]}
 }
 const ofMs=s=>{const t=Date.parse(s||'');return isNaN(t)?0:t};
+/* All photo ids from /api/app/photos ({events:{id:[ids]},gallery:[ids]}), kept for offline use. */
+const ALLPH=(()=>{try{const v=JSON.parse(localStorage.getItem('rdl_allph')||'null');if(v&&v.events)return{events:v.events,gallery:v.gallery||[]}}catch(e){}return{events:{},gallery:[]}})();
 function buildPosts(all,gallery){
   const out=[],at=e=>e.startMs;
   all.forEach(e=>{
@@ -49,13 +51,18 @@ function buildPosts(all,gallery){
       out.push({id:'rdl-f'+e.id,u:OFFICIAL.name,g:e.g,ts:ofMs(e.flyersAt)||at(e),loc:when,likes:0,img:e.flyers[0],slides:e.flyers.length>1?e.flyers.slice(0,15):undefined,
         cap:`${e.name}\n${e.venue}, ${e.city} · ${fmtDate(e.iso)}, ${fmtTime(e.iso)}\n${e.past?'Thank you to everyone who came.':'Tickets are on Megaticket.'} #rnb #dancehall`,ev:e.past||!e.ticketUrl?undefined:e.id})
     }
-    if(e.photos.length){
-      const ts=e.past?Math.max(ofMs(e.photosAt),at(e)):ofMs(e.photosAt)||at(e),more=e.photoCount>Math.min(15,e.photos.length);
-      out.push({id:'rdl-p'+e.id,u:OFFICIAL.name,g:e.g,ts,loc:when,likes:0,img:e.photos[0],slides:e.photos.length>1?e.photos.slice(0,15):undefined,
-        cap:`${e.name}\n${e.venue}, ${e.city} · ${fmtDate(e.iso)}\n${e.past?'Photos from the night.':'Sneak peek.'}${more?` ${e.photoCount} photos in all: see them on rnbdancehalllovers.co.zw.`:''} #rnb #dancehall #oldisthenewvibe`})
+    /* every photo the website has for this night (all of them once /api/app/photos answers), 15 per post */
+    const fl=new Set(e.flyers),full=(ALLPH.events[e.id]||[]).map(mk).filter(k=>!fl.has(k)),ph=full.length>=e.photos.length?full:e.photos;
+    if(ph.length){
+      const ts=e.past?Math.max(ofMs(e.photosAt),at(e)):ofMs(e.photosAt)||at(e),parts=Math.ceil(ph.length/15),left=e.photoCount-ph.length;
+      for(let n=0;n<parts;n++){const sl=ph.slice(n*15,n*15+15);
+        out.push({id:'rdl-p'+e.id+(n?'-'+n:''),u:OFFICIAL.name,g:e.g,ts:ts-n*60000,loc:when,likes:0,img:sl[0],slides:sl.length>1?sl:undefined,
+          cap:`${e.name}${parts>1?` (${n+1} of ${parts})`:''}\n${e.venue}, ${e.city} · ${fmtDate(e.iso)}\n${e.past?'Photos from the night.':'Sneak peek.'}${n===parts-1&&left>0?` ${left} more on rnbdancehalllovers.co.zw.`:''} #rnb #dancehall #oldisthenewvibe`})}
     }
   });
-  if(gallery.length){const g=gallery.slice(0,10).map(x=>mk(x.id));out.push({id:'rdl-g',u:OFFICIAL.name,g:G.b,ts:Math.max(...gallery.map(x=>ofMs(x.at))),loc:'Zimbabwe',likes:0,img:g[0],slides:g.length>1?g:undefined,cap:'More from our nights. Old is the new vibe. #rnb #dancehall'})}
+  const gIds=ALLPH.gallery.length?ALLPH.gallery:gallery.map(x=>x.id);
+  if(gIds.length){const gts=gallery.length?Math.max(...gallery.map(x=>ofMs(x.at))):Date.now(),parts=Math.ceil(gIds.length/15);
+    for(let n=0;n<parts;n++){const g=gIds.slice(n*15,n*15+15).map(mk);out.push({id:'rdl-g'+(n?'-'+n:''),u:OFFICIAL.name,g:G.b,ts:gts-n*60000,loc:'Zimbabwe',likes:0,img:g[0],slides:g.length>1?g:undefined,cap:'More from our nights. Old is the new vibe. #rnb #dancehall'})}}
   return out.sort((a,b)=>b.ts-a.ts)
 }
 function buildProducts(list){

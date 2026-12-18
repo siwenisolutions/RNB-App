@@ -17,6 +17,8 @@ function openSiteWindow(url,title){
   w.querySelector('[data-x]').onclick=()=>w.remove();
   document.body.appendChild(w);
 }
+/* the feed keeps your own posts and takes the official account's posts fresh from the website */
+function refreshPosts(){if(typeof S==='undefined'||!S.posts)return;const mine=S.posts.filter(p=>p.u==='You');S.posts=mine.concat(SAMPLE_POSTS.slice())}
 async function syncSite(){
   try{
     const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
@@ -26,7 +28,9 @@ async function syncSite(){
     if(!d||!d.events)return;
     localStorage.setItem('rdl_site',JSON.stringify(d));
     const before=JSON.stringify([EVENTS.length,PAST.length,SAMPLE_POSTS.length,PRODUCTS.length]);
-    applySite(d);
+    try{const c2=new AbortController(),t2=setTimeout(()=>c2.abort(),8000);const r2=await fetch(SITE_ORIGIN+'/api/app/photos',{signal:c2.signal,cache:'no-cache'});clearTimeout(t2);
+      if(r2.ok){const a=await r2.json();if(a&&a.events){ALLPH.events=a.events;ALLPH.gallery=a.gallery||[];localStorage.setItem('rdl_allph',JSON.stringify(ALLPH))}}}catch(e){}
+    applySite(d);refreshPosts();
     if(S.screen&&!S.sheet&&typeof rerender==='function'&&JSON.stringify([EVENTS.length,PAST.length,SAMPLE_POSTS.length,PRODUCTS.length])!==before)rerender();
   }catch(e){}
 }

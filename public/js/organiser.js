@@ -111,7 +111,7 @@
     if(t==='product'){const p=PRODUCTS[S.prod];if(p&&p.mine&&S.acct==='org')h+=`<button class="orgdel" data-a="orgdelmerch" data-v="${S.prod}">${svg('x','style="width:16px;height:16px"')}Remove this listing</button>`}
     return h;
   };
-  function avatarFor(P){return P.photo?`<span class="pa" style="width:44px;height:44px;overflow:hidden"><img src="${esc(P.photo)}" alt="" style="width:100%;height:100%;object-fit:cover"></span>`:pAv(G.d,P.name||P.handle||'?',44)}
+  function avatarFor(P){return P.photo?`<span class="pa" style="width:44px;height:44px;overflow:hidden"><img src="${esc(P.photo)}" alt="" style="width:100%;height:100%;object-fit:cover"></span>`:`<span class="pa" style="width:44px;height:44px;overflow:hidden;background:#0A0A0F"><img src="logo.png" alt="" style="width:100%;height:100%;object-fit:cover"></span>`}
 
   /* ---------- organiser dashboard on the profile ---------- */
   const _pr=SCREENS.profile;
