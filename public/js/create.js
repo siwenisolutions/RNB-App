@@ -76,13 +76,14 @@ function crShare(){
   const row=(k,l,v,ic)=>`<button class="crrow" data-a="cropen" data-v="${k}"><span>${l}</span><span class="crval">${v?esc(v):''}<em>›</em></span></button>`;
   const exp=cr.open==='loc'?`<div class="crexp"><input id="crloc" type="text" placeholder="Add location" value="${esc(cr.loc)}" maxlength="60" aria-label="Location"><div class="crchips">${CR_PLACES.map(p=>`<button data-a="crplace" data-v="${esc(p)}" class="${cr.loc===p?'on':''}">${esc(p)}</button>`).join('')}</div></div>`
    :cr.open==='tag'?`<div class="crexp"><input id="crtag" type="text" placeholder="Search people" value="${esc(cr.tag)}" maxlength="60" aria-label="Tag people"></div>`
-   :cr.open==='ev'?`<div class="crexp"><div class="crchips">${EVENTS.slice(0,6).map(e=>`<button data-a="crev" data-v="${e.id}" class="${cr.ev===e.id?'on':''}">${esc(e.name)}</button>`).join('')}</div></div>`:'';
+   :cr.open==='ev'?`<div class="crexp"><div class="crchips">${EVENTS.slice(0,6).map(e=>`<button data-a="crev" data-v="${e.id}" class="${cr.ev===e.id?'on':''}">${esc(e.name)}</button>`).join('')}</div></div>`
+   :cr.open==='prod'?`<div class="crexp"><div class="crchips">${PRODUCTS.map(p=>`<button data-a="crprod" data-v="${p.siteId}" class="${cr.prod===p.siteId?'on':''}">${esc(p.n)}</button>`).join('')||'<span class="mute">No merch yet</span>'}</div></div>`:'';
   const thumb=crMedia(it,crFill+`filter:${crCss(it)}`);
   return `${crBar(`<button class="crb" data-a="crback" aria-label="Back">${svg('back','style="width:26px;height:26px"')}</button>`,crTitle(),'<span style="width:48px"></span>')}
   <div class="crbody"><div class="crcap"><span class="crth sm" style="pointer-events:none">${thumb}</span><textarea id="crcap" placeholder="Write a caption..." maxlength="300" aria-label="Caption"></textarea></div>
-  <div class="crlist">${row('tag','Tag people',cr.tag)}${row('loc','Add location',cr.loc)}${row('ev','Link an event',ev?ev.name:'')}${exp}</div>
+  <div class="crlist">${row('tag','Tag people',cr.tag)}${row('loc','Add location',cr.loc)}${row('ev','Tag tickets (an event)',ev?ev.name:'')}${row('prod','Tag merch',cr.prod!=null?((PRODUCTS.find(p=>p.siteId===cr.prod)||{}).n||''):'')}${exp}</div>
   <div class="crlist"><div class="crrow"><span>Also share to story</span>${sw(cr.alsoStory,'cralso')}</div><div class="crrow"><span>Turn off commenting</span>${sw(cr.nocomment,'crnocom')}</div></div>
-  <div class="mute" style="font-size:12px;line-height:1.4;padding:4px 6px 0">Everything you share here stays on this demo and is saved on this device only.</div></div>
+  <div class="mute" style="font-size:12px;line-height:1.4;padding:4px 6px 0">Your posts are saved on this phone.</div></div>
   <div class="crfoot"><button class="crshare" data-a="crshare">Share</button></div>`;
 }
 /* ---- publishing ---- */
@@ -110,7 +111,7 @@ function crShareNow(){
   fillA.onfinish=()=>{
     notify('post',c.mode==='reel'?'Your reel is live':'Your post is live',{banner:false,a:'tab',v:'feed'});ok(c.mode==='reel'?'Reel shared':'Post shared');
     if(c.mode==='reel')S.reels.unshift({id,u:'You',acct:S.acct||'me',g:G.a,cap:capt||'New reel',likes:0,media:medias[0].url,css:medias[0].css});
-    else S.posts.unshift({id,u:'You',acct:S.acct||'me',ts:Date.now(),loc:c.loc,meta,g:G.d,cap:capt,likes:0,media:medias[0].url,mtype:medias[0].type,css:medias[0].css,medias:medias.length>1?medias:null,textOnly:false});
+    else S.posts.unshift({id,u:'You',acct:S.acct||'me',ts:Date.now(),loc:c.loc,meta,g:G.d,cap:capt,likes:0,ev:c.ev&&EVENTS.some(e=>e.id===c.ev&&e.ticketUrl)?c.ev:undefined,prod:c.prod!=null?c.prod:undefined,media:medias[0].url,mtype:medias[0].type,css:medias[0].css,medias:medias.length>1?medias:null,textOnly:false});
     bar.querySelector('b').textContent='Shared';
     if(S.screen==='feed'){rerender();if(curEl)curEl.scrollTop=0}
     setTimeout(()=>{bar.animate([{opacity:1},{opacity:0,transform:'translateY(-20px)'}],{duration:260,fill:'forwards'}).onfinish=()=>bar.remove()},900);
@@ -137,6 +138,7 @@ Object.assign(A,{
   cropen:v=>{cr.open=cr.open===v?'':v;cr.caption=($('#crcap',cr.w)||{value:cr.caption}).value;crRender()},
   crplace:v=>{cr.loc=v;cr.caption=($('#crcap',cr.w)||{value:cr.caption}).value;crRender()},
   crev:v=>{cr.ev=cr.ev===+v?0:+v;cr.caption=($('#crcap',cr.w)||{value:cr.caption}).value;crRender()},
+  crprod:v=>{cr.prod=cr.prod===+v?null:+v;cr.caption=($('#crcap',cr.w)||{value:cr.caption}).value;crRender()},
   cralso:()=>{cr.caption=($('#crcap',cr.w)||{value:cr.caption}).value;cr.alsoStory=!cr.alsoStory;crRender()},
   crnocom:()=>{cr.caption=($('#crcap',cr.w)||{value:cr.caption}).value;cr.nocomment=!cr.nocomment;crRender()},
   crshare:()=>crShareNow()

@@ -56,7 +56,7 @@ function buildPosts(all,gallery){
     if(ph.length){
       const ts=e.past?Math.max(ofMs(e.photosAt),at(e)):ofMs(e.photosAt)||at(e),parts=Math.ceil(ph.length/15),left=e.photoCount-ph.length;
       for(let n=0;n<parts;n++){const sl=ph.slice(n*15,n*15+15);
-        out.push({id:'rdl-p'+e.id+(n?'-'+n:''),u:OFFICIAL.name,g:e.g,ts:ts-n*60000,loc:when,likes:0,img:sl[0],slides:sl.length>1?sl:undefined,
+        out.push({id:'rdl-p'+e.id+(n?'-'+n:''),u:OFFICIAL.name,g:e.g,ts:ts-n*60000,loc:when,likes:0,img:sl[0],slides:sl.length>1?sl:undefined,ev:e.past||!e.ticketUrl?undefined:e.id,
           cap:`${e.name}${parts>1?` (${n+1} of ${parts})`:''}\n${e.venue}, ${e.city} · ${fmtDate(e.iso)}\n${e.past?'Photos from the night.':'Sneak peek.'}${n===parts-1&&left>0?` ${left} more on rnbdancehalllovers.co.zw.`:''} #rnb #dancehall #oldisthenewvibe`})}
     }
   });

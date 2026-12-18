@@ -36,7 +36,9 @@ postHTML=function(p,i){
    ${p.textOnly&&!p.media&&!p.img?`<div class="ptxt">${rich(p.cap)}</div>`:''}
    ${n>1?`<span class="pdots">${Array.from({length:n},(_,x)=>`<i class="${x?'':'on'}"></i>`).join('')}</span>`:''}</div>
   ${p.ad&&p.cta?`<button class="igcta" data-a="evinfo" data-v="${p.ev}"><span>${esc(p.cta)}</span>${svg('arrow','style="width:18px;height:18px"')}</button>`:''}
-  <div class="igact"><button data-a="like" data-v="${p.id}" aria-pressed="${liked}" aria-label="Like" class="${liked?'on':''}"><span class="heart ${liked?'on':''}" style="display:flex">${svg('heart',`style="width:26px;height:26px;fill:${liked?'currentColor':'none'}"`)}</span>${p.likes+(liked?1:0)>0?`<span>${k(p.likes+(liked?1:0))}</span>`:''}</button>${off?'':`<button data-a="comments" data-v="${p.id}" aria-label="Comments"><svg viewBox="0 0 24 24" style="width:26px;height:26px" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.2 20.3l1.4-4.5A8.5 8.5 0 1 1 20.5 11.5z"/></svg>${list.length?`<span>${k(list.length)}</span>`:''}</button>`}<button data-a="sharepost" data-v="${p.id}" aria-label="Share">${svg('send','style="width:25px;height:25px"')}</button><button data-a="psave" data-v="${p.id}" aria-pressed="${saved}" aria-label="${saved?'Unsave':'Save'}" style="margin-left:auto">${svg('bookmark',`style="width:26px;height:26px;fill:${saved?'currentColor':'none'}"`)}</button></div>
+  <div class="igact"><button data-a="like" data-v="${p.id}" aria-pressed="${liked}" aria-label="Like" class="${liked?'on':''}"><span class="heart ${liked?'on':''}" style="display:flex">${svg('heart',`style="width:26px;height:26px;fill:${liked?'currentColor':'none'}"`)}</span>${p.likes+(liked?1:0)>0?`<span>${k(p.likes+(liked?1:0))}</span>`:''}</button>${off?'':`<button data-a="comments" data-v="${p.id}" aria-label="Comments"><svg viewBox="0 0 24 24" style="width:26px;height:26px" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.2 20.3l1.4-4.5A8.5 8.5 0 1 1 20.5 11.5z"/></svg>${list.length?`<span>${k(list.length)}</span>`:''}</button>`}<button data-a="psave" data-v="${p.id}" aria-pressed="${saved}" aria-label="${saved?'Unsave':'Save'}" style="margin-left:auto">${svg('bookmark',`style="width:26px;height:26px;fill:${saved?'currentColor':'none'}"`)}</button></div>
+  ${(()=>{const ev=p.ev?EVENTS.find(e=>e.id===+p.ev):null,pr=p.prod!=null?PRODUCTS.find(x=>x.siteId===p.prod):null;
+    return ev||pr?`<div class="igtags">${ev?`<button class="tk" data-a="evinfo" data-v="${ev.id}">${svg('ticket','style="width:16px;height:16px"')}Get tickets</button>`:''}${pr?`<button data-a="ptagprod" data-v="${pr.siteId}">${svg('bag','style="width:16px;height:16px"')}${esc(pr.n)}</button>`:''}</div>`:''})()}
   <div class="igb">${p.textOnly&&!p.media&&!p.img?'':`<div class="igcap ${open?'open':''}" data-a="pcap" data-v="${p.id}"><b data-a="puser" data-v="${esc(p.u)}">${esc(dispName(p))}</b> ${rich(p.cap)}</div>`}
   ${off?'':list.length?`<button class="igvc" data-a="comments" data-v="${p.id}">View ${list.length===1?'1 comment':'all '+list.length+' comments'}</button>`:''}
   <div class="igts2">${esc(p.ts?longAgo(p.ts):(when||''))}</div></div></div>`;
@@ -93,8 +95,7 @@ const _sh2=sheetHTML;sheetHTML=function(){
   }
   if(t==='share'){
     const p=postBy(S.shp);
-    return `<h2 class="sh-title">Share</h2><div class="hs" style="gap:14px;margin:0 -20px 14px;padding:0 20px">${PEOPLE.slice(0,6).map(q=>`<button class="shp" data-a="shsend" data-v="${esc(q[0])}" ${S.sent&&S.sent[q[0]]?'disabled':''}>${pAv(q[2],q[0],56)}<span>${esc(q[0].split(' ')[0])}</span><em>${S.sent&&S.sent[q[0]]?svg('check','data-tg style="width:13px;height:13px;flex:none"')+'Sent':svg('send','data-tg style="width:13px;height:13px;flex:none"')+'Send'}</em></button>`).join('')}</div>
-    <div style="display:grid;gap:8px"><button class="pay" data-a="shlink">${svg('link')}<span>Copy link</span></button><button class="pay" data-a="shnat">${svg('share')}<span>Share to...</span></button><button class="pay" data-a="shwapost">${svg('chat')}<span>WhatsApp</span></button></div>`;
+    return `<h2 class="sh-title">Share</h2><div style="display:grid;gap:8px"><button class="pay" data-a="shlink">${svg('link')}<span>Copy link</span></button><button class="pay" data-a="shnat">${svg('share')}<span>Share to...</span></button><button class="pay" data-a="shwapost">${svg('chat')}<span>WhatsApp</span></button></div>`;
   }
   if(t==='pmore'){
     const p=postBy(S.mp);if(!p)return '';const it=(ic,l,v,d)=>`<button class="mrow ${d?'dng':''}" data-a="pm" data-v="${v}">${svg(ic,'style="width:22px;height:22px"')}<span>${l}</span></button>`;
@@ -115,3 +116,6 @@ function lzFill(c){
   const i=Math.round(c.scrollLeft/Math.max(1,c.clientWidth));
   [...c.children].slice(i,i+3).forEach(d=>{const k=d.dataset&&d.dataset.lz;if(!k)return;d.removeAttribute('data-lz');d.innerHTML=bg(G[['a','b','c','d'][(+d.dataset.lg||0)]],k,480)})
 }
+
+/* merch tagged on a post opens that product */
+A.ptagprod=v=>{const i=PRODUCTS.findIndex(x=>x.siteId===+v);if(i>=0)A.prod(i)};

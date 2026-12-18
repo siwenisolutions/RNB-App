@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f4f7">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://itunes.apple.com https://api.deezer.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rnbdancehalllovers.co.zw https://images.unsplash.com https://*.mzstatic.com https://*.dzcdn.net https://*.deezer.com https://i.ytimg.com https://tiles.openfreemap.org; media-src 'self' blob: https://rnbdancehalllovers.co.zw https://*.apple.com https://*.mzstatic.com https://*.dzcdn.net https://*.deezer.com; connect-src 'self' https://rnbdancehalllovers.co.zw https://fonts.googleapis.com https://fonts.gstatic.com https://itunes.apple.com https://api.deezer.com https://api.country.is https://tiles.openfreemap.org https://router.project-osrm.org https://images.unsplash.com; frame-src https://rnbdancehalllovers.co.zw https://*.megaticket.africa https://megaticket.africa https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -905,7 +905,8 @@ span.nlink{color:#4a4a55}*:disabled span.nlink,[aria-disabled=true] span.nlink{o
 #splash .spcol img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:22px;display:block;background:#1e1e26}
 @keyframes spup{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 @keyframes spdown{from{transform:translateY(-50%)}to{transform:translateY(0)}}
-#splash .spshade{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 46%,rgba(10,10,15,.62) 0,rgba(10,10,15,.9) 62%,#0A0A0F 100%)}
+#splash .spshade{position:absolute;inset:0;background:radial-gradient(70% 34% at 50% 47%,rgba(10,10,15,.55) 0,rgba(10,10,15,.2) 70%,rgba(10,10,15,.12) 100%)}
+#splash .spslog{text-shadow:0 2px 14px rgba(0,0,0,.65)}
 #splash .spmid{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px}
 #splash .spslog{margin-top:18px;font-size:30px;line-height:1.05;font-weight:800;letter-spacing:-.02em;text-transform:uppercase;color:#fff;opacity:0;animation:fadein .7s .9s var(--spring) forwards}
 #splash .spslog em{font-style:normal;color:#c11fd6}
@@ -914,6 +915,40 @@ span.nlink{color:#4a4a55}*:disabled span.nlink,[aria-disabled=true] span.nlink{o
 #splash .spbar i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#ff5c7e,#ffe95f,#5fe3c0,#4fa8ff,#c11fd6);animation:spfill 3s .2s cubic-bezier(.4,0,.2,1) forwards}
 @keyframes spfill{to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){#splash .spcol{animation:none}#splash .spbar i{animation:none;transform:none}}
+
+/* No zooming: iPhones zoom into any text box under 16px, and double taps zoom the page */
+input,textarea,select{font-size:16px!important}
+html,body,button,a,[data-a],[role=button]{touch-action:manipulation}
+/* Story rings: one brand colour; stories you have watched turn grey and fade */
+.stry .ringo,.feedbg .stry .ringo{background:#c11fd6}
+.stry.seen .ringo,.feedbg .stry.seen .ringo,.stry.me .ringo,.feedbg .stry.me .ringo{background:#d1d1d6}
+.stry.seen .ringi{opacity:.5;filter:grayscale(.35)}
+.stry.seen{color:#8e8e93}
+/* Story comments (Instagram style) */
+.story .scmts{position:absolute;left:0;right:0;bottom:0;max-height:62%;z-index:6;background:#fff;color:#0A0A0F;border-radius:26px 26px 0 0;display:flex;flex-direction:column;padding:10px 16px calc(78px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.35)}
+.story .scmts[hidden]{display:none}
+.story .scmh{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 10px;border-bottom:1px solid #eee}
+.story .scmh b{font-size:17px}
+.story .scmh button{width:36px;height:36px;display:flex;align-items:center;justify-content:center}
+.story .scml{overflow:auto;padding-top:8px;display:grid;gap:12px}
+.story .scmr{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.35}
+.story .scmr .pa{flex:none}
+.story .scmr small{color:#8e8e93;font-size:12px;margin-left:6px}
+.story .scmempty{color:#8e8e93;text-align:center;padding:18px 0}
+.story.cmopen .sreply{z-index:7}
+.story.cmopen .sreply input{border-color:#ddd;color:#0A0A0F;background:#f4f4f8}
+.story.cmopen .sreply input::placeholder{color:#8e8e93}
+.story.cmopen .sreply button{color:#0A0A0F}
+.story .scmb{position:relative}
+.story .scmb i{position:absolute;top:2px;right:0;min-width:16px;height:16px;border-radius:8px;background:#c11fd6;color:#fff;font-size:10px;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.story .scmb i:empty{display:none}
+/* Header titles underlined */
+.secu{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:#B6F54B}
+/* Ticket and merch tags on posts */
+.igtags{display:flex;gap:8px;flex-wrap:wrap;padding:8px 4px 0}
+.igtags button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;background:#F4F4F8;color:#0A0A0F;font-weight:700;font-size:14px}
+.igtags button.tk{background:#B6F54B}
+.pay.on{box-shadow:inset 0 0 0 2px #c11fd6;background:#f7e8fa}
 </style>
 </head>
 <body>
