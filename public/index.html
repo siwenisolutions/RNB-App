@@ -879,6 +879,23 @@ span.nlink{color:#4a4a55}*:disabled span.nlink,[aria-disabled=true] span.nlink{o
 .phero{background:#2b2b33}
 .exsearch{padding-right:5px}.exvibe{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;background:#aaff5f;color:#0A0A0F;font-weight:800;font-size:13px;flex:none;white-space:nowrap}
 .rfmed{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:#F4F4F8;font-size:13px;line-height:1.4;margin:0 0 8px}.rfmed input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#c11fd6}
+
+/* Instagram-style post footer: plain icons with counts under the photo, then caption and time */
+.igact{display:flex;align-items:center;gap:16px;padding:12px 4px 2px;color:#0A0A0F}
+.igact button{display:flex;align-items:center;gap:6px;background:none;border:0;padding:4px 0;color:#0A0A0F;font-weight:600;font-size:15px;box-shadow:none;height:auto;min-width:0}
+.igact button.on{color:#ff3040}
+.igb .igcap{font-size:15px;line-height:1.35;color:#0A0A0F;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;margin-top:6px;padding:0 4px;word-wrap:break-word}
+.igb .igcap.open{display:block;-webkit-line-clamp:unset}
+.igb .igcap b{font-weight:700;cursor:pointer}
+.igb .igvc{padding:4px 4px 0;font-size:14px;color:#737373;background:none;border:0;text-align:left}
+.igb .igts2{font-size:13px;color:#737373;margin-top:6px;padding:0 4px}
+.pmedia .pdots{bottom:14px}
+
+/* Banner slideshow: 5 photos, 5 s each, soft cross-fade */
+.hss{position:absolute;inset:0}
+.hss .phimg{opacity:0;animation:hssf 25s linear infinite}
+@keyframes hssf{0%{opacity:0}4%{opacity:1}20%{opacity:1}24%{opacity:0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.hss .phimg{animation:none;opacity:0}.hss .phimg:first-child{opacity:1}}
 </style>
 </head>
 <body>
