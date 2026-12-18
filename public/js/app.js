@@ -1056,6 +1056,8 @@ appEl.addEventListener('keydown',e=>{
 });
 
 /* ---------- onboarding ---------- */
+/* Real photos from the website's event galleries (no flyers, no stock images). The gradient behind each picture shows if one is ever removed. */
+const OB_PH={s1:['m:42','m:55','m:48'],s2:['m:24','m:36','m:485','m:463','m:472'],s4:['m:30','m:496'],art:'m:24'};
 function showOnboarding(){
   const L=$('#layer'),w=document.createElement('div');w.className='onb';
   const scallop=(R,n)=>{let d='';for(let i=0;i<=360;i+=3){const a=i*Math.PI/180,r=R*(1+.07*Math.cos(n*a));d+=(i?'L':'M')+(60+r*Math.cos(a)*.86).toFixed(1)+' '+(60+r*Math.sin(a)*.86).toFixed(1)}return d+'Z'};
@@ -1063,9 +1065,9 @@ function showOnboarding(){
   w.innerHTML=`<div class="track">
   <section class="sl" style="background:#B6F54B">
     <div style="position:absolute;left:0;right:0;top:calc(${top} + 30px);height:340px">
-      <div class="stk" style="left:16px;top:36px;width:152px;height:196px;transform:rotate(-8deg);animation:stkin .7s .05s var(--spring) both">${bg(G.a,'dj',500)}</div>
-      <div class="stk" style="right:16px;top:6px;width:164px;height:206px;transform:rotate(7deg);animation:stkin .7s .15s var(--spring) both">${bg(G.c,'dance',500)}</div>
-      <div class="stk" style="left:78px;top:196px;width:190px;height:132px;transform:rotate(-3deg);animation:stkin .7s .25s var(--spring) both">${bg(G.b,'crowd',500)}</div>
+      <div class="stk" style="left:16px;top:36px;width:152px;height:196px;transform:rotate(-8deg);animation:stkin .7s .05s var(--spring) both">${bg(G.a,OB_PH.s1[0],500)}</div>
+      <div class="stk" style="right:16px;top:6px;width:164px;height:206px;transform:rotate(7deg);animation:stkin .7s .15s var(--spring) both">${bg(G.c,OB_PH.s1[1],500)}</div>
+      <div class="stk" style="left:78px;top:196px;width:190px;height:132px;transform:rotate(-3deg);animation:stkin .7s .25s var(--spring) both">${bg(G.b,OB_PH.s1[2],500)}</div>
       <div style="position:absolute;left:50%;top:132px;margin-left:-74px;z-index:3;filter:drop-shadow(0 8px 14px rgba(0,0,0,.25));animation:stkin .7s .4s var(--pop) both">${logo(120,false)}</div>
     </div>
     <button data-o="skip" style="position:absolute;right:18px;top:${top};height:40px;padding:0 6px;font-weight:700;font-size:15px;color:#0A0A0F;z-index:6">Skip</button>
@@ -1073,12 +1075,12 @@ function showOnboarding(){
     <div style="position:absolute;left:24px;right:24px;bottom:62px"><button class="pill" data-o="next" style="background:#c11fd6;color:#fff">Get started</button></div>
   </section>
   <section class="sl" style="background:#1b1030">
-    <div class="obss" style="position:absolute;inset:0">${['party','dance','crowd','club','fest','dj'].map((k,i)=>`<div class="obsi ${i?'':'on'}">${bg([G.d,G.a,G.b,G.c][i%4],k,1000)}</div>`).join('')}</div><div class="ovl" style="background:linear-gradient(to top,rgba(10,10,15,.92),rgba(10,10,15,.1) 60%)"></div>
+    <div class="obss" style="position:absolute;inset:0">${OB_PH.s2.map((k,i)=>`<div class="obsi ${i?'':'on'}">${bg([G.d,G.a,G.b,G.c][i%4],k,1000)}</div>`).join('')}</div><div class="ovl" style="background:linear-gradient(to top,rgba(10,10,15,.92),rgba(10,10,15,.1) 60%)"></div>
     <button data-o="skip" style="position:absolute;right:18px;top:${top};height:40px;padding:0 6px;font-weight:700;font-size:15px;color:#fff;z-index:6">Skip</button>
     <div style="position:absolute;left:24px;top:calc(${top} + 70px);width:132px;height:132px;transform:rotate(-10deg);animation:stkin .7s .1s var(--pop) both"><svg viewBox="0 0 120 120" width="132" height="132" aria-hidden="true"><path d="${scallop(58,14)}" fill="#8B5CF6"/></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:900;font-size:19px;line-height:1;letter-spacing:-.02em">EARLY<br>ACCESS</div></div>
     <div style="position:absolute;left:24px;right:24px;bottom:150px"><h1 style="font-size:40px;color:#fff">Tickets, tables and early access.</h1><p style="margin:12px 0 0;font-size:16px;line-height:1.4;color:rgba(255,255,255,.8);font-weight:500">Pay with EcoCash, Visa or Mastercard. Your ticket lives in the app.</p></div>
     <div class="row" style="position:absolute;left:24px;right:24px;bottom:62px;gap:10px"><button data-o="heart" aria-label="Like" style="width:56px;height:56px;border-radius:28px;background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)">${svg('heart','style="width:24px;height:24px"')}</button>
-    <button data-o="obplay" aria-label="Play a song" class="row obpl" style="flex:1;height:56px;border-radius:28px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);padding:0 8px 0 6px;gap:10px;color:#fff;min-width:0;text-align:left"><span class="obart" style="width:44px;height:44px;border-radius:22px;overflow:hidden;position:relative;flex:none">${bg(G.a,'dj',120)}</span><span style="flex:1;min-width:0;display:block"><b class="obti" style="display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Tap to play R&amp;B</b><span class="obsu" style="display:block;font-size:12px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Song previews from Apple Music</span></span><span class="obic" style="width:36px;height:36px;border-radius:18px;background:#fff;color:#0A0A0F;display:flex;align-items:center;justify-content:center;flex:none">${svg('play','style="width:16px;height:16px"')}</span></button>
+    <button data-o="obplay" aria-label="Play a song" class="row obpl" style="flex:1;height:56px;border-radius:28px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);padding:0 8px 0 6px;gap:10px;color:#fff;min-width:0;text-align:left"><span class="obart" style="width:44px;height:44px;border-radius:22px;overflow:hidden;position:relative;flex:none">${bg(G.a,OB_PH.art,120)}</span><span style="flex:1;min-width:0;display:block"><b class="obti" style="display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Tap to play R&amp;B</b><span class="obsu" style="display:block;font-size:12px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Song previews from Apple Music</span></span><span class="obic" style="width:36px;height:36px;border-radius:18px;background:#fff;color:#0A0A0F;display:flex;align-items:center;justify-content:center;flex:none">${svg('play','style="width:16px;height:16px"')}</span></button>
     <button data-o="next" aria-label="Next" style="height:56px;padding:0 18px 0 20px;border-radius:28px;background:#B6F54B;color:#0A0A0F;display:flex;align-items:center;gap:6px;font-weight:800;font-size:16px;flex:none">Next${svg('back','style="width:18px;height:18px;transform:rotate(180deg)"')}</button></div>
   </section>
   <section class="sl" style="background:#ff5c7e">
@@ -1098,8 +1100,8 @@ function showOnboarding(){
   <section class="sl" style="background:#4fa8ff">
     <button data-o="skip" style="position:absolute;right:18px;top:${top};height:40px;padding:0 6px;font-weight:700;font-size:15px;color:#0A0A0F;z-index:6">Skip</button>
     <div style="position:absolute;left:0;right:0;top:calc(${top} + 30px);height:340px">
-      <div class="stk" style="left:22px;top:30px;width:160px;height:200px;transform:rotate(-7deg);animation:stkin .7s .05s var(--spring) both">${bg(G.b,'crowd',500)}</div>
-      <div class="stk" style="right:22px;top:60px;width:150px;height:190px;transform:rotate(8deg);animation:stkin .7s .15s var(--spring) both">${bg(G.c,'dance',500)}</div>
+      <div class="stk" style="left:22px;top:30px;width:160px;height:200px;transform:rotate(-7deg);animation:stkin .7s .05s var(--spring) both">${bg(G.b,OB_PH.s4[0],500)}</div>
+      <div class="stk" style="right:22px;top:60px;width:150px;height:190px;transform:rotate(8deg);animation:stkin .7s .15s var(--spring) both">${bg(G.c,OB_PH.s4[1],500)}</div>
       <div style="position:absolute;left:50%;top:210px;margin-left:-120px;width:240px;height:84px;border-radius:42px;background:#fff;box-shadow:0 14px 30px rgba(0,0,0,.22);display:flex;align-items:center;gap:12px;padding:0 14px;animation:stkin .7s .3s var(--pop) both"><span style="width:56px;height:56px;border-radius:28px;background:#ffe95f;display:flex;align-items:center;justify-content:center">${svg('music','style="width:26px;height:26px"')}</span><span style="text-align:left;line-height:1.2"><b style="display:block;font-size:16px">Playlists</b><span style="font-size:13px;color:#6c6c70">R&amp;B and dancehall</span></span></div>
     </div>
     <div style="position:absolute;left:24px;right:24px;bottom:150px"><h1 style="font-size:42px;color:#0A0A0F">Music, merch and your people.</h1><p style="margin:12px 0 0;font-size:16px;line-height:1.4;color:rgba(10,10,15,.72);font-weight:500">Share posts and reels, hear the playlists and grab the official merch.</p></div>
