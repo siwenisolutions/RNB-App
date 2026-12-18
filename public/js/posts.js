@@ -24,9 +24,9 @@ postHTML=function(p,i){
   const one=m=>m.type==='video'?`<video src="${m.url}" muted loop playsinline controls style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${m.css||'none'}"></video>`:`<img src="${m.url}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${m.css||'none'}">`;
   let media;
   if(p.medias&&p.medias.length>1)media=`<div class="pcar" tabindex="0" role="group" aria-label="Photos, swipe for more">${p.medias.map(m=>`<div class="pslide">${one(m)}</div>`).join('')}</div><span class="pcnt">1/${p.medias.length}</span>`;
-  else if(sl)media=`<div class="pcar" tabindex="0" role="group" aria-label="Photos, swipe for more">${p.slides.map((s,x)=>x<2?`<div class="pslide">${bg(x?G[['a','b','c','d'][x%4]]:p.g,s,900)}</div>`:`<div class="pslide" data-lz="${esc(s)}" data-lg="${x%4}"><div class="ph" style="background:${G[['a','b','c','d'][x%4]]}"></div></div>`).join('')}</div><span class="pcnt">1/${p.slides.length}</span>`;
+  else if(sl)media=`<div class="pcar" tabindex="0" role="group" aria-label="Photos, swipe for more">${p.slides.map((s,x)=>x<2?`<div class="pslide">${bg(x?G[['a','b','c','d'][x%4]]:p.g,s,480)}</div>`:`<div class="pslide" data-lz="${esc(s)}" data-lg="${x%4}"><div class="ph" style="background:${G[['a','b','c','d'][x%4]]}"></div></div>`).join('')}</div><span class="pcnt">1/${p.slides.length}</span>`;
   else if(p.media)media=one({url:p.media,type:p.mtype==='video'?'video':'image',css:p.css});
-  else media=bg(p.g,p.img,900);
+  else media=bg(p.g,p.img,480);
   const btn='height:40px;border-radius:20px;padding:0 14px;font-weight:700;gap:6px;background:rgba(255,255,255,.88);';
   const last=list[list.length-1];
   const who=`<button class="ighwho" data-a="puser" data-v="${esc(p.u)}" aria-label="Open ${esc(dispName(p))} profile">${headAv(p)}<span class="ighn"><span class="row" style="gap:6px"><b>${esc(dispName(p))}</b></span><span class="mute ighl">${p.ad&&!p.acct?'Sponsored':esc(loc)}</span></span></button>`;
@@ -113,5 +113,5 @@ const _sav=savedPage;savedPage=function(){const r=_sav();const sp=S.posts.filter
 /* Long photo carousels (up to 40 photos) only load the pictures around the one being viewed, so the feed stays light on phones. */
 function lzFill(c){
   const i=Math.round(c.scrollLeft/Math.max(1,c.clientWidth));
-  [...c.children].slice(i,i+3).forEach(d=>{const k=d.dataset&&d.dataset.lz;if(!k)return;d.removeAttribute('data-lz');d.innerHTML=bg(G[['a','b','c','d'][(+d.dataset.lg||0)]],k,900)})
+  [...c.children].slice(i,i+3).forEach(d=>{const k=d.dataset&&d.dataset.lz;if(!k)return;d.removeAttribute('data-lz');d.innerHTML=bg(G[['a','b','c','d'][(+d.dataset.lg||0)]],k,480)})
 }

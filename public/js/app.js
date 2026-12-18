@@ -217,7 +217,7 @@ feed(){
   return head+`<div class="stries rise" style="--i:1;margin-top:16px">${STORIES.map(([n,g,im],i)=>`<button class="stry ${i===0&&!S.myStories.length?'me':''} ${S.seen[i]?'seen':''}" data-a="story" data-v="${i}" aria-label="${i===0?'Your story':'Story by '+n}"><span class="ringo"><span class="ringi">${bg(g,i===0&&S.myStories.length?S.myStories[0].url:im,200)}</span>${i===0?`<span class="plus" data-a="newstory" aria-label="Add to your story">${svg('plus','style="width:11px;height:11px;stroke-width:3.4"')}</span>`:''}</span><b>${n}</b></button>`).join('')}</div>
   ${(()=>{const vis=S.posts.filter(p=>!S.hidden[p.id]),sg=PEOPLE.filter(q=>!S.follow[q[0]]&&!S.sgx[q[0]]).slice(0,6);
    const sug=sg.length?`<section class="sugg rise" style="--i:4"><div class="row between"><b class="hico">${hIc('userplus','#c11fd6')}Suggested for you</b><button data-a="pfind" class="seeall">See all</button></div><div class="hs" style="gap:12px;margin:12px -20px 0 0;padding:0 20px 2px 0">${sg.map(q=>{const I=uinfo(q),ver=isOfficial(q[0]);return `<div class="suc"><button class="suo" data-a="puser" data-v="${esc(q[0])}" aria-label="Open ${esc(q[0])}">${bg(q[2],isOfficial(q[0])?'m:24':avKey(q[0]),700)}<span class="sus"></span></button><button class="sux" data-a="sux" data-v="${esc(q[0])}" aria-label="Dismiss">${svg('x','style="width:14px;height:14px"')}</button><div class="sut"><div class="sun"><b>${esc(q[0])}</b>${ver?`<i class="suv">${svg('check','style="width:11px;height:11px;stroke-width:3.4"')}</i>`:''}</div><div class="sud">${esc(uinfo(q).cat)} · ${esc(q[1])}</div><div class="row sur"><span class="sum">${svg('user','style="width:15px;height:15px"')}${fmtN(I.fol)}</span><span class="sum">${svg('grid','style="width:15px;height:15px"')}${userPosts(q[0]).length}</span><button class="suf" data-a="pfbtn" data-v="${esc(q[0])}">Follow ${svg('plus','style="width:15px;height:15px;stroke-width:2.6"')}</button></div></div></div>`}).join('')}</div></section>`:'';
-   return vis.map((p,i)=>postHTML(p,i)+(i===1?sug:'')).join('')+(vis.length<2?sug:'')+`<div id="feedend" style="height:60px"></div>`})()}`;
+   const shown=vis.slice(0,S.feedN||8);return shown.map((p,i)=>postHTML(p,i)+(i===1?sug:'')).join('')+(shown.length<2?sug:'')+`<div id="feedend" data-more="${vis.length>shown.length?1:0}" style="height:60px"></div>`})()}`;
 },
 shop(){
   const list=PRODUCTS.map((p,i)=>({...p,i})).filter(p=>S.cat==='all'||p.k===S.cat);
@@ -390,7 +390,11 @@ function bump(sel){const n=$(sel);if(n&&!REDUCED)n.animate([{transform:'scale(1)
 
 /* ---------- maps, reels, music hooks after each render ---------- */
 function gcMaps(){liveMaps=liveMaps.filter(m=>{if(document.body.contains(m.getContainer()))return true;try{m.remove()}catch(e){}return false})}
-function afterRender(){
+let feedIO=null;
+function watchFeedEnd(){const f=document.getElementById('feedend');if(feedIO){feedIO.disconnect();feedIO=null}
+  if(!f||f.dataset.more!=='1'||!('IntersectionObserver' in window))return;
+  feedIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){feedIO.disconnect();feedIO=null;S.feedN=(S.feedN||8)+8;if(S.screen==='feed')rerender()}},{rootMargin:'600px 0px'});feedIO.observe(f)}
+function afterRender(){setTimeout(watchFeedEnd,0);
   gcMaps();
   const em=$('#evmap');if(em&&!em._map)initEventMap(em);
   const xm=$('#exmap');if(xm){if(!xm._map)initExploreMap(xm);else updatePins(xm._map)}
@@ -1183,7 +1187,9 @@ function maybeOnboard(){if(/[?&]noonb/.test(location.search)){if(typeof gateLogi
 RDLPay.locate().then(cc=>{S.country=cc});
 (function boot(){
   const sp=$('#splash'),fav=$('link[rel=icon]');
-  sp.innerHTML=`<i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i><i class="blob b5"></i>${logo(150,true)}<div class="sub">R&amp;B · Dancehall · Live</div>`;
+  const SPC=[['m:24','m:463','m:36'],['m:55','m:485','m:42'],['m:48','m:496','m:30']];
+  sp.innerHTML=`<div class="spcols" aria-hidden="true">${SPC.map(c=>`<div class="spcol">${c.concat(c).map(k=>`<img src="${phUrl(k,480)}" alt="" decoding="async">`).join('')}</div>`).join('')}</div><div class="spshade"></div>
+  <div class="spmid">${logo(170,true)}<div class="spslog">Old is the <em>new vibe</em></div><div class="sptag">90s &amp; 00s R&amp;B · Dancehall · Old school</div></div><div class="spbar" aria-hidden="true"><i></i></div>`;
   const enter=()=>{tab('home');maybeOnboard();if(REDUCED){sp.remove();return}sp.style.pointerEvents='none';sp.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.06)'}],{duration:520,easing:SP,fill:'both'}).onfinish=()=>sp.remove()};
   if(/[?&]nosplash/.test(location.search)){sp.remove();tab('home');maybeOnboard();return}
   let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);enter()};
@@ -1192,7 +1198,7 @@ RDLPay.locate().then(cc=>{S.country=cc});
 
 document.addEventListener('scroll',e=>{const c=e.target;if(c&&c.classList&&c.classList.contains('pcar')){if(typeof lzFill==='function')lzFill(c);const n=Math.round(c.scrollLeft/c.clientWidth)+1,t=c.parentNode.querySelector('.pcnt');if(t)t.textContent=n+'/'+c.children.length;const dd=c.closest('.ig');if(dd)dd.querySelectorAll('.pdots i').forEach((x,m)=>x.classList.toggle('on',m===n-1))}},true);
 
-document.addEventListener('scroll',e=>{const c=e.target;if(!(c&&c.classList&&c.classList.contains('screen'))||S.screen!=='feed'||S.fview!=='posts'||S.caught)return;const f=document.getElementById('feedend');if(f&&f.getBoundingClientRect().top<innerHeight-40){S.caught=1;showCaught()}},true);
+document.addEventListener('scroll',e=>{const c=e.target;if(!(c&&c.classList&&c.classList.contains('screen'))||S.screen!=='feed'||S.fview!=='posts'||S.caught)return;const f=document.getElementById('feedend');if(f&&f.dataset.more!=='1'&&f.getBoundingClientRect().top<innerHeight-40){S.caught=1;showCaught()}},true);
 function showCaught(){const L=document.getElementById('layer'),w=document.createElement('div');w.className='igpop';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
   w.innerHTML=`<div class="igps"></div><div class="igpc"><div class="igglow"></div><div class="igpr"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="width:36px;height:36px"><path class="igck" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><b>You're all caught up</b><p>You've seen every new post from the past 3 days.</p><div class="igbtns"><button class="igpb" data-ig="older">${svg('back','style="width:16px;height:16px;transform:rotate(90deg)"')}Back to top</button><button class="igpb sec" data-ig="ok">Done</button></div></div>`;
   const close=go=>{if(!w.isConnected)return;w.classList.add('out');setTimeout(()=>{w.remove();if(go){const s=document.querySelector('.screen');if(s)s.scrollTo({top:0,behavior:'smooth'})}},180)};

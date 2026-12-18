@@ -79,7 +79,7 @@ const heroVid=()=>`<div class="ph" style="background:#2b2b33"></div><img class="
   (REDUCED?'':`<video class="phimg" src="${HERO_VIDEO}" poster="${phUrl(HERO_POSTER,700)}" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>`);
 /* Other banners: a slow cross-fading slideshow of real event photos (CSS only, no timers). */
 const SHOW={profile:['m:36','m:463','m:485','m:24','m:496'],tickets:['m:48','m:55','m:42','m:472','m:30'],shop:['m:463','m:24','m:36','m:485','m:55']};
-const heroShow=set=>{const k=SHOW[set]||SHOW.profile;return `<div class="ph" style="background:#2b2b33"></div><div class="hss">${k.map((x,i)=>`<img class="phimg" src="${phUrl(x,700)}" alt="" decoding="async" ${i?'loading="lazy"':''} style="animation-delay:${i*5}s">`).join('')}</div>`};
+const heroShow=set=>{const k=SHOW[set]||SHOW.profile;return `<div class="ph" style="background:#2b2b33"></div><div class="hss">${k.map((x,i)=>`<img class="phimg" src="${phUrl(x,480)}" alt="" decoding="async" ${i?'loading="lazy"':''} style="animation-delay:${i*5}s">`).join('')}</div>`};
 /* Home banner: the header video only, no photo or poster. */
 const homeVid=()=>`<div class="ph" style="background:#2b2b33"></div><video class="phimg" src="${HERO_VIDEO}" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>`;
 /* the first upcoming event, or the latest past one, for hero pictures */
