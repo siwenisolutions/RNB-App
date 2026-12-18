@@ -16,10 +16,29 @@
     const to=k==='card'&&pw.card?pw.card.brand+' •••• '+pw.card.last4:k==='mobile'?lab+' •••'+String(pw.phone||'').replace(/\D/g,'').slice(-3):k==='credit'?'RnB credit':lab;
     return{method:pw.method,kind:k,to,price,cc:pw.order.cc,at:Date.now()};
   };
+  /* Country rules.
+     Zimbabwe: Consumer Protection Act [Chapter 14:44] s20, and South Africa: Consumer Protection Act 68 of 2008 s17.
+       You may cancel any advance booking. The seller may keep only a reasonable cancellation charge, and no charge at all
+       if you can't attend because of a death or hospitalisation. Our charge scales with how close the event is.
+     United Kingdom: the 14-day cancellation right in the Consumer Contracts Regulations 2013 does not cover leisure
+       services for a specific date, so refunds follow our own policy: full refund up to 7 days before, none after. */
+  const RULES={
+    ZW:{law:'Zimbabwe Consumer Protection Act, section 20',tiers:[[168,1],[48,.9],[0,.75]],medical:true},
+    ZA:{law:'South African Consumer Protection Act, section 17',tiers:[[168,1],[48,.9],[0,.75]],medical:true},
+    GB:{law:'UK Consumer Contracts Regulations 2013 (no legal cancellation right for dated events)',tiers:[[168,1]],medical:false}
+  };
+  const rule=cc=>RULES[cc]||RULES.ZW;
   function policy(e){
-    const hrs=(new Date(e.iso)-Date.now())/36e5;
-    if(hrs<24)return{ok:false};
-    return{ok:true,rate:hrs>=168?1:.5,days:Math.floor(hrs/24)};
+    const hrs=(new Date(e.iso)-Date.now())/36e5,R=rule(e.cc),days=Math.max(0,Math.floor(hrs/24));
+    if(hrs<=0)return{ok:false,hrs,days,R,why:'This event has already started.'};
+    const tier=R.tiers.find(([h])=>hrs>=h);
+    if(!tier)return{ok:false,hrs,days,R,why:'In the UK, tickets can be refunded up to 7 days before the event. The event is '+(days?days+' day'+(days===1?'':'s'):Math.ceil(hrs)+' hours')+' away.'};
+    return{ok:true,rate:S.rf&&S.rf.medical&&R.medical?1:tier[1],base:tier[1],hrs,days,R};
+  }
+  function rateLabel(p,e){
+    if(S.rf&&S.rf.medical&&p.R.medical)return '100% (no charge for death or hospitalisation)';
+    const r=p.base;if(r===1)return '100% (7 or more days before)';
+    return Math.round(r*100)+'% ('+(r>=.9?'2 to 7 days before':'under 48 hours before')+')';
   }
   function eta(kind){return kind==='mobile'?'within 24 hours':kind==='credit'?'instantly':'in 5 to 10 working days'}
 
@@ -44,6 +63,7 @@
 
   Object.assign(A,{
     rfm:v=>{S.rf.method=v;refreshSheet()},
+    rfmed:()=>{S.rf.medical=!S.rf.medical;refreshSheet()},
     rfgo:()=>{
       const t=S.tix.find(x=>x.id===S.rf.id);if(!t||t.cancelled)return closeSheet();
       const e=EVENTS.find(x=>x.id===t.ev),tr=e&&(e.tiers.find(x=>x.id===t.tier)||e.tiers[0]),p=policy(e);
@@ -82,14 +102,15 @@
     const tick=`<div class="rfcard"><div class="row between"><b>${esc(e.name)}</b><span>${esc(tr.name)}</span></div><div class="mute" style="font-size:12px;margin-top:2px">${fmtDate(e.iso)}, ${fmtTime(e.iso)} · Ticket ${esc(t.id)}</div></div>`;
     if(mode==='used')return head(money(e.cc,0),'No refund','This ticket was already scanned at the door.','#5f5f6b')+tick+`<button class="btn" data-a="close" style="margin-top:14px">Got it</button>`;
     if(mode==='blocked'){const h=Math.max(0,Math.round((new Date(e.iso)-Date.now())/36e5));
-      return head(money(e.cc,0),'No refund available',h?`The event starts in ${h} hour${h===1?'':'s'}. Cancellations close 24 hours before.`:'This event has already started.','#5f5f6b')+tick+`<p class="mute rfnote">Can't make it? Message the organiser about transferring your ticket to a friend.</p><button class="btn" data-a="close" style="margin-top:4px">Keep my ticket</button>`;}
+      return head(money(e.cc,0),'No refund available',esc(p.why||''),'#5f5f6b')+tick+`<p class="mute rfnote">${esc(p.R.law)}. Can't make it? Message the organiser about transferring your ticket to a friend.</p><button class="btn" data-a="close" style="margin-top:4px">Keep my ticket</button>`;}
     if(mode==='free')return head(money(e.cc,0),'Free ticket','Nothing to refund. Your spot goes to someone on the waiting list.','#4fa8ff')+tick+`<button class="btn" data-a="rffree" style="margin-top:14px;background:#ff5c7e">${svg('x','data-tg style="width:17px;height:17px;flex:none"')}Cancel my spot</button><button class="btn sec" data-a="close" style="margin-top:8px;background:var(--fill)">Keep my ticket</button>`;
     const credit=S.rf.method==='credit',amount=cents(credit?price:price*p.rate),kind=t.pay?t.pay.kind:'card',to=t.pay?t.pay.to:'your original payment method';
     const opt=(v,title,sub,amt)=>`<button class="rfopt ${S.rf.method===v?'on':''}" data-a="rfm" data-v="${v}" aria-pressed="${S.rf.method===v}"><i class="radio"></i><span style="flex:1;text-align:left;min-width:0"><b>${title}</b><span>${sub}</span></span><b>${amt}</b></button>`;
     return head(money(e.cc,amount),'You\'ll get back',credit?'As RnB credit, available instantly':'To '+esc(to)+', '+eta(kind),'#ff5c7e')+tick+
-    `<div class="rfrows"><div><span>Ticket price</span><span>${money(e.cc,price)}</span></div><div><span>Refund rate</span><span>${credit?'100% as credit':p.rate===1?'100% (7+ days before)':'50% (under 7 days before)'}</span></div>${!credit&&p.rate<1?`<div><span>Kept by organiser</span><span>${money(e.cc,cents(price-amount))}</span></div>`:''}<div class="tot"><span>Refund</span><span>${money(e.cc,amount)}</span></div></div>
+    `<div class="rfrows"><div><span>Ticket price</span><span>${money(e.cc,price)}</span></div><div><span>Refund rate</span><span>${credit?'100% as credit':rateLabel(p,e)}</span></div>${!credit&&p.rate<1?`<div><span>Cancellation charge</span><span>${money(e.cc,cents(price-amount))}</span></div>`:''}<div class="tot"><span>Refund</span><span>${money(e.cc,amount)}</span></div></div>
     <div style="display:grid;gap:6px;margin:12px 0 8px">${opt('orig','Original payment','Arrives '+eta(kind),money(e.cc,cents(price*p.rate)))}${opt('credit','RnB credit','Instant, 100%',money(e.cc,price))}</div>
-    <p class="mute rfnote">Your QR code stops working when you confirm. Test mode: no real money moves.</p>
+    ${p.R.medical?`<label class="rfmed"><input type="checkbox" data-a="rfmed" ${S.rf.medical?'checked':''}><span>I can't attend because of a death or hospitalisation. No charge applies. We may ask for proof.</span></label>`:''}
+    <p class="mute rfnote">Policy: ${esc(p.R.law)}. ${p.R.medical?'Full refund 7 or more days before, 90% from 2 to 7 days, 75% in the last 48 hours.':'Full refund up to 7 days before, no refunds after that.'} Your QR code stops working when you confirm. Test mode: no real money moves.</p>
     <button class="btn" data-a="rfgo" style="background:#ff5c7e">${svg('check','data-tg style="width:17px;height:17px;flex:none"')}Cancel and refund ${money(e.cc,amount)}</button>
     <button class="btn sec" data-a="close" style="margin-top:8px;background:var(--fill)">Keep my ticket</button>`;
   };
