@@ -1,0 +1,30 @@
+package zw.co.rnbdancehalllovers.app
+
+import android.app.Application
+import coil.ImageLoader
+import coil.ImageLoaderFactory
+import coil.disk.DiskCache
+import coil.memory.MemoryCache
+import zw.co.rnbdancehalllovers.app.data.Prefs
+import zw.co.rnbdancehalllovers.app.data.Repository
+
+class RdlApp : Application(), ImageLoaderFactory {
+    lateinit var repo: Repository
+        private set
+    lateinit var prefs: Prefs
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        repo = Repository(this)
+        prefs = Prefs(this)
+    }
+
+    /* Photos are capped in memory (20% of the app's share) so long feeds never run the phone out of memory. */
+    override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
+        .memoryCache { MemoryCache.Builder(this).maxSizePercent(0.20).build() }
+        .diskCache { DiskCache.Builder().directory(cacheDir.resolve("images")).maxSizeBytes(150L * 1024 * 1024).build() }
+        .crossfade(true)
+        .respectCacheHeaders(false)
+        .build()
+}

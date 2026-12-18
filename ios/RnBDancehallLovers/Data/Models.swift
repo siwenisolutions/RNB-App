@@ -1,0 +1,126 @@
+import Foundation
+
+/* Shapes of https://rnbdancehalllovers.co.zw/api/app and /api/app/photos.
+   Every field is optional so a change on the website never crashes the app. */
+
+struct AppFeed: Codable {
+    var site: SiteInfo?
+    var events: [ApiEvent]?
+    var gallery: [GalleryItem]?
+    var products: [ApiProduct]?
+}
+
+struct SiteInfo: Codable {
+    var heroText: String?
+    var aboutText: String?
+    var phone: String?
+    var email: String?
+    var contactEmail: String?
+    var address: String?
+    var instagramUrl: String?
+    var whatsappUrl: String?
+    var facebookUrl: String?
+    var tiktokUrl: String?
+}
+
+struct ApiEvent: Codable {
+    var id: Int
+    var title: String?
+    var venue: String?
+    var startsAt: String?
+    var endsAt: String?
+    var description: String?
+    var ticketUrl: String?
+    var tablesUrl: String?
+    var flyerIds: [Int]?
+    var photoIds: [Int]?
+    var photoCount: Int?
+    var photosAt: String?
+    var flyersAt: String?
+    var tiers: [ApiTier]?
+}
+
+struct ApiTier: Codable, Hashable {
+    var name: String?
+    var price: Double?
+    var currency: String?
+    var soldOut: Bool?
+    var note: String?
+}
+
+struct GalleryItem: Codable { var id: Int; var at: String? }
+
+struct ApiProduct: Codable {
+    var id: Int
+    var name: String?
+    var description: String?
+    var priceCents: Int?
+    var category: String?
+    var inStock: Bool?
+    var sizes: Sizes?
+    var photoIds: [Int]?
+}
+
+/* "sizes" is a list on the live site and a plain string in older copies. */
+struct Sizes: Codable {
+    var values: [String]
+    init(from decoder: Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        if let list = try? c.decode([String].self) { values = list }
+        else if let s = try? c.decode(String.self) {
+            values = s.split(whereSeparator: { $0 == "\n" || $0 == "," }).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        } else { values = [] }
+    }
+    func encode(to encoder: Encoder) throws { var c = encoder.singleValueContainer(); try c.encode(values) }
+}
+
+struct AllPhotos: Codable {
+    var events: [String: [Int]]?
+    var gallery: [Int]?
+}
+
+// What the screens show.
+
+struct Event: Identifiable, Hashable {
+    let id: Int
+    let name, venue, city, country, about, ticketUrl: String
+    let start: Date?
+    let past: Bool
+    let flyers, photos: [Int]
+    let photoCount: Int
+    let tiers: [ApiTier]
+    let lat, lng: Double
+    var cover: Int? { photos.first ?? flyers.first }
+    var onSale: Bool { !past && !ticketUrl.isEmpty }
+    var soldOut: Bool { !tiers.isEmpty && tiers.allSatisfy { $0.soldOut == true } }
+}
+
+struct Post: Identifiable, Hashable {
+    let id: String
+    let eventId: Int?
+    let photos: [Int]
+    let caption: String
+    let place: String
+    let time: Date?
+}
+
+struct Product: Identifiable, Hashable {
+    let id: Int
+    let name, description, kind: String
+    let priceCents: Int?
+    let inStock: Bool
+    let sizes: [String]
+    let photos: [Int]
+    var priceText: String {
+        guard let p = priceCents else { return "Price coming soon" }
+        let v = Double(p) / 100
+        return v == v.rounded() ? "$\(Int(v))" : String(format: "$%.2f", v)
+    }
+}
+
+enum Media {
+    static let origin = "https://rnbdancehalllovers.co.zw"
+    /* the website keeps a 1600 px copy and a 640 px copy of every photo; lists use the small one */
+    static func photo(_ id: Int, small: Bool = true) -> URL { URL(string: "\(origin)/media/\(id).webp" + (small ? "?size=thumb" : ""))! }
+    static let headerVideo = URL(string: "\(origin)/media/501")!
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Event and shop links open in the app (needs apple-app-site-association on the website, see NATIVE.md). -->
+	<key>com.apple.developer.associated-domains</key>
+	<array><string>applinks:rnbdancehalllovers.co.zw</string></array>
+</dict>
+</plist>

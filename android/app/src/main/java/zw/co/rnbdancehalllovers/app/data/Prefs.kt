@@ -1,0 +1,45 @@
+package zw.co.rnbdancehalllovers.app.data
+
+import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+private val Context.store by preferencesDataStore("rdl")
+
+data class UserPrefs(
+    val onboarded: Boolean = false,
+    val sound: String = "all",
+    val city: String = "",
+    val wants: Set<String> = emptySet(),
+    val saved: Set<String> = emptySet(),
+    val liked: Set<String> = emptySet(),
+    val following: Boolean = false,
+)
+
+/* Choices made on this phone only. Nothing here leaves the device. */
+class Prefs(private val context: Context) {
+    private val ONBOARDED = booleanPreferencesKey("onboarded")
+    private val SOUND = stringPreferencesKey("sound")
+    private val CITY = stringPreferencesKey("city")
+    private val WANTS = stringSetPreferencesKey("wants")
+    private val SAVED = stringSetPreferencesKey("saved")
+    private val LIKED = stringSetPreferencesKey("liked")
+    private val FOLLOW = booleanPreferencesKey("follow_official")
+
+    val flow: Flow<UserPrefs> = context.store.data.map {
+        UserPrefs(it[ONBOARDED] ?: false, it[SOUND] ?: "all", it[CITY] ?: "", it[WANTS] ?: emptySet(),
+            it[SAVED] ?: emptySet(), it[LIKED] ?: emptySet(), it[FOLLOW] ?: false)
+    }
+
+    suspend fun finishOnboarding(sound: String, city: String, wants: Set<String>) = context.store.edit {
+        it[ONBOARDED] = true; it[SOUND] = sound; it[CITY] = city; it[WANTS] = wants
+    }
+    suspend fun toggleSaved(id: String) = context.store.edit { val s = it[SAVED] ?: emptySet(); it[SAVED] = if (id in s) s - id else s + id }
+    suspend fun toggleLiked(id: String) = context.store.edit { val s = it[LIKED] ?: emptySet(); it[LIKED] = if (id in s) s - id else s + id }
+    suspend fun setFollowing(on: Boolean) = context.store.edit { it[FOLLOW] = on }
+}

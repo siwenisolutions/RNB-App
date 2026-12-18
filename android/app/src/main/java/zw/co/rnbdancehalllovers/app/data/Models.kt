@@ -1,0 +1,83 @@
+package zw.co.rnbdancehalllovers.app.data
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+
+/* Shapes of https://rnbdancehalllovers.co.zw/api/app and /api/app/photos. Every field is optional so a
+   change on the website never crashes the app. */
+
+@Serializable
+data class AppFeed(
+    val site: SiteInfo = SiteInfo(),
+    val events: List<ApiEvent> = emptyList(),
+    val gallery: List<GalleryItem> = emptyList(),
+    val products: List<ApiProduct> = emptyList(),
+    @SerialName("generated_at") val generatedAt: String? = null,
+)
+
+@Serializable
+data class SiteInfo(
+    val name: String? = null,
+    val url: String? = null,
+    @SerialName("hero_text") val heroText: String? = null,
+    @SerialName("about_text") val aboutText: String? = null,
+    val phone: String? = null,
+    val email: String? = null,
+    @SerialName("contact_email") val contactEmail: String? = null,
+    val address: String? = null,
+    @SerialName("instagram_url") val instagramUrl: String? = null,
+    @SerialName("whatsapp_url") val whatsappUrl: String? = null,
+    @SerialName("facebook_url") val facebookUrl: String? = null,
+    @SerialName("tiktok_url") val tiktokUrl: String? = null,
+)
+
+@Serializable
+data class ApiEvent(
+    val id: Int,
+    val title: String = "",
+    val venue: String? = null,
+    @SerialName("starts_at") val startsAt: String? = null,
+    @SerialName("ends_at") val endsAt: String? = null,
+    val upcoming: Boolean? = null,
+    val description: String? = null,
+    @SerialName("ticket_url") val ticketUrl: String? = null,
+    @SerialName("tables_url") val tablesUrl: String? = null,
+    @SerialName("flyer_ids") val flyerIds: List<Int> = emptyList(),
+    @SerialName("photo_ids") val photoIds: List<Int> = emptyList(),
+    @SerialName("photo_count") val photoCount: Int = 0,
+    @SerialName("photos_at") val photosAt: String? = null,
+    @SerialName("flyers_at") val flyersAt: String? = null,
+    val tiers: List<ApiTier> = emptyList(),
+)
+
+@Serializable
+data class ApiTier(
+    val name: String = "",
+    val price: Double? = null,
+    val currency: String? = null,
+    @SerialName("sold_out") val soldOut: Boolean = false,
+    val note: String? = null,
+)
+
+@Serializable
+data class GalleryItem(val id: Int, val at: String? = null)
+
+@Serializable
+data class ApiProduct(
+    val id: Int,
+    val name: String = "",
+    val description: String? = null,
+    @SerialName("price_cents") val priceCents: Int? = null,
+    val category: String? = null,
+    @SerialName("in_stock") val inStock: Boolean = true,
+    /* a list on the live site, a plain string in older copies */
+    val sizes: JsonElement? = null,
+    @SerialName("photo_ids") val photoIds: List<Int> = emptyList(),
+)
+
+@Serializable
+data class AllPhotos(
+    val events: Map<String, List<Int>> = emptyMap(),
+    val gallery: List<Int> = emptyList(),
+)
