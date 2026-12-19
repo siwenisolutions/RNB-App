@@ -170,7 +170,8 @@ function crPromo(kind){
   const photo=cr.pimg?`<span class="crth sm" style="pointer-events:none"><img src="${cr.pimg}" alt="" style="${crFill}"></span>`:cur&&cur.img?`<span class="crth sm" style="pointer-events:none">${bg(cur.g,cur.img,160)}</span>`:`<span class="crth sm"></span>`;
   return `${crBar(crX(),crTitle(),`<button class="crb crnext" data-a="crpshare" ${cur?'':'disabled'}>Share</button>`)}
   <div class="crbody">
-    <div class="crsec">${tix?'Which event?':'Which product?'}</div>
+    <a class="crnew" href="${SITE_ORIGIN}/admin.html#${tix?'events':'shop'}" target="_blank" rel="noopener noreferrer">${svg('plus','style="width:20px;height:20px"')}<span><b>${tix?'Add a new event with tickets':'Add a new product'}</b><i>Opens your website admin. Sign in, add it, then come back here.</i></span>${svg('arrow','style="width:18px;height:18px"')}</a>
+        <div class="crsec">${tix?'Which event?':'Which product?'}</div>
     <div class="crplist">${cards||`<p class="mute" style="padding:18px 4px">${tix?'No events on sale yet.':'No merch yet.'}</p>`}</div>
     ${cur?`<div class="crcap">${photo}<textarea id="crcap" placeholder="Write a caption..." maxlength="2200" aria-label="Caption"></textarea></div>
     <div class="crlist"><label class="crrow" for="crpfile" style="cursor:pointer"><span class="row" style="gap:12px">${svg('img','style="width:20px;height:20px"')}${cr.pimg?'Change photo':'Use your own photo'}</span><span class="crval"><em>›</em></span>${fileInput('crpfile',ACC_IMG,false)}</label>${cr.pimg?`<button class="crrow" data-a="crpimgx"><span class="row" style="gap:12px">${svg('x','style="width:20px;height:20px"')}Use the official photo</span></button>`:''}
@@ -344,4 +345,6 @@ document.addEventListener('input',e=>{
   if(id==='crtag')cr.tag=e.target.value;
   if(id==='crtext')cr.text=e.target.value;
 });
+/* back from the website admin: pull in the new event or product so it can be picked */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cr&&(cr.mode==='tix'||cr.mode==='mer')&&typeof syncSite==='function')syncSite().then(()=>{if(cr&&(cr.mode==='tix'||cr.mode==='mer')){keepCap();crRender()}})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cr&&!document.querySelector('.sheet,.dlg'))A.crclose()});
