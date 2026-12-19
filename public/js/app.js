@@ -1040,7 +1040,7 @@ const A={
       const j=await r.json().catch(()=>({}));
       if(r.ok&&j.ref){d.busy=false;S.tw={ref:j.ref,ev:d.ev,tier:d.tier,qty:d.qty||1,status:j.status,total:j.total_cents,method:j.pay_method,auth_code:j.auth_code,manual:j.manual,title:e?e.name:'',error:j.error};
         const q=load('rdl_pord',[]);q.push({ref:j.ref,ev:d.ev,tier:d.tier,at:Date.now()});store('rdl_pord',q.slice(-20));
-        closeSheet();setTimeout(()=>{openSheet('tixwait',{});watchOrders()},260);return}
+        closeSheet();setTimeout(()=>{openSheet('tixwait',{});watchOrders();setTimeout(()=>{if(typeof maybeAskNotif==='function')maybeAskNotif()},2500)},260);return}
       if(r.ok&&j.redirect_url&&/^https:\/\//.test(j.redirect_url)){d.busy=false;closeSheet();openSiteWindow(j.redirect_url,'Secure payment');return}
       if(r.ok&&j.message){d.busy=false;closeSheet();setTimeout(()=>openSheet('success',{msg:{title:'Check your phone',body:j.message,cta:'close',ctaLabel:'Done'}}),250);return}
       d.err=r.status===404||r.status===503?'Direct payment is not switched on yet.':(j.error||'Payment could not start. Please try again.');
@@ -1054,7 +1054,7 @@ const A={
   mgo:v=>{const e=EVENTS.find(x=>x.id===+v);if(!e)return;S.ev=e.id;S.tier=(e.tiers.find(t=>t.type==='ga')||e.tiers[0]).id;S.qty=1;A.buy()},
   mpick:v=>{const e=EVENTS.find(x=>x.id===+v);if(!e)return;S.exsel=e.id;S.msh='min';rerender();const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)m.easeTo({center:[e.lng,e.lat],duration:500})},
   mclear:()=>{S.exsel=null;rerender()},
-  mtoggle:()=>{S.msh=S.msh==='max'?'min':'max';rerender()},
+  mtoggle:()=>{if(Date.now()-(window._mdrag||0)<450)return;S.msh=S.msh==='max'?'min':'max';rerender()},
   mchip:v=>{S.mchip=v;S.exsel=null;S.msh='max';rerender()},
   mdir:v=>{S.ev=+v;openDirections()},
 locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,false)},
@@ -1306,5 +1306,13 @@ function showCaught(){const L=document.getElementById('layer'),w=document.create
   const close=go=>{if(!w.isConnected)return;w.classList.add('out');setTimeout(()=>{w.remove();if(go){const s=document.querySelector('.screen');if(s)s.scrollTo({top:0,behavior:'smooth'})}},180)};
   w.addEventListener('click',e=>{const b=e.target.closest('[data-ig]');if(b)close(b.dataset.ig==='older');else if(e.target.classList.contains('igps'))close(false)});
   L.appendChild(w)}
+
+/* Map panel: drag the handle up to open the list, down to close it. A tap on the handle does the same. */
+(()=>{let y0=null,sh=null,moved=false;
+  document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.mgrab');if(!g||S.screen!=='map')return;sh=g.closest('.msheet');y0=e.clientY;moved=false;try{g.setPointerCapture(e.pointerId)}catch(_){}});
+  document.addEventListener('pointermove',e=>{if(y0==null||!sh)return;const dy=e.clientY-y0;if(Math.abs(dy)>6)moved=true;if(moved){sh.style.transition='none';sh.style.transform='translateY('+Math.max(-36,Math.min(90,dy))+'px)'}});
+  const end=e=>{if(y0==null)return;const dy=e.clientY-y0,s=sh;y0=null;sh=null;if(s){s.style.transition='';s.style.transform=''}
+    if(moved){window._mdrag=Date.now();if(dy<-28&&S.msh!=='max'){S.msh='max';rerender()}else if(dy>28&&S.msh==='max'){S.msh='min';rerender()}}};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
 document.addEventListener('focusin',e=>{if(e.target.id==='mq'&&S.msh!=='max'){S.msh='max';const s=document.querySelector('.msheet');if(s)s.classList.add('max')}});
 document.addEventListener('input',e=>{if(e.target.id==='mq'){S.mq=e.target.value;const l=document.getElementById('mlist');if(l)l.innerHTML=mapRowsHTML(mapRows());const m=document.getElementById('exmap');if(m&&m._map&&m._map.easeTo)updatePins(m._map);return}if(e.target.id==='pseek'){RDLMusic.seek(e.target.value/1000);e.target.style.setProperty('--v',e.target.value/10+'%');return}if(e.target.id==='pvol'){RDLMusic.setVolume(e.target.value/100);e.target.style.setProperty('--v',e.target.value+'%');return}if(e.target.id==='exq'){S.q=e.target.value;const l=document.getElementById('exlist');if(l)l.innerHTML=exCards(exploreList())}});

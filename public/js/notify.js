@@ -157,6 +157,6 @@ const _osh=openSheet;openSheet=function(type,extra){
 refreshBadges();
 if(!navigator.onLine)netChange();
 /* first-run permission explainer after onboarding; one simulated drop banner per session */
-setTimeout(()=>{if(onboarded())maybeAskNotif()},6500);
+/* The notification question is asked once, right after someone starts buying a ticket (see pdgo), not while they browse. */
 setTimeout(()=>{if(!sessionStorage.getItem('rdl_ban')&&onboarded()){try{sessionStorage.setItem('rdl_ban','1')}catch(e){}
   const n=S.notifs.find(x=>x.id==='s2');if(n&&!n.r)banner(n)}},22000);

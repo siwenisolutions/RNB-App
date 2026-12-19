@@ -162,23 +162,39 @@ function crStory(){
 
 /* ===== TICKETS and MERCH: pick a real event or product, add a photo and a line, share ===== */
 const trk=t=>t?{id:t.id,title:t.title,artist:t.artist,art:t.art,url:t.url}:null;
+/* TICKETS and MERCH look and work like POST: a big square preview, a grid below, Next, then caption and Share. */
+const crPromoList=kind=>kind==='tix'?EVENTS.slice(0,12):PRODUCTS.slice(0,16);
+const crPromoCur=kind=>kind==='tix'?EVENTS.find(e=>e.id===cr.ev):PRODUCTS.find(p=>p.siteId===cr.prod);
+const crPromoSub=(kind,x)=>kind==='tix'?`${esc(x.venue)}, ${esc(x.city)} · ${fmtDate(x.iso)}`:(x.p>0?'$'+x.p.toFixed(2).replace(/\.00$/,''):'Price coming soon');
 function crPromo(kind){
-  const tix=kind==='tix',list=tix?EVENTS.slice(0,10):PRODUCTS.slice(0,12),sel=tix?cr.ev:cr.prod;
-  const cur=tix?EVENTS.find(e=>e.id===cr.ev):PRODUCTS.find(p=>p.siteId===cr.prod);
-  const cards=list.map(x=>{const id=tix?x.id:x.siteId,on=sel===id,sub=tix?`${esc(x.venue)}, ${esc(x.city)} · ${fmtDate(x.iso)}`:(x.p>0?'$'+x.p.toFixed(2).replace(/\.00$/,''):'Price coming soon');
-    return `<button class="crpc ${on?'on':''}" data-a="crpick" data-v="${id}" aria-pressed="${on}"><span class="crpt">${bg(x.g,x.img,160)}</span><span class="crpn"><b>${esc(tix?x.name:x.n)}</b><i>${sub}</i></span><span class="crpk">${on?svg('check','style="width:18px;height:18px"'):''}</span></button>`}).join('');
-  const photo=cr.pimg?`<span class="crth sm" style="pointer-events:none"><img src="${cr.pimg}" alt="" style="${crFill}"></span>`:cur&&cur.img?`<span class="crth sm" style="pointer-events:none">${bg(cur.g,cur.img,160)}</span>`:`<span class="crth sm"></span>`;
-  return `${crBar(crX(),crTitle(),`<button class="crb crnext" data-a="crpshare" ${cur?'':'disabled'}>Share</button>`)}
-  <div class="crbody">
-    <a class="crnew" href="${SITE_ORIGIN}/admin.html#${tix?'events':'shop'}" target="_blank" rel="noopener noreferrer">${svg('plus','style="width:20px;height:20px"')}<span><b>${tix?'Add a new event with tickets':'Add a new product'}</b><i>Opens your website admin. Sign in, add it, then come back here.</i></span>${svg('arrow','style="width:18px;height:18px"')}</a>
-        <div class="crsec">${tix?'Which event?':'Which product?'}</div>
-    <div class="crplist">${cards||`<p class="mute" style="padding:18px 4px">${tix?'No events on sale yet.':'No merch yet.'}</p>`}</div>
-    ${cur?`<div class="crcap">${photo}<textarea id="crcap" placeholder="Write a caption..." maxlength="2200" aria-label="Caption"></textarea></div>
-    <div class="crlist"><label class="crrow" for="crpfile" style="cursor:pointer"><span class="row" style="gap:12px">${svg('img','style="width:20px;height:20px"')}${cr.pimg?'Change photo':'Use your own photo'}</span><span class="crval"><em>›</em></span>${fileInput('crpfile',ACC_IMG,false)}</label>${cr.pimg?`<button class="crrow" data-a="crpimgx"><span class="row" style="gap:12px">${svg('x','style="width:20px;height:20px"')}Use the official photo</span></button>`:''}
-      <button class="crrow" data-a="cropen" data-v="mus" aria-expanded="${cr.open==='mus'}"><span class="row" style="gap:12px">${svg('music','style="width:20px;height:20px"')}Add music</span><span class="crval">${cr.track?esc(cr.track.title):''}<em>›</em></span></button>${cr.open==='mus'?crTrackPick():''}</div>
-    <p class="mute" style="font-size:12px;margin:10px 4px">Your post shows a ${tix?'Get tickets':'shop'} tag that opens the real ${tix?'event':'product'}.</p>`:''}
-  </div>
+  const tix=kind==='tix',cur=crPromoCur(kind),list=crPromoList(kind);
+  if(cr.step==='details')return crPromoDetails(kind,cur);
+  const ratio=cr.ratio==='4:5'?'4/5':'1/1',img=cr.pimg?`<img src="${cr.pimg}" alt="" style="${crFill}">`:cur&&cur.img?bg(cur.g,cur.img,900):cur?bg(cur.g,'',900):'';
+  const prev=cur?`${img}<div class="crlbl"><b>${esc(tix?cur.name:cur.n)}</b><i>${crPromoSub(kind,cur)}</i></div>`:`<div class="cremp2">${svg(tix?'ticket':'bag','style="width:34px;height:34px"')}<b>${tix?'Choose an event':'Choose a product'}</b><span>Tap one below</span></div>`;
+  const tiles=list.map(x=>{const id=tix?x.id:x.siteId,on=(tix?cr.ev:cr.prod)===id;
+    return `<button class="crth lab ${on?'on':''}" data-a="crpick" data-v="${id}" aria-pressed="${on}" aria-label="${esc(tix?x.name:x.n)}">${bg(x.g,x.img,260)}<b>${esc(tix?x.name:x.n)}</b></button>`}).join('');
+  return `${crBar(crX(),crTitle(),crNext(!!cur))}
+  <div class="crprev sq" style="aspect-ratio:${ratio}">${prev}
+    ${cur?`<button class="crfloat l" data-a="crratio" aria-label="Crop: ${cr.ratio==='1:1'?'square':'portrait'}">${svg('crop','style="width:18px;height:18px"')}</button>`:''}
+    ${cur?`<label class="crfloat r" for="crpfile" aria-label="Use your own photo">${svg('img','style="width:18px;height:18px"')}${fileInput('crpfile',ACC_IMG,false)}</label>`:''}</div>
+  <div class="row between crrec"><b>${tix?'Events':'Products'}</b><span class="mute" style="font-size:12px">${list.length} on sale</span></div>
+  <div class="crgrid"><a class="crth add" href="${SITE_ORIGIN}/admin.html#${tix?'events':'shop'}" target="_blank" rel="noopener noreferrer" aria-label="${tix?'Add a new event':'Add a new product'}">${svg('plus','style="width:28px;height:28px"')}<span>New</span></a>${tiles}</div>
   ${crModes()}`;
+}
+function crPromoDetails(kind,cur){
+  const tix=kind==='tix';
+  const row=(k,ic,l,v)=>`<button class="crrow" data-a="cropen" data-v="${k}" aria-expanded="${cr.open===k}"><span class="row" style="gap:12px">${svg(ic,'style="width:20px;height:20px"')}${l}</span><span class="crval">${v?esc(v):''}<em>›</em></span></button>`;
+  const exp=cr.open==='loc'?`<div class="crexp"><input id="crloc" type="text" placeholder="Search a place" value="${esc(cr.loc)}" maxlength="60" aria-label="Location"><div class="crchips">${CR_PLACES.map(p=>`<button data-a="crplace" data-v="${esc(p)}" class="${cr.loc===p?'on':''}">${esc(p)}</button>`).join('')}</div></div>`
+    :cr.open==='mus'?crTrackPick():'';
+  const photo=cr.pimg?`<img src="${cr.pimg}" alt="" style="${crFill}">`:cur&&cur.img?bg(cur.g,cur.img,160):'';
+  return `${crBar(crBack(),crTitle(),'<span style="width:48px"></span>')}
+  <div class="crbody">
+    <div class="crcap"><span class="crth sm" style="pointer-events:none">${photo}</span><textarea id="crcap" placeholder="Write a caption..." maxlength="2200" aria-label="Caption"></textarea></div>
+    <div class="crlist">${row('loc','pin','Add location',cr.loc)}${row('mus','music','Add music',cr.track?cr.track.title:'')}${exp}
+      <label class="crrow" for="crpfile2" style="cursor:pointer"><span class="row" style="gap:12px">${svg('img','style="width:20px;height:20px"')}${cr.pimg?'Change photo':'Use your own photo'}</span><span class="crval"><em>›</em></span>${fileInput('crpfile2',ACC_IMG,false)}</label>${cr.pimg?`<button class="crrow" data-a="crpimgx"><span class="row" style="gap:12px">${svg('x','style="width:20px;height:20px"')}Use the official photo</span></button>`:''}</div>
+    <p class="mute" style="font-size:12px;margin:10px 4px">Your post shows a ${tix?'Get tickets':'shop'} tag that opens the real ${tix?'event':'product'}.</p>
+  </div>
+  <div class="crfoot"><button class="crshare" data-a="crpshare" ${cur?'':'disabled'}>Share</button></div>`;
 }
 /* a short list of songs to pick from, inside the post details and story editor */
 function crTrackPick(){
@@ -254,12 +270,14 @@ Object.assign(A,{
   crratio:()=>{cr.ratio=cr.ratio==='1:1'?'4:5':'1:1';crRender()},
   crmode:v=>{if(!cr||v===cr.mode)return;cr.mode=v;cr.step=firstStep(v);cr.items=cr.items.filter(x=>v==='reel'?x.type==='video':x.type!=='text');
     if(v!=='post'&&cr.items.length>1)cr.items=[cr.items[Math.min(cr.sel,cr.items.length-1)]];cr.sel=0;cr.open='';crRender()},
-  crnext:()=>{if(!crCur())return;const m=cr.mode;
+  crnext:()=>{const m=cr.mode;if(m!=='tix'&&m!=='mer'&&!crCur())return;
     if(m==='post')cr.step=cr.step==='pick'?'edit':'share';
+    else if(m==='tix'||m==='mer'){if(!crPromoCur(m))return;keepCap();cr.step='details'}
     else if(m==='reel')cr.step=cr.step==='cam'?'edit':'share';
     crRender()},
   crback:()=>{const m=cr.mode,s=cr.step;cr.open='';
     if(m==='post')cr.step=s==='share'?'edit':'pick';
+    else if(m==='tix'||m==='mer'){keepCap();cr.step='pick'}
     else if(m==='reel')cr.step=s==='share'?'edit':'cam';
     else{cr.step='cam';if(crCur()&&crCur().type==='text')cr.items=[]}
     crRender()},
@@ -292,7 +310,7 @@ Object.assign(A,{
   crpimgx:()=>{keepCap();cr.pimg=null;crRender()},
   crpshare:()=>{const c=cr,tix=c.mode==='tix',e=tix?EVENTS.find(x=>x.id===c.ev):PRODUCTS.find(x=>x.siteId===c.prod);if(!e)return;keepCap();
     const cap=($('#crcap',c.w)||{value:c.caption}).value.trim(),id='u'+Date.now(),tg=trk(c.track)||undefined;
-    const post={id,u:'You',acct:S.acct||'me',ts:Date.now(),loc:tix?e.city:'Merch',g:e.g||G.d,cap,likes:0,track:tg,textOnly:false};
+    const post={id,u:'You',acct:S.acct||'me',ts:Date.now(),loc:c.loc||(tix?e.city:'Merch'),g:e.g||G.d,cap,likes:0,track:tg,textOnly:false};
     if(tix)post.ev=e.id;else post.prod=e.siteId;
     if(c.pimg){post.media=c.pimg;post.mtype='image'}else post.img=e.img
     S.posts.unshift(post);closeCreate();S.fview='posts';S.screen==='feed'?rerender():tab('feed');
@@ -312,7 +330,7 @@ function promptDlg(title,ph){return new Promise(res=>{
   w.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const v=b.dataset.q==='1'?($('#crq',w).value||'').trim():'';w.remove();res(v)});
 })}
 document.addEventListener('change',async e=>{
-  if(cr&&e.target.id==='crpfile'){const f=(e.target.files||[])[0];e.target.value='';if(!f)return;const bad=RDLSec.checkFile(f,'image');if(bad)return fail(bad);
+  if(cr&&(e.target.id==='crpfile'||e.target.id==='crpfile2')){const f=(e.target.files||[])[0];e.target.value='';if(!f)return;const bad=RDLSec.checkFile(f,'image');if(bad)return fail(bad);
     keepCap();const b=await RDLSec.stripImage(f);if(cr){if(cr.pimg)URL.revokeObjectURL(cr.pimg);cr.pimg=URL.createObjectURL(b);crRender()}return}
   if(!cr||(e.target.id!=='crfile'&&e.target.id!=='crcam'))return;
   const input=e.target,raw=[...(input.files||[])];if(!raw.length)return;
