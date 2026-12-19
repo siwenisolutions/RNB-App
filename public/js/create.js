@@ -2,7 +2,8 @@
    Post:    Pick (square or 4:5, one or many) > Edit (filters, adjust) > New post (caption, tags) > Share
    Story:   Camera (shutter, gallery, Create text) > Story editor (text, ticket sticker, filters) > Your story / Close friends
    Reel:    Camera (length, speed, gallery, record) > Edit (filters, speed) > New reel (cover, caption, tags) > Share
-   Instant: Snap a photo > Add a line > Send (seen once, then it disappears) */
+   Merch / Tickets: pick a real product or event > photo and caption > Share (with its shop / ticket tag)
+   Music: pick a song, then use it on a post, story or reel */
 const FILTERS=[['Normal','none'],['Clarendon','contrast(1.2) saturate(1.35)'],['Gingham','brightness(1.05) hue-rotate(-10deg)'],['Moon','grayscale(1) contrast(1.1) brightness(1.1)'],['Lark','contrast(.9) brightness(1.1) saturate(1.2)'],['Reyes','sepia(.22) brightness(1.1) contrast(.85) saturate(.75)'],['Juno','sepia(.2) contrast(1.15) brightness(1.1) saturate(1.4)'],['Slumber','saturate(.66) brightness(1.05) sepia(.2)'],['Crema','sepia(.25) contrast(.9) brightness(1.05)'],['Ludwig','contrast(1.05) saturate(.9) brightness(1.05)']];
 const CR_ICON={cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',layers:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/>',
   crop:'<path d="M6 3v13a2 2 0 0 0 2 2h13M3 6h13a2 2 0 0 1 2 2v13"/>',timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
@@ -16,9 +17,9 @@ const crCss=it=>{const a=it.adj||{b:0,c:0,s:0},f=(FILTERS.find(x=>x[0]===it.filt
 const crMedia=(it,style,extra)=>it.type==='text'?`<div style="${style}background:${it.bg};display:flex;align-items:center;justify-content:center;padding:28px;text-align:center"><b style="font-size:30px;line-height:1.15;color:#fff;letter-spacing:-.02em">${esc(it.text||'')}</b></div>`
   :it.type==='video'?`<video src="${it.url}" muted loop playsinline autoplay ${extra||''} style="${style}"></video>`:`<img src="${it.url}" alt="" ${extra||''} style="${style}">`;
 const crFill='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;';
-const crTitle=()=>({story:'New story',reel:'New reel',instant:'New instant',tix:'Share tickets',mer:'Share merch',music:'Add music'})[cr.mode]||'New post';
+const crTitle=()=>({story:'New story',reel:'New reel',tix:'Share tickets',mer:'Share merch',music:'Add music'})[cr.mode]||'New post';
 const crCur=()=>cr.items[cr.sel];
-const MODES=[['post','POST'],['story','STORY'],['reel','REEL'],['mer','MERCH'],['tix','TICKETS'],['music','MUSIC'],['instant','INSTANT']];
+const MODES=[['post','POST'],['story','STORY'],['reel','REEL'],['mer','MERCH'],['tix','TICKETS'],['music','MUSIC']];
 const firstStep=m=>m==='post'||m==='tix'||m==='mer'?'pick':m==='music'?'song':'cam';
 
 function openCreate(mode){
@@ -41,23 +42,22 @@ function crBar(left,title,right){return `<div class="crbar">${left}<b class="crt
 const crX=()=>`<button class="crb" data-a="crclose" aria-label="Close">${svg('x','style="width:26px;height:26px"')}</button>`;
 const crBack=()=>`<button class="crb" data-a="crback" aria-label="Back">${svg('back','style="width:26px;height:26px"')}</button>`;
 const crNext=(on,label)=>`<button class="crb crnext" data-a="crnext" ${on?'':'disabled'}>${label||'Next'}</button>`;
-/* the POST · STORY · REEL · INSTANT switcher, only on the first screen of each type */
+/* the POST · STORY · REEL · MERCH · TICKETS · MUSIC switcher, only on the first screen of each type */
 function crModes(){
-  const org=S.acct==='org'?[['event','LIST EVENT'],['merch','LIST MERCH']]:[];
-  return `<div class="crmode ig" role="tablist">${MODES.concat(org).map(([m,l])=>`<button class="m-${m} ${cr.mode===m?'on':''}" data-a="crmode" data-v="${m}" role="tab" aria-selected="${cr.mode===m}">${l}</button>`).join('')}</div>`;
+  return `<div class="crmode ig" role="tablist">${MODES.map(([m,l])=>`<button class="m-${m} ${cr.mode===m?'on':''}" data-a="crmode" data-v="${m}" role="tab" aria-selected="${cr.mode===m}">${l}</button>`).join('')}</div>`;
 }
 function crRender(){
   if(!cr)return;const w=cr.w,m=cr.mode,st=cr.step;let h='';
   if(m==='post')h=st==='pick'?crPick():st==='edit'?crEdit():crDetails();
   else if(m==='story')h=st==='cam'?crCam():crStory();
   else if(m==='reel')h=st==='cam'?crCam():st==='edit'?crEdit():crDetails();
-  else if(m==='instant')h=st==='cam'?crInstantCam():crInstant();
   else if(m==='tix'||m==='mer')h=crPromo(m);
   else if(m==='music')h=crMusic();
-  const dark=(m==='story'||m==='reel'||m==='instant')&&!(m==='reel'&&st==='share');
+  const dark=(m==='story'||m==='reel')&&!(m==='reel'&&st==='share');
   w.className='create'+(dark?' dark':'')+' cr-'+m+' st-'+st;
   w.innerHTML=h;
   const t=$('#crcap',w);if(t)t.value=cr.caption;
+  const on=$('.crmode.ig .on',w);if(on)on.scrollIntoView({inline:'center',block:'nearest'});
   const v=$('#crpv video',w);if(v&&m==='reel')v.playbackRate=cr.speed;
 }
 const fileInput=(id,accept,multi,capture)=>`<input id="${id}" type="file" accept="${accept}" ${multi?'multiple':''} ${capture?`capture="${capture}"`:''} hidden>`;
@@ -206,35 +206,10 @@ function crMusic(){
   ${crModes()}`;
 }
 
-/* ===== INSTANT ===== */
-function crInstantCam(){
-  return `<div class="crcam ins">
-    <div class="crtop">${crX()}<span></span></div>
-    <div class="crins"><div class="crinsf"><span>${svg('cam','style="width:30px;height:30px"')}</span><b>Snap an instant</b><small>A quick photo for your followers. It shows once, then disappears.</small></div></div>
-    <div class="crshut"><span style="width:46px"></span><label class="crbtn" aria-label="Take a photo"><i></i>${fileInput('crcam','image/*',false,'environment')}</label><span style="width:46px"></span></div>
-    ${crModes()}
-  </div>`;
-}
-function crInstant(){
-  const it=crCur();
-  return `<div class="crcam ins">
-    <div class="crtop">${crBack()}<span></span></div>
-    <div class="crins"><div class="crinsf ph">${crMedia(it,crFill)}</div>
-      <input id="crcap" class="crinscap" type="text" maxlength="60" placeholder="Add a line..." aria-label="Caption"></div>
-    <div class="crshut"><button class="crretake" data-a="crback">Retake</button><button class="crsend" data-a="crshare" aria-label="Send instant">${svg('arrow','style="width:24px;height:24px"')}</button><span style="width:70px"></span></div>
-  </div>`;
-}
-
 /* ===== publishing ===== */
 function crShareNow(){
   const c=cr,it=crCur();if(!it)return;const css=crCss(it);
   const cap=($('#crcap',c.w)||{value:c.caption}).value.trim();
-  if(c.mode==='instant'){
-    S.instants=(S.instants||[]).filter(x=>Date.now()-x.ts<864e5);
-    S.instants.unshift({id:'i'+Date.now(),url:it.url,cap,ts:Date.now()});
-    closeCreate();S.fview='posts';S.screen==='feed'?rerender():tab('feed');
-    setTimeout(()=>ok('Instant sent. It disappears once it is seen.'),300);return;
-  }
   if(c.mode==='story'){
     S.myStories.push({track:trk(c.track),url:it.url,type:it.type,css,text:it.type==='text'?'':(($('#crtext',c.w)||{}).value||c.text||''),bg:it.bg,body:it.type==='text'?it.text:'',ev:c.sticker||0,close:c.audience==='close'});
     closeCreate();S.fview='posts';S.screen==='feed'?rerender():tab('feed');
@@ -270,13 +245,13 @@ function crShareNow(){
 /* ===== actions ===== */
 const keepCap=()=>{cr.caption=($('#crcap',cr.w)||{value:cr.caption}).value};
 Object.assign(A,{
-  compose:()=>openCreate('post'),newstory:()=>openCreate('story'),newreel:()=>openCreate('reel'),newinstant:()=>openCreate('instant'),
+  compose:()=>openCreate('post'),newstory:()=>openCreate('story'),newreel:()=>openCreate('reel'),
   crclose:async()=>{if(cr&&cr.items.length){const y=await confirmDlg({title:'Discard '+(cr.mode==='post'?'post':cr.mode)+'?',body:'If you leave now, your edits will be lost.',ok:'Discard',cancel:'Keep editing',danger:true});if(!y)return}closeCreate()},
   crsel:v=>{cr.sel=+v;crRender()},
   crdel:v=>{const i=+v,x=cr.items[i];if(x&&x.url)URL.revokeObjectURL(x.url);cr.items.splice(i,1);cr.sel=Math.max(0,Math.min(cr.sel,cr.items.length-1));crRender()},
   crmulti:()=>{cr.multi=!cr.multi;if(!cr.multi&&cr.items.length>1){cr.items=[cr.items[cr.sel]];cr.sel=0}crRender()},
   crratio:()=>{cr.ratio=cr.ratio==='1:1'?'4:5':'1:1';crRender()},
-  crmode:v=>{if(!cr||v===cr.mode)return;cr.mode=v;cr.step=firstStep(v);cr.items=cr.items.filter(x=>v==='reel'?x.type==='video':v==='instant'?x.type==='image':x.type!=='text');
+  crmode:v=>{if(!cr||v===cr.mode)return;cr.mode=v;cr.step=firstStep(v);cr.items=cr.items.filter(x=>v==='reel'?x.type==='video':x.type!=='text');
     if(v!=='post'&&cr.items.length>1)cr.items=[cr.items[Math.min(cr.sel,cr.items.length-1)]];cr.sel=0;cr.open='';crRender()},
   crnext:()=>{if(!crCur())return;const m=cr.mode;
     if(m==='post')cr.step=cr.step==='pick'?'edit':'share';
@@ -285,7 +260,7 @@ Object.assign(A,{
   crback:()=>{const m=cr.mode,s=cr.step;cr.open='';
     if(m==='post')cr.step=s==='share'?'edit':'pick';
     else if(m==='reel')cr.step=s==='share'?'edit':'cam';
-    else{cr.step='cam';if(m==='instant'||crCur()&&crCur().type==='text')cr.items=[]}
+    else{cr.step='cam';if(crCur()&&crCur().type==='text')cr.items=[]}
     crRender()},
   cretab:v=>{cr.etab=v;crRender()},
   crfilter:v=>{const it=crCur();it.filter=v;crRender();const f=$('.crf.on',cr.w);if(f)f.scrollIntoView({inline:'center',block:'nearest'})},
@@ -342,7 +317,6 @@ document.addEventListener('change',async e=>{
   const input=e.target,raw=[...(input.files||[])];if(!raw.length)return;
   const m=cr.mode,max=m==='post'&&cr.multi?10:1,fs=[];
   for(const f of raw){const bad=RDLSec.checkFile(f,m==='reel'?'video':null);if(bad){fail(bad);continue}
-    if(m==='instant'&&!(f.type||'').startsWith('image')){fail('Instants are photos');continue}
     fs.push(f.type.startsWith('image')?Object.assign(await RDLSec.stripImage(f),{_t:'image'}):f)}
   input.value='';if(!fs.length||!cr)return;
   fs.forEach(f=>{
@@ -353,7 +327,7 @@ document.addEventListener('change',async e=>{
   });
   if(m==='reel'&&fs.some(f=>!f.type.startsWith('video')))fail('Reels need a video');
   cr.sel=cr.items.length-1;
-  if(m==='story'||m==='instant'||m==='reel')cr.step='edit';
+  if(m==='story'||m==='reel')cr.step='edit';
   crRender();
 });
 document.addEventListener('input',e=>{

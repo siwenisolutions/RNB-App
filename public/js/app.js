@@ -214,9 +214,7 @@ feed(){
   }
   const head=`<div class="row between rise" style="--i:0">${tabs}${acts}</div>`;
   if(v==='music')return head+musicHTML();
-  S.instants=(S.instants||[]).filter(x=>Date.now()-x.ts<864e5);
-  const insB=S.instants.length?`<button class="stry ins" data-a="instants" aria-label="Instants, ${S.instants.length} new"><span class="ringo"><span class="ringi"><img class="phimg" src="${S.instants[0].url}" alt=""></span><i class="insn">${S.instants.length}</i></span><b>Instants</b></button>`:'';
-  return head+`<div class="stries rise" style="--i:1;margin-top:16px">${STORIES.map(([n,g,im],i)=>`<button class="stry ${i===0&&!S.myStories.length?'me':''} ${S.seen[i]?'seen':''}" data-a="story" data-v="${i}" aria-label="${i===0?'Your story':'Story by '+n}"><span class="ringo"><span class="ringi">${bg(g,i===0&&S.myStories.length?S.myStories[0].url:im,200)}</span>${i===0?`<span class="plus" data-a="newstory" aria-label="Add to your story">${svg('plus','style="width:11px;height:11px;stroke-width:3.4"')}</span>`:''}</span><b>${n}</b></button>`+(i===0?insB:'')).join('')}</div>
+  return head+`<div class="stries rise" style="--i:1;margin-top:16px">${STORIES.map(([n,g,im],i)=>`<button class="stry ${i===0&&!S.myStories.length?'me':''} ${S.seen[i]?'seen':''}" data-a="story" data-v="${i}" aria-label="${i===0?'Your story':'Story by '+n}"><span class="ringo"><span class="ringi">${bg(g,i===0&&S.myStories.length?S.myStories[0].url:im,200)}</span>${i===0?`<span class="plus" data-a="newstory" aria-label="Add to your story">${svg('plus','style="width:11px;height:11px;stroke-width:3.4"')}</span>`:''}</span><b>${n}</b></button>`).join('')}</div>
   ${(()=>{const vis=S.posts.filter(p=>!S.hidden[p.id]),sg=PEOPLE.filter(q=>!S.follow[q[0]]&&!S.sgx[q[0]]).slice(0,6);
    const sug=sg.length?`<section class="sugg rise" style="--i:4"><div class="row between"><b class="hico">${hIc('userplus','#c11fd6')}Suggested for you</b><button data-a="pfind" class="seeall">See all</button></div><div class="hs" style="gap:12px;margin:12px -20px 0 0;padding:0 20px 2px 0">${sg.map(q=>{const I=uinfo(q),ver=isOfficial(q[0]);return `<div class="suc"><button class="suo" data-a="puser" data-v="${esc(q[0])}" aria-label="Open ${esc(q[0])}">${bg(q[2],isOfficial(q[0])?'m:24':avKey(q[0]),700)}<span class="sus"></span></button><button class="sux" data-a="sux" data-v="${esc(q[0])}" aria-label="Dismiss">${svg('x','style="width:14px;height:14px"')}</button><div class="sut"><div class="sun"><b>${esc(q[0])}</b>${ver?`<i class="suv">${svg('check','style="width:11px;height:11px;stroke-width:3.4"')}</i>`:''}</div><div class="sud">${esc(uinfo(q).cat)} · ${esc(q[1])}</div><div class="row sur"><span class="sum">${svg('user','style="width:15px;height:15px"')}${fmtN(I.fol)}</span><span class="sum">${svg('grid','style="width:15px;height:15px"')}${userPosts(q[0]).length}</span><button class="suf" data-a="pfbtn" data-v="${esc(q[0])}">Follow ${svg('plus','style="width:15px;height:15px;stroke-width:2.6"')}</button></div></div></div>`}).join('')}</div></section>`:'';
    const shown=vis.slice(0,S.feedN||8);return shown.map((p,i)=>postHTML(p,i)+(i===1?sug:'')).join('')+(shown.length<2?sug:'')+`<div id="feedend" data-more="${vis.length>shown.length?1:0}" style="height:60px"></div>`})()}`;
@@ -713,14 +711,6 @@ async function finishPay(pw){const o=pw.order;
   }
 }
 
-/* ---------- instants: seen once, then gone ---------- */
-function openInstants(){
-  const list=S.instants||[];if(!list.length)return;const L=$('#layer'),w=document.createElement('div');w.className='insv';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Instant');
-  const show=()=>{const x=S.instants[0];if(!x){w.remove();rerender();return}
-    w.innerHTML=`<div class="insc"><img src="${x.url}" alt=""><div class="insm"><b>Your instant</b><span>${ago(x.ts)}</span></div>${x.cap?`<div class="inscap">${esc(x.cap)}</div>`:''}</div><div class="inshint">Tap to ${S.instants.length>1?'see the next one':'close'}. Instants disappear once they are seen.</div>`};
-  show();L.appendChild(w);
-  w.addEventListener('click',()=>{const x=S.instants.shift();if(x&&x.url)setTimeout(()=>URL.revokeObjectURL(x.url),500);show()});
-}
 /* ---------- story comments ---------- */
 function pdKeep(){const d=S.pd;if(!d)return;const g=id=>{const x=document.getElementById(id);return x?x.value:null};const n=g('pdname'),p=g('pdphone'),m=g('pdemail');if(n!=null)d.name=n;if(p!=null)d.phone=p;if(m!=null)d.email=m}
 function scmPaint(){if(!sv)return;const w=sv.w,list=S.scm['s'+sv.u]||[],n=w.querySelector('.scmb i');if(n)n.textContent=list.length||'';
@@ -1106,7 +1096,6 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
   sitetables:v=>{const e=EVENTS.find(x=>x.id===+v);if(e&&e.tablesUrl)openSiteWindow(e.tablesUrl,'Tables')},
   siteenquire:v=>{const p=PRODUCTS[+v];if(!p)return;window.open('https://wa.me/'+waNumber()+'?text='+encodeURIComponent('Hi! I would like the '+p.n+'.'),'_blank','noopener,noreferrer')},
   siteshop:()=>openSiteWindow(SITE_ORIGIN+'/shop','Merch'),
-  instants:()=>openInstants(),
   story:v=>{if(+v===0&&!S.myStories.length){openCreate('story');return}openStory(+v)},storyclose:()=>closeStory(),storynext:()=>nextStory(),
   storyheart:()=>{if(!sv)return;S.sliked[sv.u]=!S.sliked[sv.u];sv.heart();const h=$('#sheart',sv.w);if(h&&!REDUCED&&S.sliked[sv.u])h.animate([{transform:'scale(.6)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:340,easing:SP})},
   storysend:()=>{const i=$('#srep');if(!i||!sv)return;let v=i.value.trim();if(!v){i.focus();return}
