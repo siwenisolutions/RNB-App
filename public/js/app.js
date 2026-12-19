@@ -201,7 +201,7 @@ tickets(){
    <span class="badge" style="position:absolute;left:10px;top:10px;z-index:2;font-size:11px;height:24px">${COUNTRIES[e.cc].n}</span>
    <button class="mbm" data-a="save" data-v="${e.id}" aria-label="${sv?'Remove from saved':'Save event'}" aria-pressed="${sv}">${svg('bookmark',`style="width:17px;height:17px;fill:${sv?'currentColor':'none'}"`)}</button>
    <div class="mtx"><div class="mnm">${esc(e.name)}</div><div class="msub mic"><span>${svg('cal','style="width:12px;height:12px;flex:none"')}${pp.d} ${MN[pp.mo]}</span><span>${svg('pin','style="width:12px;height:12px;flex:none"')}${e.city}</span></div></div></div>
-   <div class="mft"><span class="mlp"><span class="mlav">${logo(16)}</span><em>${esc(e.venue)}</em></span><b style="white-space:nowrap">${offerPrice(e).replace('from ','')}</b></div></div>`};
+   <div class="mft"><span class="mlp"><span class="mlav">${logo(16)}</span><em>${esc(e.venue)}</em></span><b style="white-space:nowrap">${offerPrice(e).replace('from ','')}</b></div>${allSold(e)?'':`<button class="btn" data-a="paydirect" data-v="${e.id}" style="height:42px;margin:0 10px 10px;width:calc(100% - 20px);background:#B6F54B;color:#0A0A0F;font-size:14px">${svg('lock','data-tg style="width:15px;height:15px;flex:none"')}Pay now</button>`}</div>`};
   if(!evs.length)return '<div class="mute" style="padding:40px 0;text-align:center">No tickets match these filters.</div>';
   return `<div class="mas"><div>${evs.filter((_,i)=>i%2===0).map((e)=>card(e,evs.indexOf(e))).join('')}</div><div>${evs.filter((_,i)=>i%2===1).map((e)=>card(e,evs.indexOf(e))).join('')}</div></div>`})()}`;
 },
@@ -492,7 +492,7 @@ function sheetHTML(){
     return `<div style="height:260px;border-radius:var(--r-lg);overflow:hidden;margin-bottom:14px;position:relative">${bg(p.g,p.img,800)}<span class="badge" style="position:absolute;left:12px;top:12px">${p.lbl}</span></div>
     <div class="row between"><h2 class="title" style="font-size:24px">${esc(p.n)}</h2><b style="font-size:18px;white-space:nowrap">${p.p?'$'+p.p:'Enquire'}</b></div>
     <div class="mute" style="margin:8px 0 16px;font-size:14px;line-height:1.5">${esc(p.desc)}</div>
-    ${p.p&&p.inStock!==false?`<button class="btn" data-a="paymerch" data-v="${S.prod}" style="margin-bottom:8px;background:#B6F54B;color:#0A0A0F">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Pay now</button>`:''}
+    ${p.inStock!==false?`<button class="btn" data-a="paymerch" data-v="${S.prod}" style="margin-bottom:8px;background:#B6F54B;color:#0A0A0F">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Pay now</button>`:''}
     <button class="btn" data-a="siteenquire" data-v="${S.prod}">${svg('chat','data-tg style="width:17px;height:17px;flex:none"')}Enquire on WhatsApp</button>
     <button class="btn sec" data-a="siteshop" style="margin-top:8px;background:var(--fill)">${svg('bag','data-tg style="width:17px;height:17px;flex:none"')}Open the website shop</button>`;
   }
