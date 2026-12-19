@@ -5,6 +5,7 @@ struct TicketsView: View {
     @Binding var path: NavigationPath
     @State private var mine = false
     @State private var country = "all"
+    @State private var web: WebLink?
 
     var body: some View {
         let next = model.next
@@ -41,12 +42,23 @@ struct TicketsView: View {
                         .padding(.horizontal, 20).padding(.vertical, 14)
                     }
                     Text("\(list.count) upcoming event\(list.count == 1 ? "" : "s")").font(.rdl(13, .semibold)).foregroundStyle(Rdl.mute).padding(.horizontal, 22)
-                    ForEach(list) { e in EventCard(event: e).onTapGesture { path.append(Route.event(e.id)) } }
+                    ForEach(list) { e in
+                        VStack(spacing: 0) {
+                            EventCard(event: e).onTapGesture { path.append(Route.event(e.id)) }
+                            if e.onSale && !e.soldOut {
+                                LimeButton(title: "Pay now", icon: "ticket", full: true) {
+                                    if let u = URL(string: e.ticketUrl) { web = WebLink(url: u) }
+                                }
+                                .padding(.horizontal, 20).padding(.bottom, 8)
+                            }
+                        }
+                    }
                 }
             }
             .padding(.bottom, 120)
         }
         .background(Rdl.soft)
+        .sheet(item: $web) { SafariView(url: $0.url).ignoresSafeArea() }
     }
 }
 

@@ -88,11 +88,17 @@ fun MerchScreen(vm: AppViewModel, nav: NavController) {
             }
         }
         items(list, key = { it.id }) { p ->
-            Column(Modifier.padding(horizontal = 6.dp).clip(RoundedCornerShape(26.dp)).background(Color.White).clickable { nav.navigate("product/${p.id}") }) {
-                Photo(p.photos.firstOrNull(), Modifier.fillMaxWidth().aspectRatio(0.82f))
-                Column(Modifier.padding(12.dp)) {
-                    Text(p.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(price(p), style = MaterialTheme.typography.labelMedium, color = Rdl.Mute)
+            Column(Modifier.padding(horizontal = 6.dp).clip(RoundedCornerShape(26.dp)).background(Color.White)) {
+                Column(Modifier.clickable { nav.navigate("product/${p.id}") }) {
+                    Photo(p.photos.firstOrNull(), Modifier.fillMaxWidth().aspectRatio(0.82f))
+                    Column(Modifier.padding(12.dp)) {
+                        Text(p.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(price(p), style = MaterialTheme.typography.labelMedium, color = Rdl.Mute)
+                    }
+                }
+                if (p.priceCents != null && p.inStock) {
+                    LimeButton("Pay now", Icons.Outlined.ShoppingBag, { Links.open(ctx, "${Media.ORIGIN}/shop?item=${p.id}") },
+                        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp))
                 }
             }
         }

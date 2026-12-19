@@ -61,6 +61,7 @@ import zw.co.rnbdancehalllovers.app.util.Links
 @Composable
 fun TicketsScreen(vm: AppViewModel, nav: NavController) {
     val c by vm.content.collectAsState()
+    val ctx = LocalContext.current
     var mine by rememberSaveable { mutableStateOf(false) }
     var country by rememberSaveable { mutableStateOf("all") }
     val next = c.next
@@ -96,7 +97,15 @@ fun TicketsScreen(vm: AppViewModel, nav: NavController) {
                 }
             }
             item { Text("${list.size} upcoming event${if (list.size == 1) "" else "s"}", style = MaterialTheme.typography.labelMedium, color = Rdl.Mute, modifier = Modifier.padding(horizontal = 22.dp)) }
-            items(list, key = { it.id }) { e -> EventCard(e) { nav.navigate("event/${e.id}") } }
+            items(list, key = { it.id }) { e ->
+                Column {
+                    EventCard(e) { nav.navigate("event/${e.id}") }
+                    if (e.onSale && !e.soldOut) {
+                        LimeButton("Pay now", Icons.Outlined.ConfirmationNumber, { Links.open(ctx, e.ticketUrl) },
+                            Modifier.fillMaxWidth().padding(horizontal = 20.dp))
+                    }
+                }
+            }
         }
     }
 }

@@ -25,14 +25,24 @@ struct MerchView: View {
                 }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                     ForEach(list) { p in
-                        Button { path.append(Route.product(p.id)) } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Photo(id: p.photos.first).aspectRatio(0.82, contentMode: .fit)
-                                Text(p.name).font(.rdl(16, .bold)).lineLimit(2).padding(.horizontal, 12).padding(.top, 8)
-                                Text(p.priceText).font(.rdl(13)).foregroundStyle(Rdl.mute).padding(.horizontal, 12).padding(.bottom, 12)
+                        let pay = p.priceCents != nil && p.inStock
+                        VStack(alignment: .leading, spacing: 2) {
+                            Button { path.append(Route.product(p.id)) } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Photo(id: p.photos.first).aspectRatio(0.82, contentMode: .fit)
+                                    Text(p.name).font(.rdl(16, .bold)).lineLimit(2).padding(.horizontal, 12).padding(.top, 8)
+                                    Text(p.priceText).font(.rdl(13)).foregroundStyle(Rdl.mute).padding(.horizontal, 12).padding(.bottom, pay ? 8 : 12)
+                                }
+                                .foregroundStyle(Rdl.ink)
                             }
-                            .foregroundStyle(Rdl.ink).background(.white).clipShape(RoundedRectangle(cornerRadius: 26))
+                            if pay {
+                                LimeButton(title: "Pay now", icon: "bag", full: true) {
+                                    web = WebLink(url: URL(string: "\(Media.origin)/shop?item=\(p.id)")!)
+                                }
+                                .padding(.horizontal, 12).padding(.bottom, 12)
+                            }
                         }
+                        .background(.white).clipShape(RoundedRectangle(cornerRadius: 26))
                     }
                 }
                 .padding(.horizontal, 16)
