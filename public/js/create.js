@@ -16,22 +16,22 @@ const crCss=it=>{const a=it.adj||{b:0,c:0,s:0},f=(FILTERS.find(x=>x[0]===it.filt
 const crMedia=(it,style,extra)=>it.type==='text'?`<div style="${style}background:${it.bg};display:flex;align-items:center;justify-content:center;padding:28px;text-align:center"><b style="font-size:30px;line-height:1.15;color:#fff;letter-spacing:-.02em">${esc(it.text||'')}</b></div>`
   :it.type==='video'?`<video src="${it.url}" muted loop playsinline autoplay ${extra||''} style="${style}"></video>`:`<img src="${it.url}" alt="" ${extra||''} style="${style}">`;
 const crFill='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;';
-const crTitle=()=>({story:'New story',reel:'New reel',instant:'New instant'})[cr.mode]||'New post';
+const crTitle=()=>({story:'New story',reel:'New reel',instant:'New instant',tix:'Share tickets',mer:'Share merch',music:'Add music'})[cr.mode]||'New post';
 const crCur=()=>cr.items[cr.sel];
-const MODES=[['post','POST'],['story','STORY'],['reel','REEL'],['instant','INSTANT']];
-const firstStep=m=>m==='post'?'pick':'cam';
+const MODES=[['post','POST'],['story','STORY'],['reel','REEL'],['mer','MERCH'],['tix','TICKETS'],['music','MUSIC'],['instant','INSTANT']];
+const firstStep=m=>m==='post'||m==='tix'||m==='mer'?'pick':m==='music'?'song':'cam';
 
 function openCreate(mode){
   if(cr)return;
   const L=$('#layer'),w=document.createElement('div');w.className='create';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Create');
   const m=mode||'post';
   cr={w,mode:m,step:firstStep(m),items:[],sel:0,etab:'filter',caption:'',loc:'',tag:'',ev:0,prod:null,open:'',alsoStory:false,alsoFeed:true,nocomment:false,
-    text:'',textOn:false,multi:false,ratio:'1:1',len:30,speed:1,sticker:0,audience:'all',showFilters:false};
+    text:'',track:null,mq:'',pcap:'',pimg:null,textOn:false,multi:false,ratio:'1:1',len:30,speed:1,sticker:0,audience:'all',showFilters:false};
   L.appendChild(w);crRender();
   if(!REDUCED)w.animate([{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],{duration:340,easing:SP});
 }
 function closeCreate(){
-  if(!cr)return;const c=cr;cr=null;
+  if(!cr)return;const c=cr;cr=null;if(typeof RDLMusic!=='undefined'&&RDLMusic.playing&&c.mode==='music')RDLMusic.stop();
   const done=()=>c.w.remove();
   if(REDUCED){done();return}
   c.w.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(30px)'}],{duration:240,easing:SP,fill:'both'}).onfinish=done;
@@ -43,7 +43,7 @@ const crBack=()=>`<button class="crb" data-a="crback" aria-label="Back">${svg('b
 const crNext=(on,label)=>`<button class="crb crnext" data-a="crnext" ${on?'':'disabled'}>${label||'Next'}</button>`;
 /* the POST · STORY · REEL · INSTANT switcher, only on the first screen of each type */
 function crModes(){
-  const org=S.acct==='org'?[['event','EVENT'],['merch','MERCH']]:[];
+  const org=S.acct==='org'?[['event','LIST EVENT'],['merch','LIST MERCH']]:[];
   return `<div class="crmode ig" role="tablist">${MODES.concat(org).map(([m,l])=>`<button class="m-${m} ${cr.mode===m?'on':''}" data-a="crmode" data-v="${m}" role="tab" aria-selected="${cr.mode===m}">${l}</button>`).join('')}</div>`;
 }
 function crRender(){
@@ -52,7 +52,9 @@ function crRender(){
   else if(m==='story')h=st==='cam'?crCam():crStory();
   else if(m==='reel')h=st==='cam'?crCam():st==='edit'?crEdit():crDetails();
   else if(m==='instant')h=st==='cam'?crInstantCam():crInstant();
-  const dark=m!=='post'&&!(m==='reel'&&st==='share');
+  else if(m==='tix'||m==='mer')h=crPromo(m);
+  else if(m==='music')h=crMusic();
+  const dark=(m==='story'||m==='reel'||m==='instant')&&!(m==='reel'&&st==='share');
   w.className='create'+(dark?' dark':'')+' cr-'+m+' st-'+st;
   w.innerHTML=h;
   const t=$('#crcap',w);if(t)t.value=cr.caption;
@@ -102,13 +104,14 @@ function crDetails(){
   const exp=cr.open==='loc'?`<div class="crexp"><input id="crloc" type="text" placeholder="Search a place" value="${esc(cr.loc)}" maxlength="60" aria-label="Location"><div class="crchips">${CR_PLACES.map(p=>`<button data-a="crplace" data-v="${esc(p)}" class="${cr.loc===p?'on':''}">${esc(p)}</button>`).join('')}</div></div>`
    :cr.open==='tag'?`<div class="crexp"><input id="crtag" type="text" placeholder="Who is in this?" value="${esc(cr.tag)}" maxlength="60" aria-label="Tag people"></div>`
    :cr.open==='ev'?`<div class="crexp"><div class="crchips">${EVENTS.slice(0,6).map(e=>`<button data-a="crev" data-v="${e.id}" class="${cr.ev===e.id?'on':''}">${esc(e.name)}</button>`).join('')||'<span class="mute">No events on sale</span>'}</div></div>`
+   :cr.open==='mus'?crTrackPick()
    :cr.open==='prod'?`<div class="crexp"><div class="crchips">${PRODUCTS.map(p=>`<button data-a="crprod" data-v="${p.siteId}" class="${cr.prod===p.siteId?'on':''}">${esc(p.n)}</button>`).join('')||'<span class="mute">No merch yet</span>'}</div></div>`:'';
   const thumb=crMedia(it,crFill+`filter:${crCss(it)}`);
   return `${crBar(crBack(),reel?'New reel':'New post','<span style="width:48px"></span>')}
   <div class="crbody">
     ${reel?`<div class="crcover"><span class="crth cov">${thumb}</span><span class="crcovl">Cover</span></div><textarea id="crcap" placeholder="Describe your reel..." maxlength="2200" aria-label="Caption"></textarea>`
       :`<div class="crcap"><span class="crth sm" style="pointer-events:none">${thumb}${cr.items.length>1?`<i class="crn">${cr.items.length}</i>`:''}</span><textarea id="crcap" placeholder="Write a caption..." maxlength="2200" aria-label="Caption"></textarea></div>`}
-    <div class="crlist">${row('tag','user','Tag people',cr.tag)}${row('loc','pin','Add location',cr.loc)}${row('ev','ticket','Tag tickets',ev?ev.name:'')}${row('prod','bag','Tag merch',cr.prod!=null?((PRODUCTS.find(p=>p.siteId===cr.prod)||{}).n||''):'')}${exp}</div>
+    <div class="crlist">${row('tag','user','Tag people',cr.tag)}${row('loc','pin','Add location',cr.loc)}${row('ev','ticket','Tag tickets',ev?ev.name:'')}${row('prod','bag','Tag merch',cr.prod!=null?((PRODUCTS.find(p=>p.siteId===cr.prod)||{}).n||''):'')}${row('mus','music','Add music',cr.track?cr.track.title:'')}${exp}</div>
     <div class="crlist">${reel?`<div class="crrow"><span>Also share to feed</span>${sw(cr.alsoFeed,'cralsofeed','Also share to feed')}</div>`:''}<div class="crrow"><span>Also share to story</span>${sw(cr.alsoStory,'cralso','Also share to story')}</div><div class="crrow"><span>Turn off commenting</span>${sw(cr.nocomment,'crnocom','Turn off commenting')}</div></div>
   </div>
   <div class="crfoot"><button class="crshare" data-a="crshare">Share</button></div>`;
@@ -143,16 +146,64 @@ function crStory(){
   ${ev?`<button class="crlink" data-a="crsticker" data-v="${ev.id}" aria-label="Remove ticket sticker">${svg('ticket','style="width:18px;height:18px"')}GET TICKETS · ${esc(ev.name)}</button>`:''}
   <div class="crtop">${crBack()}<div class="crtr">
     ${it.type==='text'?'':`<button class="crb lt crAa" data-a="crtext" aria-label="Add text">Aa</button>`}
+    <button class="crb lt" data-a="cropen" data-v="mus" aria-label="Add music">${svg('music','style="width:22px;height:22px"')}</button>
     <button class="crb lt" data-a="cropen" data-v="stk" aria-label="Ticket sticker">${svg('sticker','style="width:24px;height:24px"')}</button>
     ${it.type==='text'?`<button class="crb lt" data-a="crbg" aria-label="Change background">${svg('img','style="width:22px;height:22px"')}</button>`:`<button class="crb lt" data-a="crfiltt" aria-label="Filters">${svg('sparkle','style="width:22px;height:22px"')}</button>`}
   </div></div>
-  ${stickers}
+  ${stickers}${cr.open==='mus'?`<div class="crstk">${crTrackPick()}</div>`:''}
+  ${cr.track?`<button class="crlink mus" data-a="crtrackx" aria-label="Remove music">${svg('music','style="width:16px;height:16px"')}${esc(cr.track.title)} · ${esc(cr.track.artist)}</button>`:''}
   <div class="crsbot">${cr.showFilters&&it.type!=='text'?`<div class="crfs sm">${FILTERS.map(f=>crThumb(f,it)).join('')}</div>`:''}
     <div class="row" style="gap:10px;padding:0 16px">
       <button class="crpost" data-a="craud" data-v="all" style="flex:1"><span class="crav"><img src="logo.png" alt=""></span>Your story</button>
       <button class="crpost cf" data-a="craud" data-v="close" style="flex:1"><span class="crstar">${svg('star','style="width:14px;height:14px;fill:currentColor"')}</span>Close friends</button>
       <button class="crpost go" data-a="crshare" aria-label="Share story">${svg('arrow','style="width:22px;height:22px"')}</button>
     </div></div></div>`;
+}
+
+/* ===== TICKETS and MERCH: pick a real event or product, add a photo and a line, share ===== */
+const trk=t=>t?{id:t.id,title:t.title,artist:t.artist,art:t.art,url:t.url}:null;
+function crPromo(kind){
+  const tix=kind==='tix',list=tix?EVENTS.slice(0,10):PRODUCTS.slice(0,12),sel=tix?cr.ev:cr.prod;
+  const cur=tix?EVENTS.find(e=>e.id===cr.ev):PRODUCTS.find(p=>p.siteId===cr.prod);
+  const cards=list.map(x=>{const id=tix?x.id:x.siteId,on=sel===id,sub=tix?`${esc(x.venue)}, ${esc(x.city)} · ${fmtDate(x.iso)}`:(x.p>0?'$'+x.p.toFixed(2).replace(/\.00$/,''):'Price coming soon');
+    return `<button class="crpc ${on?'on':''}" data-a="crpick" data-v="${id}" aria-pressed="${on}"><span class="crpt">${bg(x.g,x.img,160)}</span><span class="crpn"><b>${esc(tix?x.name:x.n)}</b><i>${sub}</i></span><span class="crpk">${on?svg('check','style="width:18px;height:18px"'):''}</span></button>`}).join('');
+  const photo=cr.pimg?`<span class="crth sm" style="pointer-events:none"><img src="${cr.pimg}" alt="" style="${crFill}"></span>`:cur&&cur.img?`<span class="crth sm" style="pointer-events:none">${bg(cur.g,cur.img,160)}</span>`:`<span class="crth sm"></span>`;
+  return `${crBar(crX(),crTitle(),`<button class="crb crnext" data-a="crpshare" ${cur?'':'disabled'}>Share</button>`)}
+  <div class="crbody">
+    <div class="crsec">${tix?'Which event?':'Which product?'}</div>
+    <div class="crplist">${cards||`<p class="mute" style="padding:18px 4px">${tix?'No events on sale yet.':'No merch yet.'}</p>`}</div>
+    ${cur?`<div class="crcap">${photo}<textarea id="crcap" placeholder="Write a caption..." maxlength="2200" aria-label="Caption"></textarea></div>
+    <div class="crlist"><label class="crrow" for="crpfile" style="cursor:pointer"><span class="row" style="gap:12px">${svg('img','style="width:20px;height:20px"')}${cr.pimg?'Change photo':'Use your own photo'}</span><span class="crval"><em>›</em></span>${fileInput('crpfile',ACC_IMG,false)}</label>${cr.pimg?`<button class="crrow" data-a="crpimgx"><span class="row" style="gap:12px">${svg('x','style="width:20px;height:20px"')}Use the official photo</span></button>`:''}
+      <button class="crrow" data-a="cropen" data-v="mus" aria-expanded="${cr.open==='mus'}"><span class="row" style="gap:12px">${svg('music','style="width:20px;height:20px"')}Add music</span><span class="crval">${cr.track?esc(cr.track.title):''}<em>›</em></span></button>${cr.open==='mus'?crTrackPick():''}</div>
+    <p class="mute" style="font-size:12px;margin:10px 4px">Your post shows a ${tix?'Get tickets':'shop'} tag that opens the real ${tix?'event':'product'}.</p>`:''}
+  </div>
+  ${crModes()}`;
+}
+/* a short list of songs to pick from, inside the post details and story editor */
+function crTrackPick(){
+  const M=RDLMusic;if(M.state==='idle')M.load();
+  const t=M.tracks.slice(0,10);
+  return `<div class="crexp crtp">${cr.track?`<button class="crtk on" data-a="crtrackx"><span class="crta"><i>${svg('music','style="width:16px;height:16px"')}</i></span><span class="crtn"><b>${esc(cr.track.title)}</b><i>${esc(cr.track.artist)}</i></span><span class="crtu">Remove</span></button>`:''}
+    ${t.length?t.map((x,i)=>`<button class="crtk" data-a="crtrack" data-v="${i}"><span class="crta">${x.art?`<img src="${esc(x.art)}" alt="">`:`<i>${svg('music','style="width:16px;height:16px"')}</i>`}</span><span class="crtn"><b>${esc(x.title)}</b><i>${esc(x.artist)}</i></span><span class="crtu">Use</span></button>`).join(''):`<span class="mute" style="padding:8px">${M.state==='loading'||M.state==='idle'?'Loading songs...':'Songs could not load. Check your connection.'}</span>`}</div>`;
+}
+/* ===== MUSIC: choose a song first, then where to use it ===== */
+function crMusicList(){
+  const M=RDLMusic,q=(cr.mq||'').toLowerCase().trim();
+  if(M.state==='idle')M.load();
+  const rows=M.tracks.map((t,i)=>[t,i]).filter(([t])=>!q||(t.title+' '+t.artist).toLowerCase().includes(q));
+  if(!rows.length)return `<p class="mute" style="padding:24px 8px;text-align:center">${M.state==='loading'||M.state==='idle'?'Loading songs...':q?'No songs match that.':'Songs could not load. Check your connection.'}</p>`;
+  return rows.map(([t,i])=>{const on=cr.track&&cr.track.id===t.id,pl=M.cur===i&&M.playing;
+    return `<div class="crtk ${on?'on':''}"><button class="crtpl" data-a="crsongplay" data-v="${i}" aria-label="${pl?'Pause':'Play'} ${esc(t.title)}">${t.art?`<img src="${esc(t.art)}" alt="">`:''}<b>${svg(pl?'pause':'play','style="width:18px;height:18px"')}</b></button><span class="crtn"><b>${esc(t.title)}</b><i>${esc(t.artist)}</i></span><button class="crtu ${on?'on':''}" data-a="crsong" data-v="${i}">${on?'Selected':'Select'}</button></div>`}).join('');
+}
+function crMusic(){
+  return `${crBar(crX(),'Add music','<span style="width:48px"></span>')}
+  <div class="crbody">
+    <div class="crsearch">${svg('search','style="width:18px;height:18px"')}<input id="crmq" type="search" placeholder="Search songs" value="${esc(cr.mq||'')}" maxlength="40" aria-label="Search songs"></div>
+    <p class="mute" style="font-size:12px;margin:8px 4px 4px">30-second previews from Apple Music and Deezer.</p>
+    <div id="crml" class="crtp">${crMusicList()}</div>
+  </div>
+  ${cr.track?`<div class="crusebar"><span>Use <b>${esc(cr.track.title)}</b> on</span><button data-a="crusein" data-v="post">Post</button><button data-a="crusein" data-v="story">Story</button><button data-a="crusein" data-v="reel">Reel</button></div>`:''}
+  ${crModes()}`;
 }
 
 /* ===== INSTANT ===== */
@@ -185,7 +236,7 @@ function crShareNow(){
     setTimeout(()=>ok('Instant sent. It disappears once it is seen.'),300);return;
   }
   if(c.mode==='story'){
-    S.myStories.push({url:it.url,type:it.type,css,text:it.type==='text'?'':(($('#crtext',c.w)||{}).value||c.text||''),bg:it.bg,body:it.type==='text'?it.text:'',ev:c.sticker||0,close:c.audience==='close'});
+    S.myStories.push({track:trk(c.track),url:it.url,type:it.type,css,text:it.type==='text'?'':(($('#crtext',c.w)||{}).value||c.text||''),bg:it.bg,body:it.type==='text'?it.text:'',ev:c.sticker||0,close:c.audience==='close'});
     closeCreate();S.fview='posts';S.screen==='feed'?rerender():tab('feed');
     setTimeout(()=>{ok(c.audience==='close'?'Shared with close friends':'Added to your story');notify('story','Your story is live for 24 hours.',{banner:false,a:'story',v:'0'})},300);return;
   }
@@ -193,7 +244,7 @@ function crShareNow(){
   const evn=c.ev?(EVENTS.find(e=>e.id===c.ev)||{}).name:'';
   const medias=c.mode==='post'?c.items.map(x=>({url:x.url,type:x.type,css:crCss(x)})):[{url:it.url,type:'video',css}];
   const capt=cap+(evn?(cap?'\n':'')+'Going to '+evn:'');
-  if(c.alsoStory)S.myStories.push({url:it.url,type:it.type,css,text:''});
+  if(c.alsoStory)S.myStories.push({track:trk(c.track),url:it.url,type:it.type,css,text:''});
   const thumbUrl=it.url,isVid=it.type==='video';
   closeCreate();
   S.fview=c.mode==='reel'?'reels':'posts';S.screen==='feed'?rerender():tab('feed');
@@ -202,11 +253,11 @@ function crShareNow(){
   $('#app').appendChild(bar);
   if(!REDUCED)bar.animate([{transform:'translateY(-30px)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:SP});
   const fillA=bar.querySelector('.pbp u').animate([{width:'8%'},{width:'100%'}],{duration:1400,easing:'ease-in-out',fill:'forwards'});
-  const tags={ev:c.ev&&EVENTS.some(e=>e.id===c.ev&&e.ticketUrl)?c.ev:undefined,prod:c.prod!=null?c.prod:undefined,nocomment:c.nocomment||undefined};
+  const tags={track:trk(c.track)||undefined,ev:c.ev&&EVENTS.some(e=>e.id===c.ev&&e.ticketUrl)?c.ev:undefined,prod:c.prod!=null?c.prod:undefined,nocomment:c.nocomment||undefined};
   fillA.onfinish=()=>{
     notify('post',c.mode==='reel'?'Your reel is live':'Your post is live',{banner:false,a:'tab',v:'feed'});ok(c.mode==='reel'?'Reel shared':'Post shared');
     if(c.mode==='reel'){
-      S.reels.unshift({id,u:'You',acct:S.acct||'me',g:G.a,cap:capt||'New reel',likes:0,media:medias[0].url,css:medias[0].css,speed:c.speed});
+      S.reels.unshift({track:trk(c.track),id,u:'You',acct:S.acct||'me',g:G.a,cap:capt||'New reel',likes:0,media:medias[0].url,css:medias[0].css,speed:c.speed});
       if(c.alsoFeed)S.posts.unshift({id:id+'f',u:'You',acct:S.acct||'me',ts:Date.now(),loc:c.loc,meta,g:G.d,cap:capt,likes:0,...tags,media:medias[0].url,mtype:'video',css:medias[0].css,textOnly:false});
     }
     else S.posts.unshift({id,u:'You',acct:S.acct||'me',ts:Date.now(),loc:c.loc,meta,g:G.d,cap:capt,likes:0,...tags,media:medias[0].url,mtype:medias[0].type,css:medias[0].css,medias:medias.length>1?medias:null,textOnly:false});
@@ -256,7 +307,23 @@ Object.assign(A,{
   cralso:()=>{keepCap();cr.alsoStory=!cr.alsoStory;crRender()},
   cralsofeed:()=>{keepCap();cr.alsoFeed=!cr.alsoFeed;crRender()},
   crnocom:()=>{keepCap();cr.nocomment=!cr.nocomment;crRender()},
-  crshare:()=>crShareNow()
+  crshare:()=>crShareNow(),
+  crtrack:v=>{const t=RDLMusic.tracks[+v];if(!t)return;keepCap();cr.track=trk(t);cr.open='';crRender()},
+  crtrackx:()=>{keepCap();cr.track=null;cr.open='';crRender()},
+  crpick:v=>{keepCap();if(cr.mode==='tix')cr.ev=cr.ev===+v?0:+v;else cr.prod=cr.prod===+v?null:+v;
+    const e=cr.mode==='tix'?EVENTS.find(x=>x.id===cr.ev):PRODUCTS.find(x=>x.siteId===cr.prod);
+    cr.caption=e?(cr.mode==='tix'?`${e.name}\n${e.venue}, ${e.city} · ${fmtDate(e.iso)}\nTickets are on sale. #rnb #dancehall`:`${e.n}${e.p>0?' · $'+e.p.toFixed(2).replace(/\.00$/,''):''}\nR&B Dancehall Lovers merch. #rnb #dancehall #merch`):'';crRender()},
+  crpimgx:()=>{keepCap();cr.pimg=null;crRender()},
+  crpshare:()=>{const c=cr,tix=c.mode==='tix',e=tix?EVENTS.find(x=>x.id===c.ev):PRODUCTS.find(x=>x.siteId===c.prod);if(!e)return;keepCap();
+    const cap=($('#crcap',c.w)||{value:c.caption}).value.trim(),id='u'+Date.now(),tg=trk(c.track)||undefined;
+    const post={id,u:'You',acct:S.acct||'me',ts:Date.now(),loc:tix?e.city:'Merch',g:e.g||G.d,cap,likes:0,track:tg,textOnly:false};
+    if(tix)post.ev=e.id;else post.prod=e.siteId;
+    if(c.pimg){post.media=c.pimg;post.mtype='image'}else post.img=e.img
+    S.posts.unshift(post);closeCreate();S.fview='posts';S.screen==='feed'?rerender():tab('feed');
+    setTimeout(()=>ok(tix?'Ticket post shared':'Merch post shared'),300)},
+  crsongplay:v=>{RDLMusic.toggle(+v);setTimeout(()=>{const l=$('#crml',cr&&cr.w);if(l)l.innerHTML=crMusicList()},150)},
+  crsong:v=>{const t=RDLMusic.tracks[+v];if(!t)return;cr.track=cr.track&&cr.track.id===t.id?null:trk(t);crRender()},
+  crusein:v=>{if(!cr)return;RDLMusic.stop();const t=cr.track;cr.mode=v;cr.step=firstStep(v);cr.items=[];cr.sel=0;cr.open='';cr.track=t;crRender();setTimeout(()=>ok('Song added. Now choose your '+(v==='post'?'photos':v==='story'?'story':'reel')+'.'),200)}
 });
 /* a small text prompt in the app's own dialog style */
 function promptDlg(title,ph){return new Promise(res=>{
@@ -269,6 +336,8 @@ function promptDlg(title,ph){return new Promise(res=>{
   w.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const v=b.dataset.q==='1'?($('#crq',w).value||'').trim():'';w.remove();res(v)});
 })}
 document.addEventListener('change',async e=>{
+  if(cr&&e.target.id==='crpfile'){const f=(e.target.files||[])[0];e.target.value='';if(!f)return;const bad=RDLSec.checkFile(f,'image');if(bad)return fail(bad);
+    keepCap();const b=await RDLSec.stripImage(f);if(cr){if(cr.pimg)URL.revokeObjectURL(cr.pimg);cr.pimg=URL.createObjectURL(b);crRender()}return}
   if(!cr||(e.target.id!=='crfile'&&e.target.id!=='crcam'))return;
   const input=e.target,raw=[...(input.files||[])];if(!raw.length)return;
   const m=cr.mode,max=m==='post'&&cr.multi?10:1,fs=[];
@@ -295,6 +364,7 @@ document.addEventListener('input',e=>{
     const o=e.target.parentNode.querySelector('output');if(o)o.textContent=v;
     const md=$('#crpv img,#crpv video',cr.w);if(md)md.style.filter=crCss(it);
   }
+  if(id==='crmq'){cr.mq=e.target.value;const l=$('#crml',cr.w);if(l)l.innerHTML=crMusicList()}
   if(id==='crcap')cr.caption=e.target.value;
   if(id==='crloc')cr.loc=e.target.value;
   if(id==='crtag')cr.tag=e.target.value;

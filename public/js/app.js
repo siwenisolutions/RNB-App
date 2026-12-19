@@ -752,6 +752,7 @@ function openStory(u){
       $('.scap',w).textContent=F&&typeof F==='object'?(F.text||''):(f===0?(STORY_TXT[u]||''):'');
       {const old=w.querySelector('.slink');if(old)old.remove();const se=F&&F.ev?EVENTS.find(e=>e.id===F.ev):null;
        if(se){const b=document.createElement('button');b.className='slink';b.dataset.a='evinfo';b.dataset.v=se.id;b.innerHTML=svg('ticket','style="width:18px;height:18px"')+'Get tickets · '+esc(se.name);w.appendChild(b)}
+       {const om=w.querySelector('.smus');if(om)om.remove();if(F&&F.track){const b=document.createElement('button');b.className='smus';b.dataset.a='smusic';b.innerHTML=svg('music','style="width:16px;height:16px"')+esc(F.track.title)+' · '+esc(F.track.artist);w.appendChild(b)}}
        if(F&&F.close){const hb=w.querySelector('.shead b');if(hb)hb.insertAdjacentHTML('afterend','<span class="scf">Close friends</span>')}}
       this.heart();
       const b=$('.sbars i:nth-child('+(f+1)+') b',w);

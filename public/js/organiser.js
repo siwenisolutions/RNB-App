@@ -206,7 +206,7 @@
     }
   });
   const _mode=A.crmode;
-  A.crmode=v=>{if((v==='event'||v==='merch')&&S.acct!=='org')return;if(cr&&(cr.mode==='event'||cr.mode==='merch'))keep();cr.mode=v;if(v==='event'||v==='merch'){crRender();return}return _mode(v)};
+  A.crmode=v=>{if((v==='event'||v==='merch')&&S.acct!=='org')return;if(cr&&(cr.mode==='event'||cr.mode==='merch'))keep();if(v==='event'||v==='merch'){cr.mode=v;crRender();return}return _mode(v)};
 
   if(S.screen)rerender();
 })();

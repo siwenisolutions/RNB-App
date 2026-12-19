@@ -38,7 +38,7 @@ postHTML=function(p,i){
   ${p.ad&&p.cta?`<button class="igcta" data-a="evinfo" data-v="${p.ev}"><span>${esc(p.cta)}</span>${svg('arrow','style="width:18px;height:18px"')}</button>`:''}
   <div class="igact"><button data-a="like" data-v="${p.id}" aria-pressed="${liked}" aria-label="Like" class="${liked?'on':''}"><span class="heart ${liked?'on':''}" style="display:flex">${svg('heart',`style="width:26px;height:26px;fill:${liked?'currentColor':'none'}"`)}</span>${p.likes+(liked?1:0)>0?`<span>${k(p.likes+(liked?1:0))}</span>`:''}</button>${off?'':`<button data-a="comments" data-v="${p.id}" aria-label="Comments"><svg viewBox="0 0 24 24" style="width:26px;height:26px" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.2 20.3l1.4-4.5A8.5 8.5 0 1 1 20.5 11.5z"/></svg>${list.length?`<span>${k(list.length)}</span>`:''}</button>`}<button data-a="psave" data-v="${p.id}" aria-pressed="${saved}" aria-label="${saved?'Unsave':'Save'}" style="margin-left:auto">${svg('bookmark',`style="width:26px;height:26px;fill:${saved?'currentColor':'none'}"`)}</button></div>
   ${(()=>{const ev=p.ev?EVENTS.find(e=>e.id===+p.ev):null,pr=p.prod!=null?PRODUCTS.find(x=>x.siteId===p.prod):null;
-    return ev||pr?`<div class="igtags">${ev?`<button class="tk" data-a="evinfo" data-v="${ev.id}">${svg('ticket','style="width:16px;height:16px"')}Get tickets</button>`:''}${pr?`<button data-a="ptagprod" data-v="${pr.siteId}">${svg('bag','style="width:16px;height:16px"')}${esc(pr.n)}</button>`:''}</div>`:''})()}
+    return ev||pr||p.track?`<div class="igtags">${p.track?`<button data-a="pmusic" data-v="${esc(String(p.id))}">${svg('music','style="width:16px;height:16px"')}${esc(p.track.title)} · ${esc(p.track.artist)}</button>`:''}${ev?`<button class="tk" data-a="evinfo" data-v="${ev.id}">${svg('ticket','style="width:16px;height:16px"')}Get tickets</button>`:''}${pr?`<button data-a="ptagprod" data-v="${pr.siteId}">${svg('bag','style="width:16px;height:16px"')}${esc(pr.n)}</button>`:''}</div>`:''})()}
   <div class="igb">${p.textOnly&&!p.media&&!p.img?'':`<div class="igcap ${open?'open':''}" data-a="pcap" data-v="${p.id}"><b data-a="puser" data-v="${esc(p.u)}">${esc(dispName(p))}</b> ${rich(p.cap)}</div>`}
   ${off?'':list.length?`<button class="igvc" data-a="comments" data-v="${p.id}">View ${list.length===1?'1 comment':'all '+list.length+' comments'}</button>`:''}
   <div class="igts2">${esc(p.ts?longAgo(p.ts):(when||''))}</div></div></div>`;
@@ -118,4 +118,8 @@ function lzFill(c){
 }
 
 /* merch tagged on a post opens that product */
+/* play the 30-second preview of a song attached to a post */
+function playTrack(t){if(!t||!t.url)return;let i=RDLMusic.tracks.findIndex(x=>x.id===t.id);if(i<0){RDLMusic.tracks.push(Object.assign({},t));i=RDLMusic.tracks.length-1}RDLMusic.toggle(i)}
+A.smusic=()=>{if(!sv)return;const F=storyFrames(sv.u)[sv.f];if(F&&F.track)playTrack(F.track)};
+A.pmusic=v=>{const p=S.posts.find(x=>String(x.id)===String(v));if(p)playTrack(p.track)};
 A.ptagprod=v=>{const i=PRODUCTS.findIndex(x=>x.siteId===+v);if(i>=0)A.prod(i)};
