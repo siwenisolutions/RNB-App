@@ -269,7 +269,7 @@ function myTickets(){
      <div class="row between mute" style="margin-top:2px;font-size:13px"><span>${fmtDate(e.iso)}</span><span>${e.venue}</span></div>
      <button data-a="qrbig" data-v="${t.id}" class="qrbox" aria-label="Enlarge QR code" style="display:block;margin-top:16px;${used||t.cancelled?'opacity:.2;filter:grayscale(1);pointer-events:none':''}">${RDLQR.svg(t.code)}</button>
      <div class="mute" style="margin-top:10px;text-align:center;font-size:12px;letter-spacing:.14em">${t.id}</div>
-     <div class="mute" style="margin-top:2px;text-align:center;font-size:12px">${t.cancelled?'Cancelled '+fmtDate(new Date(t.cancelled).toISOString()):'Tap the code to enlarge'}</div>${t.cancelled||used?'':`<button class="tkcan" data-a="tcancel" data-v="${t.id}">${svg('x','style="width:14px;height:14px"')}Cancel ticket</button>`}</div></div></div>`}).join('')}</div>`;
+     <div class="mute" style="margin-top:2px;text-align:center;font-size:12px">${t.cancelled?'Cancelled '+fmtDate(new Date(t.cancelled).toISOString()):'Tap the code to enlarge'}</div>${t.cancelled||used||t.own?'':`<button class="tkcan" data-a="tcancel" data-v="${t.id}">${svg('x','style="width:14px;height:14px"')}Cancel ticket</button>`}</div></div></div>`}).join('')}</div>`;
 }
 
 /* ----- feed pieces ----- */
@@ -558,25 +558,32 @@ function sheetHTML(){
     <h2 class="title" style="font-size:24px;line-height:1.1">${esc(e.name)}</h2>
     <div class="mute" style="font-size:14px;margin-top:6px;line-height:1.45">${fmtDate(e.iso)} · ${fmtTime(e.iso)}<br>${e.venue}, ${e.city}</div>
     <div style="font-size:14px;line-height:1.45;margin-top:10px;white-space:pre-line;max-height:120px;overflow:auto">${about}</div>
-    ${e.ticketUrl?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${e.tiers.map(x=>`<span class="chip" style="height:38px;font-size:13px;${x.left<1?'opacity:.5':''}">${esc(x.name)} · ${tierPrice(e,x)}${x.left<1?' · Sold out':''}</span>`).join('')}</div>
-    ${allSold(e)?'':`<button class="btn" data-a="paydirect" data-v="${e.id}" style="margin-top:16px;height:54px;background:#B6F54B;color:#0A0A0F">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Pay direct</button>`}
-    <button class="btn sec" data-a="buy" style="margin-top:10px;height:50px;background:var(--fill);color:#0A0A0F">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}${allSold(e)?'Sold out. See on Megaticket':'Buy on Megaticket'}</button>`:''}
+    ${(e.ticketUrl||e.own)?`<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px">${e.tiers.map(x=>`<span class="chip" style="height:38px;font-size:13px;${x.left<1?'opacity:.5':''}">${esc(x.name)} · ${tierPrice(e,x)}${x.left<1?' · Sold out':''}</span>`).join('')}</div>
+    ${e.own&&!allSold(e)?`<button class="btn" data-a="paydirect" data-v="${e.id}" style="margin-top:16px;height:54px;background:#B6F54B;color:#0A0A0F">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Buy tickets</button>`:''}
+    ${e.ticketUrl?`<button class="btn sec" data-a="buy" style="margin-top:10px;height:50px;background:var(--fill);color:#0A0A0F">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}${allSold(e)?'Sold out. See on Megaticket':'Buy on Megaticket'}</button>`:''}`:''}
     <button class="btn sec" data-a="evdir" data-v="${e.id}" style="margin-top:10px;background:var(--fill)">${svg('nav','style="width:18px;height:18px"')}Show directions</button>
     <button data-a="evfull" data-v="${e.id}" style="display:block;margin:12px auto 0;font-weight:700;font-size:14px;color:var(--mute);padding:6px 12px">Full event page</button>`;
+  }
+  if(s.type==='tixwait'){
+    const w=S.tw||{},ph=w.status==='failed'||w.status==='cancelled';
+    const how=ph?esc(w.error||'The payment did not go through. You have not been charged.'):w.method==='innbucks'&&w.auth_code?'Open the InnBucks app and approve this payment with the code <b style="letter-spacing:.12em">'+esc(w.auth_code)+'</b>.':w.manual?esc(w.manual):'Check your phone. Approve the EcoCash prompt and enter your PIN.';
+    return `<h2 class="sh-title">${ph?'Payment not completed':'Waiting for payment'}</h2><div class="mute" style="font-size:14px;margin:-6px 0 12px">${esc(w.title||'')} · ${money('ZW',(w.total||0)/100)}</div>
+    <div style="font-size:15px;line-height:1.5;padding:14px;border-radius:16px;background:var(--fill)">${how}</div>
+    ${ph?`<button class="btn" data-a="close" style="margin-top:16px">Close</button>`:`<div class="mute" style="font-size:13px;margin-top:12px;text-align:center">This screen updates by itself. Your tickets go to My tickets once the payment is confirmed.</div><button class="btn sec" data-a="close" style="margin-top:12px;background:var(--fill);color:#0A0A0F">Hide this, keep waiting</button>`}`;
   }
   if(s.type==='paydirect'){
     const e=EVENTS.find(x=>x.id===s.id);if(!e)return '';const d=S.pd||{};
     const tiers=e.tiers.filter(t=>!t.unknown);
-    return `<h2 class="sh-title">Pay direct</h2><div class="mute" style="font-size:14px;margin:-6px 0 12px">${esc(e.name)} · ${fmtDate(e.iso)}</div>
+    return `<h2 class="sh-title">Buy tickets</h2><div class="mute" style="font-size:14px;margin:-6px 0 12px">${esc(e.name)} · ${fmtDate(e.iso)}</div>
     ${tiers.length?`<div class="row" style="gap:8px;flex-wrap:wrap">${tiers.map(t=>`<button class="chip ${d.tier===t.id?'on':''}" data-a="pdtier" data-v="${t.id}" ${t.left<1?'disabled style="opacity:.45"':''}>${esc(t.name)} · ${tierPrice(e,t)}</button>`).join('')}</div>`:''}
     <div class="row" style="gap:10px;margin-top:14px;align-items:center"><b style="flex:1">Tickets</b><button class="circ" data-a="pdqty" data-v="-1" aria-label="One less">${svg('minus')}</button><b aria-live="polite" style="min-width:24px;text-align:center">${d.qty||1}</b><button class="circ" data-a="pdqty" data-v="1" aria-label="One more">${svg('plus')}</button></div>
-    <div style="display:grid;gap:8px;margin-top:14px">${[['ecocash','EcoCash'],['innbucks','InnBucks'],['card','Visa or Mastercard']].map(([k,l])=>`<button class="pay ${d.method===k?'on':''}" data-a="pdmethod" data-v="${k}" aria-pressed="${d.method===k}"><span>${l}</span></button>`).join('')}</div>
+    <div style="display:grid;gap:8px;margin-top:14px">${[['ecocash','EcoCash'],['innbucks','InnBucks']].map(([k,l])=>`<button class="pay ${d.method===k?'on':''}" data-a="pdmethod" data-v="${k}" aria-pressed="${d.method===k}"><span>${l}</span></button>`).join('')}</div>
     <input id="pdname" class="cfld" autocomplete="name" placeholder="Full name" value="${esc(d.name||'')}" style="margin-top:14px" aria-label="Full name">
     <input id="pdphone" class="cfld" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number, e.g. 0771 234 567" value="${esc(d.phone||'')}" style="margin-top:8px" aria-label="Mobile number">
     <input id="pdemail" class="cfld" type="email" autocomplete="email" placeholder="Email for your ticket" value="${esc(d.email||'')}" style="margin-top:8px" aria-label="Email">
     ${d.err?`<div role="alert" style="color:#d4183d;font-size:14px;margin-top:10px">${esc(d.err)}</div>`:''}
-    <button class="btn" data-a="pdgo" ${d.busy?'disabled':''} style="margin-top:14px;height:54px">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}${d.busy?'Opening secure checkout...':'Continue to secure payment'}</button>
-    <div class="mute" style="font-size:12px;text-align:center;margin-top:10px">Paid through Paynow on the official RnB Dancehall Lovers checkout. Your ticket is sent by email and SMS.</div>`;
+    <button class="btn" data-a="pdgo" ${d.busy?'disabled':''} style="margin-top:14px;height:54px">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}${d.busy?'Starting payment...':'Pay now'}</button>
+    <div class="mute" style="font-size:12px;text-align:center;margin-top:10px">Paid through Paynow on the official RnB Dancehall Lovers checkout. Your ticket code appears in My tickets as soon as the payment goes through.</div>`;
   }
   if(s.type==='success'){
     const m=s.msg||{};
@@ -712,6 +719,41 @@ async function finishPay(pw){const o=pw.order;
 }
 
 /* ---------- story comments ---------- */
+/* Our own ticket checkout: while an order waits for payment the app asks the website every few seconds.
+   When it is paid, each ticket code goes into My tickets (the QR code is the ticket code, checked at the door). */
+let _wo=null;
+async function checkOrder(o){
+  try{const r=await fetch(SITE_ORIGIN+'/api/orders/'+encodeURIComponent(o.ref),{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}
+}
+function addOwnTickets(o,j){
+  const have=new Set(S.tix.map(t=>t.id));let n=0;
+  (j.ticket_codes||[]).forEach(c=>{if(have.has(c))return;S.tix.unshift({id:c,code:c,ev:o.ev,tier:o.tier,real:true,own:true,ref:o.ref,at:Date.now()});n++});
+  if(n){store('rdl_tix2',S.tix.slice(0,60))}
+  return n;
+}
+function watchOrders(){
+  if(_wo)return;
+  const tick=async()=>{
+    const q=load('rdl_pord',[]);if(!q.length){clearInterval(_wo);_wo=null;return}
+    const keep=[];
+    for(const o of q){
+      const j=await checkOrder(o);
+      if(!j){if(Date.now()-o.at<86400000)keep.push(o);continue}
+      if(['paid','sent','delivered'].includes(j.status)){
+        const n=addOwnTickets(o,j);
+        if(S.tw&&S.tw.ref===o.ref){S.tw=null}
+        if(S.screen==='tickets')rerender();if(typeof updateNav==='function')updateNav();
+        if(n){S.tview='mine';closeSheet(true);setTimeout(()=>openSheet('success',{msg:{title:'Your tickets are ready',body:n+' ticket'+(n===1?'':'s')+' added to My tickets. Show the QR code at the door.',cta:'gomine',ctaLabel:'See my tickets'}}),200)}
+      }else if(j.status==='pending'){
+        if(Date.now()-o.at<86400000)keep.push(o);
+        if(S.tw&&S.tw.ref===o.ref){S.tw.status='pending';S.tw.auth_code=j.auth_code;if(S.sheet&&S.sheet.type==='tixwait')refreshSheet()}
+      }else if(S.tw&&S.tw.ref===o.ref){S.tw.status=j.status;S.tw.error=j.error;if(S.sheet&&S.sheet.type==='tixwait')refreshSheet()}
+    }
+    store('rdl_pord',keep);
+  };
+  _wo=setInterval(tick,4000);tick();
+}
+setTimeout(()=>{if(load('rdl_pord',[]).length)watchOrders()},1500);
 function pdKeep(){const d=S.pd;if(!d)return;const g=id=>{const x=document.getElementById(id);return x?x.value:null};const n=g('pdname'),p=g('pdphone'),m=g('pdemail');if(n!=null)d.name=n;if(p!=null)d.phone=p;if(m!=null)d.email=m}
 function scmPaint(){if(!sv)return;const w=sv.w,list=S.scm['s'+sv.u]||[],n=w.querySelector('.scmb i');if(n)n.textContent=list.length||'';
   const l=w.querySelector('.scml');if(l)l.innerHTML=list.length?list.map(c=>`<div class="scmr">${avatar(32,false)}<div><b>${esc(c[0])}</b><small>${ago(c[2])}</small><div>${esc(c[1])}</div></div></div>`).join(''):'<div class="scmempty">No comments yet. Start the conversation.</div>';
@@ -993,12 +1035,15 @@ const A={
     try{
       const c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);
       const r=await fetch(SITE_ORIGIN+'/api/tickets/checkout',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({event_id:d.ev,tier:t?t.name:'',qty:d.qty||1,method:d.method,name:d.name.trim(),phone:ph,email:d.email.trim(),source:'app'})});
+        body:JSON.stringify({event_id:d.ev,tier:t?(t.raw||t.name):'',qty:d.qty||1,method:d.method,name:d.name.trim(),phone:ph,email:d.email.trim(),source:'app'})});
       clearTimeout(tm);
       const j=await r.json().catch(()=>({}));
+      if(r.ok&&j.ref){d.busy=false;S.tw={ref:j.ref,ev:d.ev,tier:d.tier,qty:d.qty||1,status:j.status,total:j.total_cents,method:j.pay_method,auth_code:j.auth_code,manual:j.manual,title:e?e.name:'',error:j.error};
+        const q=load('rdl_pord',[]);q.push({ref:j.ref,ev:d.ev,tier:d.tier,at:Date.now()});store('rdl_pord',q.slice(-20));
+        closeSheet();setTimeout(()=>{openSheet('tixwait',{});watchOrders()},260);return}
       if(r.ok&&j.redirect_url&&/^https:\/\//.test(j.redirect_url)){d.busy=false;closeSheet();openSiteWindow(j.redirect_url,'Secure payment');return}
       if(r.ok&&j.message){d.busy=false;closeSheet();setTimeout(()=>openSheet('success',{msg:{title:'Check your phone',body:j.message,cta:'close',ctaLabel:'Done'}}),250);return}
-      d.err=r.status===404||r.status===503?'Direct payment is not switched on yet. You can still buy on Megaticket.':(j.error||'Payment could not start. Please try again.');
+      d.err=r.status===404||r.status===503?'Direct payment is not switched on yet.':(j.error||'Payment could not start. Please try again.');
     }catch(err){d.err='Could not reach the checkout. Check your connection and try again.'}
     d.busy=false;refreshSheet()},
   evinfo:v=>{const e=EVENTS.find(x=>x.id===+v);if(!e)return;S.ev=e.id;S.tier=(e.tiers.find(t=>t.type==='ga')||e.tiers[0]).id;S.qty=1;openSheet('evinfo',{id:e.id})},
@@ -1014,6 +1059,7 @@ const A={
   mdir:v=>{S.ev=+v;openDirections()},
 locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,false)},
   gotickets:()=>{S.tview='buy';tab('tickets')},
+  gomine:()=>{S.tview='mine';closeSheet(true);if(S.screen==='tickets')rerender();else tab('tickets')},
   event:v=>{S.ev=+v;const e=ev();S.tier=(e.tiers.find(t=>t.type==='ga')||e.tiers[0]).id;S.qty=1;if(S.screen==='event')rerender();else push('event')},
   offer:v=>{S.ev=+v;const e=ev();const pick=e.tiers.find(t=>typeMatch(t,S.ttype)&&S.ttype!=='all')||e.tiers.find(t=>t.type==='ga')||e.tiers[0];S.tier=pick.id;S.qty=1;push('event')},
   back:()=>back(),

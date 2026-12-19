@@ -32,13 +32,18 @@ function tiersOf(ev){
   return list.length?list:[{id:'mt',type:'ga',name:'Tickets on Megaticket',price:0,left:99,desc:'Prices are shown at checkout.',unknown:true}]
 }
 const gOf=i=>[G.a,G.b,G.c,G.d][i%4];
+/* Ticket types sold on our own checkout (set in the website admin: Events, Sell tickets here). */
+function ownTiersOf(ev){
+  return(ev.own_tiers||[]).map((t,i)=>({id:'o'+i,type:/vip/i.test(t.name)?'vip':/package|table/i.test(t.name)?'table':'ga',name:cleanName(t.name),raw:t.name,
+    price:(+t.price_cents||0)/100,left:t.sold_out?0:99,desc:'',cur:'USD',own:true}));
+}
 function mapEvent(ev,i){
   const p=placeOf(ev),cc=p.cc,iso=shiftIso(ev.starts_at,cc),end=ev.ends_at?Date.parse(ev.ends_at):Date.parse(ev.starts_at)+8*3600000;
   const flyers=(ev.flyer_ids||[]).map(mk),all=(ev.photo_ids||[]).map(mk),photos=all.filter(k=>!flyers.includes(k));
   return{id:ev.id,name:cleanName(ev.title),iso,city:p.city,cc,venue:p.venue,lng:p.lng,lat:p.lat,approx:true,genre:'both',g:gOf(i),going:0,
     img:flyers[0]||photos[0]||'',about:ev.description||'',ticketUrl:ev.ticket_url||'',tablesUrl:ev.tables_url||'',
     flyers,photos,photoCount:ev.photo_count||photos.length,flyersAt:ev.flyers_at,photosAt:ev.photos_at,startMs:Date.parse(ev.starts_at),past:Date.now()>end,
-    tiers:ev.ticket_url?tiersOf(ev):[]}
+    own:(ev.own_tiers||[]).length>0,tiers:(ev.own_tiers||[]).length?ownTiersOf(ev):ev.ticket_url?tiersOf(ev):[]}
 }
 const ofMs=s=>{const t=Date.parse(s||'');return isNaN(t)?0:t};
 /* All photo ids from /api/app/photos ({events:{id:[ids]},gallery:[ids]}), kept for offline use. */
