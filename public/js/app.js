@@ -69,7 +69,7 @@ const I={
  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  music:'<path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="3"/><circle cx="17.500" cy="16" r="3"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
- vol0:'<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/>',vol1:'<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/>',map:'<path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/>',nav:'<path d="M12 3l7 17-7-4-7 4z"/>',bookmark:'<path d="M6 4h12v17l-6-4-6 4z"/>',send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',up:'<path d="M12 20V5M6 11l6-6 6 6"/>',tleft:'<path d="M18 20v-8a3 3 0 0 0-3-3H6M10 5L5 9l5 4"/>',tright:'<path d="M6 20v-8a3 3 0 0 1 3-3h9M14 5l5 4-5 4"/>',uturn:'<path d="M8 20V9a4 4 0 0 1 8 0v4M12 9l4 4 4-4"/>',flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.500"/>',link:'<path d="M10 14a4 4 0 0 0 5.600 0l3-3a4 4 0 0 0-5.600-5.600l-1 1M14 10a4 4 0 0 0-5.600 0l-3 3a4 4 0 0 0 5.600 5.600l1-1"/>',pin:'<path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'
+ vol0:'<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/>',vol1:'<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/>',map:'<path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/>',nav:'<path d="M12 3l7 17-7-4-7 4z"/>',bookmark:'<path d="M6 4h12v17l-6-4-6 4z"/>',send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',up:'<path d="M12 20V5M6 11l6-6 6 6"/>',tleft:'<path d="M18 20v-8a3 3 0 0 0-3-3H6M10 5L5 9l5 4"/>',tright:'<path d="M6 20v-8a3 3 0 0 1 3-3h9M14 5l5 4-5 4"/>',uturn:'<path d="M8 20V9a4 4 0 0 1 8 0v4M12 9l4 4 4-4"/>',flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.500"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',link:'<path d="M10 14a4 4 0 0 0 5.600 0l3-3a4 4 0 0 0-5.600-5.600l-1 1M14 10a4 4 0 0 0-5.600 0l-3 3a4 4 0 0 0 5.600 5.600l1-1"/>',pin:'<path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'
 };
 const ini=()=>S.prof.name.split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'U';
 const svg=(n,x='')=>`<svg class="ic" viewBox="0 0 24 24" ${x} aria-hidden="true">${I[n]}</svg>`;
@@ -629,8 +629,9 @@ function openSheet(type,extra={}){
     box.animate(modal?[{opacity:0,transform:'translate(-50%,-50%) scale(.85)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}]:[{transform:'translateY(100%)'},{transform:'translateY(0)'}],{duration:modal?380:460,easing:modal?POP:SP,fill:'both'});
   }
   if(!modal)dragDismiss(w,box);
+  if(type==='pay')wirePayPreview();
 }
-function refreshSheet(){if(!sheetEl)return;patch($('.sbody',sheetEl),sheetHTML())}
+function refreshSheet(){if(!sheetEl)return;patch($('.sbody',sheetEl),sheetHTML());if(S.sheet&&S.sheet.type==='pay')wirePayPreview()}
 function closeSheet(instant){
   const w=sheetEl;if(!w)return;sheetEl=null;S.sheet=null;
   if(S.pw){S.pw.cancelled=true;clearInterval(S.pw.timer);S.pw=null}
@@ -677,6 +678,21 @@ function cardForm(pw){const c=pw.cf||(pw.cf={name:'',num:'',exp:'',cvc:''}),b=ca
   <div class="row" style="gap:10px"><label class="clab" style="flex:1">Expiry<input id="cc-exp" class="cfld" inputmode="numeric" autocomplete="off" placeholder="MM / YY" maxlength="7" value="${esc(c.exp)}"></label><label class="clab" style="flex:1">Security code<input id="cc-cvc" class="cfld" inputmode="numeric" autocomplete="off" placeholder="CVC" maxlength="4" value="${esc(c.cvc)}"></label></div>
   ${pw.cerr?`<div class="cerr">${esc(pw.cerr)}</div>`:''}
   <div class="ctest">Test mode: use <b>4242 4242 4242 4242</b>, any future date and any 3 digits. <b>4000 0000 0000 0002</b> shows a decline.</div></div>`}
+/* Live preview helpers for the pay sheet: a dark card/wallet mock that mirrors the
+   fields as they are typed (#cc-num, #cc-name, #cc-exp, #phone). No inline handlers. */
+const PAY_DOTS='•••• •••• •••• ••••';
+function payMask(v){const d=String(v||'').replace(/\D/g,'');return d.length>=7?d.slice(0,3)+' ••• '+d.slice(-4):'••• ••• ••••'}
+function payBrand(num,method){if(method==='zimswitch')return'ZIMSWITCH';const b=cardBrand(String(num||'').replace(/\D/g,''));return b&&b!=='Card'?b.toUpperCase():RDLPay.label(method).toUpperCase()}
+const PAY_HINT={ecocash:'Mobile money',onemoney:'Mobile money',innbucks:'Pay with a code',omari:'Wallet + OTP',zimswitch:'Online-only cards',card:'Local & international'};
+const PAY_NOTE={ecocash:"We'll text a payment prompt to your EcoCash number — approve it with your PIN.",onemoney:"We'll text a payment prompt to your OneMoney number — approve it with your PIN.",innbucks:"You'll get a one-time code to approve in the InnBucks app.",omari:"We'll send a one-time password (OTP) to your O'mari number to confirm the payment.",zimswitch:'Pay with a Zimswitch card that is enabled for online payments.',card:'Pay with a local or international Visa or Mastercard.'};
+function wirePayPreview(){
+  if(!S.sheet||S.sheet.type!=='pay'||!S.pw||S.pw.step!=='pick')return;
+  const on=(id,fn)=>{const el=document.getElementById(id);if(!el||el._ckpWired)return;el._ckpWired=true;el.addEventListener('input',fn)};
+  on('cc-name',()=>{const n=document.getElementById('cc-name'),t=document.getElementById('ckp-name');if(n&&t)t.textContent=n.value.trim()||'Your name'});
+  on('cc-num',()=>{const n=document.getElementById('cc-num');if(!n)return;const d=n.value.replace(/\D/g,'').slice(0,19);const t=document.getElementById('ckp-num'),b=document.getElementById('ckp-brand');if(t)t.textContent=d.replace(/(.{4})/g,'$1 ').trim()||PAY_DOTS;if(b)b.textContent=payBrand(d,S.pw.method)});
+  on('cc-exp',()=>{const e=document.getElementById('cc-exp'),t=document.getElementById('ckp-exp');if(e&&t)t.textContent=e.value.trim()||'MM/YY'});
+  on('phone',()=>{const p=document.getElementById('phone'),t=document.getElementById('ckp-phone');if(p&&t)t.textContent=payMask(p.value)});
+}
 function payHTML(){
   const pw=S.pw;if(!pw)return '';
   const o=pw.order,k=RDLPay.kind(pw.method),label=RDLPay.label(pw.method),money_=o.sym+o.total.toLocaleString('en-GB');
@@ -696,21 +712,30 @@ function payHTML(){
   <button class="btn" data-a="otpgo" style="margin-top:12px">${svg('check','data-tg style="width:17px;height:17px;flex:none"')}Approve payment</button><button class="btn sec" data-a="close" style="margin-top:8px">${svg('x','data-tg style="width:17px;height:17px;flex:none"')}Cancel</button>`;
   // Step 1: what you are paying for, then how you want to pay.
   const methods=RDLPay.methodsFor(pw.country);
-  const art=k==='card'
-    ?`<svg viewBox="0 0 120 84" style="width:148px;height:auto" aria-hidden="true"><rect x="6" y="26" width="76" height="48" rx="9" fill="#dcdce4"/><rect x="16" y="16" width="88" height="52" rx="10" fill="#2b2b33"/><rect x="16" y="29" width="88" height="9" fill="#4b4b57"/><rect x="28" y="52" width="26" height="7" rx="3.5" fill="#6f6f7d"/><circle cx="86" cy="56" r="9" fill="#B6F54B"/><path d="M82 56l2.8 2.8 5.2-5.8" fill="none" stroke="#0A0A0F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-    :`<svg viewBox="0 0 120 84" style="width:112px;height:auto" aria-hidden="true"><rect x="34" y="3" width="52" height="78" rx="11" fill="#2b2b33"/><rect x="39" y="11" width="42" height="62" rx="7" fill="#f4f4f8"/><circle cx="60" cy="35" r="12" fill="#B6F54B"/><path d="M54.5 35l4 4 7.5-8" fill="none" stroke="#0A0A0F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="50" y="57" width="20" height="4" rx="2" fill="#c7c7cf"/></svg>`;
+  // Live preview: a dark card mock for cards, a wallet mock for mobile money.
+  const preview=k==='card'
+    ?`<div class="ckp-pvwrap"><div class="ckp-pv" aria-hidden="true"><div class="ckp-pv-top"><span class="ckp-chip"></span><span class="ckp-brandname" id="ckp-brand">${payBrand(pw.cf&&pw.cf.num,pw.method)}</span></div><span class="ckp-num" id="ckp-num">${PAY_DOTS}</span><div class="ckp-pv-bottom"><div style="min-width:0"><span class="ckp-cap">CARDHOLDER</span><span class="ckp-val" id="ckp-name">${esc((pw.cf&&pw.cf.name)||'')||'Your name'}</span></div><div class="ckp-r"><span class="ckp-cap">EXPIRES</span><span class="ckp-val ckp-exp" id="ckp-exp">${esc((pw.cf&&pw.cf.exp)||'')||'MM/YY'}</span></div></div></div></div>`
+    :`<div class="ckp-pvwrap"><div class="ckp-wallet" aria-hidden="true"><div><span class="ckp-wl">PAYING WITH</span><span class="ckp-wn">${esc(label)}</span></div><span class="ckp-wd" id="ckp-phone">${payMask(pw.phone)}</span></div></div>`;
+  const note=k==='card'?'Enter your card details to complete your payment.':(PAY_NOTE[pw.method]||'Approve the payment on your phone when the prompt arrives.');
   return `${head('Payment method','Step 1 of 3 · '+(o.kind==='ticket'?'Tickets':o.kind==='buy'?'Merchandise':'Your cart'))}${stps(0)}
-  <div class="payart">${art}</div>
+  ${preview}
   ${o.kind==='ticket'?`<div class="row" style="gap:8px;margin:0 0 14px;font-size:13px;color:var(--mute)"><i class="dot" style="background:var(--red)"></i>Tickets held for <b id="holdt" style="color:#0A0A0F">${mmss((pw.until-Date.now())/1000)}</b></div>`:''}
-  <div class="cosub">Order summary</div>
-  <div class="cosum">${o.lines.map(([a,b])=>`<div class="csr"><span>${esc(a)}</span><b>${b||''}</b></div>`).join('')}<div class="ctot"><span>Total</span><span>${money_}</span></div></div>
+  <div class="cosum ckp-sum">
+    <div class="ckp-sumhead">Order summary</div>
+    ${o.lines.map(([a,b])=>`<div class="csr"><span>${esc(a)}</span><b>${b||''}</b></div>`).join('')}
+    <div class="ckp-dash"></div>
+    <div class="ckp-due"><span>Due today</span><strong>${money_}</strong></div>
+  </div>
   <div class="cosecure">${svg('lock','style="width:16px;height:16px;flex:none"')}<span>Your payment is safe with us. We encrypt everything and never share your card details with anyone else.</span></div>
   <div class="cosub">Pay with</div>
   <div class="row" style="gap:6px;margin:0 0 10px;font-size:12px;color:var(--mute);line-height:1.4">${svg('pin','style="width:14px;height:14px;flex:none"')}<span>Payment options for ${RDLPay.name(pw.country)}, picked from where you are.${pw.country==='ZW'?'':' Outside Zimbabwe, cards only.'}</span></div>
-  <div style="display:grid;gap:8px;margin:0 0 12px">${methods.map(([id,l])=>`<button class="pay ${pw.method===id?'on':''}" data-a="paym" data-v="${id}" aria-pressed="${pw.method===id}"><span class="plogo">${RDLPay.logos(id).map(u=>`<img src="${u}" alt="">`).join('')||`<b>${l}</b>`}</span><span style="flex:1;text-align:left">${l}</span><i class="radio"></i></button>`).join('')}</div>
+  <div class="ckp-methods">${methods.map(([id,l])=>`<button class="ckp-method" data-a="paym" data-v="${id}" aria-pressed="${pw.method===id}"><span class="ckp-badge">${RDLPay.logos(id).map(u=>`<img src="${u}" alt="">`).join('')||`<b>${l}</b>`}</span><span class="ckp-mn">${l}</span><span class="ckp-ms">${PAY_HINT[id]||'Pay securely online'}</span></button>`).join('')}</div>
+  <div class="ckp-note">${svg('info','style="width:16px;height:16px;flex:none"')}<span>${note}</span></div>
+  ${k==='card'?`<div class="ckp-brands"><span>We accept</span><span class="ckp-chipb">Visa</span><span class="ckp-chipb">Mastercard</span><span class="ckp-chipb">Zimswitch</span></div>`:''}
   ${k==='mobile'?`<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number, e.g. 0771 234 567" value="${esc(pw.phone)}" aria-label="Mobile money number" style="width:100%;height:50px;border-radius:25px;border:0;background:var(--fill);padding:0 18px;font:inherit;font-size:16px;outline:0;margin-bottom:12px">`:''}
   ${k==='card'?cardForm(pw):''}
-  <button class="btn" data-a="pay">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Pay ${money_}</button>
+  <button class="ckp-pay" data-a="pay">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Pay ${money_}</button>
+  <button class="ckp-cancel" data-a="close">Cancel</button>
   <div class="row" style="justify-content:center;gap:6px;margin-top:10px;font-size:12px;color:var(--mute)">${svg('lock','style="width:12px;height:12px"')}<span>Encrypted checkout · Test mode, no money is taken</span></div>`;
 }
 async function issueTickets(e,tier,qty){
