@@ -1,0 +1,34 @@
+default_platform(:ios)
+
+platform :ios do
+  desc "Build the app on CI and upload it to TestFlight"
+  lane :beta do
+    setup_ci if ENV["CI"]
+
+    api_key = app_store_connect_api_key(
+      key_id: ENV["ASC_KEY_ID"],
+      issuer_id: ENV["ASC_ISSUER_ID"],
+      key_content: ENV["ASC_KEY_CONTENT"],
+      is_key_content_base64: true
+    )
+
+    increment_build_number(
+      xcodeproj: "RnBDancehallLovers.xcodeproj",
+      build_number: ENV["BUILD_NUMBER"] || "1"
+    )
+
+    build_app(
+      scheme: "RnBDancehallLovers",
+      project: "RnBDancehallLovers.xcodeproj",
+      export_method: "app-store",
+      output_directory: "build",
+      api_key: api_key,
+      xcargs: "-allowProvisioningUpdates DEVELOPMENT_TEAM=#{ENV['APPLE_TEAM_ID']}"
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      skip_waiting_for_build_processing: true
+    )
+  end
+end

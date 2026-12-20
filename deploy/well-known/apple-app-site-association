@@ -1,0 +1,11 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "TEAMID.zw.co.rnbdancehalllovers.app",
+        "paths": ["/events/*", "/shop*"]
+      }
+    ]
+  }
+}

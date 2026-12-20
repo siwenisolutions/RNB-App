@@ -16,12 +16,12 @@ fun secret(name: String): String? = keystoreProps.getProperty(name) ?: System.ge
 
 android {
     namespace = "zw.co.rnbdancehalllovers.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "zw.co.rnbdancehalllovers.app"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
         buildConfigField("String", "SITE_ORIGIN", "\"https://rnbdancehalllovers.co.zw\"")
