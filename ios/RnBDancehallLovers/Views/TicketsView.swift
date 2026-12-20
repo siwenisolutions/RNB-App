@@ -46,7 +46,7 @@ struct TicketsView: View {
                         VStack(spacing: 0) {
                             EventCard(event: e).onTapGesture { path.append(Route.event(e.id)) }
                             if e.onSale && !e.soldOut {
-                                LimeButton(title: "Pay now", icon: "ticket", full: true) {
+                                LimeButton(title: "Pay", icon: "ticket", full: true) {
                                     if let u = URL(string: e.ticketUrl) { web = WebLink(url: u) }
                                 }
                                 .padding(.horizontal, 20).padding(.bottom, 8)

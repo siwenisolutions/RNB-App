@@ -1,5 +1,9 @@
 /* Login: email + password, phone code, Google, Apple, Facebook, X and guest.
-   Accounts live on this device only (no server yet). Social buttons run a demo sign-in until OAuth keys are added. */
+   Email accounts live on the RnB Dancehall Lovers website, so the same account
+   works on the website and in the app: the app keeps a signed token, not a
+   cookie. These are customer accounts only - there is no admin sign-in here.
+   Phone and social sign-ins record their details in the same Contacts list the
+   website uses. Social buttons run a demo sign-in until OAuth keys are added. */
 const RDLAuth=(function(){
   const KU='rdl_users',KA='rdl_auth';
   const user=()=>{const u=load(KA,null);if(u&&!RDLSec.sessionValid(u)){try{localStorage.removeItem(KA)}catch(e){}return null}return u};
@@ -12,6 +16,30 @@ const RDLAuth=(function(){
   const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
   async function hash(pw,salt){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pw));return hex(d)}
   const handleOf=n=>(n||'user').toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'').slice(0,24)||'user';
+  /* Accounts live on the website (rnbdancehalllovers.co.zw/api/app), so they are
+     the same on every device and in the app. The answer carries a signed token,
+     kept here and never a cookie, so this works from the app's own site. */
+  const API=(typeof SITE_ORIGIN!=='undefined'?SITE_ORIGIN:'https://rnbdancehalllovers.co.zw')+'/api/app';
+  async function api(path,body,ms){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||10000);
+    try{
+      const r=await fetch(API+path,{method:body?'POST':'GET',signal:c.signal,cache:'no-store',
+        headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+      clearTimeout(t);
+      let j=null;try{j=await r.json()}catch(e){}
+      return{status:r.status,ok:r.ok,json:j};
+    }catch(e){clearTimeout(t);return{status:0,ok:false,offline:true,json:null}}
+  }
+  const apiErr=(j,fallback)=>(j&&(j.error||j.message))||fallback;
+  function logContact(details){try{api('/contact',details).catch(()=>{})}catch(e){}}
+  /* On open, ask the website whether this account still exists (it may have been
+     removed, or its password changed on another device). Only a definite "no"
+     signs someone out; being offline never does. */
+  (async()=>{const u=load(KA,null);if(!u||!u.token||!RDLSec.sessionValid(u))return;
+    const r=await api('/me');if(!r.ok||!r.json)return;
+    if(r.json.loggedIn===false){try{localStorage.removeItem(KA)}catch(e){}return}
+    if(r.json.account){u.name=r.json.account.name||u.name;u.email=r.json.account.email||u.email;store(KA,u)}
+  })();
   function signIn(u){
     u=Object.assign({},u,{name:RDLSec.clean(u.name||'',40),iat:Date.now(),seen:Date.now()});
     store(KA,u);
@@ -29,8 +57,10 @@ const RDLAuth=(function(){
       return `${head(up?'Create your account':'Welcome back',up?'Use your email to get your tickets and saved events.':'Sign in with your email and password.',1)}${err}
       ${up?field('a-name','Your name','text',st.name,'autocomplete="name" maxlength="40"'):''}
       ${field('a-email','Email','email',st.email,'autocomplete="email" inputmode="email" autocapitalize="off"')}
+      ${up?field('a-phonef','WhatsApp number (optional)','tel',st.phoneField,'autocomplete="tel" inputmode="tel"'):''}
       <input id="a-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <label class="afl"><span>Password</span><span class="apw"><input id="a-pw" type="${st.show?'text':'password'}" autocomplete="${up?'new-password':'current-password'}" style="font-size:16px"><button data-u="show" type="button" aria-label="Show password">${st.show?'Hide':'Show'}</button></span></label>
+      ${up?'<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;margin:2px 0 12px"><input id="a-news" type="checkbox" style="width:auto;margin-top:3px"><span>Send me event news and offers by WhatsApp or email. I can ask to stop at any time.</span></label>':''}
       <button class="abig dark" data-u="email-go">${st.busy==='email'?'Please wait…':up?'Create account':'Sign in'}</button>
       <div class="arow">${up?'<span></span>':'<button data-u="forgot">Forgot password?</button>'}<button data-u="mode">${up?'I already have an account':'Create an account'}</button></div>`;
     }
@@ -68,6 +98,9 @@ const RDLAuth=(function(){
   function done(u,needName){
     if(needName&&!u.name){st.pending=u;go('name',{name:''});return}
     signIn(u);close();ok('Signed in'+(u.name?' as '+u.name.split(' ')[0]:''));
+    /* A phone sign-in has no password to check, but the name and number still
+       belong in the same Contacts list the website writes to. */
+    if(u.method==='phone'&&u.name)logContact({name:u.name,phone:u.phone||u.id});
   }
   function close(){
     if(!w)return;const x=w;w=null;
@@ -75,7 +108,8 @@ const RDLAuth=(function(){
   }
   async function emailGo(){
     const em=RDLSec.clean($('#a-email',w).value||'',254).toLowerCase(),pw=$('#a-pw',w).value||'',nm=st.mode==='up'?RDLSec.clean($('#a-name',w).value||'',40):'';
-    st.email=em;st.name=nm;
+    const ph=st.mode==='up'?RDLSec.clean($('#a-phonef',w).value||'',30):'';
+    st.email=em;st.name=nm;st.phoneField=ph;
     if(RDLSec.looksLikeBot('auth',$('#a-hp',w)))return go('email',{err:'Please try again.',email:em,name:nm});
     const wait=RDLSec.lockedFor('e:'+em);if(wait)return go('email',{err:'Too many attempts. Try again in '+Math.ceil(wait/1000)+' seconds.',email:em,name:nm});
     if(!RDLSec.limit('auth',10,60000))return go('email',{err:'Too many attempts. Wait a minute and try again.',email:em,name:nm});
@@ -84,22 +118,35 @@ const RDLAuth=(function(){
     if(st.mode==='up'){const iss=RDLSec.pwIssue(pw,em,nm);if(iss)return go('email',{err:iss,email:em,name:nm})}
     else if(!pw)return go('email',{err:'Enter your password.',email:em});
     st.busy='email';paint();
+    /* The real account is made on the website, so it is the same one there. */
+    const res=await api(st.mode==='up'?'/register':'/login',
+      st.mode==='up'
+        ?{name:nm,email:em,phone:ph,password:pw,news:!!($('#a-news',w)&&$('#a-news',w).checked)}
+        :{email:em,password:pw});
+    if(res.ok&&res.json&&res.json.token){
+      RDLSec.succeeded('e:'+em);
+      const a=res.json.account||{};
+      done({method:'email',id:em,name:a.name||nm||em.split('@')[0],email:a.email||em,phone:a.phone||ph,token:res.json.token});
+      return;
+    }
+    if(!res.offline){
+      const msg=apiErr(res.json,st.mode==='up'?'Could not create your account. Please try again.':'Email or password is wrong.');
+      if(res.status===401)RDLSec.failed('e:'+em);
+      return go('email',{err:msg,email:em,name:nm});
+    }
+    if(st.mode==='up')return go('email',{err:'You need a connection to create your account. Please try again once you are online.',email:em,name:nm});
+    /* Offline sign-in: only an account that was made on this device before the
+       website accounts existed can still open the app without a connection. */
     const users=load(KU,{});
     try{
-      if(st.mode==='up'){
-        if(users[em])return go('email',{err:'That email already has an account. Sign in instead.',mode:'in',email:em});
-        const salt=RDLSec.salt();users[em]={salt,h:await RDLSec.pbkdf2(pw,salt),v:2,name:nm};store(KU,users);
-        done({method:'email',id:em,name:nm});
-      }else{
-        const u=users[em];
-        let okPw=false;
-        if(u&&u.v===2)okPw=RDLSec.same(u.h,await RDLSec.pbkdf2(pw,u.salt));
-        else if(u&&RDLSec.same(u.h,await hash(pw,u.salt))){okPw=true;u.salt=RDLSec.salt();u.h=await RDLSec.pbkdf2(pw,u.salt);u.v=2;store(KU,users)}
-        else await RDLSec.pbkdf2(pw,'timing-pad');
-        if(!okPw){const l=RDLSec.failed('e:'+em);return go('email',{err:l?'Too many attempts. Try again in '+Math.ceil(l/1000)+' seconds.':'Email or password is wrong.',email:em})}
-        RDLSec.succeeded('e:'+em);
-        done({method:'email',id:em,name:u.name});
-      }
+      const u=users[em];
+      let okPw=false;
+      if(u&&u.v===2)okPw=RDLSec.same(u.h,await RDLSec.pbkdf2(pw,u.salt));
+      else if(u&&RDLSec.same(u.h,await hash(pw,u.salt))){okPw=true;u.salt=RDLSec.salt();u.h=await RDLSec.pbkdf2(pw,u.salt);u.v=2;store(KU,users)}
+      else await RDLSec.pbkdf2(pw,'timing-pad');
+      if(!okPw){const l=RDLSec.failed('e:'+em);return go('email',{err:l?'Too many attempts. Try again in '+Math.ceil(l/1000)+' seconds.':'Email or password is wrong.',email:em})}
+      RDLSec.succeeded('e:'+em);
+      done({method:'email',id:em,name:u.name,phone:u.phone,local:true});
     }catch(e){go('email',{err:'Could not sign in on this browser.',email:em})}
   }
   function sendCode(){
@@ -119,7 +166,7 @@ const RDLAuth=(function(){
     if(!st.sent||Date.now()-st.sentAt>10*60000){st.sent='';return go('code',{err:'That code has expired. Send a new one.',code:''})}
     if(!RDLSec.same(c,st.sent)){st.tries=(st.tries||0)+1;if(st.tries>=5){st.sent='';RDLSec.failed('p:'+st.cc+st.phone);return go('phone',{err:'Too many wrong codes. Request a new one.'})}return go('code',{err:'That code is not right. '+(5-st.tries)+' tries left.',code:''})}
     st.sent='';RDLSec.succeeded('p:'+st.cc+st.phone);
-    done({method:'phone',id:st.cc+st.phone},true);
+    done({method:'phone',id:st.cc+st.phone,phone:st.cc+st.phone},true);
   }
   const socName={google:'Google',apple:'Apple',facebook:'Facebook',x:'X'};
   function social(p){

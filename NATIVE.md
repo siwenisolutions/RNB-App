@@ -76,3 +76,5 @@ Local Mac route:
 - Push notifications (FCM and APNs) and in-app QR tickets need the ticketing backend.
 - **Zimbabwe**: register as a Data Controller with POTRAZ under the Cyber and Data Protection Act (S.I. 155 of 2024), appoint a DPO, and publish the privacy policy.
 - Venue coordinates on the website, so pins sit on the venue instead of the city centre.
+
+The full, dated store/legal checklist (Play Console forms, App Store Connect, assets, POTRAZ) lives in `STORE-CHECKLIST.md`.

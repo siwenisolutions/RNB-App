@@ -1,19 +1,24 @@
 package zw.co.rnbdancehalllovers.app.ui
 
 import android.net.Uri
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ConfirmationNumber
@@ -30,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -122,19 +128,33 @@ private fun openLink(nav: NavHostController, url: String) {
 
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.BottomBar(route: String, onTab: (String) -> Unit) {
+    /* Same bar as the web app: six even slots on a white pill, with one colour block that
+       slides to the tab you are on. Widths are flexible so nothing is cut off on small phones. */
+    val index = TABS.indexOfFirst { it.route == route }.coerceAtLeast(0)
+    val slide = remember { Animatable(index.toFloat()) }
+    LaunchedEffect(index) { slide.animateTo(index.toFloat(), spring(dampingRatio = 0.85f, stiffness = 350f)) }
+    val off = Color(0xFF8E8E93)
     Row(
         Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp)
-            .fillMaxWidth().height(72.dp).shadow(18.dp, RoundedCornerShape(36.dp)).clip(RoundedCornerShape(36.dp)).background(Color.White),
-        horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically,
+            .fillMaxWidth().height(68.dp).shadow(18.dp, RoundedCornerShape(34.dp)).clip(RoundedCornerShape(34.dp)).background(Color.White).padding(6.dp),
     ) {
-        TABS.forEach { t ->
-            val on = t.route == route
-            Column(
-                Modifier.size(58.dp).clip(CircleShape).background(if (on) t.color else Color.Transparent).clickable(onClickLabel = t.label) { onTab(t.route) },
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-            ) {
-                Icon(t.icon, t.label, tint = Rdl.Ink, modifier = Modifier.size(24.dp))
-                Text(t.label, fontSize = 10.sp, style = MaterialTheme.typography.labelMedium, color = Rdl.Ink)
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val item = maxWidth / TABS.size
+            Box(
+                Modifier.offset(x = item * slide.value).width(item).fillMaxHeight()
+                    .clip(RoundedCornerShape(28.dp)).background(TABS[index].color),
+            )
+            Row(Modifier.fillMaxSize()) {
+                TABS.forEach { t ->
+                    val on = t.route == route
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight().clickable(onClickLabel = t.label) { onTab(t.route) },
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(t.icon, t.label, tint = if (on) Rdl.Ink else off, modifier = Modifier.size(22.dp))
+                        Text(t.label, fontSize = 10.sp, style = MaterialTheme.typography.labelMedium, color = if (on) Rdl.Ink else off)
+                    }
+                }
             }
         }
     }

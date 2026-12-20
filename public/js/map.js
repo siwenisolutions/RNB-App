@@ -51,13 +51,19 @@ const RDLMap=(function(){
     d.innerHTML=`<div class="rdl-pin-head" style="background:${g}">${img?`<img src="${img}" alt="" data-rm>`:''}<i></i></div>${label?`<div class="rdl-pin-tag">${label}</div>`:''}`;return d;
   }
   function meEl(){const d=document.createElement('div');d.className='rdl-me';d.setAttribute('role','img');d.innerHTML='<i class="rdl-me-pulse"></i><div class="rdl-me-dot"></div>';return d}
-  function setRoute(map,coords){
+  /* The route line cycles through the RNB theme colours, so one trip draws green
+     and the next pink, and so on, instead of the old plain black. */
+  const ROUTE_COLOURS=['#B6F54B','#FF5C7E','#FFE95F','#5FE3C0','#4FA8FF','#C11FD6'];
+  let routeColour=0;
+  function nextRouteColour(){return ROUTE_COLOURS[(routeColour++)%ROUTE_COLOURS.length]}
+  function setRoute(map,coords,colour){
     const data={type:'Feature',geometry:{type:'LineString',coordinates:coords}};
+    const c=colour||nextRouteColour();
     whenReady(map,()=>{
-      if(map.getSource('route')){map.getSource('route').setData(data);return}
+      if(map.getSource('route')){map.getSource('route').setData(data);map.setPaintProperty('route-line','line-color',c);return}
       map.addSource('route',{type:'geojson',data});
       map.addLayer({id:'route-casing',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ffffff','line-width':['interpolate',['linear'],['zoom'],10,6,18,16]}});
-      map.addLayer({id:'route-line',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#000000','line-width':['interpolate',['linear'],['zoom'],10,3,18,9]}});
+      map.addLayer({id:'route-line',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c,'line-width':['interpolate',['linear'],['zoom'],10,3,18,9]}});
     });
   }
   async function fetchRoute(a,b,steps){

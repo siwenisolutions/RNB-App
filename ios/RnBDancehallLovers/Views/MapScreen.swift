@@ -23,7 +23,7 @@ struct MapScreen: View {
             .mapControls { MapUserLocationButton(); MapCompass() }
             .onAppear { location.requestWhenInUseAuthorization() }
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
+                HStack(spacing: 12) {
                     ForEach(events) { e in
                         Button {
                             withAnimation { camera = .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: e.lat, longitude: e.lng), span: MKCoordinateSpan(latitudeDelta: 0.15, longitudeDelta: 0.15))) }
@@ -36,12 +36,12 @@ struct MapScreen: View {
                                     Text("\(Fmt.day(e.start)) · \(e.venue), \(e.city)").font(.rdl(13)).foregroundStyle(Rdl.mute).lineLimit(1)
                                 }
                             }
-                            .foregroundStyle(Rdl.ink).padding(10).frame(width: 290, alignment: .leading)
+                            .foregroundStyle(Rdl.ink).padding(12).frame(width: 290, alignment: .leading)
                             .background(RoundedRectangle(cornerRadius: 24).fill(.white))
                         }
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 12)
             }
             .padding(.bottom, 100)
         }

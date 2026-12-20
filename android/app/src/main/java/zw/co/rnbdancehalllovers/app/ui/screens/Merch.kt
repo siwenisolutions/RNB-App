@@ -97,7 +97,7 @@ fun MerchScreen(vm: AppViewModel, nav: NavController) {
                     }
                 }
                 if (p.priceCents != null && p.inStock) {
-                    LimeButton("Pay now", Icons.Outlined.ShoppingBag, { Links.open(ctx, "${Media.ORIGIN}/shop?item=${p.id}") },
+                    LimeButton("Pay", Icons.Outlined.ShoppingBag, { Links.open(ctx, "${Media.ORIGIN}/shop?item=${p.id}") },
                         Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp))
                 }
             }

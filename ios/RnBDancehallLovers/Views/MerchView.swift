@@ -36,7 +36,7 @@ struct MerchView: View {
                                 .foregroundStyle(Rdl.ink)
                             }
                             if pay {
-                                LimeButton(title: "Pay now", icon: "bag", full: true) {
+                                LimeButton(title: "Pay", icon: "bag", full: true) {
                                     web = WebLink(url: URL(string: "\(Media.origin)/shop?item=\(p.id)")!)
                                 }
                                 .padding(.horizontal, 12).padding(.bottom, 12)

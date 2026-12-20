@@ -106,11 +106,11 @@ fun MapScreen(vm: AppViewModel, nav: NavController) {
         }
         LazyRow(
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 96.dp),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             items(events, key = { it.id }) { e ->
                 Row(Modifier.width(290.dp).clip(RoundedCornerShape(24.dp)).background(androidx.compose.ui.graphics.Color.White)
-                    .clickable { map?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(e.lat, e.lng), 12.0)); nav.navigate("event/${e.id}") }.padding(10.dp),
+                    .clickable { map?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(e.lat, e.lng), 12.0)); nav.navigate("event/${e.id}") }.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Photo(e.cover, Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)))
                     Spacer(Modifier.width(12.dp))

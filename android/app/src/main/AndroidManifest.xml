@@ -46,8 +46,10 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="rnbdancehalllovers.co.zw" android:pathPrefix="/events" />
-                <data android:scheme="https" android:host="rnbdancehalllovers.co.zw" android:pathPrefix="/shop" />
+                <data android:scheme="https" />
+                <data android:host="rnbdancehalllovers.co.zw" />
+                <data android:pathPrefix="/events" />
+                <data android:pathPrefix="/shop" />
             </intent-filter>
         </activity>
     </application>

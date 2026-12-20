@@ -101,7 +101,7 @@ fun TicketsScreen(vm: AppViewModel, nav: NavController) {
                 Column {
                     EventCard(e) { nav.navigate("event/${e.id}") }
                     if (e.onSale && !e.soldOut) {
-                        LimeButton("Pay now", Icons.Outlined.ConfirmationNumber, { Links.open(ctx, e.ticketUrl) },
+                        LimeButton("Pay", Icons.Outlined.ConfirmationNumber, { Links.open(ctx, e.ticketUrl) },
                             Modifier.fillMaxWidth().padding(horizontal = 20.dp))
                     }
                 }
