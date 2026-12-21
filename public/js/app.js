@@ -181,7 +181,6 @@ event(){
   <div class="mute" style="margin-top:10px;font-size:14px;font-weight:500">${fmtDate(e.iso)} · ${fmtTime(e.iso)} · ${e.venue}, ${e.city}</div>
   ${e.about?`<div style="font-size:14px;line-height:1.5;margin-top:14px;white-space:pre-line">${esc(e.about)}</div>`:''}
   ${e.ticketUrl?`<div style="display:grid;gap:8px;margin-top:16px">${e.tiers.map(x=>`<div class="trow" style="cursor:default"><div style="flex:1"><div style="font-weight:800;font-size:16px;letter-spacing:-.02em">${esc(x.name)}</div><div class="mute" style="font-size:12px;margin-top:2px">${esc(x.desc||'')}</div></div><div style="text-align:right"><div style="font-weight:800;font-size:18px;letter-spacing:-.02em">${tierPrice(e,x)}</div><div style="font-size:11px;font-weight:700;color:${x.left<1?'var(--red)':'var(--mute)'}">${tierState(x)}</div></div></div>`).join('')}</div>
-  ${!allSold(e)?`<button class="btn" data-a="paydirect" data-v="${e.id}" style="margin-top:16px;background:#B6F54B;color:#0A0A0F">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Pay</button>`:''}
   <button class="btn sec" data-a="buy" style="margin-top:10px;background:var(--fill);color:#0A0A0F">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}${allSold(e)?'Sold out. See on Megaticket':'Get tickets on Megaticket'}</button>
   ${e.tablesUrl?`<button class="btn sec" data-a="sitetables" data-v="${e.id}" style="margin-top:10px;background:var(--fill)">Book a table</button>`:''}
   <div class="mute row" style="justify-content:center;gap:6px;margin-top:10px;font-size:12px">${svg('lock','style="width:13px;height:13px"')}Tickets are sold securely on Megaticket</div>`
@@ -205,7 +204,7 @@ tickets(){
    <span class="badge" style="position:absolute;left:10px;top:10px;z-index:2;font-size:11px;height:24px">${COUNTRIES[e.cc].n}</span>
    <button class="mbm" data-a="save" data-v="${e.id}" aria-label="${sv?'Remove from saved':'Save event'}" aria-pressed="${sv}">${svg('bookmark',`style="width:17px;height:17px;fill:${sv?'currentColor':'none'}"`)}</button>
    <div class="mtx"><div class="mnm">${esc(e.name)}</div><div class="msub mic"><span>${svg('cal','style="width:12px;height:12px;flex:none"')}${pp.d} ${MN[pp.mo]}</span><span>${svg('pin','style="width:12px;height:12px;flex:none"')}${e.city}</span></div></div></div>
-   <div class="mft"><span class="mlp"><span class="mlav">${logo(16)}</span><em>${esc(e.venue)}</em></span><b style="white-space:nowrap">${offerPrice(e).replace('from ','')}</b></div>${allSold(e)?'':`<button class="btn" data-a="paydirect" data-v="${e.id}" style="height:42px;margin:0 10px 10px;width:calc(100% - 20px);background:#B6F54B;color:#0A0A0F;font-size:14px">${svg('lock','data-tg style="width:15px;height:15px;flex:none"')}Pay</button>`}</div>`};
+   <div class="mft"><span class="mlp"><span class="mlav">${logo(16)}</span><em>${esc(e.venue)}</em></span><b style="white-space:nowrap">${offerPrice(e).replace('from ','')}</b></div></div>`};
   if(!evs.length)return '<div class="mute" style="padding:40px 0;text-align:center">No tickets match these filters.</div>';
   return `<div class="mas"><div>${evs.filter((_,i)=>i%2===0).map((e)=>card(e,evs.indexOf(e))).join('')}</div><div>${evs.filter((_,i)=>i%2===1).map((e)=>card(e,evs.indexOf(e))).join('')}</div></div>`})()}`;
 },
@@ -233,7 +232,7 @@ shop(){
    <div class="ovedge"></div><button class="btn" data-a="cat" data-v="all" style="position:absolute;left:20px;bottom:42px;width:auto;height:44px;padding:0 22px;font-size:15px">${svg('bag','data-tg style="width:17px;height:17px;flex:none"')}Shop now</button></div>
   <div class="hs rise" style="--i:1;margin-top:16px">${[['all','All','#c11fd6','#fff'],['jerseys','Jerseys','#ff5c7e','#0A0A0F'],['caps','Caps','#aaff5f','#0A0A0F'],['accessories','Accessories','#4fa8ff','#0A0A0F']].map(([c,l,bgc,fg])=>`<button class="chip ${S.cat===c?'on':''}" data-a="cat" data-v="${c}" style="${S.cat===c?`background:${bgc};color:${fg}`:`background:#fff;box-shadow:inset 0 0 0 2px ${bgc==='#0A0A0F'?'#0A0A0F':bgc}`}">${tg(c,l)}</button>`).join('')}</div>
   <div class="row between rise" style="--i:2;margin-top:18px"><h2 class="title hico" style="font-size:20px">${hIc('sparkle','#c11fd6')}Featured merch</h2></div>
-  ${(()=>{const H=[250,176,210,270,190,230],cols=['#ff5c7e','#ffe95f','#5fe3c0','#4fa8ff'],card=(p,n)=>`<div class="mcard rise" style="--i:${3+n}" data-a="prod" data-v="${p.i}"><button class="sr" data-a="prod" data-v="${p.i}">${esc(p.n)}${p.p?', $'+p.p:''}</button><div class="mph" style="height:${H[n%H.length]}px">${bg(p.g,p.img,600)}<div class="ovl"></div><span style="position:absolute;left:10px;top:10px;z-index:2;height:24px;padding:0 10px;border-radius:12px;background:${cols[p.i%4]};color:#0A0A0F;font-size:11px;font-weight:800;display:flex;align-items:center;gap:4px">${tg(p.t,p.t)}</span><span style="position:absolute;right:10px;bottom:10px;z-index:2;width:38px;height:38px;border-radius:19px;background:#fff;color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg('plus')}</span><div class="mtx" style="right:56px"><div class="mnm">${esc(p.n)}</div><div class="msub">${p.p?'$'+p.p:'Enquire'}</div></div></div><div class="mft"><span class="mlp"><span class="mlav">${logo(16)}</span><em>${esc(p.lbl||'Merch')}</em></span><b>${p.p?'$'+p.p:'POA'}</b></div>${(p.siteId&&p.inStock!==false)?`<button class="btn" data-a="paymerch" data-v="${p.i}" style="height:42px;margin:0 10px 10px;width:calc(100% - 20px);background:#B6F54B;color:#0A0A0F;font-size:14px">${svg('lock','data-tg style="width:15px;height:15px;flex:none"')}Pay</button>`:''}</div>`;
+  ${(()=>{const H=[250,176,210,270,190,230],cols=['#ff5c7e','#ffe95f','#5fe3c0','#4fa8ff'],card=(p,n)=>`<div class="mcard rise" style="--i:${3+n}" data-a="prod" data-v="${p.i}"><button class="sr" data-a="prod" data-v="${p.i}">${esc(p.n)}${p.p?', $'+p.p:''}</button><div class="mph" style="height:${H[n%H.length]}px">${bg(p.g,p.img,600)}<div class="ovl"></div><span style="position:absolute;left:10px;top:10px;z-index:2;height:24px;padding:0 10px;border-radius:12px;background:${cols[p.i%4]};color:#0A0A0F;font-size:11px;font-weight:800;display:flex;align-items:center;gap:4px">${tg(p.t,p.t)}</span><span style="position:absolute;right:10px;bottom:10px;z-index:2;width:38px;height:38px;border-radius:19px;background:#fff;color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg('plus')}</span><div class="mtx" style="right:56px"><div class="mnm">${esc(p.n)}</div><div class="msub">${p.p?'$'+p.p:'Enquire'}</div></div></div><div class="mft"><span class="mlp"><span class="mlav">${logo(16)}</span><em>${esc(p.lbl||'Merch')}</em></span><b>${p.p?'$'+p.p:'POA'}</b></div></div>`;
   return list.length?`<div class="mas" style="margin-top:12px"><div>${list.filter((_,n)=>n%2===0).map(p=>card(p,list.indexOf(p))).join('')}</div><div>${list.filter((_,n)=>n%2===1).map(p=>card(p,list.indexOf(p))).join('')}</div></div>`:'<div class="mute" style="padding:40px 0;text-align:center">Nothing here yet.</div>'})()}`;
 }
 };
@@ -1089,8 +1088,8 @@ document.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX
 const A={
   noop:()=>{},
   tab:v=>tab(v),
-  paydirect:v=>{const e=EVENTS.find(x=>x.id===+v);if(!e)return;const sv0=load('rdl_buyer',{});
-    S.pd={ev:e.id,tier:(e.tiers.find(t=>!t.unknown&&t.left>0)||{}).id,qty:1,method:'ecocash',name:sv0.name||'',phone:sv0.phone||'',email:sv0.email||''};closeSheet(true);openSheet('paydirect',{id:e.id})},
+  paydirect:v=>{const e=EVENTS.find(x=>x.id===+v);if(!e)return;const t=e.tiers.find(x=>!x.unknown&&x.left>0)||e.tiers.find(x=>!x.unknown)||e.tiers[0];
+    S.ev=e.id;if(t)S.tier=t.id;S.qty=1;openPay('ticket')},
   pdtier:v=>{S.pd.tier=v;refreshSheet()},
   pdqty:v=>{pdKeep();S.pd.qty=Math.max(1,Math.min(10,(S.pd.qty||1)+(+v)));refreshSheet()},
   pdmethod:v=>{pdKeep();S.pd.method=v;refreshSheet()},
@@ -1192,12 +1191,11 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
   addcart:()=>{const p=PRODUCTS[S.prod],size=p.k==='caps'?'One size':S.size;const color=p.colors[S.pcol][0],f=S.cart.find(i=>i.n===p.n&&i.size===size&&i.color===color);if(f)f.q+=S.pq;else S.cart.push({n:p.n,p:p.p,g:p.g,size,color,q:S.pq,sid:p.siteId||0});closeSheet();updateNav();rerender();setTimeout(()=>{ok(p.n+' added to cart',{action:'View cart',fn:()=>A.cart()});bump('#nav .cbadge')},200)},
   cart:()=>openSheet('cart'),
   cq:v=>{const [n,d]=v.split(':').map(Number);S.cart[n].q+=d;if(S.cart[n].q<=0)S.cart.splice(n,1);refreshSheet();updateNav()},
-  'checkout-cart':()=>{if(!S.cart.length)return;A.paymerch()},
-  paymerch:v=>{const sv=load('rdl_buyer',{}),sa=load('rdl_addr',{});
-    let items=S.cart.map(i=>({n:i.n,sid:i.sid,size:i.size,q:i.q,p:i.p}));
-    if(v!==undefined&&v!==''&&v!==null&&PRODUCTS[+v]){const p=PRODUCTS[+v];items=[{n:p.n,sid:p.siteId||0,size:S.size||'',q:1,p:p.p}]}
-    S.pm={items,method:'ecocash',name:sv.name||'',phone:sv.phone||'',email:sv.email||'',city:sa.city||'',address:sa.address||''};
-    closeSheet(true);openSheet('paymerch',{})},
+  'checkout-cart':()=>{if(!S.cart.length)return;openPay('cart')},
+  paymerch:v=>{if(v!==undefined&&v!==''&&v!==null&&PRODUCTS[+v]){const p=PRODUCTS[+v],c=(p.colors&&(p.colors[S.pcol]||p.colors[0]))||[''];
+      S.buy={n:p.n,p:p.p,g:p.g,size:p.k==='caps'?'One size':(S.size||'M'),color:c[0]||'',q:1,sid:p.siteId||0};openPay('buy');return}
+    if(!S.cart.length){toast('Your cart is empty');return}
+    openPay('cart')},
   pmmethod:v=>{pmKeep();S.pm.method=v;refreshSheet()},
   pmgo:async()=>{const d=S.pm;if(!d||d.busy)return;pmKeep();d.err='';
     const ph=String(d.phone||'').replace(/[\s()-]/g,'');
