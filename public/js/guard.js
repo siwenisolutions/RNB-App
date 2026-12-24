@@ -80,13 +80,6 @@
     if(!RDLSec.limit('checkout',5,600000))return say('Too many checkout attempts. Wait a few minutes and try again.');
     return _buy.apply(this,arguments);
   };
-  if(typeof startPay==='function'){
-    const _sp2=startPay;
-    startPay=function(){
-      if(!RDLSec.limit('pay',6,600000))return say('Too many payment attempts. Wait 10 minutes and try again.');
-      return _sp2.apply(this,arguments);
-    };
-  }
   /* Card form: wipe card details when the payment sheet closes. */
   if(typeof closeSheet==='function'){
     const _cl=closeSheet;

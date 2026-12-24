@@ -131,12 +131,6 @@ Object.assign(A,{
 /* ---- hook existing flows ---- */
 const _dir=A.directions;A.directions=async()=>{if(await locOk())_dir()};
 const _open=openTrack;openTrack=async m=>{if(await locOk())return _open(m)};
-const _issue=issueTickets;issueTickets=async(e,t,q)=>{
-  const out=await _issue(e,t,q);
-  notify('ticket',(q>1?q+' tickets':'Ticket')+' confirmed for '+e.name,{a:'viewticket',banner:false});
-  sysAlert('Your ticket for '+e.name+' is ready.');
-  return out;
-};
 const _cq=A.cq;A.cq=v=>{
   const [n,d]=v.split(':').map(Number),it=S.cart[n];
   if(it&&d<0&&it.q+d<=0){const copy={...it},at=n;S.cart.splice(n,1);refreshSheet();updateNav();

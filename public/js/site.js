@@ -35,7 +35,7 @@ const gOf=i=>[G.a,G.b,G.c,G.d][i%4];
 /* Ticket types sold on our own checkout (set in the website admin: Events, Sell tickets here). */
 function ownTiersOf(ev){
   return(ev.own_tiers||[]).map((t,i)=>({id:'o'+i,type:/vip/i.test(t.name)?'vip':/package|table/i.test(t.name)?'table':'ga',name:cleanName(t.name),raw:t.name,
-    price:(+t.price_cents||0)/100,left:t.sold_out?0:99,desc:'',cur:'USD',own:true}));
+    price:(+t.price_cents||0)/100,left:t.left!=null?t.left:(t.sold_out?0:99),desc:'',cur:'USD',own:true}));
 }
 function mapEvent(ev,i){
   const p=placeOf(ev),cc=p.cc,iso=shiftIso(ev.starts_at,cc),end=ev.ends_at?Date.parse(ev.ends_at):Date.parse(ev.starts_at)+8*3600000;
@@ -88,15 +88,31 @@ function buildProducts(list){
   })
 }
 const relAgo=ms=>{const m=Math.max(1,Math.round((Date.now()-ms)/60000));return m<60?m+'m':m<1440?Math.round(m/60)+'h':Math.round(m/1440)+'d'};
-/* Banner video: the website's own header video (media 501), poster = a real event photo. Never a flyer. */
-const HERO_VIDEO=SITE_ORIGIN+'/media/501',HERO_POSTER='m:24';
-const heroVid=()=>`<div class="ph" style="background:#2b2b33"></div><img class="phimg" src="${phUrl(HERO_POSTER,700)}" alt="" decoding="async">`+
-  (REDUCED?'':`<video class="phimg" src="${HERO_VIDEO}" poster="${phUrl(HERO_POSTER,700)}" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>`);
-/* Other banners: a slow cross-fading slideshow of real event photos (CSS only, no timers). */
+/* Banner pictures come from the same website slots the client edits in Admin →
+   Website details, so the app matches the site instead of using fixed stock keys. */
+let SITE_SLOTS={};
+const slotItems=k=>SITE_SLOTS[k]||[];
+const slotVideo=k=>{const v=slotItems(k).find(x=>/^video\//.test(x.mime||''));return v?SITE_ORIGIN+'/media/'+v.id:''};
+const slotImages=k=>slotItems(k).filter(x=>/^image\//.test(x.mime||'')).map(x=>mk(x.id));
+const slotPoster=k=>slotImages(k)[0]||'';
+const SHOW_SLOTS={profile:['join1','join2','exp1','exp2'],tickets:['ticket1','ticket2','exp3','promo'],shop:['shop','promo','join2']};
 const SHOW={profile:['m:36','m:463','m:485','m:24','m:496'],tickets:['m:48','m:55','m:42','m:472','m:30'],shop:['m:463','m:24','m:36','m:485','m:55']};
-const heroShow=set=>{const k=SHOW[set]||SHOW.profile;return `<div class="ph" style="background:#2b2b33"></div><div class="hss">${k.map((x,i)=>`<img class="phimg" src="${phUrl(x,480)}" alt="" decoding="async" ${i?'loading="lazy"':''} style="animation-delay:${i*5}s">`).join('')}</div>`};
-/* Home banner: the header video only, no photo or poster. */
-const homeVid=()=>`<div class="ph" style="background:#2b2b33"></div><video class="phimg" src="${HERO_VIDEO}" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>`;
+function bannerImages(set){
+  const keys=SHOW_SLOTS[set]||[],out=[];
+  keys.forEach(k=>slotImages(k).forEach(id=>{if(!out.includes(id))out.push(id)}));
+  return out.length?out:(SHOW[set]||SHOW.profile);
+}
+const heroShow=set=>{const k=bannerImages(set);return `<div class="ph" style="background:#2b2b33"></div><div class="hss">${k.map((x,i)=>`<img class="phimg" src="${phUrl(x,480)}" alt="" decoding="async" ${i?'loading="lazy"':''} style="animation-delay:${i*5}s">`).join('')}</div>`};
+const heroPoster=()=>slotPoster('hero')||slotPoster('intro1')||slotPoster('exp1')||'m:24';
+const hasSlotData=()=>Object.keys(SITE_SLOTS).length>0;
+const heroVideo=()=>slotVideo('hero')||(!hasSlotData()?SITE_ORIGIN+'/media/501':'');
+function heroVid(){const v=heroVideo(),p=heroPoster();
+  return `<div class="ph" style="background:#2b2b33"></div>${p?`<img class="phimg" src="${phUrl(p,700)}" alt="" decoding="async">`:''}`+
+  (v&&!REDUCED?`<video class="phimg" src="${v}" ${p?`poster="${phUrl(p,700)}"`:''} autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>`:'');}
+/* Home banner: the header video when the client uploaded one, otherwise the first header photo. */
+function homeVid(){const v=heroVideo(),p=heroPoster();
+  if(v&&!REDUCED)return `<div class="ph" style="background:#2b2b33"></div><video class="phimg" src="${v}" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>`;
+  return `<div class="ph" style="background:#2b2b33"></div>${p?`<img class="phimg" src="${phUrl(p,700)}" alt="" decoding="async">`:''}`;}
 /* the first upcoming event, or the latest past one, for hero pictures */
 const heroEv=()=>EVENTS[0]||PAST[0]||{g:G.a,img:'',lng:CITIES[0][3][0],lat:CITIES[0][3][1],name:'RnB Dancehall Lovers',tiers:[]};
 function applySite(d){
@@ -106,6 +122,7 @@ function applySite(d){
   all.filter(e=>!e.past).forEach(e=>EVENTS.push(e));
   all.filter(e=>e.past).reverse().forEach(e=>PAST.push(e));
   Object.keys(SITE).forEach(k=>delete SITE[k]);Object.assign(SITE,d.site||{});
+  SITE_SLOTS=d.slots||{};
   PRODUCTS.length=0;buildProducts(d.products||[]).forEach(p=>PRODUCTS.push(p));
   SAMPLE_POSTS.length=0;buildPosts(all,d.gallery||[]).forEach(p=>SAMPLE_POSTS.push(p));
   buildMerchPosts(SAMPLE_POSTS).forEach(p=>SAMPLE_POSTS.push(p));SAMPLE_POSTS.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.ts-a.ts);

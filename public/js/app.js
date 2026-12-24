@@ -180,10 +180,11 @@ event(){
   <h1 class="title" style="font-size:31px;line-height:1.05;margin-top:14px">${esc(e.name)}</h1>
   <div class="mute" style="margin-top:10px;font-size:14px;font-weight:500">${fmtDate(e.iso)} · ${fmtTime(e.iso)} · ${e.venue}, ${e.city}</div>
   ${e.about?`<div style="font-size:14px;line-height:1.5;margin-top:14px;white-space:pre-line">${esc(e.about)}</div>`:''}
-  ${e.ticketUrl?`<div style="display:grid;gap:8px;margin-top:16px">${e.tiers.map(x=>`<div class="trow" style="cursor:default"><div style="flex:1"><div style="font-weight:800;font-size:16px;letter-spacing:-.02em">${esc(x.name)}</div><div class="mute" style="font-size:12px;margin-top:2px">${esc(x.desc||'')}</div></div><div style="text-align:right"><div style="font-weight:800;font-size:18px;letter-spacing:-.02em">${tierPrice(e,x)}</div><div style="font-size:11px;font-weight:700;color:${x.left<1?'var(--red)':'var(--mute)'}">${tierState(x)}</div></div></div>`).join('')}</div>
-  <button class="btn sec" data-a="buy" style="margin-top:10px;background:var(--fill);color:#0A0A0F">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}${allSold(e)?'Sold out. See on Megaticket':'Get tickets on Megaticket'}</button>
+  ${(e.ticketUrl||e.own)?`<div style="display:grid;gap:8px;margin-top:16px">${e.tiers.map(x=>`<div class="trow" style="cursor:default"><div style="flex:1"><div style="font-weight:800;font-size:16px;letter-spacing:-.02em">${esc(x.name)}</div><div class="mute" style="font-size:12px;margin-top:2px">${esc(x.desc||'')}</div></div><div style="text-align:right"><div style="font-weight:800;font-size:18px;letter-spacing:-.02em">${tierPrice(e,x)}</div><div style="font-size:11px;font-weight:700;color:${x.left<1?'var(--red)':'var(--mute)'}">${tierState(x)}</div></div></div>`).join('')}</div>
+  ${!allSold(e)?`<button class="btn" data-a="paydirect" data-v="${e.id}" style="margin-top:16px;background:#B6F54B;color:#0A0A0F">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Pay now</button>`:''}
+  ${e.ticketUrl?`<button class="btn sec" data-a="buy" style="margin-top:10px;background:var(--fill);color:#0A0A0F">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}${allSold(e)?'Sold out. See on Megaticket':'Get tickets on Megaticket'}</button>`:''}
   ${e.tablesUrl?`<button class="btn sec" data-a="sitetables" data-v="${e.id}" style="margin-top:10px;background:var(--fill)">Book a table</button>`:''}
-  <div class="mute row" style="justify-content:center;gap:6px;margin-top:10px;font-size:12px">${svg('lock','style="width:13px;height:13px"')}Tickets are sold securely on Megaticket</div>`
+  <div class="mute row" style="justify-content:center;gap:6px;margin-top:10px;font-size:12px">${svg('lock','style="width:13px;height:13px"')}${e.own?'Tickets are sold securely by RnB Dancehall Lovers':'Tickets are sold securely on Megaticket'}</div>`
   :`<div class="mute" style="margin-top:16px;font-size:14px">Tickets for this night are not on sale in the app.</div>`}</div>`;
 },
 tickets(){
@@ -258,12 +259,13 @@ async function routeTo(map,e){
 }
 
 /* ----- my tickets ----- */
+const ticketQrText=t=>t.own?SITE_ORIGIN+'/ticket/'+encodeURIComponent(t.code):t.code;
 function activeTix(){return S.tix.filter(t=>!t.cancelled).length}
 function myTickets(){
   if(!S.tix.length)return `<div class="rise" style="--i:2;margin-top:60px;text-align:center"><div style="width:72px;height:72px;border-radius:36px;background:#fff;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;box-shadow:var(--sh-sm)">${svg('ticket','style="width:30px;height:30px"')}</div><h2 class="title" style="font-size:22px">No tickets yet</h2><p class="mute" style="margin:6px 0 18px;font-size:14px">Tickets you buy show up here with a QR code.</p><button class="btn" data-a="tview" data-v="buy" style="width:auto;padding:0 26px;margin:0 auto">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}Browse tickets</button></div>`;
   return `<div class="hs rise" style="--i:2;margin-top:16px;margin-right:-20px;padding-bottom:46px;margin-bottom:-26px">${S.tix.map(t=>{
     const e=EVENTS.find(x=>x.id===t.ev);if(!e)return `<div class="tkw tkgone"><div class="tkh tkt" style="display:flex;flex-direction:column;justify-content:center;text-align:center;padding:24px"><b class="title" style="font-size:20px">Event cancelled</b><p class="mute" style="font-size:13px;margin-top:6px">The organiser cancelled this event. Ticket ${esc(t.id)} was refunded.</p></div></div>`;
-    const tr=e.tiers.find(x=>x.id===t.tier)||e.tiers[0],used=RDLQR.isUsed(t.id);
+    const tr=e.tiers.find(x=>x.id===t.tier)||e.tiers[0],used=RDLQR.isUsed(t.id)||t.status==='used';
     return `<div class="tkw">
     <div class="tkh tkt"><div style="position:relative;height:112px;border-radius:20px;overflow:hidden">${bg(e.g,e.img)}<div class="ovl"></div><span class="badge blk" style="position:absolute;left:12px;bottom:12px">${esc(tr.name)}${tr.type==='table'?' · admits 4':''}</span>${used?'<span class="badge" style="position:absolute;right:12px;top:12px;background:#d92d20;color:#fff">Used</span>':t.cancelled?'<span class="badge" style="position:absolute;right:12px;top:12px;background:#5f5f6b;color:#fff">Cancelled</span>':''}</div>
     <div class="row between" style="margin-top:14px;padding:0 6px;gap:8px"><div class="title" style="font-size:19px;line-height:1.1;flex:1">${esc(e.name)}</div><div class="title" style="font-size:19px;text-align:right">${e.city}</div></div></div>
@@ -271,7 +273,7 @@ function myTickets(){
     <div style="position:absolute;left:14px;right:14px;top:22px">
      <div class="row between"><b class="title" style="font-size:28px">${fmtTime(e.iso)}</b><span class="mute" style="font-size:13px;font-weight:700">6h</span><b class="title" style="font-size:28px">${fmtTime(e.iso,6)}</b></div>
      <div class="row between mute" style="margin-top:2px;font-size:13px"><span>${fmtDate(e.iso)}</span><span>${e.venue}</span></div>
-     <button data-a="qrbig" data-v="${t.id}" class="qrbox" aria-label="Enlarge QR code" style="display:block;margin-top:16px;${used||t.cancelled?'opacity:.2;filter:grayscale(1);pointer-events:none':''}">${RDLQR.svg(t.code)}</button>
+     <button data-a="qrbig" data-v="${t.id}" class="qrbox" aria-label="Enlarge QR code" style="display:block;margin-top:16px;${used||t.cancelled?'opacity:.2;filter:grayscale(1);pointer-events:none':''}">${RDLQR.svg(ticketQrText(t))}</button>
      <div class="mute" style="margin-top:10px;text-align:center;font-size:12px;letter-spacing:.14em">${t.id}</div>
      <div class="mute" style="margin-top:2px;text-align:center;font-size:12px">${t.cancelled?'Cancelled '+fmtDate(new Date(t.cancelled).toISOString()):'Tap the code to enlarge'}</div>${t.cancelled||used||t.own?'':`<button class="tkcan" data-a="tcancel" data-v="${t.id}">${svg('x','style="width:14px;height:14px"')}Cancel ticket</button>`}</div></div></div>`}).join('')}</div>`;
 }
@@ -381,7 +383,7 @@ function mount(name,dir){
   const a=el.animate(na,opt);
   a.onfinish=()=>{old.remove();el.style.zIndex='';el.style.boxShadow='';a.cancel();gcMaps()};
 }
-function tab(n){if(typeof closeAllPages==='function'&&document.querySelector('.ppage'))closeAllPages();if(S.sheet)closeSheet(true);if(typeof dr!=='undefined'&&dr)closeDirections();if(typeof tk!=='undefined'&&tk)closeTrack();if(n===S.screen&&S.stack.length<=1)return;S.stack=[n];mount(n,'tab')}
+function tab(n){if(typeof closeAllPages==='function'&&document.querySelector('.ppage'))closeAllPages();if(S.sheet)closeSheet(true);if(typeof dr!=='undefined'&&dr)closeDirections();if(typeof tk!=='undefined'&&tk)closeTrack();if(n==='tickets'&&typeof syncOwnOrders==='function')syncOwnOrders();if(n===S.screen&&S.stack.length<=1)return;S.stack=[n];mount(n,'tab')}
 function push(n){S.stack.push(n);history.pushState({d:S.stack.length},'');mount(n,'push')}
 function back(){if(S.stack.length>1)history.back()}
 addEventListener('popstate',()=>{if(S.stack.length>1){S.stack.pop();mount(S.stack[S.stack.length-1],'pop')}});
@@ -481,12 +483,8 @@ function observeReels(){
 
 /* ---------- sheets / modals / toasts ---------- */
 let sheetEl=null;
-function orderOf(){
-  const o=S.pw&&S.pw.order;return o;
-}
 function sheetHTML(){
   const s=S.sheet;if(!s)return '';
-  if(s.type==='pay')return payHTML();
   if(s.type==='cart'){
     return `<h2 class="sh-title">Your cart</h2>${S.cart.length?`<div class="list">${S.cart.map((i,n)=>`<div><span style="width:48px;height:48px;border-radius:14px;background:${i.g};flex:none"></span><div style="flex:1"><div style="font-weight:700;font-size:15px">${i.n}</div><div class="mute" style="font-size:13px">${i.size==='One size'?'One size':'Size '+i.size}${i.color?' · '+i.color:''} · $${i.p}</div></div><div class="row" style="gap:10px"><button class="circ" style="width:34px;height:34px;box-shadow:none;border:1px solid var(--line)" data-a="cq" data-v="${n}:-1" aria-label="Less">${svg('minus','style="width:16px;height:16px"')}</button><b>${i.q}</b><button class="circ" style="width:34px;height:34px;box-shadow:none;border:1px solid var(--line)" data-a="cq" data-v="${n}:1" aria-label="More">${svg('plus','style="width:16px;height:16px"')}</button></div></div>`).join('')}</div>
     <div class="row between" style="margin:12px 0;font-size:17px;font-weight:800"><span>Total</span><span>$${cartTotal()}</span></div><button class="btn" data-a="checkout-cart">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Checkout</button>`:`<div class="mute" style="padding:30px 0;text-align:center">Your cart is empty. Add some merch.</div><button class="btn sec" data-a="close">${svg('bag','data-tg style="width:17px;height:17px;flex:none"')}Keep shopping</button>`}`;
@@ -529,7 +527,7 @@ function sheetHTML(){
   if(s.type==='qrbig'){
     const t=S.tix.find(x=>x.id===s.id);if(!t)return '';
     const e=EVENTS.find(x=>x.id===t.ev);
-    return `<h2 class="sh-title" style="text-align:center">${esc(e.name)}</h2><div style="width:min(280px,100%);aspect-ratio:1;margin:0 auto;border-radius:20px;overflow:hidden;border:1px solid var(--line);padding:10px">${RDLQR.svg(t.code)}</div><div class="mute" style="text-align:center;margin:12px 0 4px;font-size:13px;letter-spacing:.14em">${t.id}</div><div class="mute" style="text-align:center;font-size:13px">Show this code at the gate. Each code works once.</div>`;
+    return `<h2 class="sh-title" style="text-align:center">${esc(e.name)}</h2><div style="width:min(280px,100%);aspect-ratio:1;margin:0 auto;border-radius:20px;overflow:hidden;border:1px solid var(--line);padding:10px">${RDLQR.svg(ticketQrText(t))}</div><div class="mute" style="text-align:center;margin:12px 0 4px;font-size:13px;letter-spacing:.14em">${t.id}</div><div class="mute" style="text-align:center;font-size:13px">Show this code at the gate. Each code works once.</div>`;
   }
   if(s.type==='shareloc'){
     const e=EVENTS.find(x=>x.id===s.ev);if(!e)return '';
@@ -619,7 +617,7 @@ function openSheet(type,extra={}){
   S.sheet={type,...extra};
   const L=$('#layer'),w=document.createElement('div'),modal=type==='success'||type==='refund';
   w.className='sheet-wrap';w.style.cssText='position:absolute;inset:0';
-  w.innerHTML=`<div class="scrim" data-a="${modal&&type!=='refund'?'noop':'close'}"></div><div class="${modal?'modal':'sheet'}${type==='player'?' sq':''}${type==='refund'?' rfmodal':''}" role="dialog" aria-modal="true" aria-label="${({pay:'Checkout',evinfo:'Event details',product:'Product',cart:'Your cart',comments:'Comments',share:'Share',pmore:'Post options',plikes:'Likes',filters:'Filters',notif:'Notifications',pmenu:'Menu',editprofile:'Edit profile',dm:'Messages',umore:'Profile options',player:'Now playing',success:'Done',qrbig:'Ticket QR code',shareloc:'Share location',vibe:'Plan my night'})[type]||'Dialog'}">${modal?'':'<div class="grab" aria-hidden="true"></div>'}<div class="sbody">${sheetHTML()}</div></div>`;
+  w.innerHTML=`<div class="scrim" data-a="${modal&&type!=='refund'?'noop':'close'}"></div><div class="${modal?'modal':'sheet'}${type==='player'?' sq':''}${type==='refund'?' rfmodal':''}" role="dialog" aria-modal="true" aria-label="${({evinfo:'Event details',product:'Product',cart:'Your cart',comments:'Comments',share:'Share',pmore:'Post options',plikes:'Likes',filters:'Filters',notif:'Notifications',pmenu:'Menu',editprofile:'Edit profile',dm:'Messages',umore:'Profile options',player:'Now playing',success:'Done',qrbig:'Ticket QR code',shareloc:'Share location',vibe:'Plan my night'})[type]||'Dialog'}">${modal?'':'<div class="grab" aria-hidden="true"></div>'}<div class="sbody">${sheetHTML()}</div></div>`;
   L.appendChild(w);sheetEl=w;
   const sc=w.firstChild,box=w.lastChild;
   if(modal)box.style.transform='translate(-50%,-50%)';
@@ -628,12 +626,10 @@ function openSheet(type,extra={}){
     box.animate(modal?[{opacity:0,transform:'translate(-50%,-50%) scale(.85)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}]:[{transform:'translateY(100%)'},{transform:'translateY(0)'}],{duration:modal?380:460,easing:modal?POP:SP,fill:'both'});
   }
   if(!modal)dragDismiss(w,box);
-  if(type==='pay')wirePayPreview();
 }
-function refreshSheet(){if(!sheetEl)return;patch($('.sbody',sheetEl),sheetHTML());if(S.sheet&&S.sheet.type==='pay')wirePayPreview()}
+function refreshSheet(){if(!sheetEl)return;patch($('.sbody',sheetEl),sheetHTML())}
 function closeSheet(instant){
   const w=sheetEl;if(!w)return;sheetEl=null;S.sheet=null;
-  if(S.pw){S.pw.cancelled=true;clearInterval(S.pw.timer);S.pw=null}
   if(instant||REDUCED){w.remove();return}
   const box=w.lastChild,modal=box.classList.contains('modal');
   w.style.pointerEvents='none';
@@ -648,152 +644,43 @@ function dragDismiss(w,box){
   const end=()=>{if(y0==null)return;y0=null;if(dy>110){box.style.transform='';closeSheet()}else{box.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:350,easing:SP});box.style.transform='';w.firstChild.style.opacity=''}};
   g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
 }
-/* ---------- paywall (one system, curated by the payer's country) ---------- */
-function buildOrder(kind){
-  if(kind==='ticket'){const e=ev(),t=tierOf(e,S.tier),q=Math.min(S.qty,Math.max(1,t.left));return{kind,e,t,q,cc:e.cc,sym:COUNTRIES[e.cc].sym,total:t.price*q,lines:[[e.name,''],[t.name+' × '+q,money(e.cc,t.price*q)]]}}
-  if(kind==='buy'){const b=S.buy;return{kind,cc:'ZW',sym:'$',total:b.p*b.q,lines:[[b.n+' ('+(b.size!=='One size'?b.size+', ':'')+b.color+') × '+b.q,'$'+b.p*b.q]]}}
-  return{kind,cc:'ZW',sym:'$',total:cartTotal(),lines:S.cart.map(i=>[i.n+' ('+i.size+(i.color?', '+i.color:'')+') × '+i.q,'$'+i.p*i.q])};
-}
-function openPay(kind){
-  closeSheet(true);const order=buildOrder(kind);
-  const country=S.country;
-  S.pw={order,country,method:RDLPay.methodsFor(country)[0][0],phone:'',step:'pick',until:Date.now()+10*60*1000};
-  openSheet('pay');
-  if(kind==='ticket'){
-    const pw=S.pw;
-    pw.timer=setInterval(()=>{
-      const left=Math.max(0,Math.round((pw.until-Date.now())/1000)),n=$('#holdt');
-      if(n)n.textContent=mmss(left);
-      if(left<=0){clearInterval(pw.timer);if(S.pw===pw&&pw.step==='pick'){closeSheet();fail('Your hold expired. Please try again')}}
-    },1000);
-  }
-}
-const luhn=n=>{let s=0,d=false;for(let i=n.length-1;i>=0;i--){let x=+n[i];if(d){x*=2;if(x>9)x-=9}s+=x;d=!d}return n.length>=12&&s%10===0};
-const cardBrand=n=>/^4/.test(n)?'Visa':/^(5[1-5]|2(2[2-9]|[3-6]\d|7[01]|720))/.test(n)?'Mastercard':n.length>3?'Card':'';
-function cardForm(pw){const c=pw.cf||(pw.cf={name:'',num:'',exp:'',cvc:''}),b=cardBrand(c.num.replace(/\D/g,''));
-  return `<div class="cbox"><div class="row between" style="margin-bottom:10px"><b style="font-size:15px">Card details</b><span class="row" style="gap:6px"><img src="pay/visa.svg" alt="Visa" style="height:16px;opacity:${b&&b!=='Visa'?.3:1}"><img src="pay/mastercard.webp" alt="Mastercard" style="height:18px;opacity:${b&&b!=='Mastercard'?.3:1}"></span></div>
-  <label class="clab">Name on card<input id="cc-name" class="cfld" autocomplete="off" placeholder="Thando Moyo" value="${esc(c.name)}"></label>
-  <label class="clab">Card number<span class="cnum"><input id="cc-num" class="cfld" inputmode="numeric" autocomplete="off" placeholder="1234 1234 1234 1234" maxlength="23" value="${esc(c.num)}"><em id="cc-brand">${b}</em></span></label>
-  <div class="row" style="gap:10px"><label class="clab" style="flex:1">Expiry<input id="cc-exp" class="cfld" inputmode="numeric" autocomplete="off" placeholder="MM / YY" maxlength="7" value="${esc(c.exp)}"></label><label class="clab" style="flex:1">Security code<input id="cc-cvc" class="cfld" inputmode="numeric" autocomplete="off" placeholder="CVC" maxlength="4" value="${esc(c.cvc)}"></label></div>
-  ${pw.cerr?`<div class="cerr">${esc(pw.cerr)}</div>`:''}
-  <div class="ctest">Test mode: use <b>4242 4242 4242 4242</b>, any future date and any 3 digits. <b>4000 0000 0000 0002</b> shows a decline.</div></div>`}
-/* Live preview helpers for the pay sheet: a dark card/wallet mock that mirrors the
-   fields as they are typed (#cc-num, #cc-name, #cc-exp, #phone). No inline handlers. */
-const PAY_DOTS='•••• •••• •••• ••••';
-function payMask(v){const d=String(v||'').replace(/\D/g,'');return d.length>=7?d.slice(0,3)+' ••• '+d.slice(-4):'••• ••• ••••'}
-function payBrand(num,method){if(method==='zimswitch')return'ZIMSWITCH';const b=cardBrand(String(num||'').replace(/\D/g,''));return b&&b!=='Card'?b.toUpperCase():RDLPay.label(method).toUpperCase()}
-const PAY_HINT={ecocash:'Mobile money',onemoney:'Mobile money',innbucks:'Pay with a code',omari:'Wallet + OTP',zimswitch:'Online-only cards',card:'Local & international'};
-const PAY_NOTE={ecocash:"We'll text a payment prompt to your EcoCash number — approve it with your PIN.",onemoney:"We'll text a payment prompt to your OneMoney number — approve it with your PIN.",innbucks:"You'll get a one-time code to approve in the InnBucks app.",omari:"We'll send a one-time password (OTP) to your O'mari number to confirm the payment.",zimswitch:'Pay with a Zimswitch card that is enabled for online payments.',card:'Pay with a local or international Visa or Mastercard.'};
-function wirePayPreview(){
-  if(!S.sheet||S.sheet.type!=='pay'||!S.pw||S.pw.step!=='pick')return;
-  const on=(id,fn)=>{const el=document.getElementById(id);if(!el||el._ckpWired)return;el._ckpWired=true;el.addEventListener('input',fn)};
-  on('cc-name',()=>{const n=document.getElementById('cc-name'),t=document.getElementById('ckp-name');if(n&&t)t.textContent=n.value.trim()||'Your name'});
-  on('cc-num',()=>{const n=document.getElementById('cc-num');if(!n)return;const d=n.value.replace(/\D/g,'').slice(0,19);const t=document.getElementById('ckp-num'),b=document.getElementById('ckp-brand');if(t)t.textContent=d.replace(/(.{4})/g,'$1 ').trim()||PAY_DOTS;if(b)b.textContent=payBrand(d,S.pw.method)});
-  on('cc-exp',()=>{const e=document.getElementById('cc-exp'),t=document.getElementById('ckp-exp');if(e&&t)t.textContent=e.value.trim()||'MM/YY'});
-  on('phone',()=>{const p=document.getElementById('phone'),t=document.getElementById('ckp-phone');if(p&&t)t.textContent=payMask(p.value)});
-}
-function payHTML(){
-  const pw=S.pw;if(!pw)return '';
-  const o=pw.order,k=RDLPay.kind(pw.method),label=RDLPay.label(pw.method),money_=o.sym+o.total.toLocaleString('en-GB');
-  // Checkout runs in three steps, like the reference: details (1) -> payment (2) -> done (3).
-  const stps=n=>`<div class="psteps" aria-hidden="true">${[0,1,2].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
-  const head=(title,sub)=>`<div class="row between" style="align-items:flex-start;gap:12px;margin-bottom:14px"><div style="flex:1;min-width:0"><h2 class="sh-title" style="margin:0">${title}</h2>${sub?`<p class="mute" style="font-size:13px;margin-top:4px">${sub}</p>`:''}</div><span class="badge" style="background:var(--fill);flex:none">${svg('lock','style="width:12px;height:12px"')}Secure</span></div>`;
-  // Step 2 while money is in flight (mobile-money prompt, bank authorisation, Paynow redirect).
-  const proc=(title,body)=>`${head(title,'Step 2 of 3 · '+money_)}${stps(1)}<div class="payart"><i class="spin" style="display:inline-block;width:44px;height:44px;border-width:5px;border-color:#e2e2e8;border-top-color:#0A0A0F"></i></div><p class="mute" style="font-size:14px;line-height:1.5;text-align:center;margin:0 6px 18px">${body}</p>`;
-  if(pw.step==='wait')return proc('Approve on your phone',`We sent a ${label} prompt for ${money_} to ${esc(pw.phone)}. Enter your PIN to confirm.`)+`<button class="btn sec" data-a="close">${svg('x','data-tg style="width:17px;height:17px;flex:none"')}Cancel</button>`;
-  if(pw.step==='auth')return proc('Authorising payment',`Talking to your bank about ${money_} on your ${pw.card.brand} ending in ${pw.card.last4}. Don't close this screen.`);
-  if(pw.step==='redirect')return proc('Opening Paynow',`You are being sent to Paynow's secure page to pay ${money_} by ${label}. Your card details never touch this app.`)+`<button class="btn sec" data-a="close">${svg('x','data-tg style="width:17px;height:17px;flex:none"')}Cancel</button>`;
-  if(pw.step==='verify')return `${head("Confirm it's you",'Step 2 of 3 · '+money_)}${stps(1)}<div class="payart">${svg('lock','style="width:44px;height:44px;color:#0A0A0F"')}</div>
-  <p class="mute" style="font-size:14px;line-height:1.5;text-align:center;margin:0 6px 4px">Your bank sent a 6-digit code to the phone linked to your ${pw.card.brand} ending in ${pw.card.last4}.</p>
-  <input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="6-digit verification code" class="cfld" style="text-align:center;letter-spacing:.5em;font-size:24px;font-weight:800;margin-top:16px">
-  ${pw.otpErr?`<div class="cerr">${esc(pw.otpErr)}</div>`:''}
-  <div class="ctest">Test mode code: <b>123456</b></div>
-  <button class="btn" data-a="otpgo" style="margin-top:12px">${svg('check','data-tg style="width:17px;height:17px;flex:none"')}Approve payment</button><button class="btn sec" data-a="close" style="margin-top:8px">${svg('x','data-tg style="width:17px;height:17px;flex:none"')}Cancel</button>`;
-  // Step 1: what you are paying for, then how you want to pay.
-  const methods=RDLPay.methodsFor(pw.country);
-  // Live preview: a dark card mock for cards, a wallet mock for mobile money.
-  const preview=k==='card'
-    ?`<div class="ckp-pvwrap"><div class="ckp-pv" aria-hidden="true"><div class="ckp-pv-top"><span class="ckp-chip"></span><span class="ckp-brandname" id="ckp-brand">${payBrand(pw.cf&&pw.cf.num,pw.method)}</span></div><span class="ckp-num" id="ckp-num">${PAY_DOTS}</span><div class="ckp-pv-bottom"><div style="min-width:0"><span class="ckp-cap">CARDHOLDER</span><span class="ckp-val" id="ckp-name">${esc((pw.cf&&pw.cf.name)||'')||'Your name'}</span></div><div class="ckp-r"><span class="ckp-cap">EXPIRES</span><span class="ckp-val ckp-exp" id="ckp-exp">${esc((pw.cf&&pw.cf.exp)||'')||'MM/YY'}</span></div></div></div></div>`
-    :`<div class="ckp-pvwrap"><div class="ckp-wallet" aria-hidden="true"><div><span class="ckp-wl">PAYING WITH</span><span class="ckp-wn">${esc(label)}</span></div><span class="ckp-wd" id="ckp-phone">${payMask(pw.phone)}</span></div></div>`;
-  const note=k==='card'?'Enter your card details to complete your payment.':(PAY_NOTE[pw.method]||'Approve the payment on your phone when the prompt arrives.');
-  return `${head('Payment method','Step 1 of 3 · '+(o.kind==='ticket'?'Tickets':o.kind==='buy'?'Merchandise':'Your cart'))}${stps(0)}
-  ${preview}
-  ${o.kind==='ticket'?`<div class="row" style="gap:8px;margin:0 0 14px;font-size:13px;color:var(--mute)"><i class="dot" style="background:var(--red)"></i>Tickets held for <b id="holdt" style="color:#0A0A0F">${mmss((pw.until-Date.now())/1000)}</b></div>`:''}
-  <div class="cosum ckp-sum">
-    <div class="ckp-sumhead">Order summary</div>
-    ${o.lines.map(([a,b])=>`<div class="csr"><span>${esc(a)}</span><b>${b||''}</b></div>`).join('')}
-    <div class="ckp-dash"></div>
-    <div class="ckp-due"><span>Due today</span><strong>${money_}</strong></div>
-  </div>
-  <div class="cosecure">${svg('lock','style="width:16px;height:16px;flex:none"')}<span>Your payment is safe with us. We encrypt everything and never share your card details with anyone else.</span></div>
-  <div class="cosub">Pay with</div>
-  <div class="row" style="gap:6px;margin:0 0 10px;font-size:12px;color:var(--mute);line-height:1.4">${svg('pin','style="width:14px;height:14px;flex:none"')}<span>Payment options for ${RDLPay.name(pw.country)}, picked from where you are.${pw.country==='ZW'?'':' Outside Zimbabwe, cards only.'}</span></div>
-  <div class="ckp-methods">${methods.map(([id,l])=>`<button class="ckp-method" data-a="paym" data-v="${id}" aria-pressed="${pw.method===id}"><span class="ckp-badge">${RDLPay.logos(id).map(u=>`<img src="${u}" alt="">`).join('')||`<b>${l}</b>`}</span><span class="ckp-mn">${l}</span><span class="ckp-ms">${PAY_HINT[id]||'Pay securely online'}</span></button>`).join('')}</div>
-  <div class="ckp-note">${svg('info','style="width:16px;height:16px;flex:none"')}<span>${note}</span></div>
-  ${k==='card'?`<div class="ckp-brands"><span>We accept</span><span class="ckp-chipb">Visa</span><span class="ckp-chipb">Mastercard</span><span class="ckp-chipb">Zimswitch</span></div>`:''}
-  ${k==='mobile'?`<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number, e.g. 0771 234 567" value="${esc(pw.phone)}" aria-label="Mobile money number" style="width:100%;height:50px;border-radius:25px;border:0;background:var(--fill);padding:0 18px;font:inherit;font-size:16px;outline:0;margin-bottom:12px">`:''}
-  ${k==='card'?cardForm(pw):''}
-  <button class="ckp-pay" data-a="pay">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Pay ${money_}</button>
-  <button class="ckp-cancel" data-a="close">Cancel</button>
-  <div class="row" style="justify-content:center;gap:6px;margin-top:10px;font-size:12px;color:var(--mute)">${svg('lock','style="width:12px;height:12px"')}<span>Encrypted checkout · Test mode, no money is taken</span></div>`;
-}
-async function issueTickets(e,tier,qty){
-  const out=[];
-  for(let i=0;i<qty;i++){
-    const id=Math.random().toString(36).slice(2,8).toUpperCase()+Date.now().toString(36).slice(-3).toUpperCase();
-    const t={id,ev:e.id,tier:tier.id,adm:tier.type==='table'?4:1,ts:Date.now()};
-    t.code=await RDLQR.make(t);out.push(t);
-  }
-  S.tix=out.concat(S.tix);store('rdl_tix2',S.tix.slice(0,60));
-  return out;
-}
-async function startPay(){
-  const pw=S.pw;if(!pw||pw.step!=='pick')return;
-  const kind=RDLPay.kind(pw.method);
-  if(kind==='mobile'&&!/^(\+?263|0)?7\d{8}$/.test(String(pw.phone).replace(/[\s-]/g,''))){fail('Enter a valid mobile number');return}
-  if(kind==='card'){const c=pw.cf||{},num=(c.num||'').replace(/\D/g,''),m=(c.exp||'').match(/^(\d{2}) \/ (\d{2})$/),now=new Date();
-    let err='';
-    if((c.name||'').trim().length<2)err='Enter the name on the card.';
-    else if(!luhn(num))err='That card number is not valid.';
-    else if(!m||+m[1]<1||+m[1]>12)err='Enter the expiry as MM / YY.';
-    else if(new Date(2000+ +m[2],+m[1],1)<=now)err='This card has expired.';
-    else if(!/^\d{3,4}$/.test(c.cvc||''))err='Enter the 3-digit security code.';
-    if(err){pw.cerr=err;refreshSheet();buzz([60,40,60]);return}
-    pw.card={brand:cardBrand(num)==='Card'?'card':cardBrand(num),last4:num.slice(-4),name:(c.name||'').trim(),decline:num==='4000000000000002'};pw.cf=null;
-    pw.step='verify';refreshSheet();setTimeout(()=>{const o=document.getElementById('otp');if(o)o.focus()},350);return}
-  pw.step='wait';refreshSheet();
-  const o=pw.order;
-  try{await RDLPay.pay({amount:o.total,currency:COUNTRIES[o.cc].cur,method:pw.method,phone:pw.phone,country:pw.country})}catch(err){if(S.pw===pw){pw.step='pick';refreshSheet();fail('Payment did not go through. You were not charged.');notify('warn','A payment did not go through. You were not charged.',{banner:false})}return}
-  if(pw.cancelled||S.pw!==pw)return;
-  await finishPay(pw);
-}
-async function finishPay(pw){const o=pw.order;
-  clearInterval(pw.timer);
-  // Who paid: a card (name + last 4) or a mobile-money number.
-  const payer=pw.card?(pw.card.name||'Card holder'):(pw.phone||'You');
-  const payLine=pw.card?('•••• '+pw.card.last4):RDLPay.label(pw.method);
-  if(o.kind==='ticket'){
-    const tix=await issueTickets(o.e,o.t,o.q);if(typeof payInfo==='function'){const pi=payInfo(pw,o.t.price);tix.forEach(t=>{t.pay=pi});store('rdl_tix2',S.tix.slice(0,60))}
-    closeSheet();updateNav();
-    setTimeout(()=>openSheet('success',{msg:{cta:'viewticket',ctaLabel:'View tickets',receipt:{idLabel:'TICKET ID',id:tix[0].id,amountText:money(o.cc,o.t.price*o.q),whenText:rcWhen(),payer,payLine,code:tix[0].code,title:'Thank you!',sub:'Your ticket has been issued successfully'}}}),320);
-  }else{
-    if(o.kind!=='buy')S.cart=[];S.buy=null;closeSheet();updateNav();
-    setTimeout(()=>openSheet('success',{msg:{cta:'close',ctaLabel:'Done',receipt:{idLabel:'ORDER ID',id:'RDL'+String(Date.now()).slice(-9),amountText:money(o.cc,o.total),whenText:rcWhen(),payer,payLine,code:'RDL'+String(Date.now()).slice(-9),title:'Thank you!',sub:'We will get your merch ready for pickup at the next event.'}}}),320);
-  }
-}
-
 /* ---------- story comments ---------- */
 /* Our own ticket checkout: while an order waits for payment the app asks the website every few seconds.
    When it is paid, each ticket code goes into My tickets (the QR code is the ticket code, checked at the door). */
 let _wo=null;
 async function checkOrder(o){
-  try{const r=await fetch(SITE_ORIGIN+'/api/orders/'+encodeURIComponent(o.ref),{cache:'no-store'});if(!r.ok)return null;return await r.json()}catch(e){return null}
+  const t=typeof RDLAuth!=='undefined'&&RDLAuth.token?RDLAuth.token():'';
+  if(!t)return null;
+  try{const r=await fetch(SITE_ORIGIN+'/api/app/ticket-orders/'+encodeURIComponent(o.ref),{cache:'no-store',headers:{Authorization:'Bearer '+t}});if(!r.ok)return null;return await r.json()}catch(e){return null}
 }
 function addOwnTickets(o,j){
-  const have=new Set(S.tix.map(t=>t.id));let n=0;
-  (j.ticket_codes||[]).forEach(c=>{if(have.has(c))return;S.tix.unshift({id:c,code:c,ev:o.ev,tier:o.tier,real:true,own:true,ref:o.ref,at:Date.now()});n++});
+  const have=new Set(S.tix.map(t=>t.id));const list=(j.tickets&&j.tickets.length?j.tickets:(j.ticket_codes||[]).map(c=>({code:c})));let n=0;
+  list.forEach(t=>{const c=t&&t.code;if(!c||have.has(c))return;S.tix.unshift({id:c,code:c,ev:o.ev,tier:o.tier,real:true,own:true,ref:o.ref,status:t.status,at:Date.now()});have.add(c);n++});
   if(n){store('rdl_tix2',S.tix.slice(0,60))}
   return n;
+}
+/* Pull the signed-in account's website orders into My tickets, so tickets bought
+   on rnbdancehalllovers.co.zw appear here too (and on any device). */
+async function syncOwnOrders(){
+  const t=typeof RDLAuth!=='undefined'&&RDLAuth.token?RDLAuth.token():'';
+  if(!t)return;
+  try{
+    const r=await fetch(SITE_ORIGIN+'/api/app/orders',{cache:'no-store',headers:{Authorization:'Bearer '+t}});
+    if(!r.ok)return;
+    const j=await r.json(),byId=new Map(S.tix.map(x=>[x.id,x]));let n=0,changed=false;
+    for(const o of j.orders||[]){
+      if(o.kind!=='ticket')continue;
+      const e=EVENTS.find(x=>x.id===o.event_id);if(!e)continue;
+      const tier=(e.tiers.find(x=>x.own)||e.tiers[0]||{}).id;
+      for(const t of o.tickets||[]){
+        const c=t&&t.code;if(!c)continue;
+        const ex=byId.get(c);
+        if(ex){if(ex.status!==t.status){ex.status=t.status;changed=true}}
+        else{S.tix.unshift({id:c,code:c,ev:e.id,tier,real:true,own:true,ref:o.ref,status:t.status,at:Date.parse(o.paid_at||o.created_at)||Date.now()});byId.set(c,S.tix[0]);n++}
+      }
+    }
+    if(n||changed){store('rdl_tix2',S.tix.slice(0,60));if(S.screen==='tickets'||S.screen==='profile')rerender();if(typeof updateNav==='function')updateNav()}
+  }catch(e){}
 }
 function watchOrders(){
   if(_wo)return;
@@ -922,7 +809,20 @@ async function startCamera(){
     tick();
   }catch(e){showScan('invalid','Camera not available','Allow camera access, or paste a code below.')}
 }
+async function checkRealTicket(code){
+  try{
+    const r=await fetch(SITE_ORIGIN+'/api/tickets/verify/'+encodeURIComponent(code),{cache:'no-store'});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.found){showScan('invalid','Invalid ticket','Ticket not recognised. Check the code and try again.');try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}return}
+    const ev=j.event||{},desc=(ev.title||'Event')+(ev.venue?' · '+ev.venue:'');
+    if(j.word==='valid'){showScan('valid','Valid ticket',desc+' · show this at the door');try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+    else if(j.word==='used'){showScan('used','Already checked in',desc);try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}}
+    else{const m={expired:'Event has passed',void:'Ticket not valid',not_bought:'Not bought yet',being_purchased:'Being purchased'};showScan('invalid',m[j.word]||'Ticket not valid',desc);try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}}
+  }catch(e){showScan('invalid','Could not check ticket','Check your connection and try again.')}
+}
 async function checkCode(text){
+  const raw=String(text||'').trim(),m=raw.match(/(?:\/ticket\/)?(RNB-[0-9A-F]{4}-[0-9A-F]{4})/i);
+  if(m){await checkRealTicket(m[1].toUpperCase());return}
   const r=await RDLQR.verify(text);
   if(r.status==='invalid'){showScan('invalid','Invalid ticket',r.why);try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}return}
   const {e,t}=evLabel(r.info),desc=(e?e.name:'Event')+' · '+(t?t.name:r.info.tier)+(r.info.adm>1?' · admits '+r.info.adm:'');
@@ -1088,12 +988,14 @@ document.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX
 const A={
   noop:()=>{},
   tab:v=>tab(v),
-  paydirect:v=>{const e=EVENTS.find(x=>x.id===+v);if(!e)return;const t=e.tiers.find(x=>!x.unknown&&x.left>0)||e.tiers.find(x=>!x.unknown)||e.tiers[0];
-    S.ev=e.id;if(t)S.tier=t.id;S.qty=1;openPay('ticket')},
+  paydirect:v=>{const e=EVENTS.find(x=>x.id===+v);if(!e)return;const sv0=load('rdl_buyer',{}),acct=(typeof RDLAuth!=='undefined'&&RDLAuth.user)?RDLAuth.user():null;
+    S.pd={ev:e.id,tier:(e.tiers.find(t=>!t.unknown&&t.left>0)||{}).id,qty:1,method:'ecocash',name:acct?.name||sv0.name||'',phone:acct?.phone||sv0.phone||'',email:acct?.email||sv0.email||''};closeSheet(true);openSheet('paydirect',{id:e.id})},
   pdtier:v=>{S.pd.tier=v;refreshSheet()},
   pdqty:v=>{pdKeep();S.pd.qty=Math.max(1,Math.min(10,(S.pd.qty||1)+(+v)));refreshSheet()},
   pdmethod:v=>{pdKeep();S.pd.method=v;refreshSheet()},
   pdgo:async()=>{const d=S.pd;if(!d||d.busy)return;pdKeep();d.err='';
+    const token=typeof RDLAuth!=='undefined'&&RDLAuth.token?RDLAuth.token():'';
+    if(!token){sessionStorage.setItem('rdl_resume_pay',String(d.ev));closeSheet(true);RDLAuth.show();return}
     const ph=String(d.phone||'').replace(/[\s()-]/g,'');
     if(d.name.trim().length<2)d.err='Add your full name.';
     else if(!/^(\+?263|0)7\d{8}$/.test(ph)&&!/^\+\d{8,15}$/.test(ph))d.err='Add a valid mobile number.';
@@ -1104,10 +1006,11 @@ const A={
     const e=EVENTS.find(x=>x.id===d.ev),t=e&&e.tiers.find(x=>x.id===d.tier);
     try{
       const c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);
-      const r=await fetch(SITE_ORIGIN+'/api/tickets/checkout',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json'},
+      const r=await fetch(SITE_ORIGIN+'/api/app/ticket-orders',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',Accept:'application/json',Authorization:'Bearer '+token},
         body:JSON.stringify({event_id:d.ev,tier:t?(t.raw||t.name):'',qty:d.qty||1,method:d.method,name:d.name.trim(),phone:ph,email:d.email.trim(),source:'app'})});
       clearTimeout(tm);
       const j=await r.json().catch(()=>({}));
+      if(r.status===401){d.busy=false;sessionStorage.setItem('rdl_resume_pay',String(d.ev));refreshSheet();setTimeout(()=>RDLAuth.show(),250);return}
       if(r.ok&&j.ref){d.busy=false;S.tw={ref:j.ref,ev:d.ev,tier:d.tier,qty:d.qty||1,status:j.status,total:j.total_cents,method:j.pay_method,auth_code:j.auth_code,manual:j.manual,title:e?e.name:'',error:j.error};
         const q=load('rdl_pord',[]);q.push({ref:j.ref,ev:d.ev,tier:d.tier,at:Date.now()});store('rdl_pord',q.slice(-20));
         closeSheet();setTimeout(()=>{openSheet('tixwait',{});watchOrders();setTimeout(()=>{if(typeof maybeAskNotif==='function')maybeAskNotif()},2500)},260);return}
@@ -1147,13 +1050,6 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
     /* Tickets are only sold through the real ticket system. No ticket link yet means no sales yet. */
     toast('Tickets for this event are not on sale yet. We will let you know when they are.');
   },
-  paym:v=>{if(S.pw){S.pw.method=v;refreshSheet()}},
-    pay:()=>startPay(),
-    otpgo:async()=>{const pw=S.pw;if(!pw||pw.step!=='verify')return;const v=(document.getElementById('otp')||{}).value||'';
-      if(v!=='123456'){pw.otpErr=v.length<6?'Enter the 6-digit code.':'That code is not right. Try again.';refreshSheet();buzz([60,40,60]);return}
-      pw.otpErr='';pw.step='auth';refreshSheet();await new Promise(r=>setTimeout(r,2200));if(pw.cancelled||S.pw!==pw)return;
-      if(pw.card.decline){pw.step='pick';pw.cerr='Your card was declined. Try another card. You were not charged.';refreshSheet();fail('Card declined');return}
-      pw.step='pick';await finishPay(pw)},
   fview:v=>{if(v==='reels'){const again=S.fview==='reels';freshReels();if(again){const r=$('#reels');if(r)r.scrollTop=0;rerender();ok('New reels for you');return}}S.fview=v;rerender();const s=curEl;if(s)s.scrollTop=0},
   like:v=>{S.likes[v]=!S.likes[v];rerender()},
   comments:v=>{S.cmt=v;if(!S.comments[v])S.comments[v]=SAMPLE_COMMENTS.slice();openSheet('comments')},
@@ -1191,13 +1087,16 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
   addcart:()=>{const p=PRODUCTS[S.prod],size=p.k==='caps'?'One size':S.size;const color=p.colors[S.pcol][0],f=S.cart.find(i=>i.n===p.n&&i.size===size&&i.color===color);if(f)f.q+=S.pq;else S.cart.push({n:p.n,p:p.p,g:p.g,size,color,q:S.pq,sid:p.siteId||0});closeSheet();updateNav();rerender();setTimeout(()=>{ok(p.n+' added to cart',{action:'View cart',fn:()=>A.cart()});bump('#nav .cbadge')},200)},
   cart:()=>openSheet('cart'),
   cq:v=>{const [n,d]=v.split(':').map(Number);S.cart[n].q+=d;if(S.cart[n].q<=0)S.cart.splice(n,1);refreshSheet();updateNav()},
-  'checkout-cart':()=>{if(!S.cart.length)return;openPay('cart')},
-  paymerch:v=>{if(v!==undefined&&v!==''&&v!==null&&PRODUCTS[+v]){const p=PRODUCTS[+v],c=(p.colors&&(p.colors[S.pcol]||p.colors[0]))||[''];
-      S.buy={n:p.n,p:p.p,g:p.g,size:p.k==='caps'?'One size':(S.size||'M'),color:c[0]||'',q:1,sid:p.siteId||0};openPay('buy');return}
-    if(!S.cart.length){toast('Your cart is empty');return}
-    openPay('cart')},
+  'checkout-cart':()=>{if(!S.cart.length)return;A.paymerch()},
+  paymerch:v=>{const acct=(typeof RDLAuth!=='undefined'&&RDLAuth.user)?RDLAuth.user():null,sv=load('rdl_buyer',{}),sa=load('rdl_addr',{});
+    let items=S.cart.map(i=>({n:i.n,sid:i.sid,size:i.size,q:i.q,p:i.p}));
+    if(v!==undefined&&v!==''&&v!==null&&PRODUCTS[+v]){const p=PRODUCTS[+v];items=[{n:p.n,sid:p.siteId||0,size:S.size||'',q:1,p:p.p}]}
+    S.pm={items,method:'ecocash',name:acct?.name||sv.name||'',phone:acct?.phone||sv.phone||'',email:acct?.email||sv.email||'',city:acct?.city||sa.city||'',address:acct?.address||sa.address||''};
+    closeSheet(true);openSheet('paymerch',{})},
   pmmethod:v=>{pmKeep();S.pm.method=v;refreshSheet()},
   pmgo:async()=>{const d=S.pm;if(!d||d.busy)return;pmKeep();d.err='';
+    const token=typeof RDLAuth!=='undefined'&&RDLAuth.token?RDLAuth.token():'';
+    if(!token){sessionStorage.setItem('rdl_resume_merch','1');closeSheet(true);RDLAuth.show();return}
     const ph=String(d.phone||'').replace(/[\s()-]/g,'');
     if(d.items.some(i=>!i.sid))d.err='One item in your bag is not on online sale yet. Remove it or enquire on WhatsApp.';
     else if(d.name.trim().length<2)d.err='Add your full name.';
@@ -1209,10 +1108,11 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
     d.busy=true;refreshSheet();
     try{
       const c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);
-      const r=await fetch(SITE_ORIGIN+'/api/orders',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json'},
+      const r=await fetch(SITE_ORIGIN+'/api/orders',{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json',Accept:'application/json',Authorization:'Bearer '+token},
         body:JSON.stringify({items:d.items.map(i=>({product_id:i.sid,size:i.size==='One size'?'':i.size,qty:i.q})),method:d.method,name:d.name.trim(),phone:ph,email:d.email.trim(),city:d.city.trim(),address:d.address.trim(),source:'app'})});
       clearTimeout(tm);
       const j=await r.json().catch(()=>({}));
+      if(r.status===401){d.busy=false;sessionStorage.setItem('rdl_resume_merch','1');refreshSheet();setTimeout(()=>RDLAuth.show(),250);return}
       if(r.ok&&j.redirect_url&&/^https:\/\//.test(j.redirect_url)){d.busy=false;S.cart=[];updateNav();closeSheet();openSiteWindow(j.redirect_url,'Secure payment');return}
       if(r.ok&&j.ref){d.busy=false;S.cart=[];updateNav();closeSheet();
         const tot=d.items.reduce((a,i)=>a+i.q*i.p,0);
@@ -1261,13 +1161,6 @@ appEl.addEventListener('click',e=>{
   if(b.tagName==='A'&&b.getAttribute('href'))return;
   const f=A[b.dataset.a];if(f)f(b.dataset.v);
 });
-appEl.addEventListener('input',e=>{if(e.target.id==='phone'&&S.pw)S.pw.phone=e.target.value});
-document.addEventListener('input',e=>{const t=e.target,pw=S.pw;if(!pw||!/^cc-/.test(t.id))return;const c=pw.cf||(pw.cf={name:'',num:'',exp:'',cvc:''});
-  if(t.id==='cc-num'){const d=t.value.replace(/\D/g,'').slice(0,19);t.value=d.replace(/(.{4})/g,'$1 ').trim();c.num=t.value;const be=document.getElementById('cc-brand');if(be)be.textContent=cardBrand(d)}
-  else if(t.id==='cc-exp'){let d=t.value.replace(/\D/g,'').slice(0,4);if(d.length===1&&+d>1)d='0'+d;t.value=d.length>2?d.slice(0,2)+' / '+d.slice(2):d;c.exp=t.value}
-  else if(t.id==='cc-cvc'){t.value=t.value.replace(/\D/g,'').slice(0,4);c.cvc=t.value}
-  else if(t.id==='cc-name')c.name=t.value;
-  if(pw.cerr){pw.cerr='';const er=document.querySelector('.cbox .cerr');if(er)er.remove()}});
 appEl.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.matches('[data-a][role=button]'))e.target.click();
   if(e.key==='Escape'){if(scan)closeScanner();else if(tk)closeTrack();else if(dr)closeDirections();else if(sv)closeStory();else closeSheet()}
