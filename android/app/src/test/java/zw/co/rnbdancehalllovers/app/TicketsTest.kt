@@ -18,4 +18,9 @@ class TicketsTest {
     }
     @Test fun soldOutIsRead() = assertTrue(event("""[{"name":"VIP","price_cents":4000,"sold_out":true}]""").allTiers[0].soldOut)
     @Test fun noTicketsMeansNoLink() = assertEquals("", event("[]").buyUrl)
+    @Test fun onlyKnownReelLinksAreUsed() {
+        fun ok(k: String) = zw.co.rnbdancehalllovers.app.data.ApiReel(k).ok
+        assertTrue(ok("tt:7722913257337572628") && ok("ig:DhSnu_nsajr") && ok("yt:AW4gc954eG4"))
+        assertTrue(!ok("tt:1'><script>") && !ok("https://evil.co") && !ok(""))
+    }
 }

@@ -13,6 +13,8 @@ data class AppFeed(
     val events: List<ApiEvent> = emptyList(),
     val gallery: List<GalleryItem> = emptyList(),
     val products: List<ApiProduct> = emptyList(),
+    /* TikTok, Instagram and YouTube links the client adds in the CRM: tt:id, ig:id or yt:id */
+    val reels: List<ApiReel> = emptyList(),
     @SerialName("generated_at") val generatedAt: String? = null,
 )
 
@@ -68,6 +70,11 @@ data class ApiTier(
     val note: String? = null,
 ) {
     val amount: Double? get() = price ?: priceCents?.let { it / 100.0 }
+}
+
+@Serializable
+data class ApiReel(val key: String = "", val text: String = "") {
+    val ok: Boolean get() = Regex("(tt:\\d{8,}|ig:[\\w-]{5,}|yt:[\\w-]{11})").matches(key)
 }
 
 @Serializable

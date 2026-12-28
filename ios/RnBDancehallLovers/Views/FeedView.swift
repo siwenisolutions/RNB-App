@@ -1,7 +1,7 @@
 import SwiftUI
 import WebKit
 
-/* YouTube Shorts from R&B and dancehall nights. Each one is checked to allow playing inside other apps. */
+/* Used only until the client has added five links of their own in the CRM. YouTube Shorts from R&B and dancehall nights. Each one is checked to allow playing inside other apps. */
 private let reels: [(String, String)] = [
     ("AW4gc954eG4", "Jamaica party vibes, the whole yard moving"), ("Q7b7St3owO0", "SWV had the whole room singing Weak"),
     ("fhqnelGtb2k", "Sunset dancehall party"), ("meAYmjpC4qw", "Slim of 112 and a crowd that knows every word"),
@@ -31,7 +31,7 @@ struct FeedView: View {
             }
             .padding(.horizontal, 16).padding(.top, 60).padding(.bottom, 10)
             switch view {
-            case "reels": ReelsView()
+            case "reels": ReelsView(path: $path)
             case "music": MusicView()
             default:
                 ScrollView {
@@ -96,7 +96,12 @@ struct PostCard: View {
                     Image(systemName: "paperplane").font(.system(size: 22)).foregroundStyle(Rdl.ink)
                 }
                 .accessibilityLabel("Share")
-                if let ev = post.eventId { Button("See event") { path.append(Route.event(ev)) }.font(.rdl(15, .bold)).foregroundStyle(Rdl.purple) }
+                if let ev = post.eventId {
+                    Button { path.append(Route.event(ev)) } label: {
+                        HStack(spacing: 6) { Image(systemName: "ticket").font(.system(size: 14, weight: .semibold)); Text(model.upcoming.contains { $0.id == ev } ? "Get tickets" : "See event").font(.rdl(14, .bold)).lineLimit(1).fixedSize() }
+                            .foregroundStyle(Rdl.ink).padding(.horizontal, 13).padding(.vertical, 8).background(Capsule().fill(Rdl.lime))
+                    }
+                }
                 Spacer()
                 Button { model.toggleSaved(post.id) } label: {
                     Image(systemName: model.saved.contains(post.id) ? "bookmark.fill" : "bookmark").font(.system(size: 22)).foregroundStyle(Rdl.ink)
@@ -114,18 +119,37 @@ struct PostCard: View {
 
 /* One reel at a time: only the reel on screen loads a player. */
 struct ReelsView: View {
-    @State private var current: String? = reels.first?.0
+    @Environment(AppModel.self) private var model
+    @Binding var path: NavigationPath
+    @State private var current: String?
+    private var list: [(String, String)] {
+        let own = model.reels.map { ($0.key ?? "", $0.text ?? "") }
+        return own.count < 5 ? own + reels.map { ("yt:" + $0.0, $0.1) } : own
+    }
     var body: some View {
+        let next = model.upcoming.first { $0.onSale && !$0.soldOut }
         ScrollView(.vertical) {
             LazyVStack(spacing: 0) {
-                ForEach(reels, id: \.0) { item in
+                ForEach(list, id: \.0) { item in
                     ZStack(alignment: .bottomLeading) {
-                        if current == item.0 { YouTubePlayer(id: item.0) }
+                        if (current ?? list.first?.0) == item.0 { ReelPlayer(key: item.0) }
                         else {
-                            AsyncImage(url: URL(string: "https://i.ytimg.com/vi/\(item.0)/hq2.jpg")) { $0.resizable().scaledToFill() } placeholder: { Color.black }
+                            if item.0.hasPrefix("yt:") {
+                                AsyncImage(url: URL(string: "https://i.ytimg.com/vi/\(item.0.dropFirst(3))/hq2.jpg")) { $0.resizable().scaledToFill() } placeholder: { Color.black }
+                            } else { Color.black }
                             Image(systemName: "play.fill").font(.system(size: 54)).foregroundStyle(.white).frame(maxWidth: .infinity, maxHeight: .infinity)
                         }
-                        Text(item.1).font(.rdl(16, .bold)).foregroundStyle(.white).padding(.horizontal, 20).padding(.bottom, 120)
+                        HStack(spacing: 12) {
+                            Text(item.1).font(.rdl(16, .bold)).foregroundStyle(.white).lineLimit(2)
+                            Spacer()
+                            if let next {
+                                Button { path.append(Route.event(next.id)) } label: {
+                                    HStack(spacing: 6) { Image(systemName: "ticket").font(.system(size: 14, weight: .semibold)); Text("Tickets").font(.rdl(14, .bold)) }
+                                        .foregroundStyle(Rdl.ink).padding(.horizontal, 14).padding(.vertical, 10).background(Capsule().fill(Rdl.lime))
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 20).padding(.bottom, 120)
                     }
                     .containerRelativeFrame([.horizontal, .vertical])
                     .clipped()
@@ -140,17 +164,32 @@ struct ReelsView: View {
     }
 }
 
-struct YouTubePlayer: UIViewRepresentable {
-    let id: String
+/* Plays one reel. TikTok's and Instagram's own buttons sit outside the frame. */
+struct ReelPlayer: UIViewRepresentable {
+    let key: String
     func makeUIView(context: Context) -> WKWebView {
         let c = WKWebViewConfiguration()
         c.allowsInlineMediaPlayback = true
         c.mediaTypesRequiringUserActionForPlayback = []
         let w = WKWebView(frame: .zero, configuration: c)
         w.isOpaque = false; w.backgroundColor = .black; w.scrollView.isScrollEnabled = false
-        let html = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'></head><body style='margin:0;background:#000'><iframe style='position:fixed;inset:0;width:100%;height:100%;border:0' src='https://www.youtube-nocookie.com/embed/\(id)?autoplay=1&playsinline=1&loop=1&playlist=\(id)&modestbranding=1&rel=0' allow='autoplay; encrypted-media' allowfullscreen></iframe></body></html>"
-        w.loadHTMLString(html, baseURL: URL(string: "https://www.youtube-nocookie.com"))
+        w.loadHTMLString(Self.page(key), baseURL: URL(string: key.hasPrefix("yt:") ? "https://www.youtube-nocookie.com" : "https://rnbdancehalllovers.co.zw"))
         return w
+    }
+    static func page(_ key: String) -> String {
+        let id = String(key.dropFirst(3))
+        func frame(_ src: String, _ css: String) -> String {
+            "<iframe id='f' style='position:fixed;left:0;width:100%;border:0;\(css)' src='\(src)' allow='autoplay; encrypted-media' allowfullscreen></iframe>"
+        }
+        let body: String
+        switch key.prefix(2) {
+        case "tt":
+            body = frame("https://www.tiktok.com/player/v1/\(id)?autoplay=1&loop=1&controls=0&description=0&music_info=0&rel=0", "top:-190px;height:calc(100% + 380px)")
+                + "<script>addEventListener('message',function(e){if(e.origin!=='https://www.tiktok.com'||!e.data||e.data.type!=='onPlayerReady')return;['unMute','play'].forEach(function(t){document.getElementById('f').contentWindow.postMessage({type:t,'x-tiktok-player':true},'https://www.tiktok.com')})})</script>"
+        case "ig": body = frame("https://www.instagram.com/p/\(id)/embed/", "top:-58px;height:calc(100% + 260px);background:#fff")
+        default: body = frame("https://www.youtube-nocookie.com/embed/\(id)?autoplay=1&playsinline=1&loop=1&playlist=\(id)&modestbranding=1&rel=0", "top:0;height:100%")
+        }
+        return "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'></head><body style='margin:0;background:#000;overflow:hidden'>\(body)</body></html>"
     }
     func updateUIView(_ w: WKWebView, context: Context) {}
     static func dismantleUIView(_ w: WKWebView, coordinator: ()) { w.loadHTMLString("", baseURL: nil) }

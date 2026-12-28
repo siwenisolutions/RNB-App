@@ -11,6 +11,7 @@ final class AppModel {
     var past: [Event] = []
     var posts: [Post] = []
     var products: [Product] = []
+    var reels: [ApiReel] = []
     var refreshing = false
     var offline = false
 
@@ -83,6 +84,7 @@ final class AppModel {
                          photoCount: e.photoCount ?? fromSite.count, tiers: e.allTiers, lat: place.lat, lng: place.lng)
         }.sorted { ($0.start ?? .distantPast) < ($1.start ?? .distantPast) }
         site = feed.site ?? SiteInfo()
+        reels = (feed.reels ?? []).filter(\.ok)
         upcoming = events.filter { !$0.past }
         past = Array(events.filter { $0.past }.reversed())
         posts = buildPosts(events, raw: raw, gallery: photos.gallery ?? (feed.gallery ?? []).map(\.id))

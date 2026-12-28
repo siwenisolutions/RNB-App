@@ -18,6 +18,7 @@ import java.time.OffsetDateTime
 import java.util.concurrent.TimeUnit
 
 data class Content(
+    val reels: List<ApiReel> = emptyList(),
     val site: SiteInfo = SiteInfo(),
     val upcoming: List<Event> = emptyList(),
     val past: List<Event> = emptyList(),
@@ -90,6 +91,7 @@ class Repository(private val context: Context) {
         val past = events.filter { it.past }.reversed()
         return Content(
             site = feed.site,
+            reels = feed.reels.filter { it.ok },
             upcoming = upcoming,
             past = past,
             posts = buildPosts(events, photos.gallery.ifEmpty { feed.gallery.map { it.id } }, feed.events),

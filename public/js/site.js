@@ -54,11 +54,11 @@ function buildPosts(all,gallery){
     const when=e.city;
     if(e.flyers.length){
       out.push({id:'rdl-f'+e.id,u:OFFICIAL.name,g:e.g,pin:!e.past,ts:ofMs(e.flyersAt)||at(e),loc:when,likes:0,img:e.flyers[0],slides:e.flyers.length>1?e.flyers.slice(0,15):undefined,
-        cap:`${e.name}\n${e.venue}, ${e.city} · ${fmtDate(e.iso)}, ${fmtTime(e.iso)}\n${e.past?'Thank you to everyone who came.':'Tickets are on sale now. Tap Get tickets below.'} #rnb #dancehall`,ev:e.past?undefined:e.id})
+        cap:`${e.name}\n${e.venue}, ${e.city} · ${fmtDate(e.iso)}, ${fmtTime(e.iso)}\n${e.past?'Thank you to everyone who came.':'Tickets are on sale now. Tap Get tickets.'} #rnb #dancehall`,ev:e.past?undefined:e.id})
     }else if(!e.past&&e.img){
       /* no flyer uploaded yet: still give every upcoming night its own ticket post */
       out.push({id:'rdl-t'+e.id,u:OFFICIAL.name,g:e.g,pin:1,ts:ofMs(e.photosAt)||at(e),loc:when,likes:0,img:e.img,
-        cap:`${e.name}\n${e.venue}, ${e.city} · ${fmtDate(e.iso)}, ${fmtTime(e.iso)}\nTickets are on sale now. Tap Get tickets below. #rnb #dancehall`,ev:e.id})
+        cap:`${e.name}\n${e.venue}, ${e.city} · ${fmtDate(e.iso)}, ${fmtTime(e.iso)}\nTickets are on sale now. Tap Get tickets. #rnb #dancehall`,ev:e.id})
     }
     /* every photo the website has for this night (all of them once /api/app/photos answers), 15 per post */
     const fl=new Set(e.flyers),full=(ALLPH.events[e.id]||[]).map(mk).filter(k=>!fl.has(k)),ph=full.length>=e.photos.length?full:e.photos;
@@ -78,13 +78,13 @@ function buildPosts(all,gallery){
 function buildMerchPosts(base){
   const top=base.length?Math.max(...base.map(p=>p.ts)):Date.now();
   return PRODUCTS.filter(p=>p.img).map((p,i)=>({id:'rdl-m'+p.siteId,u:OFFICIAL.name,g:p.g,ts:top-(i+1)*3*3600000,loc:'Merch',likes:0,img:p.img,prod:p.siteId,
-    cap:`${p.n}\n${p.p>0?'$'+p.p.toFixed(2).replace(/\.00$/,''):'Price coming soon'}${p.inStock?'':' · Sold out'}\nOfficial R&B Dancehall Lovers merch. Tap the tag below to shop. #rnb #dancehall #merch`}))
+    cap:`${p.n}\n${p.p>0?'$'+p.p.toFixed(2).replace(/\.00$/,''):'Price coming soon'}${p.inStock?'':' · Sold out'}\nOfficial R&B Dancehall Lovers merch. Tap Shop this. #rnb #dancehall #merch`}))
 }
 function buildProducts(list){
   return list.map((p,i)=>{
     const n=cleanName(p.name),k=/cap/i.test(n)?'caps':/jersey/i.test(n)?'jerseys':'accessories';
     return{k,n,p:p.price_cents>0?p.price_cents/100:0,t:k==='caps'?'Cap':k==='jerseys'?'Jersey':'Merch',lbl:k==='caps'?'Cap':k==='jerseys'?'Jersey':'Accessory',g:gOf(i),
-      desc:p.description||'',colors:[['Standard','#c11fd6']],img:p.photo_ids&&p.photo_ids.length?mk(p.photo_ids[0]):'',sku:'RDL-'+p.id,siteId:p.id,inStock:p.in_stock!==false,sizes:p.sizes||''}
+      desc:p.description||'',colors:[['Standard','#c11fd6']],img:p.photo_ids&&p.photo_ids.length?mk(p.photo_ids[0]):'',imgs:(p.photo_ids||[]).map(mk),sku:'RDL-'+p.id,siteId:p.id,inStock:p.in_stock!==false,sizes:Array.isArray(p.sizes)?p.sizes:String(p.sizes||'').split(/[\n,]/).map(x=>x.trim()).filter(Boolean)}
   })
 }
 const relAgo=ms=>{const m=Math.max(1,Math.round((Date.now()-ms)/60000));return m<60?m+'m':m<1440?Math.round(m/60)+'h':Math.round(m/1440)+'d'};
@@ -115,6 +115,14 @@ function homeVid(){const v=heroVideo(),p=heroPoster();
   return `<div class="ph" style="background:#2b2b33"></div>${p?`<img class="phimg" src="${phUrl(p,700)}" alt="" decoding="async">`:''}`;}
 /* the first upcoming event, or the latest past one, for hero pictures */
 const heroEv=()=>EVENTS[0]||PAST[0]||{g:G.a,img:'',lng:CITIES[0][3][0],lat:CITIES[0][3][1],name:'RnB Dancehall Lovers',tiers:[]};
+/* Reels: the TikTok, Instagram and YouTube links the client adds in the CRM. The older YouTube clips only fill in until there are five. */
+const YT_FILL=SAMPLE_REELS.slice();
+function siteReels(list){
+  const own=(Array.isArray(list)?list:[]).filter(r=>r&&/^(tt:\d{8,}|ig:[\w-]{5,}|yt:[\w-]{11})$/.test(r.key||'')).map((r,i)=>({id:'sr-'+r.key.replace(/\W/g,'-'),u:OFFICIAL.handle,off:1,g:gOf(i),cap:String(r.text||''),likes:0,
+    ...(r.key.slice(0,2)==='yt'?{yt:r.key.slice(3)}:{ext:r.key})}));
+  SAMPLE_REELS.length=0;own.forEach(r=>SAMPLE_REELS.push(r));if(own.length<5)YT_FILL.forEach(r=>SAMPLE_REELS.push(r));
+  const sig=SAMPLE_REELS.map(r=>r.id).join();if(sig!==siteReels.sig){siteReels.sig=sig;if(typeof freshReels==='function')freshReels()}
+}
 function applySite(d){
   if(!d||!Array.isArray(d.events))return false;
   const all=d.events.map(mapEvent).sort((a,b)=>a.startMs-b.startMs);
@@ -123,6 +131,7 @@ function applySite(d){
   all.filter(e=>e.past).reverse().forEach(e=>PAST.push(e));
   Object.keys(SITE).forEach(k=>delete SITE[k]);Object.assign(SITE,d.site||{});
   SITE_SLOTS=d.slots||{};
+  siteReels(d.reels);
   PRODUCTS.length=0;buildProducts(d.products||[]).forEach(p=>PRODUCTS.push(p));
   SAMPLE_POSTS.length=0;buildPosts(all,d.gallery||[]).forEach(p=>SAMPLE_POSTS.push(p));
   buildMerchPosts(SAMPLE_POSTS).forEach(p=>SAMPLE_POSTS.push(p));SAMPLE_POSTS.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.ts-a.ts);

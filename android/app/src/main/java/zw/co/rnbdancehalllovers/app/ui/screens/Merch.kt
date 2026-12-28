@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,22 +14,21 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Chat
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.ShoppingBag
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,8 +50,12 @@ import zw.co.rnbdancehalllovers.app.data.Media
 import zw.co.rnbdancehalllovers.app.data.Product
 import zw.co.rnbdancehalllovers.app.ui.components.Banner
 import zw.co.rnbdancehalllovers.app.ui.components.Chip
-import zw.co.rnbdancehalllovers.app.ui.components.CircleButton
+import zw.co.rnbdancehalllovers.app.ui.components.Facts
 import zw.co.rnbdancehalllovers.app.ui.components.LimeButton
+import zw.co.rnbdancehalllovers.app.ui.components.ProductSheet
+import zw.co.rnbdancehalllovers.app.ui.components.SidePhotos
+import zw.co.rnbdancehalllovers.app.ui.components.TopPill
+import zw.co.rnbdancehalllovers.app.ui.components.plain
 import zw.co.rnbdancehalllovers.app.ui.components.Photo
 import zw.co.rnbdancehalllovers.app.ui.components.Slideshow
 import zw.co.rnbdancehalllovers.app.ui.theme.Rdl
@@ -96,10 +98,6 @@ fun MerchScreen(vm: AppViewModel, nav: NavController) {
                         Text(price(p), style = MaterialTheme.typography.labelMedium, color = Rdl.Mute)
                     }
                 }
-                if (p.priceCents != null && p.inStock) {
-                    LimeButton("Pay", Icons.Outlined.ShoppingBag, { Links.open(ctx, "${Media.ORIGIN}/shop?item=${p.id}") },
-                        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp))
-                }
             }
         }
     }
@@ -111,33 +109,28 @@ fun ProductScreen(vm: AppViewModel, nav: NavController, id: Int) {
     val ctx = LocalContext.current
     val p = c.products.firstOrNull { it.id == id } ?: return
     var size by rememberSaveable { mutableStateOf(p.sizes.firstOrNull()) }
-    val pager = rememberPagerState { p.photos.size.coerceAtLeast(1) }
-    Box(Modifier.fillMaxSize().background(Color.White)) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 120.dp)) {
-            Box(Modifier.fillMaxWidth().aspectRatio(0.9f)) {
-                HorizontalPager(pager, Modifier.fillMaxSize()) { i -> Photo(p.photos.getOrNull(i), Modifier.fillMaxSize(), small = false, tint = Rdl.Soft) }
-                Row(Modifier.statusBarsPadding().padding(16.dp)) { CircleButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", { nav.popBackStack() }) }
-            }
-            Column(Modifier.padding(20.dp)) {
-                Text(p.name, style = MaterialTheme.typography.headlineSmall)
-                Spacer(Modifier.height(6.dp))
-                Text(price(p), style = MaterialTheme.typography.titleLarge, color = if (p.priceCents != null) Rdl.Ink else Rdl.Mute)
-                if (!p.inStock) Text("Out of stock", style = MaterialTheme.typography.labelMedium, color = Rdl.Pink)
-                if (p.sizes.isNotEmpty()) {
-                    Spacer(Modifier.height(16.dp)); Text("Size", style = MaterialTheme.typography.titleMedium); Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { p.sizes.forEach { s -> Chip(s, size == s, Rdl.Lime) { size = s } } }
-                }
-                if (p.description.isNotBlank()) { Spacer(Modifier.height(16.dp)); Text(p.description, style = MaterialTheme.typography.bodyLarge) }
-                Spacer(Modifier.height(16.dp))
-                Text("Orders and payments go through the official RnB Dancehall Lovers shop.", style = MaterialTheme.typography.bodyMedium, color = Rdl.Mute)
-            }
+    val canBuy = p.priceCents != null && p.inStock
+    ProductSheet(p.photos.firstOrNull(), { nav.popBackStack() }, bar = {
+        Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.White).navigationBarsPadding().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val ask = { Links.whatsapp(ctx, "Hi! I would like the ${p.name}" + (size?.let { " in size $it" } ?: "") + ".") }
+            if (canBuy) {
+                Box(Modifier.size(52.dp).clip(RoundedCornerShape(26.dp)).background(Rdl.Soft).clickable(onClickLabel = "Ask on WhatsApp") { ask() }, contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Chat, "Ask on WhatsApp") }
+                LimeButton("Checkout · ${price(p)}", Icons.Outlined.Lock, { Links.open(ctx, "${Media.ORIGIN}/shop?item=${p.id}") }, Modifier.weight(1f).height(52.dp))
+            } else LimeButton("Ask on WhatsApp", Icons.Outlined.Chat, { ask() }, Modifier.weight(1f).height(52.dp))
         }
-        Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().fillMaxWidth().background(Color.White).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(52.dp).clip(RoundedCornerShape(26.dp)).background(Rdl.Soft).clickable(onClickLabel = "Ask on WhatsApp") {
-                Links.whatsapp(ctx, "Hi! I would like the ${p.name}" + (size?.let { " in size $it" } ?: "") + ".")
-            }, contentAlignment = Alignment.Center) { androidx.compose.material3.Icon(Icons.Outlined.Chat, "Ask on WhatsApp") }
-            LimeButton(if (p.priceCents != null && p.inStock) "Buy on the official shop" else "See it on the official shop", Icons.Outlined.ShoppingBag,
-                { Links.open(ctx, "${Media.ORIGIN}/shop?item=${p.id}") }, Modifier.weight(1f).height(52.dp))
+    }) {
+        TopPill("Delivery within 14 days", Icons.Outlined.ShoppingBag)
+        SidePhotos(p.photos)
+        Text(p.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 16.dp))
+        if (p.description.isNotBlank()) Text(plain(p.description), style = MaterialTheme.typography.bodyLarge, color = Rdl.Mute, modifier = Modifier.padding(top = 8.dp))
+        Facts(listOf(Icons.Outlined.Check to "Official merch", Icons.Outlined.Place to "Delivered to you", Icons.Outlined.Refresh to "7-day returns", Icons.Outlined.Lock to "Safe card payment"))
+        Text(price(p), style = MaterialTheme.typography.headlineMedium)
+        if (!p.inStock) Text("Sold out", style = MaterialTheme.typography.labelLarge, color = Rdl.Pink)
+        if (p.sizes.isNotEmpty()) {
+            Text("Size", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(p.sizes) { s -> Box(Modifier.clip(RoundedCornerShape(22.dp)).background(if (size == s) Rdl.Lime else Rdl.Soft).clickable { size = s }.padding(horizontal = 18.dp, vertical = 11.dp)) { Text(s, style = MaterialTheme.typography.labelLarge) } }
+            }
         }
     }
 }

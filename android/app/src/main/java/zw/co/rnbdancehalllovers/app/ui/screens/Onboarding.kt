@@ -54,7 +54,7 @@ private data class Slide(val bg: Color, val title: String, val body: String, val
 
 private val SLIDES = listOf(
     Slide(Rdl.Lime, "Your night out, sorted.", "Find R&B and dancehall nights, see the line-up and get tickets in a few taps.", false),
-    Slide(Color(0xFF1B1030), "Tickets, tables and early access.", "Buy on our own ticket page, right inside the app.", true),
+    Slide(Color(0xFF1B1030), "Tickets, tables and early access.", "Checkout on our own ticket page, right inside the app.", true),
     Slide(Rdl.Pink, "Find the night near you.", "See every event on the map and get directions in one tap.", false),
     Slide(Rdl.Blue, "Photos, music and merch.", "Every photo from our nights, the playlists and the official merch.", false),
 )

@@ -8,6 +8,14 @@ struct AppFeed: Codable {
     var events: [ApiEvent]?
     var gallery: [GalleryItem]?
     var products: [ApiProduct]?
+    /* TikTok, Instagram and YouTube links the client adds in the CRM: tt:id, ig:id or yt:id */
+    var reels: [ApiReel]?
+}
+
+struct ApiReel: Codable, Hashable {
+    var key: String?
+    var text: String?
+    var ok: Bool { (key ?? "").range(of: "^(tt:[0-9]{8,}|ig:[A-Za-z0-9_-]{5,}|yt:[A-Za-z0-9_-]{11})$", options: .regularExpression) != nil }
 }
 
 struct SiteInfo: Codable {

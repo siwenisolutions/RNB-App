@@ -7,25 +7,24 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ConfirmationNumber
 import androidx.compose.material.icons.outlined.Directions
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,10 +38,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import zw.co.rnbdancehalllovers.app.AppViewModel
@@ -52,7 +51,12 @@ import zw.co.rnbdancehalllovers.app.ui.components.Banner
 import zw.co.rnbdancehalllovers.app.ui.components.Chip
 import zw.co.rnbdancehalllovers.app.ui.components.CircleButton
 import zw.co.rnbdancehalllovers.app.ui.components.Empty
+import zw.co.rnbdancehalllovers.app.ui.components.Facts
 import zw.co.rnbdancehalllovers.app.ui.components.LimeButton
+import zw.co.rnbdancehalllovers.app.ui.components.ProductSheet
+import zw.co.rnbdancehalllovers.app.ui.components.SidePhotos
+import zw.co.rnbdancehalllovers.app.ui.components.TopPill
+import zw.co.rnbdancehalllovers.app.ui.components.plain
 import zw.co.rnbdancehalllovers.app.ui.components.Photo
 import zw.co.rnbdancehalllovers.app.ui.components.Slideshow
 import zw.co.rnbdancehalllovers.app.ui.theme.Rdl
@@ -76,18 +80,18 @@ fun TicketsScreen(vm: AppViewModel, nav: NavController) {
                 actionIcon = Icons.Outlined.ConfirmationNumber,
                 onAction = { next?.let { nav.navigate("event/${it.id}") } },
                 background = { Slideshow(listOf(48, 55, 42, 472, 30), Modifier.fillMaxSize()) },
-                trailing = { CircleButton(Icons.Outlined.ConfirmationNumber, if (mine) "Buy tickets" else "My tickets", { mine = !mine }) },
+                trailing = { CircleButton(Icons.Outlined.ConfirmationNumber, if (mine) "Tickets on sale" else "My tickets", { mine = !mine }) },
             )
         }
         item {
             Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                listOf(false to "Buy", true to "My tickets").forEach { (m, l) ->
+                listOf(false to "Tickets", true to "My tickets").forEach { (m, l) ->
                     Text(l, style = MaterialTheme.typography.titleMedium, color = if (mine == m) Rdl.Ink else Rdl.Mute, modifier = Modifier.clickable { mine = m })
                 }
             }
         }
         if (mine) {
-            item { Empty(Icons.Outlined.ConfirmationNumber, "No tickets here yet", "Tickets are sold on our website, which opens inside the app. Your ticket and QR code are sent to you after you pay.", Modifier.padding(top = 20.dp)) }
+            item { Empty(Icons.Outlined.ConfirmationNumber, "No tickets here yet", "Tickets are sold on our website, which opens inside the app. Your ticket and QR code are sent to you after checkout.", Modifier.padding(top = 20.dp)) }
         } else {
             item {
                 LazyRow(contentPadding = PaddingValues(20.dp, 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -100,10 +104,6 @@ fun TicketsScreen(vm: AppViewModel, nav: NavController) {
             items(list, key = { it.id }) { e ->
                 Column {
                     EventCard(e) { nav.navigate("event/${e.id}") }
-                    if (e.onSale && !e.soldOut) {
-                        LimeButton("Pay", Icons.Outlined.ConfirmationNumber, { Links.open(ctx, e.ticketUrl) },
-                            Modifier.fillMaxWidth().padding(horizontal = 20.dp))
-                    }
                 }
             }
         }
@@ -117,69 +117,48 @@ fun EventScreen(vm: AppViewModel, nav: NavController, id: Int) {
     val e = c.all.firstOrNull { it.id == id } ?: run {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Loading…") }; return
     }
-    Box(Modifier.fillMaxSize().background(Color.White)) {
-        LazyColumn(contentPadding = PaddingValues(bottom = 130.dp)) {
-            item {
-                Box(Modifier.fillMaxWidth().height(420.dp)) {
-                    Photo(e.flyers.firstOrNull() ?: e.cover, Modifier.fillMaxSize(), small = false)
-                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x660A0A0F), Color.Transparent, Color(0x990A0A0F)))))
-                    Row(Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        CircleButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", { nav.popBackStack() })
-                        CircleButton(Icons.Outlined.Share, "Share", { Links.share(ctx, "${e.name}, ${e.start.dayLabel()} at ${e.venue}. https://rnbdancehalllovers.co.zw/events/${e.id}") })
-                    }
+    ProductSheet(e.cover, { nav.popBackStack() },
+        corner = { CircleButton(Icons.Outlined.Share, "Share", { Links.share(ctx, "${e.name}, ${e.start.dayLabel()} at ${e.venue}. https://rnbdancehalllovers.co.zw/events/${e.id}") }) },
+        bar = {
+            Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.White).navigationBarsPadding().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(52.dp).clip(CircleShape).background(Rdl.Soft).clickable(onClickLabel = "Directions") { Links.maps(ctx, e.lat, e.lng, "${e.venue}, ${e.city}") }, contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Directions, "Directions")
+                }
+                when {
+                    e.onSale -> LimeButton(if (e.soldOut) "Sold out" else "Checkout", if (e.soldOut) Icons.Outlined.ConfirmationNumber else Icons.Outlined.Lock, { Links.open(ctx, e.ticketUrl) }, Modifier.weight(1f).height(52.dp))
+                    e.past -> LimeButton("See all photos", null, { nav.navigate("official") }, Modifier.weight(1f).height(52.dp))
+                    else -> LimeButton("Tickets not on sale yet", null, {}, Modifier.weight(1f).height(52.dp))
                 }
             }
-            item {
-                Column(Modifier.padding(20.dp)) {
-                    Text(e.name, style = MaterialTheme.typography.displaySmall, fontSize = MaterialTheme.typography.headlineSmall.fontSize * 1.3f)
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Tag(e.start.dayLabel(), Rdl.Pink); Tag(e.start.timeLabel(), Rdl.Soft)
-                        if (e.past) Tag("Past event", Rdl.Soft)
+        }) {
+        TopPill(if (e.past) "Past event" else "${e.start.dayLabel()} · ${e.start.timeLabel()}", Icons.Outlined.ConfirmationNumber)
+        SidePhotos(e.flyers + e.photos)
+        Text(e.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 16.dp))
+        if (e.about.isNotBlank()) {
+            var more by rememberSaveable { mutableStateOf(false) }
+            Text(plain(e.about), style = MaterialTheme.typography.bodyLarge, color = Rdl.Mute, maxLines = if (more) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 8.dp).clickable { more = !more })
+        }
+        Facts(listOf(Icons.Outlined.Place to e.venue, Icons.Outlined.CalendarMonth to e.start.dayLabel(), Icons.Outlined.Schedule to e.start.timeLabel(), Icons.Outlined.ConfirmationNumber to "QR code entry"))
+        if (e.tiers.isNotEmpty() && !e.past) {
+            fun money(t: zw.co.rnbdancehalllovers.app.data.ApiTier) = t.amount?.let { (if ((t.currency ?: "USD") == "USD") "$" else "${t.currency} ") + "%.2f".format(it).removeSuffix(".00") } ?: ""
+            e.tiers.filter { !it.soldOut && it.amount != null }.minByOrNull { it.amount!! }?.let { Text("From ${money(it)}", style = MaterialTheme.typography.headlineMedium) }
+            Text("Tickets", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 14.dp))
+            e.tiers.forEach { t ->
+                Row(Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Rdl.Soft).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(t.name, style = MaterialTheme.typography.titleMedium)
+                        t.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Rdl.Mute) }
                     }
-                    Spacer(Modifier.height(10.dp))
-                    Text("${e.venue}, ${e.city}", style = MaterialTheme.typography.bodyLarge, color = Rdl.Mute)
-                    if (e.tiers.isNotEmpty() && !e.past) {
-                        Spacer(Modifier.height(20.dp))
-                        Text("Tickets", style = MaterialTheme.typography.titleLarge)
-                        e.tiers.forEach { t ->
-                            Row(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Rdl.Soft).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(t.name, style = MaterialTheme.typography.titleMedium)
-                                    t.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Rdl.Mute) }
-                                }
-                                Text(if (t.soldOut) "Sold out" else t.amount?.let { "${t.currency ?: "USD"} ${"%.2f".format(it).removeSuffix(".00")}" } ?: "",
-                                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = if (t.soldOut) Rdl.Mute else Rdl.Ink)
-                            }
-                        }
-                    }
-                    if (e.about.isNotBlank()) {
-                        Spacer(Modifier.height(20.dp)); Text("About", style = MaterialTheme.typography.titleLarge); Spacer(Modifier.height(6.dp))
-                        Text(e.about.trim(), style = MaterialTheme.typography.bodyLarge)
-                    }
-                    if (e.photos.isNotEmpty()) {
-                        Spacer(Modifier.height(20.dp)); Text("Photos (${e.photoCount})", style = MaterialTheme.typography.titleLarge); Spacer(Modifier.height(10.dp))
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(e.photos.take(30)) { pid -> Photo(pid, Modifier.size(120.dp, 150.dp).clip(RoundedCornerShape(18.dp))) }
-                        }
-                    }
+                    Text(if (t.soldOut) "Sold out" else money(t), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = if (t.soldOut) Rdl.Mute else Rdl.Ink)
                 }
             }
         }
-        Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().fillMaxWidth().background(Color.White).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(52.dp).clip(CircleShape).background(Rdl.Soft).clickable(onClickLabel = "Directions") { Links.maps(ctx, e.lat, e.lng, "${e.venue}, ${e.city}") }, contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Directions, "Directions")
-            }
-            when {
-                e.onSale -> LimeButton(if (e.soldOut) "Sold out" else "Get tickets", Icons.Outlined.ConfirmationNumber, { Links.open(ctx, e.ticketUrl) }, Modifier.weight(1f).height(52.dp))
-                e.past -> LimeButton("See all photos", null, { nav.navigate("official") }, Modifier.weight(1f).height(52.dp))
-                else -> LimeButton("Tickets not on sale yet", null, {}, Modifier.weight(1f).height(52.dp))
+        if (e.photos.isNotEmpty()) {
+            Text("Photos (${e.photoCount})", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 20.dp, bottom = 10.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(e.photos.take(30)) { pid -> Photo(pid, Modifier.size(120.dp, 150.dp).clip(RoundedCornerShape(18.dp))) }
             }
         }
     }
-}
-
-@Composable
-private fun Tag(text: String, bg: Color) {
-    Box(Modifier.clip(RoundedCornerShape(14.dp)).background(bg).padding(horizontal = 12.dp, vertical = 6.dp)) { Text(text, style = MaterialTheme.typography.labelMedium) }
 }

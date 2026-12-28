@@ -36,6 +36,7 @@ import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.ConfirmationNumber
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -75,7 +76,7 @@ import zw.co.rnbdancehalllovers.app.ui.components.Photo
 import zw.co.rnbdancehalllovers.app.ui.theme.Rdl
 import zw.co.rnbdancehalllovers.app.util.Links
 
-/* YouTube Shorts from R&B and dancehall nights. Each one is checked to allow playing inside other apps. */
+/* Used only until the client has added five links of their own in the CRM. YouTube Shorts from R&B and dancehall nights. Each one is checked to allow playing inside other apps. */
 private val REELS = listOf(
     "AW4gc954eG4" to "Jamaica party vibes, the whole yard moving",
     "Q7b7St3owO0" to "SWV had the whole room singing Weak",
@@ -87,6 +88,19 @@ private val REELS = listOf(
     "0m7gj1H4-v4" to "Take a Bow, everybody singing",
     "Spy0a0A7D4U" to "Alkaline lights up the place",
 )
+
+/* The page that plays one reel. TikTok's and Instagram's own buttons sit outside the frame. */
+internal fun reelPage(key: String): String {
+    val id = key.drop(3)
+    val frame = { src: String, css: String -> "<iframe id='f' style='position:fixed;left:0;width:100%;border:0;$css' src='$src' allow='autoplay; encrypted-media; picture-in-picture' allowfullscreen></iframe>" }
+    val body = when (key.take(2)) {
+        "tt" -> frame("https://www.tiktok.com/player/v1/$id?autoplay=1&loop=1&controls=0&description=0&music_info=0&rel=0", "top:-190px;height:calc(100% + 380px)") +
+            "<script>addEventListener('message',function(e){if(e.origin!=='https://www.tiktok.com'||!e.data||e.data.type!=='onPlayerReady')return;['unMute','play'].forEach(function(t){document.getElementById('f').contentWindow.postMessage({type:t,'x-tiktok-player':true},'https://www.tiktok.com')})})</script>"
+        "ig" -> frame("https://www.instagram.com/p/$id/embed/", "top:-58px;height:calc(100% + 260px);background:#fff")
+        else -> frame("https://www.youtube-nocookie.com/embed/$id?autoplay=1&playsinline=1&loop=1&playlist=$id&modestbranding=1&rel=0", "top:0;height:100%")
+    }
+    return "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'></head><body style='margin:0;background:#000;overflow:hidden'>$body</body></html>"
+}
 
 private data class Playlist(val id: String, val name: String, val about: String, val photo: Int)
 private val PLAYLISTS = listOf(
@@ -111,7 +125,7 @@ fun FeedScreen(vm: AppViewModel, nav: NavController) {
             }
         }
         when (view) {
-            "reels" -> Reels()
+            "reels" -> Reels(vm, nav)
             "music" -> Music()
             else -> PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }) { Posts(vm, nav) }
         }
@@ -127,7 +141,7 @@ private fun Posts(vm: AppViewModel, nav: NavController) {
             PostCard(p, liked = prefs?.liked?.contains(p.id) == true, saved = prefs?.saved?.contains(p.id) == true,
                 following = prefs?.following == true,
                 onLike = { vm.toggleLiked(p.id) }, onSave = { vm.toggleSaved(p.id) }, onFollow = { vm.setFollowing(true) },
-                onProfile = { nav.navigate("official") }, onEvent = { id -> nav.navigate("event/$id") })
+                onProfile = { nav.navigate("official") }, onEvent = { id -> nav.navigate("event/$id") }, upcoming = c.upcoming.any { it.id == p.eventId })
         }
     }
 }
@@ -136,7 +150,7 @@ private fun Posts(vm: AppViewModel, nav: NavController) {
 @Composable
 fun PostCard(
     p: Post, liked: Boolean, saved: Boolean, following: Boolean,
-    onLike: () -> Unit, onSave: () -> Unit, onFollow: () -> Unit, onProfile: () -> Unit, onEvent: (Int) -> Unit,
+    onLike: () -> Unit, onSave: () -> Unit, onFollow: () -> Unit, onProfile: () -> Unit, onEvent: (Int) -> Unit, upcoming: Boolean = false,
 ) {
     val ctx = LocalContext.current
     var open by remember { mutableStateOf(false) }
@@ -180,7 +194,10 @@ fun PostCard(
             Icon(Icons.AutoMirrored.Outlined.Send, "Share", modifier = Modifier.size(26.dp).clickable {
                 Links.share(ctx, p.caption.lineSequence().first() + " · https://rnbdancehalllovers.co.zw/gallery")
             })
-            if (p.eventId != null) Text("See event", style = MaterialTheme.typography.labelLarge, color = Rdl.Purple, modifier = Modifier.clickable { onEvent(p.eventId) })
+            if (p.eventId != null) Row(Modifier.clip(CircleShape).background(Rdl.Lime).clickable { onEvent(p.eventId) }.padding(horizontal = 13.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.ConfirmationNumber, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
+                Text(if (upcoming) "Get tickets" else "See event", style = MaterialTheme.typography.labelLarge)
+            }
             Spacer(Modifier.weight(1f))
             Icon(if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, if (saved) "Unsave" else "Save", modifier = Modifier.size(28.dp).clickable(onClick = onSave))
         }
@@ -198,14 +215,18 @@ fun PostCard(
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun Reels() {
-    val pager = rememberPagerState { REELS.size }
+private fun Reels(vm: AppViewModel, nav: NavController) {
+    val c by vm.content.collectAsState()
+    val own = c.reels.map { it.key to it.text }
+    val list = if (own.size < 5) own + REELS.map { "yt:${it.first}" to it.second } else own
+    val next = c.upcoming.firstOrNull { it.onSale && !it.soldOut }
+    val pager = rememberPagerState { list.size }
     VerticalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 0) { i ->
-        val (id, cap) = REELS[i]
+        val (key, cap) = list.getOrNull(i) ?: return@VerticalPager
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             if (i == pager.currentPage) {
                 // only the reel on screen loads a player
-                AndroidView(factory = { ctx ->
+                androidx.compose.runtime.key(key) { AndroidView(factory = { ctx ->
                     WebView(ctx).apply {
                         settings.javaScriptEnabled = true
                         settings.mediaPlaybackRequiresUserGesture = false
@@ -219,17 +240,20 @@ private fun Reels() {
                             }
                         }
                         setBackgroundColor(android.graphics.Color.BLACK)
-                        loadDataWithBaseURL("https://www.youtube-nocookie.com",
-                            "<html><body style='margin:0;background:#000'><iframe width='100%' height='100%' style='position:fixed;inset:0;border:0' " +
-                                "src='https://www.youtube-nocookie.com/embed/$id?autoplay=1&playsinline=1&loop=1&playlist=$id&modestbranding=1&rel=0' " +
-                                "allow='autoplay; encrypted-media; picture-in-picture' allowfullscreen></iframe></body></html>", "text/html", "utf-8", null)
+                        val home = if (key.startsWith("yt:")) "https://www.youtube-nocookie.com" else "https://rnbdancehalllovers.co.zw"
+                        loadDataWithBaseURL(home, reelPage(key), "text/html", "utf-8", null)
                     }
-                }, onRelease = { it.destroy() }, modifier = Modifier.fillMaxSize())
+                }, onRelease = { it.destroy() }, modifier = Modifier.fillMaxSize()) }
             } else {
-                AsyncImage("https://i.ytimg.com/vi/$id/hq2.jpg", null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                if (key.startsWith("yt:")) AsyncImage("https://i.ytimg.com/vi/${key.drop(3)}/hq2.jpg", null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
                 Icon(Icons.Outlined.PlayArrow, null, tint = Color.White, modifier = Modifier.align(Alignment.Center).size(64.dp))
             }
-            Text(cap, color = Color.White, style = MaterialTheme.typography.titleMedium, modifier = Modifier.align(Alignment.BottomStart).padding(20.dp, 0.dp, 20.dp, 120.dp))
+            Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(20.dp, 0.dp, 20.dp, 120.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(cap, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                if (next != null) Row(Modifier.clip(CircleShape).background(Rdl.Lime).clickable { nav.navigate("event/${next.id}") }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.ConfirmationNumber, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Tickets", style = MaterialTheme.typography.labelLarge)
+                }
+            }
         }
     }
 }
@@ -300,7 +324,7 @@ fun PostScreen(vm: AppViewModel, nav: NavController, id: String) {
     Column(Modifier.fillMaxSize().background(Color.White).statusBarsPadding()) {
         Row(Modifier.padding(16.dp)) { CircleButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", { nav.popBackStack() }) }
         PostCard(p, prefs?.liked?.contains(p.id) == true, prefs?.saved?.contains(p.id) == true, prefs?.following == true,
-            { vm.toggleLiked(p.id) }, { vm.toggleSaved(p.id) }, { vm.setFollowing(true) }, {}, { e -> nav.navigate("event/$e") })
+            { vm.toggleLiked(p.id) }, { vm.toggleSaved(p.id) }, { vm.setFollowing(true) }, {}, { e -> nav.navigate("event/$e") }, c.upcoming.any { it.id == p.eventId })
     }
 }
 
