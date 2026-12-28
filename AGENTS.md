@@ -35,6 +35,8 @@ These are the **R&B Dancehall Lovers** apps: the web app in `public/`, Android i
 | Database | None of its own. Everything comes from the website's API (`/api/app`), which reads the Neon project **rnb**. Never give the app its own copy of events, prices or tickets. |
 | Three apps, one look | A change people can see in the web app must also be made in Android and iPhone in the same piece of work. |
 | Version | Raise every `?v=` in `public/index.html` together, or phones keep the old app. Store versions: `versionCode` (Android) and `CURRENT_PROJECT_VERSION` (iPhone). |
+| Login | The website's own account, email and password, through `/api/app`. No pretend sign-ins: Google, Apple or phone may only be added when they really work. |
+| Tickets and payments | One page, the website's `/account?view=payments`, opened from all three apps. |
 | Paying | The website's own checkout, opened inside the app. Never build a second one. |
 | Publish | Web app: push to `main`, then deploy the static site on Render. Android and iPhone: the tests run on every push that touches them. |
 

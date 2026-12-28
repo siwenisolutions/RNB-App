@@ -15,16 +15,6 @@
     i.value=v;return _send.apply(this,arguments);
   };
 
-  /* Direct messages: same filters, 10 per minute. No links to people you just met. */
-  const _dm=A.dmsend;
-  if(_dm)A.dmsend=function(){
-    const i=field('dmin');if(!i)return;
-    const v=RDLSec.clean(i.value,500,true);if(!v)return;
-    const s=RDLSec.spam(v);if(s)return say(s);
-    if(!RDLSec.limit('dm',10,60000))return say('Slow down a little before sending more messages.');
-    i.value=v;return _dm.apply(this,arguments);
-  };
-
   /* Follows: 30 per minute stops follow-spam bots. */
   const _fb=A.pfbtn;
   if(_fb)A.pfbtn=function(v){

@@ -78,34 +78,15 @@ const RDLMap=(function(){
     return straight();
   }
   function fit(map,coords,pad){const b=new maplibregl.LngLatBounds(coords[0],coords[0]);coords.forEach(c=>b.extend(c));map.fitBounds(b,{padding:pad||{top:90,bottom:260,left:50,right:50},duration:900,maxZoom:16.5})}
-  /* Live tracking controller. mode: 'live' (GPS) or 'demo' (a simulated drive to the venue). */
+  /* Follows the phone on the way to the venue. */
   function track(map,dest,o){
-    let stopped=false,route=null,cum=[],total=0,me=null,watch=null,raf=null,lastCam=0,lastRoute=0,lastPos=null,bearingSm=0,heading=0;
+    let stopped=false,route=null,cum=[],total=0,me=null,watch=null,lastCam=0,lastRoute=0,lastPos=null,bearingSm=0,heading=0;
     const destMarker=new maplibregl.Marker({element:pinEl(o.g,'',o.img),anchor:'bottom'}).setLngLat(dest).addTo(map);
     const build=r=>{route=r;cum=[0];for(let i=1;i<r.coords.length;i++)cum.push(cum[i-1]+dist(r.coords[i-1],r.coords[i]));total=cum[cum.length-1]||1;setRoute(map,r.coords)};
     const at=d=>{const c=route.coords,n=c.length;if(d<=0)return{p:c[0],b:bearing(c[0],c[1])};if(d>=total)return{p:c[n-1],b:bearing(c[n-2],c[n-1])};let i=1;while(i<n-1&&cum[i]<d)i++;const f=(d-cum[i-1])/((cum[i]-cum[i-1])||1);const a=c[i-1],b=c[i];return{p:[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f],b:bearing(a,b)}};
     const place=(p,h)=>{if(!me)me=new maplibregl.Marker({element:meEl(),rotationAlignment:'map',pitchAlignment:'map'}).setLngLat(p).addTo(map);me.setLngLat(p);if(h!=null)me.setRotation(h)};
     const cam=(p,b,force)=>{const t=performance.now();if(!force&&t-lastCam<700)return;lastCam=t;let d=((b-bearingSm+540)%360)-180;bearingSm=(bearingSm+d*.35+360)%360;map.easeTo({center:p,bearing:bearingSm,pitch:55,zoom:16.2,duration:700,easing:x=>x})};
-    const stop=()=>{stopped=true;if(watch!=null)navigator.geolocation.clearWatch(watch);if(raf)cancelAnimationFrame(raf);if(me)me.remove();destMarker.remove();try{if(map.getSource('route')){map.removeLayer('route-line');map.removeLayer('route-casing');map.removeSource('route')}}catch(e){}};
-    async function demo(){
-      const origin=[dest[0]-0.021,dest[1]-0.012];
-      const r=await fetchRoute(origin,dest);if(stopped)return;
-      build(r);place(r.coords[0],bearing(r.coords[0],r.coords[1]));
-      fit(map,r.coords);
-      o.onUpdate({remaining:total,eta:r.dur,f:0,fallback:r.fallback});
-      const speed=total/48000;// whole trip takes about 48 s
-      await new Promise(rs=>setTimeout(rs,1600));if(stopped)return;
-      const t0=performance.now();
-      const loop=()=>{
-        if(stopped)return;
-        const d=Math.min(total,(performance.now()-t0)*speed),pt=at(d);
-        place(pt.p,pt.b);cam(pt.p,pt.b,false);
-        const f=d/total;o.onUpdate({remaining:total-d,eta:r.dur*(1-f),f,fallback:r.fallback});
-        if(d>=total){o.onEnd&&o.onEnd();return}
-        raf=requestAnimationFrame(loop);
-      };
-      loop();
-    }
+    const stop=()=>{stopped=true;if(watch!=null)navigator.geolocation.clearWatch(watch);if(me)me.remove();destMarker.remove();try{if(map.getSource('route')){map.removeLayer('route-line');map.removeLayer('route-casing');map.removeSource('route')}}catch(e){}};
     function live(){
       if(!navigator.geolocation){o.onError('Location is not available on this device');return}
       watch=navigator.geolocation.watchPosition(async pos=>{
@@ -130,7 +111,7 @@ const RDLMap=(function(){
       },err=>{o.onError(err.code===1?'Location permission was denied':'Could not get your location')},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
     }
     map.jumpTo({center:dest,zoom:14});
-    if(o.mode==='demo')demo();else live();
+    live();
     return{stop,recenter(){if(me)cam(me.getLngLat().toArray(),heading,true)}};
   }
   return{load,create,whenReady,pinEl,meEl,setRoute,fetchRoute,fit,track,dist};

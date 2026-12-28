@@ -15,7 +15,7 @@ const fmtN=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e4?Math.round
 const nFollowing=()=>PEOPLE.filter(p=>S.follow[p[0]]).length;
 const avatar=(sz,ring,extra='')=>{const P=S.prof,inner=P.photo?`<img src="${P.photo}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:`<img src="logo.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;background:#0A0A0F">`;
   return `<span class="pav2 ${ring?'ring':''}" style="width:${sz}px;height:${sz}px;${extra}"><span class="pnn">${inner}</span></span>`};
-const pAv=(g,n,sz=48)=>`<span class="pa" style="width:${sz}px;height:${sz}px;background:${isOfficial(n)?'#0A0A0F':g};font-size:${Math.round(sz/2.7)}px;position:relative;overflow:hidden">${esc(n.slice(0,1))}<img src="${isOfficial(n)?'logo.png':phUrl(avKey(n),Math.max(sz*3,160))}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" data-rm></span>`;
+const pAv=(g,n,sz=48)=>`<span class="pa" style="width:${sz}px;height:${sz}px;background:${isOfficial(n)?'#0A0A0F':g};font-size:${Math.round(sz/2.7)}px;position:relative;overflow:hidden">${esc(n.slice(0,1))}${isOfficial(n)?'<img src="logo.png" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" data-rm>':''}</span>`;
 const myItems=()=>S.posts.filter(p=>p.u==='You'&&(p.acct||'me')===(S.acct||'me')).map(p=>({id:p.id,kind:'post',p})).concat(S.reels.filter(r=>r.u==='You').map(r=>({id:r.id,kind:'reel',p:r}))).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
 
 /* ---- page overlays ---- */
@@ -101,7 +101,7 @@ Object.assign(A,{
     archive:()=>openPage('parc',archivePage),
     saved:()=>{const pg=openPage('psav',savedPage);pg.w.dataset.live='psav'},
     tickets:()=>A.viewticket(),
-    pay:()=>openPage('ppay',payPage),
+    pay:()=>openSiteWindow(SITE_ORIGIN+'/account?view=payments'),
     notif:()=>A.notif(),
     invite:()=>A.shareprof(),
     about:()=>openPage('pabt',aboutPage),
@@ -116,14 +116,13 @@ function settingsPage(){return{title:'Settings and privacy',html:`<div class="sh
 const activityPage=()=>({title:'Your activity',html:`${rowL('Likes',"Posts and reels you've liked",`<b>${Object.values(S.likes).filter(Boolean).length}</b>`)}${rowL('Comments','Comments you have written',`<b>${Object.values(S.comments).reduce((n,l)=>n+l.filter(c=>c[0]==='You').length,0)}</b>`)}${rowL('Tickets','Tickets on this device',`<b>${S.tix.length}</b>`)}${rowL('Saved events','',`<b>${Object.values(S.saved).filter(Boolean).length}</b>`)}${rowL('Stories shared','Active in your story',`<b>${S.myStories.length}</b>`)}`});
 const archivePage=()=>({title:'Archive',html:S.myStories.length?`<div class="pgrid" style="margin:0">${S.myStories.map(m=>`<div class="ptile rl">${m.type==='video'?`<video src="${m.url}" muted playsinline preload="metadata" style="filter:${m.css}"></video>`:`<img src="${m.url}" alt="" style="filter:${m.css}">`}</div>`).join('')}</div>`:`<div class="pempty"><div class="pcirc">${svg('arch','style="width:26px;height:26px"')}</div><b>Your stories live here</b><span>Stories you share are kept in your archive after they expire.</span></div>`});
 let savedPage=()=>{const l=EVENTS.filter(e=>S.saved[e.id]);return{title:'Saved',html:l.length?`<div style="display:grid;gap:10px;padding:14px 16px">${l.map(e=>`<button class="row" data-a="event" data-v="${e.id}" style="gap:12px;background:#fff;border-radius:var(--r-lg);padding:10px;box-shadow:var(--sh-sm);text-align:left"><span style="position:relative;width:54px;height:54px;border-radius:14px;overflow:hidden;flex:none">${bg(e.g,e.img,160)}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15px">${esc(e.name)}</b><span class="mute" style="font-size:12px">${fmtDate(e.iso)} · ${esc(e.venue)}</span></span></button>`).join('')}</div>`:`<div class="pempty"><div class="pcirc">${svg('bookmark','style="width:26px;height:26px"')}</div><b>Nothing saved yet</b><span>Tap the bookmark on an event to save it here.</span></div>`}};
-const payPage=()=>({title:'Payments',html:`${rowL('Your region',RDLPay.name(S.country),'')}${rowL('Cards','Visa and Mastercard')}<div class="mute" style="padding:14px 16px;font-size:13px;line-height:1.4">Card payments are opening soon. Your orders and tickets appear here once the bank confirms your payment.</div>`});
-const aboutPage=()=>({title:'About',html:`${rowL('RnB Dancehall Lovers','R&B and dancehall events, tickets and merch','')}${rowL('Built by','Siweni Innovative Solutions','')}<div class="mute" style="padding:14px 16px;font-size:13px;line-height:1.4">Events, venues and people shown are fictional sample data. Photos are from Unsplash. Payment brand logos belong to their owners.</div>`});
+const aboutPage=()=>({title:'About',html:`${rowL('RnB Dancehall Lovers','R&B and dancehall events, tickets and merch','')}${rowL('Built by','Siweni Innovative Solutions','')}`});
 A.pclear=async()=>{const y=await confirmDlg({title:'Clear saved data?',body:'This deletes your tickets, notifications, profile and settings on this device.',ok:'Clear data',danger:true});if(!y)return;try{Object.keys(localStorage).filter(k=>/^rdl_/.test(k)&&k!=='rdl_onboarded').forEach(k=>localStorage.removeItem(k))}catch(e){}ok('Data cleared');setTimeout(()=>location.reload(),800)};
 /* ---- menu sheet ---- */
 const _sh=sheetHTML;sheetHTML=function(){
   if(S.sheet&&S.sheet.type==='pmenu'){
     const it=(ic,l,v)=>`<button class="mrow" data-a="pitem" data-v="${v}">${svg(ic,'style="width:22px;height:22px"')}<span>${l}</span></button>`;
-    return `<div class="mhd">${esc(S.prof.handle)}</div>${it('gear','Settings and privacy','settings')}${it('clock','Your activity','activity')}${it('arch','Archive','archive')}${it('bookmark','Saved','saved')}${it('ticket','Your tickets','tickets')}${it('lock','Payments','pay')}${it('bell','Notifications','notif')}${it('userplus','Invite friends','invite')}${it('flag','About','about')}${it('logout','Log out','logout')}`;
+    return `<div class="mhd">${esc(S.prof.handle)}</div>${it('gear','Settings and privacy','settings')}${it('clock','Your activity','activity')}${it('arch','Archive','archive')}${it('bookmark','Saved','saved')}${it('ticket','Your tickets','tickets')}${it('lock','Tickets and payments','pay')}${it('bell','Notifications','notif')}${it('userplus','Invite friends','invite')}${it('flag','About','about')}${it('logout','Log out','logout')}`;
   }
   return _sh.apply(this,arguments);
 };

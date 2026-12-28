@@ -27,7 +27,6 @@ object Rdl {
     val Purple = Color(0xFFC11FD6)
     val Mute = Color(0xFF737373)
     val Heart = Color(0xFFFF3040)
-    val Accents = listOf(Pink, Blue, Mint, Yellow, Lime, Purple)
 }
 
 /* DM Sans, the app's one font, from Google Fonts (falls back to the system font offline). */

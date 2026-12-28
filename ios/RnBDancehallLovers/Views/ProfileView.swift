@@ -30,6 +30,11 @@ struct ProfileView: View {
                     .foregroundStyle(Rdl.ink).padding(14).background(RoundedRectangle(cornerRadius: 26).fill(.white))
                 }
                 .padding(.horizontal, 20)
+                Button { web = URL(string: "\(Media.origin)/account?view=payments").map { WebLink(url: $0) } } label: {
+                    HStack(spacing: 12) { Image(systemName: "wallet.pass"); Text("Tickets and payments").font(.rdl(15)); Spacer(); Image(systemName: "arrow.up.right").foregroundStyle(Rdl.mute) }
+                        .foregroundStyle(Rdl.ink).padding(16).background(RoundedRectangle(cornerRadius: 18).fill(.white))
+                }
+                .padding(.horizontal, 20).padding(.top, 8)
                 SectionTitle(title: "Saved").padding(.top, 18).padding(.bottom, 10)
                 if saved.isEmpty {
                     Text("Tap the bookmark on any post to keep it here.").font(.rdl(14)).foregroundStyle(Rdl.mute).padding(.horizontal, 20)

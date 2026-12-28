@@ -43,19 +43,6 @@
     orgnew:()=>{closeSheet();setTimeout(openOrgForm,240)},
     orgevent:()=>{openCreate('event')},
     orgmerch:()=>{openCreate('merch')},
-    tcancel:async v=>{
-      const t=S.tix.find(x=>x.id===v);if(!t||t.cancelled)return;
-      const e=EVENTS.find(x=>x.id===t.ev),tr=e&&(e.tiers.find(x=>x.id===t.tier)||e.tiers[0]);
-      if(RDLQR.isUsed(t.id))return fail('This ticket was already scanned at the door.');
-      const hrs=e?(new Date(e.iso)-Date.now())/36e5:99;
-      if(hrs<24&&hrs>-12)return fail('Tickets can\'t be cancelled in the 24 hours before the event.');
-      const paid=tr&&tr.price>0;
-      const y=await confirmDlg({title:'Cancel this ticket?',body:(paid?'You\'ll get '+money(e.cc,tr.price)+' back to your original payment method within 5 to 10 working days.':'Your free spot will go to someone else.')+' The QR code stops working straight away.',ok:'Cancel ticket',cancel:'Keep ticket',danger:true});
-      if(!y)return;
-      t.cancelled=Date.now();if(tr)tr.left++;store('rdl_tix2',S.tix.slice(0,60));if(e&&e.mine)saveEv();
-      rerender();updateNav();ok('Ticket cancelled');
-      notify('ticket',paid?'Refund of '+money(e.cc,tr.price)+' started for '+e.name+'. Test mode, no money moves yet.':'Your spot at '+(e?e.name:'the event')+' was released.',{banner:false});
-    },
     orgdelev:async v=>{
       const e=EVENTS.find(x=>x.id===+v);if(!e||!e.mine)return;
       const sold=S.tix.filter(t=>t.ev===e.id&&!t.cancelled).length;

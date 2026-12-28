@@ -3,6 +3,8 @@
 
 function openSiteWindow(url,title){
   if(!/^https:\/\//.test(url))return;
+  /* Our own website keeps the login safe by never opening inside another page, so it gets its own window. */
+  if(url.startsWith(SITE_ORIGIN+'/')){window.open(url,'_blank','noopener');return}
   const w=document.createElement('div');
   w.setAttribute('role','dialog');w.setAttribute('aria-label',title||'Website');
   w.style.cssText='position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column';

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -72,6 +72,15 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController) {
                     Text("${c.allPhotos.size} photos · ${c.all.size} events", style = MaterialTheme.typography.labelMedium, color = Rdl.Mute)
                 }
                 Text(if (prefs?.following == true) "Following" else "Follow", style = MaterialTheme.typography.labelLarge, color = Rdl.Purple)
+            }
+        }
+        item {
+            Row(Modifier.padding(20.dp, 4.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White)
+                .clickable { Links.open(ctx, "${Media.ORIGIN}/account?view=payments") }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.AccountBalanceWallet, null, Modifier.size(20.dp), tint = Rdl.Ink)
+                Spacer(Modifier.width(12.dp))
+                Text("Tickets and payments", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(18.dp), tint = Rdl.Mute)
             }
         }
         item { SectionTitle("Saved", Modifier.padding(top = 16.dp, bottom = 10.dp)) }

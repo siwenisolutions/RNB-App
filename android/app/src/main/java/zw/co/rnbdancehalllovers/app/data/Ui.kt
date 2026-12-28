@@ -57,8 +57,6 @@ object Media {
     /* the website keeps a 1600 px copy and a 640 px copy of every photo; lists use the small one */
     fun photo(id: Int, small: Boolean = true) = "$ORIGIN/media/$id.webp" + if (small) "?size=thumb" else ""
     const val HEADER_VIDEO = "$ORIGIN/media/501"
-    /* real event photos used for banners and the start screen (picked by hand: people, crowd, DJ; no flyers) */
-    val BANNER = listOf(24, 36, 48, 485, 463, 55, 42, 30, 496, 472)
 }
 
 private val HARARE: ZoneId = ZoneId.of("Africa/Harare")
