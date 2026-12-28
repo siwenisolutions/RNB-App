@@ -36,7 +36,8 @@ jobs:
           cp android/app/build/reports/lint-results-release.txt shots/lint.txt 2>/dev/null || cp android/app/build/intermediates/lint_intermediate_text_report/release/*/*.txt shots/lint.txt 2>/dev/null || true
       - name: The real app with a test signature, to try on a phone (never for the store)
         run: |
-          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); K=~/.android/debug.keystore
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); K=$RUNNER_TEMP/test.jks
+          keytool -genkeypair -keystore $K -storepass android -keypass android -alias test -dname CN=Test -keyalg RSA -validity 365
           $BT/apksigner sign --ks $K --ks-pass pass:android --key-pass pass:android --out shots/rnb-test.apk $(ls android/app/build/outputs/apk/release/*.apk | head -1)
           rm -f shots/*.idsig; $BT/apksigner verify shots/rnb-test.apk
       - run: |
