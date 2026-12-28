@@ -38,7 +38,7 @@ These are the **R&B Dancehall Lovers** apps: the web app in `public/`, Android i
 | Login | The website's own account, email and password, through `/api/app`. No pretend sign-ins: Google, Apple or phone may only be added when they really work. |
 | Tickets and payments | One page, the website's `/account?view=payments`, opened from all three apps. |
 | Paying | The website's own checkout, opened inside the app. Never build a second one. |
-| Publish | Web app: push to `main`, then deploy the static site on Render. Android and iPhone: the tests run on every push that touches them. |
+| Publish | Web app: push to `main`. Cloudflare (account rnbdance, Worker `rnb-app`) publishes it to app.rnbdancehalllovers.co.zw. Android and iPhone: the tests run on every push that touches them. |
 
 ### Things that must stay as they are
 
