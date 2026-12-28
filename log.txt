@@ -1,0 +1,403 @@
+--------- beginning of main
+12-28 05:40:18.748  2804  2804 I chatty  : uid=2000(shell) app_process expire 2 lines
+12-28 05:40:18.748  2804  2804 W app_process: type=1400 audit(0.0:106): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:40:18.793  2804  2804 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 05:40:18.793  2804  2804 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-28 05:40:18.795  2804  2804 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 05:40:18.796  2804  2804 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:40:18.796  2804  2804 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:40:18.802  2804  2804 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-28 05:40:18.804  2804  2804 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 05:40:18.809  2804  2818 V UiAutomation: Init UiAutomation@5773629[id=15, flags=0]
+12-28 05:40:19.818  2804  2804 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+--------- beginning of system
+12-28 05:40:19.818   510  1684 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@6427663
+12-28 05:40:19.820  2804  2818 V UiAutomation: Init UiAutomation@5773629[id=-1, flags=0]
+12-28 05:40:19.821  2804  2804 D AndroidRuntime: Shutting down VM
+12-28 05:40:23.350   301   324 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f89e4000]
+12-28 05:40:23.361   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-28 05:40:23.361  2822  2822 I Gralloc4: mapper 4.x is not supported
+12-28 05:40:23.366  2822  2822 D HostConnection: createUnique: call
+12-28 05:40:23.366  2822  2822 D HostConnection: HostConnection::get() New Host Connection established 0x75d930c6f3d0, tid 2822
+12-28 05:40:23.367  2822  2822 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-28 05:40:23.367  2822  2822 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-28 05:40:23.374  2822  2822 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-28 05:40:23.920  2824  2824 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 05:40:23.921  2824  2824 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-28 05:40:23.921  2824  2824 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-28 05:40:23.921  2824  2824 I AndroidRuntime: Using default boot image
+12-28 05:40:23.921  2824  2824 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-28 05:40:23.921  2824  2824 I AndroidRuntime: Leaving lock profiling enabled
+12-28 05:40:23.921  2824  2824 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-28 05:40:23.922  2824  2824 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 05:40:23.916  2824  2824 W app_process: type=1400 audit(0.0:107): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:40:23.916  2824  2824 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-28 05:40:23.916  2824  2824 W app_process: type=1400 audit(0.0:110): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:40:23.962  2824  2824 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 05:40:23.962  2824  2824 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-28 05:40:23.965  2824  2824 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 05:40:23.965  2824  2824 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:40:23.966  2824  2824 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:40:23.972  2824  2824 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-28 05:40:23.975  2824  2824 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 05:40:23.981  2824  2838 V UiAutomation: Init UiAutomation@2a43a36[id=16, flags=0]
+12-28 05:40:24.991  2824  2824 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-28 05:40:24.992   510  1632 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@f587d78
+12-28 05:40:24.992  2824  2838 V UiAutomation: Init UiAutomation@2a43a36[id=-1, flags=0]
+12-28 05:40:24.996  2824  2824 D AndroidRuntime: Shutting down VM
+12-28 05:40:25.473  2840  2840 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 05:40:25.475  2840  2840 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-28 05:40:25.475  2840  2840 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-28 05:40:25.475  2840  2840 I AndroidRuntime: Using default boot image
+12-28 05:40:25.475  2840  2840 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-28 05:40:25.475  2840  2840 I AndroidRuntime: Leaving lock profiling enabled
+12-28 05:40:25.475  2840  2840 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-28 05:40:25.477  2840  2840 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 05:40:25.472  2840  2840 W app_process: type=1400 audit(0.0:111): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:40:25.472  2840  2840 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-28 05:40:25.472  2840  2840 W app_process: type=1400 audit(0.0:114): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:40:25.523  2840  2840 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 05:40:25.523  2840  2840 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-28 05:40:25.526  2840  2840 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 05:40:25.526  2840  2840 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:40:25.527  2840  2840 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:40:25.533  2840  2840 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-28 05:40:25.536  2840  2840 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 05:40:25.542  2840  2854 V UiAutomation: Init UiAutomation@7e96f08[id=17, flags=0]
+12-28 05:40:26.550  2840  2840 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-28 05:40:26.551   510  1632 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@5631489
+12-28 05:40:26.551  2840  2854 V UiAutomation: Init UiAutomation@7e96f08[id=-1, flags=0]
+12-28 05:40:26.554  2840  2840 D AndroidRuntime: Shutting down VM
+12-28 05:40:30.086   301   324 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f89e4000]
+12-28 05:40:30.096   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-28 05:40:30.096  2858  2858 I Gralloc4: mapper 4.x is not supported
+12-28 05:40:30.102  2858  2858 D HostConnection: createUnique: call
+12-28 05:40:30.103  2858  2858 D HostConnection: HostConnection::get() New Host Connection established 0x72bda822a010, tid 2858
+12-28 05:40:30.103  2858  2858 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-28 05:40:30.103  2858  2858 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-28 05:40:30.111  2858  2858 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-28 05:40:30.677  2860  2860 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 05:40:30.679  2860  2860 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-28 05:40:30.679  2860  2860 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-28 05:40:30.679  2860  2860 I AndroidRuntime: Using default boot image
+12-28 05:40:30.679  2860  2860 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-28 05:40:30.679  2860  2860 I AndroidRuntime: Leaving lock profiling enabled
+12-28 05:40:30.679  2860  2860 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-28 05:40:30.680  2860  2860 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 05:40:30.676  2860  2860 W app_process: type=1400 audit(0.0:115): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:40:30.676  2860  2860 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-28 05:40:30.676  2860  2860 W app_process: type=1400 audit(0.0:118): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:40:30.718  2860  2860 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 05:40:30.719  2860  2860 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-28 05:40:30.721  2860  2860 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 05:40:30.721  2860  2860 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:40:30.722  2860  2860 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:40:30.728  2860  2860 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-28 05:40:30.731  2860  2860 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 05:40:30.746  2860  2874 V UiAutomation: Init UiAutomation@5167315[id=18, flags=0]
+12-28 05:40:31.691   510  1632 D WifiNl80211Manager: Scan result ready event
+12-28 05:40:31.691   510  1632 D WifiNative: Scan result ready event
+12-28 05:40:31.756  2860  2860 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-28 05:40:31.756   510  1632 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@860bf66
+12-28 05:40:31.756  2860  2874 V UiAutomation: Init UiAutomation@5167315[id=-1, flags=0]
+12-28 05:40:31.759  2860  2860 D AndroidRuntime: Shutting down VM
+12-28 05:40:32.230  2876  2876 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 05:40:32.232  2876  2876 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-28 05:40:32.232  2876  2876 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-28 05:40:32.232  2876  2876 I AndroidRuntime: Using default boot image
+12-28 05:40:32.232  2876  2876 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-28 05:40:32.232  2876  2876 I AndroidRuntime: Leaving lock profiling enabled
+12-28 05:40:32.232  2876  2876 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-28 05:40:32.233  2876  2876 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 05:40:32.228  2876  2876 W app_process: type=1400 audit(0.0:119): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:40:32.228  2876  2876 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-28 05:40:32.228  2876  2876 W app_process: type=1400 audit(0.0:122): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:40:32.271  2876  2876 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 05:40:32.271  2876  2876 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-28 05:40:32.273  2876  2876 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 05:40:32.274  2876  2876 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:40:32.274  2876  2876 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:40:32.281  2876  2876 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-28 05:40:32.283  2876  2876 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 05:40:32.288  2876  2890 V UiAutomation: Init UiAutomation@a5ba7e7[id=19, flags=0]
+12-28 05:40:33.296  2876  2876 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-28 05:40:33.297   510  1082 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@c1058ec
+12-28 05:40:33.297  2876  2890 V UiAutomation: Init UiAutomation@a5ba7e7[id=-1, flags=0]
+12-28 05:40:33.301  2876  2876 D AndroidRuntime: Shutting down VM
+12-28 05:40:36.806   301   324 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f89e4000]
+12-28 05:40:36.815   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-28 05:40:36.816  2894  2894 I Gralloc4: mapper 4.x is not supported
+12-28 05:40:36.820  2894  2894 D HostConnection: createUnique: call
+12-28 05:40:36.821  2894  2894 D HostConnection: HostConnection::get() New Host Connection established 0x71c080282a90, tid 2894
+12-28 05:40:36.821  2894  2894 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-28 05:40:36.821  2894  2894 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-28 05:40:36.831  2894  2894 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-28 05:40:37.389  2896  2896 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 05:40:37.390  2896  2896 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-28 05:40:37.390  2896  2896 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-28 05:40:37.390  2896  2896 I AndroidRuntime: Using default boot image
+12-28 05:40:37.390  2896  2896 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-28 05:40:37.390  2896  2896 I AndroidRuntime: Leaving lock profiling enabled
+12-28 05:40:37.390  2896  2896 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-28 05:40:37.384  2896  2896 W app_process: type=1400 audit(0.0:123): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:40:37.391  2896  2896 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 05:40:37.384  2896  2896 W app_process: type=1400 audit(0.0:124): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:40:37.384  2896  2896 I chatty  : uid=2000(shell) app_process identical 1 line
+12-28 05:40:37.384  2896  2896 W app_process: type=1400 audit(0.0:126): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:40:37.429  2896  2896 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 05:40:37.429  2896  2896 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-28 05:40:37.431  2896  2896 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 05:40:37.432  2896  2896 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:40:37.432  2896  2896 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:40:37.439  2896  2896 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-28 05:40:37.441  2896  2896 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 05:40:37.445  2896  2910 V UiAutomation: Init UiAutomation@788abf4[id=20, flags=0]
+12-28 05:40:38.455  2896  2896 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-28 05:40:38.456   510  1684 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@bdd056d
+12-28 05:40:38.456  2896  2910 V UiAutomation: Init UiAutomation@788abf4[id=-1, flags=0]
+12-28 05:40:38.459  2896  2896 D AndroidRuntime: Shutting down VM
+--------- beginning of kernel
+12-28 05:40:43.986     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=300000 cc=10 chg=a
+12-28 05:40:45.267   485   485 E netmgr  : qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-28 05:40:45.267   485   485 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-28 05:40:45.284   491   491 E wifi_forwarder: qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-28 05:40:45.284   491   491 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-28 05:40:58.969   301   324 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f89e4000]
+12-28 05:40:58.974   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-28 05:40:58.975  2914  2914 I Gralloc4: mapper 4.x is not supported
+12-28 05:40:58.980  2914  2914 D HostConnection: createUnique: call
+12-28 05:40:58.981  2914  2914 D HostConnection: HostConnection::get() New Host Connection established 0x7d6cf28995d0, tid 2914
+12-28 05:40:58.981  2914  2914 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-28 05:40:58.981  2914  2914 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-28 05:40:58.994  2914  2914 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-28 05:40:59.552  2916  2916 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 05:40:59.553  2916  2916 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-28 05:40:59.553  2916  2916 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-28 05:40:59.553  2916  2916 I AndroidRuntime: Using default boot image
+12-28 05:40:59.553  2916  2916 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-28 05:40:59.553  2916  2916 I AndroidRuntime: Leaving lock profiling enabled
+12-28 05:40:59.554  2916  2916 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-28 05:40:59.548  2916  2916 W app_process: type=1400 audit(0.0:127): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:40:59.555  2916  2916 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 05:40:59.548  2916  2916 W app_process: type=1400 audit(0.0:128): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:40:59.548  2916  2916 I chatty  : uid=2000(shell) app_process identical 1 line
+12-28 05:40:59.548  2916  2916 W app_process: type=1400 audit(0.0:130): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:40:59.595  2916  2916 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 05:40:59.596  2916  2916 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-28 05:40:59.598  2916  2916 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 05:40:59.599  2916  2916 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:40:59.599  2916  2916 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:40:59.606  2916  2916 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-28 05:40:59.609  2916  2916 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 05:40:59.614  2916  2930 V UiAutomation: Init UiAutomation@181f0fa[id=21, flags=0]
+12-28 05:41:00.001   724   724 D KeyguardClockSwitch: Updating clock: 541
+12-28 05:41:00.624  2916  2916 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-28 05:41:00.624   510  1684 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@c5756fa
+12-28 05:41:00.624  2916  2930 V UiAutomation: Init UiAutomation@181f0fa[id=-1, flags=0]
+12-28 05:41:00.628  2916  2916 D AndroidRuntime: Shutting down VM
+12-28 05:41:07.301  1356  2276 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+12-28 05:41:07.301  1356  1356 I Dialer  : RetryPolicy - discarding deferred status: configuration_state=4
+12-28 05:41:07.303  1356  1356 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+12-28 05:41:07.303  1356  1356 I Dialer  : VvmTaskReceiver - task received
+12-28 05:41:07.303  1356  1356 I Dialer  : VvmTaskReceiver - TaskExecutor already running
+12-28 05:41:07.303  1356  1356 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+12-28 05:41:07.303  1356  1356 I Dialer  : RetryPolicy - retry #2 for com.android.voicemail.impl.ActivationTask@fb7d9b queued, executing in 5000
+12-28 05:41:07.303  1356  1356 I Dialer  : VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@fb7d9b added
+12-28 05:41:07.303  1356  1356 I Dialer  : VvmTaskExecutor - minimal wait time:5000
+12-28 05:41:07.303  1356  1356 I Dialer  : VvmTaskExecutor - sleep for 5000 millis
+12-28 05:41:07.304   510  2471 I ActivityManager: Killing 1788:com.android.provision/u0a115 (adj 985): empty #17
+12-28 05:41:07.310   281   281 I Zygote  : Process 1788 exited due to signal 9 (Killed)
+12-28 05:41:07.350   510   551 I libprocessgroup: Successfully killed process cgroup uid 10115 pid 1788 in 45ms
+12-28 05:41:12.339  1356  2276 I Dialer  : VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@fb7d9b
+12-28 05:41:12.339  1356  2276 I Dialer  : PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, ***, UserHandle{0} already migrated
+12-28 05:41:12.348  1384  2301 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-28 05:41:12.349  1356  2276 I Dialer  : VvmActivationTask - VVM content provider configured - vvm_type_cvvm
+12-28 05:41:12.349  1356  2276 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+12-28 05:41:12.351  1384  2301 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-28 05:41:12.356  1034  1236 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-28 05:41:12.357  1034  1236 D SmsNumberUtils: destAddr is not formatted.
+12-28 05:41:12.357  1034  1236 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-28 05:41:15.166   301   324 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f89e4000]
+12-28 05:41:15.175   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-28 05:41:15.176  2934  2934 I Gralloc4: mapper 4.x is not supported
+12-28 05:41:15.182  2934  2934 D HostConnection: createUnique: call
+12-28 05:41:15.182  2934  2934 D HostConnection: HostConnection::get() New Host Connection established 0x76c6f9acb550, tid 2934
+12-28 05:41:15.183  2934  2934 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-28 05:41:15.183  2934  2934 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-28 05:41:15.190  2934  2934 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-28 05:41:15.740  2936  2936 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 05:41:15.741  2936  2936 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-28 05:41:15.741  2936  2936 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-28 05:41:15.741  2936  2936 I AndroidRuntime: Using default boot image
+12-28 05:41:15.741  2936  2936 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-28 05:41:15.741  2936  2936 I AndroidRuntime: Leaving lock profiling enabled
+12-28 05:41:15.742  2936  2936 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-28 05:41:15.736  2936  2936 W app_process: type=1400 audit(0.0:131): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:41:15.743  2936  2936 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 05:41:15.736  2936  2936 W app_process: type=1400 audit(0.0:132): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:41:15.736  2936  2936 I chatty  : uid=2000(shell) app_process identical 1 line
+12-28 05:41:15.736  2936  2936 W app_process: type=1400 audit(0.0:134): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:41:15.790  2936  2936 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 05:41:15.790  2936  2936 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-28 05:41:15.793  2936  2936 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 05:41:15.793  2936  2936 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:41:15.794  2936  2936 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:41:15.800  2936  2936 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-28 05:41:15.802  2936  2936 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 05:41:15.808  2936  2950 V UiAutomation: Init UiAutomation@bab978a[id=22, flags=0]
+12-28 05:41:16.817  2936  2936 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-28 05:41:16.818   510   537 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@65ff195
+12-28 05:41:16.818  2936  2950 V UiAutomation: Init UiAutomation@bab978a[id=-1, flags=0]
+12-28 05:41:16.821  2936  2936 D AndroidRuntime: Shutting down VM
+12-28 05:41:31.352   301   324 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f89e4000]
+12-28 05:41:31.360   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-28 05:41:31.361  2954  2954 I Gralloc4: mapper 4.x is not supported
+12-28 05:41:31.365  2954  2954 D HostConnection: createUnique: call
+12-28 05:41:31.369  2954  2954 D HostConnection: HostConnection::get() New Host Connection established 0x7aa2e0866250, tid 2954
+12-28 05:41:31.369  2954  2954 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-28 05:41:31.369  2954  2954 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-28 05:41:31.378  2954  2954 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-28 05:41:31.926  2956  2956 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 05:41:31.927  2956  2956 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-28 05:41:31.928  2956  2956 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-28 05:41:31.928  2956  2956 I AndroidRuntime: Using default boot image
+12-28 05:41:31.928  2956  2956 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-28 05:41:31.928  2956  2956 I AndroidRuntime: Leaving lock profiling enabled
+12-28 05:41:31.928  2956  2956 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-28 05:41:31.929  2956  2956 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 05:41:31.924  2956  2956 W app_process: type=1400 audit(0.0:135): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:41:31.924  2956  2956 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-28 05:41:31.924  2956  2956 W app_process: type=1400 audit(0.0:138): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:41:31.972  2956  2956 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 05:41:31.972  2956  2956 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-28 05:41:31.975  2956  2956 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 05:41:31.975  2956  2956 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:41:31.976  2956  2956 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:41:31.983  2956  2956 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-28 05:41:31.985  2956  2956 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 05:41:31.992  2956  2970 V UiAutomation: Init UiAutomation@5d53e1a[id=23, flags=0]
+12-28 05:41:33.000  2956  2956 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-28 05:41:33.000   510  1082 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@7e3ad02
+12-28 05:41:33.001  2956  2970 V UiAutomation: Init UiAutomation@5d53e1a[id=-1, flags=0]
+12-28 05:41:33.003  2956  2956 D AndroidRuntime: Shutting down VM
+12-28 05:41:43.986     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=300000 cc=10 chg=a
+12-28 05:41:45.291   491   491 E wifi_forwarder: qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-28 05:41:45.291   485   485 E netmgr  : qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-28 05:41:45.291   491   491 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-28 05:41:45.291   485   485 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-28 05:41:47.536   301   324 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f89e4000]
+12-28 05:41:47.544   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-28 05:41:47.545  2974  2974 I Gralloc4: mapper 4.x is not supported
+12-28 05:41:47.551  2974  2974 D HostConnection: createUnique: call
+12-28 05:41:47.553  2974  2974 D HostConnection: HostConnection::get() New Host Connection established 0x70fc2bc19e10, tid 2974
+12-28 05:41:47.553  2974  2974 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-28 05:41:47.553  2974  2974 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-28 05:41:47.562  2974  2974 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-28 05:41:48.111  2976  2976 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 05:41:48.112  2976  2976 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-28 05:41:48.112  2976  2976 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-28 05:41:48.112  2976  2976 I AndroidRuntime: Using default boot image
+12-28 05:41:48.112  2976  2976 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-28 05:41:48.112  2976  2976 I AndroidRuntime: Leaving lock profiling enabled
+12-28 05:41:48.112  2976  2976 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-28 05:41:48.113  2976  2976 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 05:41:48.108  2976  2976 W app_process: type=1400 audit(0.0:139): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:41:48.108  2976  2976 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-28 05:41:48.108  2976  2976 W app_process: type=1400 audit(0.0:142): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:41:48.151  2976  2976 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 05:41:48.151  2976  2976 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-28 05:41:48.154  2976  2976 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 05:41:48.154  2976  2976 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:41:48.155  2976  2976 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:41:48.161  2976  2976 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-28 05:41:48.164  2976  2976 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 05:41:48.174  2976  2990 V UiAutomation: Init UiAutomation@2a17f13[id=24, flags=0]
+12-28 05:41:49.193  2976  2976 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-28 05:41:49.193   510   929 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@f01948b
+12-28 05:41:49.194  2976  2990 V UiAutomation: Init UiAutomation@2a17f13[id=-1, flags=0]
+12-28 05:41:49.196  2976  2976 D AndroidRuntime: Shutting down VM
+12-28 05:41:51.691   510   929 D WifiNl80211Manager: Scan result ready event
+12-28 05:41:51.691   510   929 D WifiNative: Scan result ready event
+12-28 05:42:00.001   724   724 D KeyguardClockSwitch: Updating clock: 542
+12-28 05:42:03.706   301   324 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f89e4000]
+12-28 05:42:03.719   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-28 05:42:03.720  2994  2994 I Gralloc4: mapper 4.x is not supported
+12-28 05:42:03.724  2994  2994 D HostConnection: createUnique: call
+12-28 05:42:03.724  2994  2994 D HostConnection: HostConnection::get() New Host Connection established 0x7e49bb198c90, tid 2994
+12-28 05:42:03.725  2994  2994 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-28 05:42:03.725  2994  2994 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-28 05:42:03.734  2994  2994 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-28 05:42:04.290  2996  2996 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 05:42:04.291  2996  2996 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-28 05:42:04.291  2996  2996 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-28 05:42:04.291  2996  2996 I AndroidRuntime: Using default boot image
+12-28 05:42:04.291  2996  2996 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-28 05:42:04.291  2996  2996 I AndroidRuntime: Leaving lock profiling enabled
+12-28 05:42:04.291  2996  2996 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-28 05:42:04.292  2996  2996 I app_process: Core platform API reporting enabled, enforcing=false
+12-28 05:42:04.288  2996  2996 W app_process: type=1400 audit(0.0:143): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:42:04.288  2996  2996 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-28 05:42:04.288  2996  2996 W app_process: type=1400 audit(0.0:146): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=1173 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-28 05:42:04.331  2996  2996 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-28 05:42:04.331  2996  2996 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-28 05:42:04.334  2996  2996 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-28 05:42:04.334  2996  2996 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:42:04.335  2996  2996 I app_process: The ClassLoaderContext is a special shared library.
+12-28 05:42:04.341  2996  2996 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-28 05:42:04.344  2996  2996 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 05:42:04.349  2996  3010 V UiAutomation: Init UiAutomation@ccb25a3[id=25, flags=0]
+12-28 05:42:05.360  2996  2996 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-28 05:42:05.361   510  1684 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@171ffb9
+12-28 05:42:05.361  2996  3010 V UiAutomation: Init UiAutomation@ccb25a3[id=-1, flags=0]
+12-28 05:42:05.364  2996  2996 D AndroidRuntime: Shutting down VM
+12-28 05:42:12.369  1356  2276 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+12-28 05:42:12.369  1356  1356 I Dialer  : RetryPolicy - discarding deferred status: configuration_state=4
+12-28 05:42:12.370  1356  1356 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+12-28 05:42:12.370  1356  1356 I Dialer  : VvmTaskReceiver - task received
+12-28 05:42:12.370  1356  1356 I Dialer  : VvmTaskReceiver - TaskExecutor already running
+12-28 05:42:12.370  1356  1356 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+12-28 05:42:12.370  1356  1356 I Dialer  : RetryPolicy - retry #3 for com.android.voicemail.impl.ActivationTask@60a5877 queued, executing in 5000
+12-28 05:42:12.370  1356  1356 I Dialer  : VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@60a5877 added
+12-28 05:42:12.370  1356  1356 I Dialer  : VvmTaskExecutor - minimal wait time:5000
+12-28 05:42:12.370  1356  1356 I Dialer  : VvmTaskExecutor - sleep for 5000 millis
+12-28 05:42:17.379  1356  2276 I Dialer  : VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@60a5877
+12-28 05:42:17.379  1356  2276 I Dialer  : PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, ***, UserHandle{0} already migrated
+12-28 05:42:17.389  1384  2301 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-28 05:42:17.389  1356  2276 I Dialer  : VvmActivationTask - VVM content provider configured - vvm_type_cvvm
+12-28 05:42:17.389  1356  2276 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+12-28 05:42:17.392  1384  2301 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-28 05:42:17.397  1034  1236 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-28 05:42:17.398  1034  1236 D SmsNumberUtils: destAddr is not formatted.
+12-28 05:42:17.398  1034  1236 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-28 05:42:19.897   301   324 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f89e4000]
+12-28 05:42:19.905   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-28 05:42:19.906  3014  3014 I Gralloc4: mapper 4.x is not supported
+12-28 05:42:19.910  3014  3014 D HostConnection: createUnique: call
+12-28 05:42:19.911  3014  3014 D HostConnection: HostConnection::get() New Host Connection established 0x7aaa01b86050, tid 3014
+12-28 05:42:19.911  3014  3014 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-28 05:42:19.911  3014  3014 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-28 05:42:19.923  3014  3014 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-28 05:42:20.442   510   543 D EventSequenceValidator: Transition from ACTIVITY_FINISHED to INTENT_STARTED
+12-28 05:42:20.442   510  1684 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://rnbdancehalllovers.co.zw/... flg=0x10000000 pkg=zw.co.rnbdancehalllovers.app.debug cmp=zw.co.rnbdancehalllovers.app.debug/zw.co.rnbdancehalllovers.app.MainActivity} from uid 2000
+12-28 05:42:20.445   510   543 D EventSequenceValidator: Transition from INTENT_STARTED to INTENT_FAILED
+12-28 05:42:20.446  3018  3020 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-28 05:42:30.497   301   324 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f89e4000]
+12-28 05:42:30.510   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-28 05:42:30.511  3023  3023 I Gralloc4: mapper 4.x is not supported
+12-28 05:42:30.514  3023  3023 D HostConnection: createUnique: call
+12-28 05:42:30.515  3023  3023 D HostConnection: HostConnection::get() New Host Connection established 0x7a350ea62650, tid 3023
+12-28 05:42:30.515  3023  3023 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-28 05:42:30.515  3023  3023 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-28 05:42:30.524  3023  3023 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-28 05:42:31.059   510   543 D EventSequenceValidator: Transition from INTENT_FAILED to INTENT_STARTED
+12-28 05:42:31.062  3028  3030 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-28 05:42:31.063   510   543 D EventSequenceValidator: Transition from INTENT_STARTED to INTENT_FAILED
+12-28 05:42:41.111   301   324 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f89e4000]
+12-28 05:42:41.118   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-28 05:42:41.119  3033  3033 I Gralloc4: mapper 4.x is not supported
+12-28 05:42:41.123  3033  3033 D HostConnection: createUnique: call
+12-28 05:42:41.125  3033  3033 D HostConnection: HostConnection::get() New Host Connection established 0x739b75965110, tid 3033
+12-28 05:42:41.125  3033  3033 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-28 05:42:41.125  3033  3033 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-28 05:42:41.137  3033  3033 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-28 05:42:41.896     0     0 D logd    : logdr: UID=2000 GID=2000 PID=3035 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns
