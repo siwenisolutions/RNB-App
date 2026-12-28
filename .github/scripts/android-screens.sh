@@ -1,6 +1,9 @@
+# Every phone command has a time limit, so one that hangs cannot stop the whole run.
+ADB=$(command -v adb)
+adb() { timeout 60 "$ADB" "$@"; }
 mkdir -p shots; P=zw.co.rnbdancehalllovers.app.debug
 adb install -r -g android/app/build/outputs/apk/debug/app-debug.apk
-adb shell settings put global hide_error_dialogs 1; adb emu geo fix 31.052 -17.829; sleep 15
+adb shell settings put global hide_error_dialogs 1; sleep 15
 shot() { adb exec-out screencap -p > "shots/$1.png"; }
 tap() {
   adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml u.xml
