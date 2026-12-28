@@ -49,8 +49,9 @@ const RDLMusic=(function(){
     try{
       let got;
       if(key[0]==='q'){got=(await search(id)).map(t=>({...t,genre:genre||(/reggae|dancehall|dub|ska/i.test(t.kind)?'dancehall':'rnb')}));s.end=true}
-      else{const r=await jsonp('https://api.deezer.com/'+(key[0]==='p'?'playlist/'+id+'/tracks':'artist/'+id+'/top')+'?output=jsonp&limit='+n+'&index='+s.at);
-        if(!r||!r.data)throw new Error('empty');s.at+=n;s.end=!r.next;got=r.data.map(fromDeezer).map(t=>t&&{...t,genre})}
+      /* some songs have no preview, so pages are read until there is a handful to show */
+      else{got=[];for(let k=0;k<4&&got.length<12&&!s.end;k++){const r=await jsonp('https://api.deezer.com/'+(key[0]==='p'?'playlist/'+id+'/tracks':'artist/'+id+'/top')+'?output=jsonp&limit='+n+'&index='+s.at);
+        if(!r||!r.data)throw new Error('empty');s.at+=n;s.end=!r.next;got.push(...r.data.map(fromDeezer).filter(Boolean).map(t=>({...t,genre})))}}
       M.add(got).forEach(i=>{if(!s.idx.includes(i))s.idx.push(i)});s.state='ok';
     }catch(e){s.state=s.idx.length?'ok':'err'}
     M.onchange();return s;

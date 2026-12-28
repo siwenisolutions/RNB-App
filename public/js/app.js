@@ -928,7 +928,7 @@ function showOnboarding(){
   let n=-1;
   const draw=()=>{const s=SLIDES[n];w.innerHTML=n<0
     ?`<div class="row between">${logo(64)}<button class="va" data-o="skip">Log in</button></div><div class="gmid"><h1>Welcome to R&amp;B Dancehall Lovers</h1><p class="mute">Events, tickets, music and your people.</p></div><button class="btn" data-o="next">Get started</button>`
-    :`<div class="row between">${logo(56)}<button class="va" data-o="skip">Skip</button></div><div class="gmid"><span class="gic">${svg(s[0])}</span><h1>${(s[1])}</h1><p class="mute">${s[2]}</p><div class="gbul">${s[3].map(([i,l])=>`<span>${svg(i)}${l}</span>`).join('')}</div></div><div class="dots">${SLIDES.map((_,j)=>`<i class="${j===n?'on':''}"></i>`).join('')}</div><button class="btn" data-o="next">${n<SLIDES.length-1?'Next':'Get started'}</button>`;
+    :`<div class="row between">${logo(56)}<button class="va" data-o="skip">Skip</button></div><div class="gmid"><span class="gic" style="background:var(--${['yel','sky','pink','mint'][n]})">${svg(s[0])}</span><h1>${(s[1])}</h1><p class="mute">${s[2]}</p><div class="gbul">${s[3].map(([i,l])=>`<span>${svg(i)}${l}</span>`).join('')}</div></div><div class="dots">${SLIDES.map((_,j)=>`<i class="${j===n?'on':''}"></i>`).join('')}</div><button class="btn" data-o="next">${n<SLIDES.length-1?'Next':'Get started'}</button>`;
     if(!REDUCED){const m=$('.gmid',w);m&&m.animate([{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}],{duration:320,easing:SP})}};
   const finish=up=>{
     try{localStorage.setItem('rdl_onboarded','1')}catch(e){}
