@@ -9,6 +9,7 @@ import io.sentry.android.core.SentryAndroid
 import zw.co.rnbdancehalllovers.app.data.Prefs
 import zw.co.rnbdancehalllovers.app.data.Repository
 import zw.co.rnbdancehalllovers.app.data.Social
+import zw.co.rnbdancehalllovers.app.util.Push
 
 class RdlApp : Application(), ImageLoaderFactory {
     lateinit var repo: Repository
@@ -21,6 +22,7 @@ class RdlApp : Application(), ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
         reportCrashes()
+        Push.start(this)
         repo = Repository(this)
         prefs = Prefs(this)
         social = Social(this)

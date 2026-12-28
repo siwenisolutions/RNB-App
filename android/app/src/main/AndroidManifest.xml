@@ -7,6 +7,9 @@
     <!-- Used only when someone taps "Near me" on the map; asked for at that moment. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
+    <!-- Asked for only when someone switches on event news in Profile. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- The map library asks for these; the app only ever uses the rough location. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" tools:node="remove" />
@@ -37,6 +40,11 @@
 
         <!-- Crash reports start in RdlApp.kt, with nothing personal attached. -->
         <meta-data android:name="io.sentry.auto-init" android:value="false" />
+
+        <!-- Notifications start in Push.kt. No usage statistics. -->
+        <service android:name=".util.PushService" android:exported="false">
+            <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
+        </service>
 
         <activity
             android:name=".MainActivity"

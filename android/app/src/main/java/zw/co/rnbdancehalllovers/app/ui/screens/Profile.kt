@@ -1,5 +1,8 @@
 package zw.co.rnbdancehalllovers.app.ui.screens
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +51,7 @@ import zw.co.rnbdancehalllovers.app.ui.components.SectionTitle
 import zw.co.rnbdancehalllovers.app.ui.components.Slideshow
 import zw.co.rnbdancehalllovers.app.ui.theme.Rdl
 import zw.co.rnbdancehalllovers.app.util.Links
+import zw.co.rnbdancehalllovers.app.util.Push
 
 @Composable
 fun ProfileScreen(vm: AppViewModel, nav: NavController) {
@@ -56,6 +60,7 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController) {
     val ctx = LocalContext.current
     val social by vm.social.state.collectAsState()
     var deleting by remember { mutableStateOf(false) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) vm.setNews(true) else vm.say("Allow notifications for this app in your phone's settings first.") }
     if (deleting) DeleteAccountSheet(vm) { deleting = false }
     val saved = social.feed(c, emptySet()).filter { prefs?.saved?.contains(it.id) == true }
     val sound = when (prefs?.sound) { "rnb" -> "R&B"; "dancehall" -> "Dancehall"; else -> "R&B and dancehall" }
@@ -95,6 +100,12 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController) {
                 Column(Modifier.padding(20.dp, 4.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).clickable(onClick = f).padding(16.dp)) {
                     Text(t, style = MaterialTheme.typography.bodyLarge, color = color)
                     if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.labelMedium, color = Rdl.Mute)
+                }
+            }
+            if (Push.on) {
+                val on = prefs?.news == true && Push.allowed(ctx)
+                row("Event news on this phone", if (on) "On. Tap to switch off" else "Off. Tap to hear about new events first", Rdl.Ink) {
+                    if (on) vm.setNews(false) else if (Push.allowed(ctx)) vm.setNews(true) else ask.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             }
             if (!social.signedIn) row("Log in or create an account", "To like, comment and share posts", Rdl.Ink) { vm.askLogin.value = true }

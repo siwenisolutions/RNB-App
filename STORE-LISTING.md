@@ -37,8 +37,9 @@ You can look around without an account. To share, comment or buy, use the same l
 
 See something wrong? You can report any post or comment, and our team looks at it. You can delete your account at any time from your profile.
 
-## What's new in 1.4.2
+## What's new in 1.4.3
 
 - Extra security: use two-step login with your account
 - Reset your password from the login screen
+- Event news and ticket reminders on your phone (Android)
 - Fixes and improvements

@@ -64,6 +64,8 @@ data class Comment(val id: Int, val text: String = "", val at: String? = null, v
 
 @Serializable private data class Comments(val comments: List<Comment> = emptyList())
 @Serializable private data class Account(val name: String? = null, val email: String? = null)
+@Serializable private class Orders(val orders: List<Order> = emptyList())
+@Serializable private class Order(val kind: String = "", val status: String = "", @SerialName("event_id") val eventId: Int? = null)
 @Serializable private data class Login(val token: String = "", val account: Account = Account())
 
 data class SocialState(
@@ -139,6 +141,13 @@ class Social(private val context: Context) {
         _state.update { it.copy(token = "", name = "", email = "", liked = emptySet(), posts = it.posts.map { p -> p.copy(mine = false) }) }
     }
     suspend fun deleteAccount(password: String): String? = problem(call("POST", "/delete-account", body { put("password", password) })).also { if (it == null) { forget(); load() } }
+
+    /* The events this person holds a paid ticket for, or null when that could not be asked. */
+    suspend fun ticketEvents(): Set<String>? {
+        if (!_state.value.signedIn) return emptySet()
+        val r = call("GET", "/orders"); if (!r.ok) return null
+        return runCatching { json.decodeFromString<Orders>(r.text).orders.filter { it.kind == "ticket" && it.status in setOf("paid", "sent", "delivered") }.mapNotNull { it.eventId?.toString() }.toSet() }.getOrNull()
+    }
 
     suspend fun like(key: String): String? {
         val on = key !in _state.value.liked

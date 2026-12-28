@@ -12,6 +12,9 @@ val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
+// Notifications: the key inside Firebase's own settings file (app/google-services.json). It is in every app, not a secret.
+// Without the file the app builds as before, with notifications left out.
+val firebaseKey = file("google-services.json").takeIf { it.exists() }?.let { Regex("\"current_key\":\\s*\"([^\"]+)\"").find(it.readText())?.groupValues?.get(1) }.orEmpty()
 fun secret(name: String): String? = keystoreProps.getProperty(name) ?: System.getenv("RDL_" + name.uppercase())
 
 android {
@@ -22,8 +25,9 @@ android {
         applicationId = "zw.co.rnbdancehalllovers.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.4.2"
+        versionCode = 8
+        versionName = "1.4.3"
+        buildConfigField("String", "FIREBASE_KEY", "\"$firebaseKey\"")
         buildConfigField("String", "SITE_ORIGIN", "\"https://rnbdancehalllovers.co.zw\"")
     }
 
@@ -89,5 +93,6 @@ dependencies {
     implementation(libs.media3.ui)
     implementation(libs.maplibre)
     implementation(libs.sentry.android)
+    implementation(libs.firebase.messaging)
     testImplementation(libs.junit)
 }

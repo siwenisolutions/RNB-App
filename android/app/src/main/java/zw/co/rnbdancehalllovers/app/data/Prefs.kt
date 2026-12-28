@@ -20,6 +20,9 @@ data class UserPrefs(
     /* posts you reported, and by12 for a person you blocked */
     val hidden: Set<String> = emptySet(),
     val following: Boolean = false,
+    val news: Boolean = false,
+    /* the events this phone gets a reminder for (someone here holds a ticket) */
+    val reminders: Set<String> = emptySet(),
 )
 
 /* Choices made on this phone only. Nothing here leaves the device. */
@@ -30,11 +33,13 @@ class Prefs(private val context: Context) {
     private val WANTS = stringSetPreferencesKey("wants")
     private val SAVED = stringSetPreferencesKey("saved")
     private val HIDDEN = stringSetPreferencesKey("hidden")
+    private val NEWS = booleanPreferencesKey("news")
+    private val REMINDERS = stringSetPreferencesKey("reminders")
     private val FOLLOW = booleanPreferencesKey("follow_official")
 
     val flow: Flow<UserPrefs> = context.store.data.map {
         UserPrefs(it[ONBOARDED] ?: false, it[SOUND] ?: "all", it[CITY] ?: "", it[WANTS] ?: emptySet(),
-            it[SAVED] ?: emptySet(), it[HIDDEN] ?: emptySet(), it[FOLLOW] ?: false)
+            it[SAVED] ?: emptySet(), it[HIDDEN] ?: emptySet(), it[FOLLOW] ?: false, it[NEWS] ?: false, it[REMINDERS] ?: emptySet())
     }
 
     suspend fun finishOnboarding(sound: String, city: String, wants: Set<String>) = context.store.edit {
@@ -42,5 +47,7 @@ class Prefs(private val context: Context) {
     }
     suspend fun toggleSaved(id: String) = context.store.edit { val s = it[SAVED] ?: emptySet(); it[SAVED] = if (id in s) s - id else s + id }
     suspend fun hide(id: String) = context.store.edit { it[HIDDEN] = (it[HIDDEN] ?: emptySet()) + id }
+    suspend fun setNews(on: Boolean) = context.store.edit { it[NEWS] = on }
+    suspend fun setReminders(events: Set<String>) = context.store.edit { it[REMINDERS] = events }
     suspend fun setFollowing(on: Boolean) = context.store.edit { it[FOLLOW] = on }
 }
