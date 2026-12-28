@@ -72,7 +72,7 @@ struct EventView: View {
                 }
                 .accessibilityLabel("Directions")
                 if e.onSale {
-                    LimeButton(title: e.soldOut ? "Sold out" : "Checkout", icon: e.soldOut ? "ticket" : "lock", full: true) { if let u = URL(string: e.ticketUrl) { web = WebLink(url: u) } }
+                    LimeButton(title: e.soldOut ? "Sold out" : e.reserve ? "Reserve my ticket" : "Checkout", icon: e.soldOut ? "ticket" : "lock", full: true) { if let u = URL(string: e.ticketUrl) { web = WebLink(url: u) } }
                 } else {
                     LimeButton(title: e.past ? "Photos from the night" : "Tickets not on sale yet", icon: nil, full: true) {}
                         .disabled(true).opacity(e.past ? 1 : 0.6)

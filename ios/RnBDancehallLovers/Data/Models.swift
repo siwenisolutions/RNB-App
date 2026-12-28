@@ -48,6 +48,8 @@ struct ApiEvent: Codable {
     var tiers: [ApiTier]?
     /* tickets sold on our own website; "tiers" is the older shape */
     var ownTiers: [ApiTier]?
+    /* no codes left to sell: buyers reserve on the event page */
+    var reserve: Bool?
     var allTiers: [ApiTier] { (ownTiers ?? []).isEmpty ? (tiers ?? []) : ownTiers! }
     /* our own ticket page when we sell the tickets ourselves, otherwise the link the website gives */
     var buyUrl: String { (ownTiers ?? []).isEmpty ? (ticketUrl ?? "") : "\(Media.origin)/events/\(id)" }
@@ -104,6 +106,7 @@ struct Event: Identifiable, Hashable {
     let flyers, photos: [Int]
     let photoCount: Int
     let tiers: [ApiTier]
+    var reserve = false
     let lat, lng: Double
     var cover: Int? { photos.first ?? flyers.first }
     var onSale: Bool { !past && !ticketUrl.isEmpty }

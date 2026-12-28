@@ -124,7 +124,7 @@ fun ProductScreen(vm: AppViewModel, nav: NavController, id: Int) {
         Text(p.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 16.dp))
         if (p.description.isNotBlank()) Text(plain(p.description), style = MaterialTheme.typography.bodyLarge, color = Rdl.Mute, modifier = Modifier.padding(top = 8.dp))
         Facts(listOf(Icons.Outlined.Check to "Official merch", Icons.Outlined.Place to "Delivered to you", Icons.Outlined.Refresh to "7-day returns", Icons.Outlined.Lock to "Safe card payment"))
-        Text(price(p), style = MaterialTheme.typography.headlineMedium)
+        Text(price(p), style = MaterialTheme.typography.headlineSmall)
         if (!p.inStock) Text("Sold out", style = MaterialTheme.typography.labelLarge, color = Rdl.Pink)
         if (p.sizes.isNotEmpty()) {
             Text("Size", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))

@@ -84,7 +84,7 @@ class Repository(private val context: Context) {
                 start = start, past = end?.isBefore(now) ?: false, about = e.description.orEmpty(),
                 ticketUrl = e.buyUrl, tablesUrl = e.tablesUrl.orEmpty(),
                 flyers = e.flyerIds, photos = if (all != null && all.size >= e.photoIds.size) all else e.photoIds.filterNot { it in flyers },
-                photoCount = e.photoCount, tiers = e.allTiers, lat = place.lat, lng = place.lng,
+                photoCount = e.photoCount, tiers = e.allTiers, lat = place.lat, lng = place.lng, reserve = e.reserve,
             )
         }.sortedBy { it.start }
         val upcoming = events.filter { !it.past }

@@ -41,9 +41,9 @@ function mapEvent(ev,i){
   const p=placeOf(ev),cc=p.cc,iso=shiftIso(ev.starts_at,cc),end=ev.ends_at?Date.parse(ev.ends_at):Date.parse(ev.starts_at)+8*3600000;
   const flyers=(ev.flyer_ids||[]).map(mk),all=(ev.photo_ids||[]).map(mk),photos=all.filter(k=>!flyers.includes(k));
   return{id:ev.id,name:cleanName(ev.title),iso,city:p.city,cc,venue:p.venue,lng:p.lng,lat:p.lat,approx:true,genre:'both',g:gOf(i),going:0,
-    img:flyers[0]||photos[0]||'',about:ev.description||'',ticketUrl:ev.ticket_url||'',tablesUrl:ev.tables_url||'',
+    img:flyers[0]||photos[0]||'',about:ev.description||'',reserve:!!ev.reserve,ticketUrl:ev.reserve?SITE_ORIGIN+'/events/'+ev.id:ev.ticket_url||'',tablesUrl:ev.tables_url||'',
     flyers,photos,photoCount:ev.photo_count||photos.length,flyersAt:ev.flyers_at,photosAt:ev.photos_at,startMs:Date.parse(ev.starts_at),past:Date.now()>end,
-    own:(ev.own_tiers||[]).length>0,tiers:(ev.own_tiers||[]).length?ownTiersOf(ev):ev.ticket_url?tiersOf(ev):[]}
+    own:!ev.reserve&&(ev.own_tiers||[]).length>0,tiers:(ev.own_tiers||[]).length?ownTiersOf(ev):ev.ticket_url?tiersOf(ev):[]}
 }
 const ofMs=s=>{const t=Date.parse(s||'');return isNaN(t)?0:t};
 /* All photo ids from /api/app/photos ({events:{id:[ids]},gallery:[ids]}), kept for offline use. */

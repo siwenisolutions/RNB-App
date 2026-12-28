@@ -125,7 +125,7 @@ fun EventScreen(vm: AppViewModel, nav: NavController, id: Int) {
                     Icon(Icons.Outlined.Directions, "Directions")
                 }
                 when {
-                    e.onSale -> LimeButton(if (e.soldOut) "Sold out" else "Checkout", if (e.soldOut) Icons.Outlined.ConfirmationNumber else Icons.Outlined.Lock, { Links.open(ctx, e.ticketUrl) }, Modifier.weight(1f).height(52.dp))
+                    e.onSale -> LimeButton(if (e.soldOut) "Sold out" else if (e.reserve) "Reserve my ticket" else "Checkout", if (e.soldOut) Icons.Outlined.ConfirmationNumber else Icons.Outlined.Lock, { Links.open(ctx, e.ticketUrl) }, Modifier.weight(1f).height(52.dp))
                     e.past -> LimeButton("See all photos", null, { nav.navigate("official") }, Modifier.weight(1f).height(52.dp))
                     else -> LimeButton("Tickets not on sale yet", null, {}, Modifier.weight(1f).height(52.dp))
                 }
@@ -142,7 +142,7 @@ fun EventScreen(vm: AppViewModel, nav: NavController, id: Int) {
         Facts(listOf(Icons.Outlined.Place to e.venue, Icons.Outlined.CalendarMonth to e.start.dayLabel(), Icons.Outlined.Schedule to e.start.timeLabel(), Icons.Outlined.ConfirmationNumber to "QR code entry"))
         if (e.tiers.isNotEmpty() && !e.past) {
             fun money(t: zw.co.rnbdancehalllovers.app.data.ApiTier) = t.amount?.let { (if ((t.currency ?: "USD") == "USD") "$" else "${t.currency} ") + "%.2f".format(it).removeSuffix(".00") } ?: ""
-            e.tiers.filter { !it.soldOut && it.amount != null }.minByOrNull { it.amount!! }?.let { Text("From ${money(it)}", style = MaterialTheme.typography.headlineMedium) }
+            e.tiers.filter { !it.soldOut && it.amount != null }.minByOrNull { it.amount!! }?.let { Text("From ${money(it)}", style = MaterialTheme.typography.headlineSmall) }
             Text("Tickets", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 14.dp))
             e.tiers.forEach { t ->
                 Row(Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Rdl.Soft).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {

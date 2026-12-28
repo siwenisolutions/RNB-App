@@ -81,7 +81,7 @@ final class AppModel {
             return Event(id: e.id, name: Fmt.clean(e.title), venue: place.venue, city: place.city, country: place.country,
                          about: e.description ?? "", ticketUrl: e.buyUrl, start: start, past: end.map { $0 < now } ?? false,
                          flyers: flyers, photos: (every?.count ?? 0) >= fromSite.count ? (every ?? fromSite) : fromSite,
-                         photoCount: e.photoCount ?? fromSite.count, tiers: e.allTiers, lat: place.lat, lng: place.lng)
+                         photoCount: e.photoCount ?? fromSite.count, tiers: e.allTiers, reserve: e.reserve ?? false, lat: place.lat, lng: place.lng)
         }.sorted { ($0.start ?? .distantPast) < ($1.start ?? .distantPast) }
         site = feed.site ?? SiteInfo()
         reels = (feed.reels ?? []).filter(\.ok)

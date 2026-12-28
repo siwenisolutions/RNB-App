@@ -53,6 +53,7 @@ data class ApiEvent(
     val tiers: List<ApiTier> = emptyList(),
     /* tickets sold on our own website; "tiers" is the older shape */
     @SerialName("own_tiers") val ownTiers: List<ApiTier> = emptyList(),
+    val reserve: Boolean = false,
 ) {
     val onOurSite: Boolean get() = ownTiers.isNotEmpty()
     val allTiers: List<ApiTier> get() = ownTiers.ifEmpty { tiers }
