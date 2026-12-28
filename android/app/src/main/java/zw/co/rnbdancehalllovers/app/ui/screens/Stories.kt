@@ -59,6 +59,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -144,7 +145,7 @@ fun StoryScreen(vm: AppViewModel, nav: NavController, start: String) {
 @Composable
 private fun Ring(name: String, frames: List<StoryFrame>, seen: Boolean, onClick: () -> Unit) {
     val f = frames.lastOrNull()
-    val edge = if (f == null || seen) Color(0xFFD5D3DC) else Rdl.Pink
+    val edge = if (f == null || seen) SolidColor(Color(0xFFD5D3DC)) else Brush.sweepGradient(listOf(Rdl.Lime, Rdl.Mint, Rdl.Blue, Rdl.Lime))
     Box(Modifier.size(68.dp).border(3.dp, edge, CircleShape).padding(6.dp).clip(CircleShape).background(look(f?.look ?: 0)).semantics { contentDescription = "$name, story" }.clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         if (f?.photo != null) Photo(f.photo, Modifier.fillMaxSize()) else if (f?.video != null) Icon(Icons.Outlined.PlayArrow, null, tint = Color.White) else if (f == null) Logo(30.dp)
     }

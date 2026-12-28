@@ -11,10 +11,11 @@ struct Author: Codable, Hashable {
     var name: String?
     var handle: String?
     var photo: String?
+    var official: Bool?
     /* nobody can pass as the official account */
     var shown: String {
         let n = name ?? "Member", l = n.lowercased()
-        return n.isEmpty || (l.contains("dancehall") && l.contains("lovers")) ? "Member \(id)" : n
+        return n.isEmpty || (official != true && l.contains("dancehall") && l.contains("lovers")) ? "Member \(id)" : n
     }
 }
 

@@ -1,34 +1,56 @@
 /* Other people's profiles: photo, follow, posts, reels and tagged. Only what they really shared is shown. */
 const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'');
 const hsh=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
-S.blocked=load('rdl_blocked',{});S.utab='posts';
+S.blocked={};S.utab='posts';
 const personOf=n=>PEOPLE.find(q=>q[0]===n||q[1]===n)||[n,slug(n),[G.a,G.b,G.c,G.d][hsh(n)%4],'',0];
-const userPosts=n=>S.posts.filter(p=>p.u===n&&!p.ad);
-const uinfo=q=>{const n=q[0],h=hsh(n);
-  if(isOfficial(n)){const bio=(SITE.hero_text||'OLD IS THE NEW VIBE.').replace(/\s+/g,' ').replace(/^OLD IS THE NEW VIBE\.\s*/,'Old is the new vibe. ').trim();return{cat:'Music · Live events',bio:bio.slice(0,150)+'\n'+(SITE.address||'Zimbabwe'),fol:S.follow[n]?1:0,ing:0,link:SITE_ORIGIN.replace('https://','')}}
-  return{cat:'Member',bio:'',fol:S.follow[n]?1:0,ing:0}};
+/* what they shared: the server's list for that profile, with the website's posts for the R&B account */
+const userPosts=n=>{const own=S.posts.filter(p=>p.u===n&&!p.ad),c=S.pcache[n];if(!c)return own;const got=c.posts.filter(p=>p.kind!=='reel');return got.concat(own.filter(p=>!memberPost(p.id))).sort((a,b)=>b.ts-a.ts)};
+const uinfo=q=>{const n=q[0],c=S.pcache[n],p=c?c.person:{},i=S.pinfo[n]||{},fol=p.followers??i.followers??0,ing=p.following||0;
+  if(isOfficial(n))return{cat:p.category||'Music · Live events',bio:p.bio||(SITE.hero_text||'OLD IS THE NEW VIBE.').replace(/\s+/g,' ').replace(/^OLD IS THE NEW VIBE\.\s*/,'Old is the new vibe. ').trim().slice(0,150)+'\n'+(SITE.address||'Zimbabwe'),fol,ing,link:p.link||SITE_ORIGIN};
+  return{cat:p.category||i.cat||'',bio:p.bio||'',fol,ing,link:p.link||''}};
+/* A profile as the server has it: who they are, what they shared and where they are tagged. */
+S.pcache={};
+async function loadPerson(ref){
+  const r=await RDLAuth.call('/people/'+encodeURIComponent(ref));if(!r.ok||!r.json)return r.status===404?null:undefined;
+  const d=r.json,n=d.person.me?'You':nameOf(d.person);S.pcache[n]={person:d.person,posts:d.posts.map(fromServer),tagged:d.tagged.map(fromServer)};return n;
+}
+const linkOf=l=>{const u=RDLSec.safeUrl(/^https?:/i.test(l)?l:'https://'+l);return u?`<a class="plinkt" href="${esc(u)}" target="_blank" rel="noopener noreferrer nofollow ugc">${esc(l.replace(/^https?:\/\//,''))}</a>`:''};
 const tileU=p=>`<button class="ptile" data-a="upview" data-v="${p.id}" aria-label="Open post">${p.media?(p.mtype==='video'?`<video src="${p.media}" muted playsinline preload="metadata" style="filter:${p.css||'none'}"></video>`:`<img src="${p.media}" alt="">`):bg(p.g,p.img,400)}${p.slides&&p.slides.length>1?`<i class="pk">${svg('layers','style="width:14px;height:14px"')}</i>`:''}</button>`;
 const userPage=name=>()=>{
-  const q=personOf(name),n=q[0],I=uinfo(q),tab=S.utab,posts=userPosts(n),fl=!!S.follow[n];
-  const reels=isOfficial(n)?S.reels.filter((r,i,l)=>r.off&&l.findIndex(x=>x.yt===r.yt&&x.ext===r.ext)===i):S.reels.filter(r=>r.u===n);
+  const q=personOf(name),n=q[0],I=uinfo(q),tab=S.utab,posts=userPosts(n),fl=follows(n),c=S.pcache[n],off=isOfficial(n);
+  const reels=(c?c.posts:S.reels.filter(r=>r.u===n)).filter(r=>r.kind==='reel').concat(off?S.reels.filter((r,i,l)=>r.off&&l.findIndex(x=>x.yt===r.yt&&x.ext===r.ext)===i):[]);
   const empty=(ic,t,s)=>`<div class="pempty"><div class="pcirc">${svg(ic,'style="width:26px;height:26px"')}</div><b>${t}</b><span>${s}</span></div>`;
   let body='';
-  const offPh=isOfficial(n)?posts.flatMap(p=>(p.slides||[p.img]).filter(Boolean).map(k=>({p,k}))):null;
-  if(tab==='posts'&&offPh&&offPh.length)body=`<div class="pgrid">${offPh.map(x=>`<button class="ptile" data-a="upview" data-v="${x.p.id}" aria-label="Open photo">${bg(x.p.g,x.k,300)}</button>`).join('')}</div>`;
-  else if(tab==='posts')body=posts.length?`<div class="pgrid">${posts.map(tileU).join('')}</div>`:empty('cam2','No posts yet','When '+esc(n)+' shares photos, they appear here.');
-  else if(tab==='reels')body=!reels.length?empty('film','No reels yet','When '+esc(n)+' shares reels, they appear here.'):`<div class="pgrid">${reels.map(r=>`<button class="ptile rl" data-a="ureel" aria-label="Open reel">${r.media?`<video src="${r.media}" muted playsinline preload="metadata" style="filter:${r.css||'none'}"></video>`:r.yt?`<div class="ph" style="background:${r.g}"></div><img src="https://i.ytimg.com/vi/${r.yt}/hq2.jpg" alt="">`:bg(r.g,r.img,400)}<i class="pk">${svg('play','style="width:12px;height:12px"')}</i></button>`).join('')}</div>`;
-  else body=empty('tag','No tagged posts','Photos of '+esc(n)+' will appear here.');
-  return{title:esc(q[1]),right:`<button class="crb" data-a="umore" data-v="${esc(n)}" aria-label="More options">${svg('menu','style="width:24px;height:24px"')}</button>`,html:`<div style="padding:8px 20px 90px">
-  <div class="row" style="gap:20px;align-items:center"><button data-a="ustory" data-v="${esc(n)}" aria-label="View story" class="uring">${pAv(q[2],n,80)}</button><div class="row" style="flex:1;justify-content:space-around"><div class="pst"><b>${posts.length}</b><span>posts</span></div><div class="pst"><b>${fmtN(I.fol)}</b><span>followers</span></div><div class="pst"><b>${I.ing}</b><span>following</span></div></div></div>
-  <div style="margin-top:12px"><div style="font-weight:800;font-size:15px">${esc(n)}</div><div class="mute" style="font-size:13px;margin-top:1px">${esc(I.cat)}</div><div style="font-size:14px;margin-top:4px;line-height:1.35;white-space:pre-line">${esc(I.bio)}</div></div>
-  <div class="row" style="gap:8px;margin-top:14px"><button class="pbtn ${fl?'':'dk'}" data-a="pfbtn" data-v="${esc(n)}" style="${fl?'':'background:#c11fd6;color:#fff'}">${fl?svg('check','data-tg style="width:17px;height:17px;flex:none"')+'Following':svg('userplus','data-tg style="width:17px;height:17px;flex:none"')+'Follow'}</button><button class="pbtn sq1" data-a="pfind" aria-label="Discover people" style="background:#aaff5f">${svg('userplus','style="width:18px;height:18px"')}</button></div>
+  if(!c)body=empty('grid','Loading...','');
+  else if(tab==='posts')body=posts.length?`<div class="pgrid">${posts.map(p=>off&&!p.media?(p.slides||[p.img]).filter(Boolean).map(k=>`<button class="ptile" data-a="upview" data-v="${p.id}" aria-label="Open photo">${bg(p.g,k,300)}</button>`).join(''):tileU(p)).join('')}</div>`:empty('cam2','No posts yet','When '+esc(n)+' shares photos, they appear here.');
+  else if(tab==='reels')body=!reels.length?empty('film','No reels yet','When '+esc(n)+' shares reels, they appear here.'):`<div class="pgrid">${reels.map(r=>`<button class="ptile rl" data-a="${r.media?'openpost':'ureel'}" data-v="${r.id}" aria-label="Open reel">${r.media?`<video src="${r.media}#t=0.1" muted playsinline preload="metadata" style="filter:${r.css||'none'}"></video>`:r.yt?`<div class="ph" style="background:${r.g}"></div><img src="https://i.ytimg.com/vi/${r.yt}/hq2.jpg" alt="" loading="lazy">`:`<div class="ph" style="background:${r.g}"></div><span class="ptxt">${esc(r.cap||'')}</span>`}<i class="pk">${svg('play','style="width:12px;height:12px"')}</i></button>`).join('')}</div>`;
+  else body=c.tagged.length?`<div class="pgrid">${c.tagged.map(p=>tileU(p).replace('data-a="upview"','data-a="openpost"')).join('')}</div>`:empty('tag','No tagged posts','Photos of '+esc(n)+' will appear here.');
+  const st=(v,l,a)=>`<button class="pst" ${a?`data-a="ulist" data-v="${a}:${esc(n)}"`:''}><b>${fmtN(v)}</b><span>${l}</span></button>`;
+  return{title:esc(q[1]),right:off?'':`<button class="crb" data-a="umore" data-v="${esc(n)}" aria-label="More options">${svg('menu','style="width:24px;height:24px"')}</button>`,html:`<div style="padding:8px 20px 90px">
+  <div class="row" style="gap:20px;align-items:center"><button data-a="ustory" data-v="${esc(n)}" aria-label="View story" class="uring">${pAv(q[2],n,80)}</button><div class="row" style="flex:1;justify-content:space-around">${st(posts.length+(c?c.posts.filter(p=>p.kind==='reel').length:0),'posts')}${st(I.fol,'followers','followers')}${st(I.ing,'following','following')}</div></div>
+  <div style="margin-top:12px"><div class="row" style="gap:6px;font-weight:800;font-size:15px">${esc(n)}${tick(n)}</div>${I.cat?`<div class="mute" style="font-size:13px;margin-top:1px">${esc(I.cat)}</div>`:''}${I.bio?`<div style="font-size:14px;margin-top:4px;line-height:1.35;white-space:pre-line">${rich(I.bio)}</div>`:''}${I.link?linkOf(I.link):''}</div>
+  <div class="row" style="gap:8px;margin-top:14px">${S.blocked[n]?`<button class="pbtn" data-a="unblock" data-v="${esc(n)}">Unblock</button>`:canFollow(n)||!S.who?`<button class="pbtn ${fl?'':'dk'}" data-a="pfbtn" data-v="${esc(n)}" style="${fl?'':'background:#c11fd6;color:#fff'}">${fl?svg('check','data-tg style="width:17px;height:17px;flex:none"')+'Following':svg('userplus','data-tg style="width:17px;height:17px;flex:none"')+(c&&c.person.follows_you?'Follow back':'Follow')}</button>`:''}<button class="pbtn sq1" data-a="pfind" aria-label="Discover people" style="background:#aaff5f">${svg('userplus','style="width:18px;height:18px"')}</button></div>
   <div class="ptabs" role="tablist">${[['posts','grid','Posts'],['reels','film','Reels'],['tagged','tag','Tagged']].map(([c,ic,l])=>`<button class="${tab===c?'on':''}" data-a="utab" data-v="${c}" role="tab" aria-selected="${tab===c}" aria-label="${l}">${svg(ic,'style="width:24px;height:24px"')}</button>`).join('')}</div>${body}</div>`}};
 Object.assign(A,{
- puser:v=>{const me=S.prof;if(v==='You'||v===me.handle||v===me.name){closeAllPages();if(S.sheet)closeSheet();S.screen!=='profile'&&tab('profile');return}
-  const go=()=>{const q=personOf(v);if(S.blocked[q[0]]){toast('You blocked '+q[0]);return}S.utab='posts';const pg=openPage('pusr',userPage(q[0]));pg.w.dataset.live='pusr'};
-  if(S.sheet){closeSheet();setTimeout(go,260)}else go()},
+ /* v: a name, or @username from a tag, a search or a link */
+ puser:async v=>{const me=S.prof;if(v==='You'||v===me.handle||v==='@'+me.handle){closeAllPages();if(S.sheet)closeSheet();S.screen!=='profile'&&tab('profile');return}
+  if(S.sheet)closeSheet();
+  let q=v[0]==='@'?PEOPLE.find(x=>x[1]===v.slice(1).toLowerCase()):personOf(v);
+  if(!q||!q[4]){const n=await loadPerson(v[0]==='@'?v:'@'+personOf(v)[1]);if(!n){toast(n===null?'That profile is not there':'You are offline. Please try again.');return}if(n==='You')return A.puser(n);q=personOf(n)}
+  if(S.who&&q[4]===S.who.id)return A.puser('You');
+  const n=q[0];S.utab='posts';const pg=openPage('pusr',userPage(n));pg.w.dataset.live='pusr';
+  const got=await loadPerson(q[4]);if(got===null){closePage(true);toast('That profile is not there')}else repage('pusr')},
+ ulist:v=>{const i=v.indexOf(':'),n=v.slice(i+1);openPeople(v.slice(0,i),n)},
  utab:v=>{S.utab=v},
+ unblock:async n=>{if(await setBlock(n,false)){toast('Unblocked '+n);if(await loadPerson(idOf(n)))repage('pusr')}},
  ureel:()=>{closeAllPages();S.fview='reels';tab('feed')},
+ /* one post on its own, by its key: from an alert, a tag or a link */
+ openpost:async v=>{
+  let p=postBy(v)||S.posts.concat(S.reels).find(x=>keyOf(x.id)===v);
+  if(!p){const st=S.stories.find(x=>x.key===v);if(st){const i=st.mine?0:STORIES.findIndex(s=>s[0]===nameOf(st.author));if(i>=0){closeAllPages();return openStory(i)}}
+   toast('That post is no longer there');return}
+  if(p.yt||p.ext)return A.ureel();
+  const id=p.id,pg=openPage('pone',()=>{const x=postBy(id);return{title:'Post',html:`<div style="padding:0 20px 90px">${x?postHTML(x,0):'<div class="pempty"><b>That post is no longer there</b></div>'}</div>`}});pg.w.dataset.live='pone';return id},
  ustory:v=>{const i=STORIES.findIndex(s=>s[0]===v);if(i<1){toast('No story right now');return}closeAllPages();setTimeout(()=>openStory(i),50)},
  upview:v=>{const p=postBy(v);if(!p)return;const n=p.u;
   const pg=openPage('pusv',()=>({title:'Posts',html:`<div style="padding:0 20px 90px">${userPosts(n).map((x,i)=>postHTML(x,i)).join('')}</div>`,after:w=>{const el=w.querySelector(`[data-pid="${v}"]`);if(el&&!w.dataset.ps){w.dataset.ps=1;el.scrollIntoView()}}}));pg.w.dataset.live='pusv'},
@@ -37,8 +59,8 @@ Object.assign(A,{
   if(v==='link'){closeSheet();const l=location.origin+location.pathname+'#u-'+q[1];try{await navigator.clipboard.writeText(l);setTimeout(()=>ok('Link copied'),250)}catch(e){setTimeout(()=>toast(l),250)}}
   else if(v==='share'){closeSheet();setTimeout(()=>{S.shp=null;const l=location.origin+location.pathname+'#u-'+q[1];if(navigator.share)navigator.share({title:n+' on RnB Dancehall Lovers',url:l}).catch(()=>{});else toast(l)},250)}
   else if(v==='report'){closeSheet();setTimeout(()=>{window.open('https://wa.me/263771674200?text='+encodeURIComponent('Hello, I want to report the profile '+n+' in the app.'),'_blank','noopener')},250)}
-  else if(v==='block'){closeSheet();setTimeout(async()=>{if(S.blocked[n]){delete S.blocked[n];store('rdl_blocked',S.blocked);rerender();toast('Unblocked '+n);return}
-    const y=await confirmDlg({title:'Block '+n+'?',body:'Their posts will be hidden from your feed.',ok:'Block',danger:true});if(!y)return;S.blocked[n]=1;store('rdl_blocked',S.blocked);closePage(true);rerender();toast('Blocked '+n)},260)}}
+  else if(v==='block'){closeSheet();setTimeout(async()=>{if(S.blocked[n])return A.unblock(n);
+    const y=await confirmDlg({title:'Block '+n+'?',body:'You will not see each other, and they cannot comment on your posts or follow you. They will not be told.',ok:'Block',danger:true});if(!y||!await setBlock(n,true))return;closePage(true);toast('Blocked '+n)},260)}}
 });
 const _sh3=sheetHTML;sheetHTML=function(){
   const t=S.sheet&&S.sheet.type;

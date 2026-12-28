@@ -5,23 +5,24 @@ const RDLAuth=(function(){
   const user=()=>{const u=load(KA,null);if(u&&!RDLSec.sessionValid(u)){try{localStorage.removeItem(KA)}catch(e){}return null}return u};
   const token=()=>{const u=user();return u&&u.token||''};
   (()=>{const u=load(KA,null);if(u&&!u.token&&u.method!=='guest'){try{localStorage.removeItem(KA)}catch(e){}return}if(u&&RDLSec.sessionValid(u)){u.seen=Date.now();store(KA,u)}})();
-  const handleOf=n=>(n||'user').toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.|\.$/g,'').slice(0,24)||'user';
   /* Accounts live on the website (rnbdancehalllovers.co.zw/api/app), so they are
      the same on every device and in the app. The answer carries a signed token,
      kept here and never a cookie, so this works from the app's own site. */
   const API=(typeof SITE_ORIGIN!=='undefined'?SITE_ORIGIN:'https://rnbdancehalllovers.co.zw')+'/api/app';
-  async function api(path,body,bearer,method){
+  async function api(path,body,bearer,method,as){
     const form=body instanceof FormData,c=new AbortController(),t=setTimeout(()=>c.abort(),form?300000:10000);
     try{
       const r=await fetch(API+path,{method:method||(body?'POST':'GET'),signal:c.signal,cache:'no-store',
-        headers:Object.assign(body&&!form?{'Content-Type':'application/json'}:{},bearer?{Authorization:'Bearer '+bearer}:{}),body:form?body:body?JSON.stringify(body):undefined});
+        headers:Object.assign(body&&!form?{'Content-Type':'application/json'}:{},bearer?{Authorization:'Bearer '+bearer}:{},as?{'X-RNB-As':'official'}:{}),body:form?body:body?JSON.stringify(body):undefined});
       clearTimeout(t);
       let j=null;try{j=await r.json()}catch(e){}
       return{status:r.status,ok:r.ok,json:j};
     }catch(e){clearTimeout(t);return{status:0,ok:false,offline:true,json:null}}
   }
   /* The same calls with this person's login, for likes, comments and posts (social.js). */
-  const call=(path,body,method)=>api(path,body,token(),method);
+  /* What the R&B account may do when a team member has switched to it (S.as, social.js). Everything else is always the person. */
+  const AS=/^\/(feed|likes|comments|posts|reports|people|alerts|profile|saves)\b/;
+  const call=(path,body,method)=>api(path,body,token(),method,S.as&&AS.test(path));
   const expired=()=>{try{localStorage.removeItem(KA)}catch(e){}};
   const apiErr=(j,fallback)=>(j&&(j.error||j.message))||fallback;
   /* On open, ask the website whether this account still exists (it may have been
@@ -35,7 +36,7 @@ const RDLAuth=(function(){
   function signIn(u){
     u=Object.assign({},u,{name:RDLSec.clean(u.name||'',40),iat:Date.now(),seen:Date.now()});
     store(KA,u);
-    if(u.name){S.prof.name=u.name;S.prof.handle=handleOf(u.name);store('rdl_prof',S.prof)}
+    if(u.name)S.prof.name=u.name; /* the rest of the profile comes with the feed */
     if(S.screen==='home'||S.screen==='profile')rerender();
     if(typeof syncOwnOrders==='function')syncOwnOrders();
     loadSocial();
@@ -137,7 +138,7 @@ const RDLAuth=(function(){
     w.addEventListener('keydown',e=>{if(e.key==='Enter'){if(st.v==='email')emailGo()}});
     if(!REDUCED)w.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:420,easing:SP,fill:'both'});
   }
-  function logout(){try{['rdl_rl'].forEach(k=>localStorage.removeItem(k));localStorage.removeItem(KA);sessionStorage.clear()}catch(e){}}
+  function logout(){try{['rdl_rl','rdl_as','rdl_prof'].forEach(k=>localStorage.removeItem(k));localStorage.removeItem(KA);sessionStorage.clear()}catch(e){}}
   return{user,token,call,expired,show,logout};
 })();
 function gateLogin(){RDLAuth.show()}

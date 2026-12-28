@@ -6,7 +6,10 @@ const NCOL={ticket:'#aaff5f',order:'#5fe3c0',post:'#4fa8ff',story:'#c11fd6',info
 const SEED=NOTIFS.map((n,i)=>({id:'site'+i,k:i<EVENTS.length?'offer':'post',t:n[0],ts:Date.now()-i*3600000,a:i<EVENTS.length?'event':'tab',v:i<EVENTS.length?String(EVENTS[i].id):'feed'}));
 S.notifs=load(NKEY,null)||SEED;
 const saveN=()=>store(NKEY,S.notifs.slice(0,40));
-const unread=()=>S.notifs.filter(n=>!n.r).length;
+/* Likes, comments, follows and tags come from the server with the feed (S.alerts, social.js); the rest is kept on the phone. */
+const alertItem=(a,i)=>{const n=nameOf(a.by),who=a.n>1?n+' and '+(a.n-1)+(a.n===2?' other':' others'):n,w=a.words?': '+a.words.slice(0,90):'';
+  return{id:'a'+i,al:a,who:n,ts:Date.parse(a.at),r:!a.unread,t:who+({like:' liked your post',comment:' commented'+w,comment_like:' liked your comment'+w,follow:' started following you',tag:' tagged you',mention:' mentioned you'+w})[a.kind]}};
+const unread=()=>S.notifs.filter(n=>!n.r).length+(S.alertsSeen?0:(S.alerts||[]).filter(a=>a.unread).length);
 const ago=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?'Just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':m<2880?'Yesterday':Math.round(m/1440)+'d ago'};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const L$=()=>document.getElementById('layer');
@@ -63,10 +66,10 @@ function notify(k,t,o={}){
 }
 /* ---- notification centre sheet ---- */
 function notifSheet(){
-  const items=S.notifs;
-  const row=n=>`<button class="nrow ${n.r?'':'un'}" data-a="nopen" data-v="${n.id}"><span class="nic" style="background:${NCOL[n.k]||'#ffe95f'}">${svg(NICON[n.k]||'bell','style="width:18px;height:18px"')}</span><span style="flex:1;min-width:0;text-align:left"><span class="nt2">${esc(n.t)}</span><span class="mute" style="font-size:12px">${ago(n.ts)}</span></span>${n.r?'':'<i class="nud"></i>'}</button>`;
-  return `<div class="row between" style="margin-bottom:6px"><h2 class="sh-title" style="margin:0">Notifications</h2>${items.length?`<span class="row" style="gap:14px"><button class="nlink" data-a="nreadall" ${unread()?'':'disabled'}>Mark all read</button><button class="nlink" data-a="nclear">Clear</button></span>`:''}</div>
-  ${items.length?`<div class="nlist">${items.map(row).join('')}</div>`:`<div class="pempty" style="padding:30px 0"><div class="pcirc">${svg('bell','style="width:30px;height:30px"')}</div><b>You're all caught up</b><span>Ticket updates, orders and new drops show up here.</span></div>`}
+  const items=(S.alerts||[]).map(alertItem).concat(S.notifs).sort((a,b)=>b.ts-a.ts);
+  const row=n=>`<button class="nrow ${n.r?'':'un'}" data-a="nopen" data-v="${n.id}">${n.al?pAv(gradFor(n.who),n.who,40):`<span class="nic" style="background:${NCOL[n.k]||'#ffe95f'}">${svg(NICON[n.k]||'bell','style="width:18px;height:18px"')}</span>`}<span style="flex:1;min-width:0;text-align:left"><span class="nt2">${esc(n.t)}</span><span class="mute" style="font-size:12px">${ago(n.ts)}</span></span>${n.r?'':'<i class="nud"></i>'}</button>`;
+  return `<div class="row between" style="margin-bottom:6px"><h2 class="sh-title" style="margin:0">Notifications</h2>${items.length?`<span class="row" style="gap:14px"><button class="nlink" data-a="nreadall" ${unread()?'':'disabled'}>Mark all read</button>${S.notifs.length?'<button class="nlink" data-a="nclear">Clear</button>':''}</span>`:''}</div>
+  ${items.length?`<div class="nlist">${items.map(row).join('')}</div>`:`<div class="pempty" style="padding:30px 0"><div class="pcirc">${svg('bell','style="width:30px;height:30px"')}</div><b>You're all caught up</b><span>Likes, comments, new followers, tickets and orders show up here.</span></div>`}
   <button class="nset" data-a="nperm">${svg('bell','style="width:18px;height:18px"')}<span style="flex:1;text-align:left">Phone notifications<br><span class="mute" style="font-weight:500;font-size:12px">${permLabel()}</span></span><span class="nlink">${permBtn()}</span></button>`;
 }
 const permState=()=>typeof Notification==='undefined'?'unsupported':Notification.permission;
@@ -121,11 +124,17 @@ function netChange(){
   }else if(offB){const b=offB;offB=null;slideOut(b,'translateY(-30px)',()=>b.remove());ok('Back online')}
 }
 window.addEventListener('offline',netChange);window.addEventListener('online',netChange);
+/* Opening the list counts as seen; the dots stay until it is closed. */
+function seeAlerts(){if(S.alertsSeen||!(S.alerts||[]).some(a=>a.unread))return;S.alertsSeen=true;refreshBadges();RDLAuth.call('/alerts/seen',{}).then(r=>{if(r.ok)feedSig='';else{S.alertsSeen=false;refreshBadges()}})}
+function openAlert(a){a.unread=false;closeSheet();setTimeout(async()=>{if(a.kind==='follow')return A.puser(nameOf(a.by));
+  const id=await A.openpost(a.post);if(id&&a.comment)A.comments(id)},260)}
 /* ---- actions ---- */
 Object.assign(A,{
-  nopen:v=>{const n=S.notifs.find(x=>x.id===v);if(!n)return;n.r=true;saveN();refreshBadges();closeSheet();setTimeout(()=>runNotif(n),260)},
-  nreadall:()=>{S.notifs.forEach(n=>n.r=true);saveN();refreshBadges();refreshSheet()},
-  nclear:async()=>{if(!S.notifs.length)return;const y=await confirmDlg({title:'Clear all notifications?',body:'This removes everything in your list.',ok:'Clear',danger:true});if(y){S.notifs=[];saveN();refreshBadges();refreshSheet()}},
+  notif:()=>{openSheet('notif');seeAlerts()},
+  nopen:v=>{const al=/^a\d+$/.test(v)&&S.alerts[+v.slice(1)];if(al)return openAlert(al);
+    const n=S.notifs.find(x=>x.id===v);if(!n)return;n.r=true;saveN();refreshBadges();closeSheet();setTimeout(()=>runNotif(n),260)},
+  nreadall:()=>{S.notifs.forEach(n=>n.r=true);S.alerts.forEach(a=>a.unread=false);saveN();refreshBadges();refreshSheet()},
+  nclear:async()=>{if(!S.notifs.length)return;const y=await confirmDlg({title:'Clear all notifications?',body:S.alerts.length?'Ticket, order and event news goes from your list. Likes, comments and follows stay.':'This removes everything in your list.',ok:'Clear',danger:true});if(y){S.notifs=[];saveN();refreshBadges();refreshSheet()}},
   nperm:()=>askNotifPermission(true)
 });
 /* ---- hook existing flows ---- */
@@ -137,7 +146,6 @@ const _cq=A.cq;A.cq=v=>{
     toast(it.n+' removed',{action:'Undo',fn:()=>{S.cart.splice(at,0,copy);updateNav();if(S.sheet&&S.sheet.type==='cart')refreshSheet();else rerender()}});return}
   _cq(v);
 };
-const _prof=A.saveprof;A.saveprof=()=>{const n=($('#pfn')||{}).value||'';_prof();if(n.trim())ok('Profile updated')};
 /* order placed / purchase: patch the shared success sheet opener */
 const _osh=openSheet;openSheet=function(type,extra){
   if(type==='success'&&extra&&extra.msg){

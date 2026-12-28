@@ -18,6 +18,7 @@
   const when=i=>new Date(i.starts_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 
   Object.assign(A,{
+    acctuse:v=>{const on=v==='rnb';closeSheet();if(on!==S.as)actAs(on)},
     switchacct:()=>{openSheet('acct');loadOrg().then(()=>{if(S.sheet&&S.sheet.type==='acct')refreshSheet()})},
     orgnew:()=>{if(S.sheet)closeSheet();if(needAccount())return;setTimeout(openOrgForm,240)},
     orgevent:()=>openCreate('event'),
@@ -58,10 +59,11 @@
   sheetHTML=function(){
     const t=S.sheet&&S.sheet.type;
     if(t==='acct'){
-      const me=S.prof,o=S.org;
-      return `<h2 class="sh-title">Accounts</h2><div class="acrow on">${avatar(44,false)}<span style="flex:1;min-width:0;text-align:left"><b>${esc(me.handle)}</b><span class="mute">${esc(me.name)} · Personal</span></span></div>
+      const me=S.prof,o=S.org,u=RDLAuth.user()||{},row=(on,to,av,b,s)=>`<button class="acrow ${on?'on':''}" data-a="acctuse" data-v="${to}" aria-pressed="${on}">${av}<span style="flex:1;min-width:0;text-align:left"><b>${b}</b><span class="mute">${s}</span></span>${on?svg('check','style="width:20px;height:20px;flex:none"'):''}</button>`;
+      return `<h2 class="sh-title">Accounts</h2>${row(!S.as,'me',S.as?pAv(G.a,u.name||'Me',44):avatar(44,false),esc(S.as?u.name||'Your account':me.handle),(S.as?'':esc(me.name)+' · ')+'Personal')}
+      ${S.team?row(S.as,'rnb',pAv(G.b,OFFICIAL.name,44),esc(OFFICIAL.name)+tick(OFFICIAL.name),'Post, reply and share stories as R&amp;B'):''}
       ${o?`<div class="acrow"><span class="orgav"><img src="logo.png" alt=""></span><span style="flex:1;min-width:0;text-align:left"><b>${esc(o.name)}</b><span class="mute">${esc(o.category)} · ${o.status==='yes'?'Approved':WORDS[o.status]}</span></span></div>`:''}
-      ${!o||o.status==='no'?`<button class="btn" data-a="orgnew" style="margin-top:12px">${svg('plus','data-tg style="width:17px;height:17px;flex:none"')}${o?'Ask again':'Ask for an organiser account'}</button><p class="mute" style="font-size:12px;text-align:center;margin:8px 0 0">For venues, DJs and promoters</p>`:''}`;
+      ${!S.as&&(!o||o.status==='no')?`<button class="btn" data-a="orgnew" style="margin-top:12px">${svg('plus','data-tg style="width:17px;height:17px;flex:none"')}${o?'Ask again':'Ask for an organiser account'}</button><p class="mute" style="font-size:12px;text-align:center;margin:8px 0 0">For venues, DJs and promoters</p>`:''}`;
     }
     if(t==='orgitem'){
       const i=S.orgItems.find(x=>x.id===S.orgv);if(!i)return '';

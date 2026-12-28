@@ -46,7 +46,7 @@ struct StoryRow: View {
             else if f == nil { Image("Logo").resizable().scaledToFit().padding(12) }
         }
         .clipShape(Circle()).padding(6)
-        .overlay(Circle().strokeBorder(f == nil || model.social.seenStories.contains(f!.key) ? Color(hex: 0xD5D3DC) : Rdl.pink, lineWidth: 3))
+        .overlay(Circle().strokeBorder(f == nil || model.social.seenStories.contains(f!.key) ? AnyShapeStyle(Color(hex: 0xD5D3DC)) : AnyShapeStyle(AngularGradient(colors: [Rdl.lime, Rdl.mint, Rdl.blue, Rdl.lime], center: .center)), lineWidth: 3))
         .frame(width: 68, height: 68)
     }
 }

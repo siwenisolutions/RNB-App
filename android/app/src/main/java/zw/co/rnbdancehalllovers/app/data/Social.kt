@@ -37,9 +37,9 @@ import kotlin.math.max
    web app and the iPhone app show. The account is the website's own; only its token is kept on the phone. */
 
 @Serializable
-data class ApiAuthor(val id: Int = 0, val name: String = "Member", val handle: String = "", val photo: String = "") {
+data class ApiAuthor(val id: Int = 0, val name: String = "Member", val handle: String = "", val photo: String = "", val official: Boolean = false) {
     /* nobody can pass as the official account */
-    val shown: String get() = if (name.contains("dancehall", true) && name.contains("lovers", true)) "Member $id" else name
+    val shown: String get() = if (!official && name.contains("dancehall", true) && name.contains("lovers", true)) "Member $id" else name
 }
 
 @Serializable

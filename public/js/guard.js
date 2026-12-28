@@ -18,7 +18,7 @@
   /* Follows: 30 per minute stops follow-spam bots. */
   const _fb=A.pfbtn;
   if(_fb)A.pfbtn=function(v){
-    if(!S.follow[v]&&!RDLSec.limit('follow',30,60000))return say('You are following people too fast. Try again in a minute.');
+    if(!follows(v)&&!RDLSec.limit('follow',30,60000))return say('You are following people too fast. Try again in a minute.');
     return _fb.apply(this,arguments);
   };
 
@@ -26,7 +26,7 @@
   function checkProfile(name,handle,bio,link){
     name=RDLSec.clean(name,40);if(name.length<2)return{err:'Add your name.'};
     const h=RDLSec.handle(handle);if(h.length<3)return{err:'Usernames need at least 3 letters or numbers.'};
-    if(RDLSec.reservedHandle(h))return{err:'That username is reserved. Pick another one.'};
+    if(h!==S.prof.handle&&!S.as&&RDLSec.reservedHandle(h))return{err:'That username is reserved. Pick another one.'};
     bio=RDLSec.clean(bio||'',150,true);const sb=RDLSec.spam(bio,{links:0});if(sb)return{err:'Bio: '+sb};
     let l=RDLSec.clean(link||'',100);
     if(l){if(!/^https?:\/\//i.test(l))l='https://'+l;l=RDLSec.safeUrl(l);if(!l)return{err:'That link is not valid.'}}
@@ -39,14 +39,6 @@
     d.name=r.name;d.handle=r.handle;d.bio=r.bio;d.link=r.link;d.cat=RDLSec.clean(d.cat||'',40);
     return _pd.apply(this,arguments);
   };
-  const _sp=A.saveprof;
-  if(_sp)A.saveprof=function(){
-    const n=field('pfn'),h=field('pfh'),b=field('pfb');
-    const r=checkProfile(n&&n.value,h&&h.value,b&&b.value,'');if(r.err)return say(r.err);
-    if(n)n.value=r.name;if(h)h.value=r.handle;if(b)b.value=r.bio;
-    return _sp.apply(this,arguments);
-  };
-
   /* Posts and stories: clean captions, filter scams, 5 posts per 10 minutes. */
   if(typeof crShareNow==='function'){
     const _cs=crShareNow;

@@ -10,7 +10,7 @@ const S={
   tview:'buy',tcountry:'all',ttype:'all',country:RDLPay.detect(),
   fview:'posts',posts:SAMPLE_POSTS.slice(),reels:SAMPLE_REELS.slice(),cmt:null,
   cat:'all',cart:[],prod:0,size:'M',pq:1,tix:load('rdl_tix2',[]),
-  prof:load('rdl_prof',{name:'You',handle:'you',bio:'R&B and dancehall.'}),ptab:'posts',myStories:[],oldStories:[],pw:null,buy:null,sheet:null,seen:load('rdl_seen',{}),saved:{},pl:null,mf:'all',rmuted:true
+  prof:load('rdl_prof',{name:'You',handle:'you',bio:''}),ptab:'posts',myStories:[],oldStories:[],pw:null,buy:null,sheet:null,seen:load('rdl_seen',{}),saved:{},pl:null,mf:'all',rmuted:true
 };
 if(!Array.isArray(S.tix))S.tix=[];
 /* Only tickets from the real ticket system are kept. Tickets made by the old test checkout are removed,
@@ -219,8 +219,10 @@ feed(){
   const head=`<div class="row between rise" style="--i:0">${tabs}${acts}</div>`;
   if(v==='music')return head+musicHTML();
   return head+`<div class="stries rise" style="--i:1;margin-top:16px">${STORIES.map(([n,g,im],i)=>`<button class="stry ${i===0&&!S.myStories.length?'me':''} ${storySeen(i)?'seen':''}" data-a="story" data-v="${i}" aria-label="${i===0?'Your story':'Story by '+esc(n)}"><span class="ringo"><span class="ringi">${bg(g,i===0&&S.myStories.length?storyPic(S.myStories[0]):im,200)}</span>${i===0?`<span class="plus" data-a="newstory" aria-label="Add to your story">${svg('plus','style="width:11px;height:11px;stroke-width:3.4"')}</span>`:''}</span><b>${esc(n)}</b></button>`).join('')}</div>
-  ${(()=>{const vis=S.posts.filter(p=>!S.hidden[p.id]),sg=PEOPLE.filter(q=>!S.follow[q[0]]&&!S.sgx[q[0]]).slice(0,6);
-   const sug=sg.length?`<section class="sugg rise" style="--i:4"><div class="row between"><b class="hico">${hIc('userplus','#c11fd6')}Suggested for you</b><button data-a="pfind" class="seeall">See all</button></div><div class="hs" style="gap:12px;margin:12px -20px 0 0;padding:0 20px 2px 0">${sg.map(q=>{const I=uinfo(q),ver=isOfficial(q[0]);return `<div class="suc"><button class="suo" data-a="puser" data-v="${esc(q[0])}" aria-label="Open ${esc(q[0])}">${bg(q[2],isOfficial(q[0])?'m:24':'',700)}<span class="sus"></span></button><button class="sux" data-a="sux" data-v="${esc(q[0])}" aria-label="Dismiss">${svg('x','style="width:14px;height:14px"')}</button><div class="sut"><div class="sun"><b>${esc(q[0])}</b>${ver?`<i class="suv">${svg('check','style="width:11px;height:11px;stroke-width:3.4"')}</i>`:''}</div><div class="sud">${esc(uinfo(q).cat)} · ${esc(q[1])}</div><div class="row sur"><span class="sum">${svg('user','style="width:15px;height:15px"')}${fmtN(I.fol)}</span><span class="sum">${svg('grid','style="width:15px;height:15px"')}${userPosts(q[0]).length}</span><button class="suf" data-a="pfbtn" data-v="${esc(q[0])}">Follow ${svg('plus','style="width:15px;height:15px;stroke-width:2.6"')}</button></div></div></div>`}).join('')}</div></section>`:'';
+  ${`<div class="row rise" style="--i:1;gap:8px;margin-top:14px">${(S.who?[['all','All posts'],['following','Following']]:[]).map(([c,l])=>`<button class="chip ${S.ffeed===c?'on':''}" data-a="ffeed" data-v="${c}" aria-pressed="${S.ffeed===c}">${l}</button>`).join('')}<button class="chip row" data-a="pfind" style="gap:6px">${svg('search','style="width:16px;height:16px"')}Find people</button></div>`}
+  ${(()=>{const fo=S.who&&S.ffeed==='following',vis=S.posts.filter(p=>!S.hidden[p.id]&&!S.blocked[p.u]&&(!fo||isMe(p)||follows(p.u))),sg=(S.sugs||[]).filter(n=>!follows(n)&&!S.sgx[n]&&!S.blocked[n]&&(canFollow(n)||!S.who)).slice(0,6).map(personOf);
+   if(fo&&!vis.length)return `<div class="pempty"><div class="pcirc">${svg('userplus','style="width:26px;height:26px"')}</div><b>Nothing here yet</b><span>Posts from people you follow show up here.</span><button class="plink" data-a="pfind">Find people</button></div>`;
+   const sug=sg.length?`<section class="sugg rise" style="--i:4"><div class="row between"><b class="hico">${hIc('userplus','#c11fd6')}Suggested for you</b><button data-a="pfind" class="seeall">See all</button></div><div class="hs" style="gap:12px;margin:12px -20px 0 0;padding:0 20px 2px 0">${sg.map(q=>{const I=uinfo(q),ver=isOfficial(q[0]);return `<div class="suc"><button class="suo" data-a="puser" data-v="${esc(q[0])}" aria-label="Open ${esc(q[0])}">${q[3]?`<img src="${esc(q[3])}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:bg(q[2],isOfficial(q[0])?'m:24':'',700)}<span class="sus"></span></button><button class="sux" data-a="sux" data-v="${esc(q[0])}" aria-label="Dismiss">${svg('x','style="width:14px;height:14px"')}</button><div class="sut"><div class="sun"><b>${esc(q[0])}</b>${ver?`<i class="suv">${svg('check','style="width:11px;height:11px;stroke-width:3.4"')}</i>`:''}</div><div class="sud">${I.cat?esc(I.cat)+' · ':''}${esc(q[1])}</div><div class="row sur"><span class="sum">${svg('user','style="width:15px;height:15px"')}${fmtN(I.fol)}</span><span class="sum">${svg('grid','style="width:15px;height:15px"')}${userPosts(q[0]).length}</span><button class="suf" data-a="pfbtn" data-v="${esc(q[0])}">Follow ${svg('plus','style="width:15px;height:15px;stroke-width:2.6"')}</button></div></div></div>`}).join('')}</div></section>`:'';
    const shown=vis.slice(0,S.feedN||8);return shown.map((p,i)=>postHTML(p,i)+(i===1?sug:'')).join('')+(shown.length<2?sug:'')+`<div id="feedend" data-more="${vis.length>shown.length?1:0}" style="height:60px"></div>`})()}`;
 },
 shop(){
@@ -288,7 +290,7 @@ function reelHTML(r){
   <div class="ovl" style="pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,0) 42%)"></div>
   ${r.yt&&S.rmuted?`<span class="badge blk" style="position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:2;pointer-events:none;height:30px;font-size:12px">Sound off · tap the speaker</span>`:''}
   <div class="ract"><button data-a="like" data-v="${r.id}" aria-label="Like" aria-pressed="${liked}"><span class="heart ${liked?'on':''}" style="display:flex;color:${liked?'#ff5a5f':'#fff'}">${svg('heart',`style="fill:${liked?'currentColor':'none'}"`)}</span>${k(nLikes(r.id))}</button><button data-a="comments" data-v="${r.id}" aria-label="Comments">${svg('chat')}${k(nCmts(r.id))}</button><button data-a="sharepost" aria-label="Share">${svg('share')}</button></div>
-  <div class="rinfo" style="position:absolute;left:16px;right:80px;bottom:112px"><div class="row" style="gap:8px"><b style="font-size:15px;color:#fff">${esc(r.u)}</b></div><div style="margin-top:8px;font-size:14px;line-height:1.35;color:#fff">${esc(r.cap)}</div>
+  <div class="rinfo" style="position:absolute;left:16px;right:80px;bottom:112px"><div class="row" style="gap:8px"><b data-a="puser" data-v="${esc(r.u)}" style="font-size:15px;color:#fff;cursor:pointer">${esc(dispName(r))}</b></div><div style="margin-top:8px;font-size:14px;line-height:1.35;color:#fff">${rich(r.cap||'')}</div>
   </div></section>`;
 }
 function musicHTML(){
@@ -502,10 +504,6 @@ function sheetHTML(){
     <div class="mute" style="font-size:13px;margin:0 2px 12px;line-height:1.4">Your friend gets a map link that opens in Google Maps or Apple Maps. No app needed.</div>
     <div style="display:grid;gap:8px"><button class="pay" data-a="shnative" data-v="${e.id}">${svg('share','style="width:20px;height:20px"')}Share with friends</button><button class="pay" data-a="shwa" data-v="${e.id}">${svg('chat','style="width:20px;height:20px"')}Send on WhatsApp</button><button class="pay" data-a="shcopy" data-v="${e.id}">${svg('link','style="width:20px;height:20px"')}Copy map link</button><a class="pay" href="${mapLink(e)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit">${svg('pin','style="width:20px;height:20px"')}Open in maps</a></div>`;
   }
-  if(s.type==='editprofile'){const P=S.prof;
-    return `<h2 class="sh-title">Edit profile</h2>
-    <div style="display:grid;gap:10px">${[['pfn','Name',P.name,40],['pfh','Username',P.handle,24],['pfb','Bio',P.bio,120]].map(([id,l,v,m])=>`<label style="display:block"><span class="mute" style="font-size:12px;font-weight:700;display:block;margin:0 4px 6px">${l.toUpperCase()}</span><input id="${id}" value="${esc(v)}" maxlength="${m}" style="width:100%;height:50px;border-radius:25px;border:0;background:var(--fill);padding:0 18px;font:inherit;font-size:16px;outline:0"></label>`).join('')}</div>
-    <button class="btn" data-a="saveprof" style="margin-top:16px">${svg('check','data-tg style="width:17px;height:17px;flex:none"')}Save</button>`;}
   if(s.type==='player'){
     const M=RDLMusic,t=M.tracks[M.cur];if(!t)return '';
     const pos=[[0,1,0,1,0],[58,.8,32,.8,-90],[98,.62,42,.4,-180]];
@@ -569,7 +567,7 @@ function openSheet(type,extra={}){
   S.sheet={type,...extra};
   const L=$('#layer'),w=document.createElement('div'),modal=type==='success';
   w.className='sheet-wrap';w.style.cssText='position:absolute;inset:0';
-  w.innerHTML=`<div class="scrim" data-a="${modal?'noop':'close'}"></div><div class="${modal?'modal':'sheet'}${type==='player'?' sq':''}" role="dialog" aria-modal="true" aria-label="${({evinfo:'Event details',product:'Product',cart:'Your cart',comments:'Comments',share:'Share',pmore:'Post options',delacct:'Delete my account',filters:'Filters',notif:'Notifications',pmenu:'Menu',editprofile:'Edit profile',dm:'Messages',umore:'Profile options',player:'Now playing',success:'Done',qrbig:'Ticket QR code',shareloc:'Share location',vibe:'Plan my night'})[type]||'Dialog'}">${modal?'':'<div class="grab" aria-hidden="true"></div>'}<div class="sbody">${sheetHTML()}</div></div>`;
+  w.innerHTML=`<div class="scrim" data-a="${modal?'noop':'close'}"></div><div class="${modal?'modal':'sheet'}${type==='player'?' sq':''}" role="dialog" aria-modal="true" aria-label="${({evinfo:'Event details',product:'Product',cart:'Your cart',comments:'Comments',share:'Share',pmore:'Post options',delacct:'Delete my account',filters:'Filters',notif:'Notifications',pmenu:'Menu',dm:'Messages',umore:'Profile options',player:'Now playing',success:'Done',qrbig:'Ticket QR code',shareloc:'Share location',vibe:'Plan my night'})[type]||'Dialog'}">${modal?'':'<div class="grab" aria-hidden="true"></div>'}<div class="sbody">${sheetHTML()}</div></div>`;
   L.appendChild(w);sheetEl=w;
   const sc=w.firstChild,box=w.lastChild;
   if(modal)box.style.transform='translate(-50%,-50%)';
@@ -921,14 +919,11 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
     /* Tickets are only sold through the real ticket system. No ticket link yet means no sales yet. */
     toast('Tickets for this event are not on sale yet. We will let you know when they are.');
   },
+  ffeed:v=>{S.ffeed=v;rerender()},
   fview:v=>{if(v==='reels'){const again=S.fview==='reels';freshReels();if(again){const r=$('#reels');if(r)r.scrollTop=0;rerender();ok('New reels for you');return}}S.fview=v;rerender();const s=curEl;if(s)s.scrollTop=0},
   
   
   ptab:v=>{S.ptab=v;rerender()},
-  editprof:()=>openSheet('editprofile'),
-  saveprof:()=>{const n=($('#pfn')||{}).value||'',h=($('#pfh')||{}).value||'',b=($('#pfb')||{}).value||'';
-    if(!n.trim()){fail('Add your name');return}
-    S.prof={name:n.trim(),handle:(h.trim().replace(/^@/,'').replace(/[^a-zA-Z0-9._]/g,'')||'me').toLowerCase(),bio:b.trim()};store('rdl_prof',S.prof);closeSheet();rerender()},
   shareprof:async()=>{const t={title:'RnB Dancehall Lovers',text:'Find R&B and dancehall nights near you.',url:location.origin};try{if(navigator.share)await navigator.share(t);else{await navigator.clipboard.writeText(t.url);toast('Link copied')}}catch(e){}},
   musicretry:()=>{RDLMusic.state='idle';RDLMusic.load()},
   track:v=>{
@@ -990,7 +985,6 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
   shnative:async v=>{const e=EVENTS.find(x=>x.id===+v);if(navigator.share){try{await navigator.share({title:e.name,text:shareText(e),url:mapLink(e)});closeSheet()}catch(err){}}else A.shcopy(v)},
   shwa:v=>{const e=EVENTS.find(x=>x.id===+v);window.open('https://wa.me/?text='+encodeURIComponent(shareText(e)),'_blank','noopener,noreferrer')},
   shcopy:async v=>{const e=EVENTS.find(x=>x.id===+v);try{await navigator.clipboard.writeText(shareText(e));closeSheet();setTimeout(()=>toast('Map link copied'),250)}catch(err){toast(mapLink(e))}},
-  notif:()=>openSheet('notif'),
   filters:()=>openSheet('filters'),
   vibe:()=>openSheet('vibe'),
   vibepick:v=>{S.ev=+v;closeSheet();setTimeout(()=>{S.tier=(ev().tiers.find(t=>t.type==='ga')||ev().tiers[0]).id;S.qty=1;push('event')},200)},
@@ -1134,7 +1128,7 @@ function showOnboarding(){
   w.tabIndex=-1;
 }
 const onboarded=()=>{try{return !!localStorage.getItem('rdl_onboarded')}catch(e){return false}};
-function maybeOnboard(){if(/[?&]noonb/.test(location.search)){if(typeof gateLogin==='function'&&!/[?&]nologin/.test(location.search))gateLogin();return}showOnboarding()}
+function maybeOnboard(){if(/[?&]noonb/.test(location.search)){if(typeof gateLogin==='function'&&!/[?&]nologin/.test(location.search))gateLogin();return}if(!openLinked())showOnboarding()}
 
 
 /* ---------- boot with splash ---------- */

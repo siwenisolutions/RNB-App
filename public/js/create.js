@@ -26,7 +26,7 @@ function openCreate(mode){
   if(cr)return;
   const L=$('#layer'),w=document.createElement('div');w.className='create';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Create');
   const m=mode||'post';
-  cr={w,mode:m,step:firstStep(m),items:[],sel:0,etab:'filter',caption:'',loc:'',tag:'',ev:0,prod:null,open:'',alsoStory:false,alsoFeed:true,nocomment:false,
+  cr={w,mode:m,step:firstStep(m),items:[],sel:0,etab:'filter',caption:'',loc:'',tags:[],tagq:'',tagl:null,ev:0,prod:null,open:'',alsoStory:false,alsoFeed:true,nocomment:false,
     text:'',track:null,mq:'',pcap:'',pimg:null,pfile:null,textOn:false,multi:false,ratio:'1:1',len:30,speed:1,sticker:0,showFilters:false};
   L.appendChild(w);crRender();
   if(!REDUCED)w.animate([{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],{duration:340,easing:SP});
@@ -96,12 +96,23 @@ function crEdit(){
 }
 
 /* ===== POST and REEL: details ===== */
+/* Tag people: the ones picked, then people you follow or the ones the search finds. */
+let crTagT;
+const crTagList=()=>{const l=(cr.tagl||Object.keys(S.follow).map(n=>personOf(n)).filter(q=>q[4]).slice(0,8).map(q=>q[1])).filter(h=>!cr.tags.includes(h));
+  return cr.tags.map(h=>`<button data-a="crtagx" data-v="${esc(h)}" class="on" aria-label="Remove @${esc(h)}">@${esc(h)}${svg('x','style="width:12px;height:12px;margin-left:6px;vertical-align:-2px"')}</button>`).concat(l.map(h=>`<button data-a="crtagadd" data-v="${esc(h)}">@${esc(h)}</button>`)).join('')||`<span class="mute">${cr.tagl?'No one found':'Search for someone'}</span>`};
+const crTagPaint=()=>{const l=cr&&$('#crtgl',cr.w);if(l)l.innerHTML=crTagList()};
+async function crTagFind(){const q=cr&&cr.tagq.trim();if(!cr)return;if(!q){cr.tagl=null;return crTagPaint()}if(needAccount())return;
+  const r=await social('/people?q='+encodeURIComponent(q));if(!cr||cr.tagq.trim()!==q||!r)return;cr.tagl=r.people.map(p=>{nameOf(p);return p.handle}).filter(Boolean);crTagPaint()}
+Object.assign(A,{
+  crtagadd:v=>{if(cr.tags.length>=20)return fail('You can tag up to 20 people.');cr.tags.push(v);cr.tagq='';cr.tagl=null;keepCap();crRender()},
+  crtagx:v=>{cr.tags=cr.tags.filter(h=>h!==v);keepCap();crRender()}
+});
 const CR_PLACES=['Bulawayo','Harare','Johannesburg','Sandton','London'];
 function crDetails(){
   const it=crCur(),ev=cr.ev?EVENTS.find(e=>e.id===cr.ev):null,reel=cr.mode==='reel';
   const sw=(on,a,label)=>`<button class="crsw ${on?'on':''}" data-a="${a}" role="switch" aria-checked="${on}" aria-label="${label}"><i></i></button>`;
   const exp=cr.open==='loc'?crPlaces()
-   :cr.open==='tag'?`<div class="crexp"><input id="crtag" type="text" placeholder="Who is in this?" value="${esc(cr.tag)}" maxlength="60" aria-label="Tag people"></div>`
+   :cr.open==='tag'?`<div class="crexp"><input id="crtag" type="search" placeholder="Name or username" value="${esc(cr.tagq)}" maxlength="40" autocomplete="off" autocapitalize="off" aria-label="Tag people"><div class="crchips" id="crtgl">${crTagList()}</div></div>`
    :cr.open==='ev'?`<div class="crexp"><div class="crchips">${EVENTS.slice(0,6).map(e=>`<button data-a="crev" data-v="${e.id}" class="${cr.ev===e.id?'on':''}">${esc(e.name)}</button>`).join('')||'<span class="mute">No events on sale</span>'}</div></div>`
    :cr.open==='mus'?crTrackPick()
    :cr.open==='prod'?`<div class="crexp"><div class="crchips">${PRODUCTS.map(p=>`<button data-a="crprod" data-v="${p.siteId}" class="${cr.prod===p.siteId?'on':''}">${esc(p.n)}</button>`).join('')||'<span class="mute">No merch yet</span>'}</div></div>`:'';
@@ -110,7 +121,7 @@ function crDetails(){
   <div class="crbody">
     ${reel?`<div class="crcover"><span class="crth cov">${thumb}</span><span class="crcovl">Cover</span></div><textarea id="crcap" placeholder="Describe your reel..." maxlength="2200" aria-label="Caption"></textarea>`
       :`<div class="crcap"><span class="crth sm" style="pointer-events:none">${thumb}${cr.items.length>1?`<i class="crn">${cr.items.length}</i>`:''}</span><textarea id="crcap" placeholder="Write a caption..." maxlength="2200" aria-label="Caption"></textarea></div>`}
-    <div class="crlist">${crRow('tag','user','Tag people',cr.tag)}${crRow('loc','pin','Add location',cr.loc)}${crRow('ev','ticket','Tag tickets',ev?ev.name:'')}${crRow('prod','bag','Tag merch',cr.prod!=null?((PRODUCTS.find(p=>p.siteId===cr.prod)||{}).n||''):'')}${crRow('mus','music','Add music',cr.track?cr.track.title:'')}${exp}</div>
+    <div class="crlist">${crRow('tag','user','Tag people',cr.tags.length>1?cr.tags.length+' people':cr.tags[0]?'@'+cr.tags[0]:'')}${crRow('loc','pin','Add location',cr.loc)}${crRow('ev','ticket','Tag tickets',ev?ev.name:'')}${crRow('prod','bag','Tag merch',cr.prod!=null?((PRODUCTS.find(p=>p.siteId===cr.prod)||{}).n||''):'')}${crRow('mus','music','Add music',cr.track?cr.track.title:'')}${exp}</div>
     <div class="crlist">${reel?`<div class="crrow"><span>Also share to feed</span>${sw(cr.alsoFeed,'cralsofeed','Also share to feed')}</div>`:''}<div class="crrow"><span>Also share to story</span>${sw(cr.alsoStory,'cralso','Also share to story')}</div><div class="crrow"><span>Turn off commenting</span>${sw(cr.nocomment,'crnocom','Turn off commenting')}</div></div>
   </div>
   <div class="crfoot"><button class="crshare" data-a="crshare">Share</button></div>`;
@@ -235,7 +246,7 @@ function crShareNow(){
   }
   const evn=c.ev?(EVENTS.find(e=>e.id===c.ev)||{}).name:'',reel=c.mode==='reel',isVid=it.type==='video';
   c.caption=cap;
-  shareWithBar(c,{kind:reel?'reel':'post',caption:cap+(evn?(cap?'\n':'')+'Going to '+evn:''),place:c.loc,ev:c.ev&&EVENTS.some(e=>e.id===c.ev&&e.ticketUrl)?c.ev:0,prod:c.prod,track:trk(c.track),nocomment:c.nocomment,inFeed:!reel||c.alsoFeed,
+  shareWithBar(c,{kind:reel?'reel':'post',tags:c.tags.map(h=>'@'+h).join(' '),caption:cap+(evn?(cap?'\n':'')+'Going to '+evn:''),place:c.loc,ev:c.ev&&EVENTS.some(e=>e.id===c.ev&&e.ticketUrl)?c.ev:0,prod:c.prod,track:trk(c.track),nocomment:c.nocomment,inFeed:!reel||c.alsoFeed,
     items:(reel?[it]:c.items).map(x=>({type:x.type,file:x.file,css:crCss(x)}))},reel?'Reel shared':'Post shared',isVid?`<video src="${it.url}" muted playsinline style="${crFill}"></video>`:`<img src="${it.url}" alt="" style="${crFill}">`);
 }
 /* Closes the create screen and shows a bar at the top until the post is saved. If it could not be saved, the screen comes back as it was. */
@@ -355,7 +366,7 @@ document.addEventListener('input',e=>{
   if(id==='crmq'){cr.mq=e.target.value;const l=$('#crml',cr.w);if(l)l.innerHTML=crMusicList()}
   if(id==='crcap')cr.caption=e.target.value;
   if(id==='crloc')cr.loc=e.target.value;
-  if(id==='crtag')cr.tag=e.target.value;
+  if(id==='crtag'){cr.tagq=e.target.value;clearTimeout(crTagT);crTagT=setTimeout(crTagFind,350)}
   if(id==='crtext')cr.text=e.target.value;
 });
 /* back from the website admin: pull in the new event or product so it can be picked */

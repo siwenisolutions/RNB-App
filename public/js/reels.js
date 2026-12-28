@@ -12,12 +12,12 @@ const speaker=()=>svg(S.rmuted?'volx':'vol','style="width:26px;height:26px"');
 const _reelHTML=reelHTML;
 reelHTML=function(r){
   let h=_reelHTML(r);
-  const me=r.u==='You',fol=!!S.follow[r.u];
-  h=h.replace(/(<b style="font-size:15px;color:#fff">[^<]*<\/b>)/,`<span class="rav">${esc((r.u||'?')[0].toUpperCase())}</span>$1${me?'':`<button class="rfol ${fol?'on':''}" data-a="rfollow" data-v="${r.id}">${folL(fol)}</button>`}`);
+  const me=r.u==='You',n=personOf(r.u)[0],fol=follows(n);
+  h=h.replace(/(<b data-a="puser"[^>]*>[^<]*<\/b>)/,`${me?avatar(32,false):pAv(gradFor(n),n,32)}$1${tick(r.u)}${me||!(canFollow(r.u)||!S.who)?'':`<button class="rfol ${fol?'on':''}" data-a="rfollow" data-v="${r.id}">${folL(fol)}</button>`}`);
   h=h.replace(/data-a="sharepost" aria-label="Share"/,`data-a="sharepost" data-v="${r.id}" aria-label="Share"`);
   h=h.replace(/(<button data-a="sharepost"[^>]*>[\s\S]*?<\/button>)(<\/div>)/,`$1<button data-a="pmore" data-v="${r.id}" aria-label="More options">${svg('dots3','style="width:26px;height:26px"')}</button>$2`);
   h=h.replace(/<div class="ract">/,`<div class="ract"><button data-a="rmute" aria-label="${S.rmuted?'Unmute':'Mute'}" class="rmu">${speaker()}</button>`);
-  const audio=`<div class="raud">${svg('music','style="width:14px;height:14px"')}<span>Original audio · ${esc(r.u)}</span></div>`;
+  const audio=`<div class="raud">${svg('music','style="width:14px;height:14px"')}<span>Original audio · ${esc(dispName(r))}</span></div>`;
   h=h.replace(/<\/div><\/section>\s*$/,`${audio}</div><div class="rpi" aria-hidden="true"></div><div class="rprog" data-rid="${r.id}" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><b></b></div></section>`);
   return h;
 };
@@ -96,7 +96,4 @@ const endScrub=()=>{if(scrubSec){const s=scrubSec;scrubSec=null;setTimeout(()=>{
 document.addEventListener('pointerup',endScrub,true);document.addEventListener('pointercancel',endScrub,true);
 
 /* follow */
-A.rfollow=async v=>{const r=S.reels.find(x=>x.id===v);if(!r)return;
-  if(S.follow[r.u]){const y=await confirmDlg({title:'Unfollow '+r.u+'?',body:'You will stop seeing their reels in your feed.',ok:'Unfollow',danger:true});if(!y)return;S.follow[r.u]=0}else{S.follow[r.u]=1;ok('Following '+r.u)}
-  store('rdl_follow',S.follow);
-  document.querySelectorAll('.reel').forEach(sec=>{const rr=S.reels.find(x=>x.id===sec.dataset.rid);const b=sec.querySelector('.rfol');if(b&&rr&&rr.u===r.u){const on=!!S.follow[r.u];b.classList.toggle('on',on);b.innerHTML=folL(on)}})};
+A.rfollow=v=>{const r=S.reels.find(x=>x.id===v);if(r)A.pfbtn(r.u)};
