@@ -26,7 +26,6 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
@@ -82,9 +81,7 @@ fun VideoBanner(url: String, modifier: Modifier = Modifier) {
     }
     Box(modifier.background(Color(0xFF2B2B33))) {
         AndroidView(factory = {
-            PlayerView(it).apply {
-                useController = false
-                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+            (android.view.LayoutInflater.from(it).inflate(zw.co.rnbdancehalllovers.app.R.layout.banner_player, null) as PlayerView).apply {
                 setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
                 this.player = player
             }

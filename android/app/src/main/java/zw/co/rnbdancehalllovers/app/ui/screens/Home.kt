@@ -18,9 +18,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ConfirmationNumber
 import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +31,9 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,12 +59,14 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
     val c by vm.content.collectAsState()
     val refreshing by vm.refreshing.collectAsState()
     val next = c.next
+    var q by rememberSaveable { mutableStateOf("") }
+    val found = c.upcoming.filter { q.isBlank() || "${it.name} ${it.venue} ${it.city}".contains(q.trim(), ignoreCase = true) }
     PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 120.dp)) {
             item {
                 Banner(
                     section = "Home",
-                    title = "Old is the\nnew vibe",
+                    title = "Old is the\nnew vibe", colours = true,
                     detail = next?.let { "Up next: ${it.name}\n${it.start.dayLabel()} · ${it.venue}" } ?: "90s and 00s R&B, dancehall and old school classics.",
                     action = if (next != null) "Get tickets" else "See events",
                     actionIcon = Icons.Outlined.ConfirmationNumber,
@@ -67,11 +74,27 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                     background = { VideoBanner(Media.HEADER_VIDEO, Modifier.fillMaxSize()) },
                 )
             }
-            item { SectionTitle("Upcoming events", Modifier.padding(top = 8.dp)) }
+            item {
+                SectionTitle("Explore events", Modifier.padding(top = 8.dp)) {
+                    Row(Modifier.clip(RoundedCornerShape(16.dp)).clickable { nav.navigate("map") }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.Place, null, Modifier.size(17.dp), tint = Rdl.Mute); Spacer(Modifier.width(4.dp)); Text("Map", style = MaterialTheme.typography.labelLarge, color = Rdl.Mute)
+                    }
+                }
+            }
+            item {
+                Row(Modifier.padding(20.dp, 10.dp, 20.dp, 6.dp).fillMaxWidth().height(50.dp).clip(RoundedCornerShape(25.dp)).background(Color.White).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.Search, null, Modifier.size(20.dp), tint = Rdl.Mute); Spacer(Modifier.width(10.dp))
+                    Box(Modifier.weight(1f)) {
+                        if (q.isEmpty()) Text("Search events", style = MaterialTheme.typography.bodyLarge, color = Rdl.Mute)
+                        BasicTextField(q, { q = it }, Modifier.fillMaxWidth(), singleLine = true, textStyle = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+            if (c.upcoming.isNotEmpty() && found.isEmpty()) item { Text("No event matches that. Try a city or a venue.", style = MaterialTheme.typography.bodyMedium, color = Rdl.Mute, modifier = Modifier.padding(20.dp)) }
             if (c.upcoming.isEmpty()) item {
                 Text("New dates are on the way. Follow us so you hear first.", style = MaterialTheme.typography.bodyMedium, color = Rdl.Mute, modifier = Modifier.padding(20.dp))
             }
-            items(c.upcoming, key = { "u${it.id}" }) { e -> EventCard(e) { nav.navigate("event/${e.id}") } }
+            items(found, key = { "u${it.id}" }) { e -> EventCard(e) { nav.navigate("event/${e.id}") } }
             if (c.past.isNotEmpty()) {
                 item { SectionTitle("Recent nights", Modifier.padding(top = 22.dp, bottom = 12.dp)) }
                 item {

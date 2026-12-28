@@ -25,17 +25,25 @@ struct MerchView: View {
                 }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                     ForEach(list) { p in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Button { path.append(Route.product(p.id)) } label: {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Photo(id: p.photos.first).aspectRatio(0.82, contentMode: .fit)
-                                    Text(p.name).font(.rdl(16, .bold)).lineLimit(2).padding(.horizontal, 12).padding(.top, 8)
-                                    Text(p.priceText).font(.rdl(13)).foregroundStyle(Rdl.mute).padding(.horizontal, 12).padding(.bottom, 12)
+                        Button { path.append(Route.product(p.id)) } label: {
+                            Color.clear.aspectRatio(0.72, contentMode: .fit).overlay { Photo(id: p.photos.first) }
+                                .overlay { LinearGradient(colors: [.clear, Rdl.ink.opacity(0.9)], startPoint: .center, endPoint: .bottom) }
+                                .overlay(alignment: .topLeading) { Text(p.kind.capitalized).font(.rdl(13, .semibold)).foregroundStyle(Rdl.ink).padding(.horizontal, 11).padding(.vertical, 5).background(Capsule().fill(Rdl.lime)).padding(12) }
+                                .overlay(alignment: .bottom) {
+                                    HStack(alignment: .bottom, spacing: 8) {
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(p.name).font(.rdl(16, .bold)).lineLimit(3).multilineTextAlignment(.leading)
+                                            Text(p.inStock ? p.priceText : "Sold out").font(.rdl(13, .semibold)).opacity(0.85)
+                                        }
+                                        .foregroundStyle(.white)
+                                        Spacer(minLength: 0)
+                                        Image(systemName: "plus").font(.system(size: 15, weight: .bold)).foregroundStyle(Rdl.ink).frame(width: 38, height: 38).background(Circle().fill(.white))
+                                    }
+                                    .padding(14)
                                 }
-                                .foregroundStyle(Rdl.ink)
-                            }
+                                .clipShape(RoundedRectangle(cornerRadius: 26))
                         }
-                        .background(.white).clipShape(RoundedRectangle(cornerRadius: 26))
+                        .accessibilityLabel(p.name)
                     }
                 }
                 .padding(.horizontal, 16)

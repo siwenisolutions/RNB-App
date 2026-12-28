@@ -87,10 +87,7 @@ fun StartScreen(onDone: () -> Unit) {
             Logo(150.dp)
             Spacer(Modifier.height(18.dp))
             Text(
-                buildAnnotatedString {
-                    append("OLD IS THE ")
-                    withStyle(SpanStyle(color = Rdl.Purple)) { append("NEW VIBE") }
-                },
+                zw.co.rnbdancehalllovers.app.ui.components.brandWords("OLD IS THE NEW VIBE"),
                 color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.displaySmall,
             )
             Spacer(Modifier.height(10.dp))

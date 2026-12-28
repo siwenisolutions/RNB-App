@@ -30,7 +30,7 @@ struct StartView: View {
                     .ignoresSafeArea()
                 VStack(spacing: 0) {
                     Image("Logo").resizable().scaledToFit().frame(height: 150)
-                    (Text("OLD IS THE ").foregroundStyle(.white) + Text("NEW VIBE").foregroundStyle(Rdl.purple))
+                    brandWords("OLD IS THE NEW VIBE")
                         .font(.rdl(30, .heavy)).padding(.top, 18).opacity(show ? 1 : 0)
                     Text("90S & 00S R&B · DANCEHALL · OLD SCHOOL").font(.rdl(12, .bold)).kerning(1.8)
                         .foregroundStyle(.white.opacity(0.62)).padding(.top, 10).opacity(show ? 1 : 0)

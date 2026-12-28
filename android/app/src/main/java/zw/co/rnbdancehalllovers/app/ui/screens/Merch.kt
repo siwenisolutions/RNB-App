@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Chat
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Lock
@@ -90,13 +91,16 @@ fun MerchScreen(vm: AppViewModel, nav: NavController) {
             }
         }
         items(list, key = { it.id }) { p ->
-            Column(Modifier.padding(horizontal = 6.dp).clip(RoundedCornerShape(26.dp)).background(Color.White)) {
-                Column(Modifier.clickable { nav.navigate("product/${p.id}") }) {
-                    Photo(p.photos.firstOrNull(), Modifier.fillMaxWidth().aspectRatio(0.82f))
-                    Column(Modifier.padding(12.dp)) {
-                        Text(p.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(price(p), style = MaterialTheme.typography.labelMedium, color = Rdl.Mute)
+            Box(Modifier.padding(horizontal = 6.dp).aspectRatio(0.72f).clip(RoundedCornerShape(26.dp)).clickable { nav.navigate("product/${p.id}") }) {
+                Photo(p.photos.firstOrNull(), Modifier.fillMaxSize())
+                Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color(0xE60A0A0F))))
+                Box(Modifier.padding(12.dp).clip(RoundedCornerShape(14.dp)).background(Rdl.Lime).padding(horizontal = 11.dp, vertical = 5.dp)) { Text(p.kind.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.labelMedium) }
+                Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.Bottom) {
+                    Column(Modifier.weight(1f)) {
+                        Text(p.name, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Text(if (p.inStock) price(p) else "Sold out", color = Color.White.copy(alpha = .85f), style = MaterialTheme.typography.labelMedium)
                     }
+                    Box(Modifier.size(38.dp).clip(RoundedCornerShape(19.dp)).background(Color.White), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Add, "Open ${p.name}", Modifier.size(20.dp)) }
                 }
             }
         }

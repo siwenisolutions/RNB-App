@@ -4,6 +4,7 @@ struct HomeView: View {
     @Environment(AppModel.self) private var model
     @Binding var path: NavigationPath
     @Binding var tab: Tab
+    @State private var q = ""
 
     var body: some View {
         ScrollView {
@@ -12,14 +13,26 @@ struct HomeView: View {
                 Banner(section: "Home", title: "Old is the\nnew vibe",
                        detail: next.map { "Up next: \($0.name)\n\(Fmt.day($0.start)) · \($0.venue)" } ?? "90s and 00s R&B, dancehall and old school classics.",
                        action: next == nil ? "See events" : "Get tickets", icon: "ticket",
-                       onAction: { if let next { path.append(Route.event(next.id)) } else { tab = .tickets } }) {
+                       onAction: { if let next { path.append(Route.event(next.id)) } else { tab = .tickets } }, colours: true) {
                     VideoBanner(url: Media.headerVideo)
                 }
-                SectionTitle(title: "Upcoming events").padding(.top, 6)
+                HStack {
+                    Text("Explore events").font(.rdl(20, .bold))
+                    Spacer()
+                    Button { tab = .map } label: { Label("Map", systemImage: "mappin").font(.rdl(15, .semibold)).foregroundStyle(Rdl.mute) }
+                }
+                .padding(.horizontal, 20).padding(.top, 6)
+                HStack(spacing: 10) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(Rdl.mute)
+                    TextField("Search events", text: $q).font(.rdl(16)).autocorrectionDisabled()
+                }
+                .padding(.horizontal, 16).frame(height: 50).background(Capsule().fill(.white)).padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 6)
+                let found = model.upcoming.filter { q.isEmpty || "\($0.name) \($0.venue) \($0.city)".localizedCaseInsensitiveContains(q) }
+                if !model.upcoming.isEmpty && found.isEmpty { Text("No event matches that. Try a city or a venue.").font(.rdl(14)).foregroundStyle(Rdl.mute).padding(20) }
                 if model.upcoming.isEmpty {
                     Text("New dates are on the way. Follow us so you hear first.").font(.rdl(14)).foregroundStyle(Rdl.mute).padding(20)
                 }
-                ForEach(model.upcoming) { e in EventCard(event: e).onTapGesture { path.append(Route.event(e.id)) } }
+                ForEach(found) { e in EventCard(event: e).onTapGesture { path.append(Route.event(e.id)) } }
                 if !model.past.isEmpty {
                     SectionTitle(title: "Recent nights").padding(.top, 22).padding(.bottom, 12)
                     ScrollView(.horizontal, showsIndicators: false) {

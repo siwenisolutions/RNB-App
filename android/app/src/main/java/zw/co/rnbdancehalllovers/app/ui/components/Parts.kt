@@ -3,6 +3,7 @@ package zw.co.rnbdancehalllovers.app.ui.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -46,6 +47,16 @@ fun Logo(height: Dp = 42.dp) {
     Image(painterResource(R.drawable.logo), contentDescription = "RnB Dancehall Lovers", contentScale = ContentScale.Fit, modifier = Modifier.height(height))
 }
 
+/* Each word in the next brand colour: Old is the new vibe. */
+fun brandWords(s: String) = androidx.compose.ui.text.buildAnnotatedString {
+    val five = listOf(0xFFFFE95F, 0xFFFF5C7E, 0xFFA8FF60, 0xFFFF9A2E, 0xFF5CC8FF)
+    var n = 0
+    Regex("\\S+|\\s+").findAll(s).forEach { m ->
+        if (m.value.isBlank()) append(m.value)
+        else { pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(five[n++ % 5]))); append(m.value); pop() }
+    }
+}
+
 /* The photo/video banner used at the top of Home, Tickets, Merch and Profile: logo and section name,
    a big title, a line of detail and one main action, with a rounded edge into the page. */
 @Composable
@@ -59,6 +70,7 @@ fun Banner(
     background: @Composable BoxScope.() -> Unit,
     trailing: @Composable () -> Unit = {},
     pageColor: Color = Rdl.Soft,
+    colours: Boolean = false,
 ) {
     Box(Modifier.fillMaxWidth().height(330.dp)) {
         background()
@@ -67,11 +79,16 @@ fun Banner(
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Logo(40.dp)
                 Spacer(Modifier.size(10.dp))
-                Text(section, color = Color.White, style = MaterialTheme.typography.titleMedium, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                Box(Modifier.weight(1f)) {
+                    Column(Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max)) {
+                        Text(section, color = Color.White, style = MaterialTheme.typography.titleMedium, fontSize = 17.sp)
+                        Box(Modifier.padding(top = 2.dp).fillMaxWidth().height(3.dp).background(Rdl.Lime))
+                    }
+                }
                 trailing()
             }
             Spacer(Modifier.height(14.dp))
-            Text(title, color = Color.White, style = MaterialTheme.typography.displaySmall)
+            Text(if (colours) brandWords(title) else androidx.compose.ui.text.AnnotatedString(title), color = Color.White, style = MaterialTheme.typography.displaySmall)
             Spacer(Modifier.height(6.dp))
             Text(detail, color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.widthIn(max = 300.dp))
             Spacer(Modifier.height(14.dp))

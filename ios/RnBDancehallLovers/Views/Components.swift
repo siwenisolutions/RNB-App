@@ -91,27 +91,41 @@ struct SafariView: UIViewControllerRepresentable {
 
 struct WebLink: Identifiable { let url: URL; var id: String { url.absoluteString } }
 
+/* Each word in the next brand colour: Old is the new vibe. */
+func brandWords(_ s: String) -> Text {
+    let five: [UInt32] = [0xFFE95F, 0xFF5C7E, 0xA8FF60, 0xFF9A2E, 0x5CC8FF]
+    var out = Text(""), n = 0
+    for (i, line) in s.components(separatedBy: "\n").enumerated() {
+        if i > 0 { out = out + Text("\n") }
+        for (j, w) in line.split(separator: " ").enumerated() {
+            out = out + Text((j > 0 ? " " : "") + w).foregroundStyle(Color(hex: five[n % 5])); n += 1
+        }
+    }
+    return out
+}
+
 /* Banner used at the top of Home, Tickets, Merch and Profile. */
 struct Banner<Background: View, Trailing: View>: View {
     let section, title, detail: String
     var action: String?
     var icon = "ticket"
     var onAction: () -> Void = {}
+    var colours = false
     @ViewBuilder var background: Background
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            background.frame(height: 340).clipped()
+            background.frame(height: 372).clipped()
             LinearGradient(colors: [Rdl.ink.opacity(0.4), Rdl.ink.opacity(0.55)], startPoint: .top, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 10) {
                     Image("Logo").resizable().scaledToFit().frame(height: 40)
-                    Text(section).font(.rdl(17, .bold)).foregroundStyle(.white)
+                    Text(section).font(.rdl(17, .bold)).foregroundStyle(.white).padding(.bottom, 4).overlay(alignment: .bottom) { Rectangle().fill(Rdl.lime).frame(height: 3) }
                     Spacer()
                     trailing
                 }
-                Text(title).font(.rdl(34, .heavy)).foregroundStyle(.white).padding(.top, 14).lineSpacing(-4)
+                (colours ? brandWords(title) : Text(title).foregroundStyle(.white)).font(.rdl(34, .heavy)).padding(.top, 14).lineSpacing(-4)
                 Text(detail).font(.rdl(14, .medium)).foregroundStyle(.white).padding(.top, 6).frame(maxWidth: 300, alignment: .leading)
                 if let action { LimeButton(title: action, icon: icon, action: onAction).padding(.top, 14) }
             }
@@ -119,13 +133,13 @@ struct Banner<Background: View, Trailing: View>: View {
             .padding(.top, 62)
             VStack { Spacer(); UnevenRoundedRectangle(topLeadingRadius: 30, topTrailingRadius: 30).fill(Rdl.soft).frame(height: 30) }
         }
-        .frame(height: 340)
+        .frame(height: 372)
     }
 }
 
 extension Banner where Trailing == EmptyView {
-    init(section: String, title: String, detail: String, action: String? = nil, icon: String = "ticket", onAction: @escaping () -> Void = {}, @ViewBuilder background: () -> Background) {
-        self.init(section: section, title: title, detail: detail, action: action, icon: icon, onAction: onAction, background: background, trailing: { EmptyView() })
+    init(section: String, title: String, detail: String, action: String? = nil, icon: String = "ticket", onAction: @escaping () -> Void = {}, colours: Bool = false, @ViewBuilder background: () -> Background) {
+        self.init(section: section, title: title, detail: detail, action: action, icon: icon, onAction: onAction, colours: colours, background: background, trailing: { EmptyView() })
     }
 }
 
