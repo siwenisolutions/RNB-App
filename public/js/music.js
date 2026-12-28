@@ -21,10 +21,10 @@ const RDLMusic=(function(){
     });
   }
   const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
-  const fromItunes0=r=>r&&r.previewUrl?{id:'i'+r.trackId,title:r.trackName,artist:r.artistName,art:(r.artworkUrl100||'').replace('100x100','300x300'),url:r.previewUrl,link:r.trackViewUrl,explicit:r.trackExplicitness==='explicit'}:null;
-  const fromDeezer0=r=>r&&r.preview?{id:'d'+r.id,title:r.title_short||r.title,artist:r.artist&&r.artist.name,art:r.album&&(r.album.cover_medium||r.album.cover),url:r.preview,link:r.link,explicit:!!r.explicit_lyrics}:null;
+  const fromItunes0=r=>r&&r.previewUrl?{id:'i'+r.trackId,title:r.trackName,artist:r.artistName,art:(r.artworkUrl100||'').replace('100x100','300x300'),url:r.previewUrl,link:r.trackViewUrl,explicit:r.trackExplicitness==='explicit',album:r.collectionName,year:String(r.releaseDate||'').slice(0,4),kind:r.primaryGenreName}:null;
+  const fromDeezer0=r=>r&&r.preview?{id:'d'+r.id,title:r.title_short||r.title,artist:r.artist&&r.artist.name,art:r.album&&(r.album.cover_medium||r.album.cover),url:r.preview,link:r.link,explicit:!!r.explicit_lyrics,album:r.album&&r.album.title,year:'',kind:''}:null;
   /* Never trust third-party API data: plain-text titles and https links on known music hosts only. */
-  const H=RDLSec.MEDIA_HOSTS,safe=t=>t&&(t.url=RDLSec.safeUrl(t.url,H))?Object.assign(t,{id:RDLSec.clean(t.id,40),title:RDLSec.clean(t.title,80),artist:RDLSec.clean(t.artist,60),art:RDLSec.safeUrl(t.art,H),link:RDLSec.safeUrl(t.link,H)}):null;
+  const H=RDLSec.MEDIA_HOSTS,safe=t=>t&&(t.url=RDLSec.safeUrl(t.url,H))?Object.assign(t,{id:RDLSec.clean(t.id,40),title:RDLSec.clean(t.title,80),artist:RDLSec.clean(t.artist,60),art:RDLSec.safeUrl(t.art,H),link:RDLSec.safeUrl(t.link,H),album:RDLSec.clean(t.album||'',80),year:RDLSec.clean(t.year||'',4),kind:RDLSec.clean(t.kind||'',30)}):null;
   const fromItunes=r=>safe(fromItunes0(r)),fromDeezer=r=>safe(fromDeezer0(r));
   async function itunes(q){
     const u='https://itunes.apple.com/search?media=music&entity=song&limit=1&term='+encodeURIComponent(q);
@@ -44,18 +44,40 @@ const RDLMusic=(function(){
   }
   // Song list shown even when no preview service can be reached: tapping opens the song in Spotify
   const fallback=()=>SONGS.map(([a,t,g],i)=>({id:'f'+i,title:t,artist:a,art:'',url:'',link:'https://open.spotify.com/search/'+encodeURIComponent(a+' '+t),genre:g,explicit:false}));
+  try{localStorage.removeItem('rdl_tracks')}catch(e){}
+  /* Who made a song: the artist found through the song itself (names alone mix people up), their best-known songs, and the
+     first lines of their Wikipedia page for the artists we play. Anything that cannot be found is simply left out. */
+  const WIKI={'brent faiyaz':'Brent Faiyaz','sza':'SZA','summer walker':'Summer Walker','usher':'Usher (musician)','beyonce':'Beyoncé','daniel caesar':'Daniel Caesar','chris brown':'Chris Brown','sean paul':'Sean Paul','koffee':'Original Koffee','original koffee':'Original Koffee','shaggy':'Shaggy (musician)','spice':'Spice (musician)','beenie man':'Beenie Man'};
+  const plain=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();
+  const mainArtist=s=>plain(String(s||'').split(/,| & | feat| ft\.? | x /i)[0]);
+  M.about=async function(t){
+    const who=mainArtist(t.artist),out={};
+    const music=async()=>{
+      const f=await jsonp('https://api.deezer.com/search?limit=8&output=jsonp&q='+encodeURIComponent(t.artist+' '+t.title.replace(/\s*[([].*/,'')));
+      const hit=(f&&f.data||[]).find(r=>r.artist&&mainArtist(r.artist.name)===who);if(!hit)return;const id=+hit.artist.id;
+      const [a,l]=await Promise.all([jsonp('https://api.deezer.com/artist/'+id+'?output=jsonp'),jsonp('https://api.deezer.com/artist/'+id+'/top?limit=6&output=jsonp').catch(()=>null)]);
+      if(a&&a.name)out.artist={name:RDLSec.clean(a.name,60),pic:RDLSec.safeUrl(a.picture_xl||a.picture_big,H)||'',fans:+a.nb_fan||0};
+      out.top=(l&&l.data||[]).map(fromDeezer).filter(x=>x&&plain(x.title)!==plain(t.title)).slice(0,5).map(x=>({...x,genre:t.genre}));
+    };
+    const words=async()=>{const title=WIKI[who];if(!title)return;
+      const r=await withTimeout(fetch('https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exsentences=3&redirects=1&format=json&origin=*&titles='+encodeURIComponent(title)).then(r=>r.json()),8000);
+      const p=Object.values(r.query.pages)[0];if(p&&p.extract){out.bio=RDLSec.clean(p.extract.replace(/\(\s+/g,'(').replace(/\s+/g,' '),700);out.wiki='https://en.wikipedia.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_'))}};
+    await Promise.all([music().catch(()=>{}),words().catch(()=>{})]);
+    if(!out.artist&&out.bio)out.artist={name:t.artist,pic:'',fans:0};
+    return out;
+  };
   M.load=async function(){
     if(M.state==='loading'||M.state==='ok')return;
     M.state='loading';M.onchange();
     try{
-      const c=JSON.parse(localStorage.getItem('rdl_tracks')||'null');
-      if(c&&Date.now()-c.t<864e5&&Array.isArray(c.d)&&c.d.length>=6){M.tracks=c.d.map(t=>Object.assign({},t,{title:RDLSec.clean(t.title,80),artist:RDLSec.clean(t.artist,60),url:RDLSec.safeUrl(t.url,RDLSec.MEDIA_HOSTS)||'',art:RDLSec.safeUrl(t.art,RDLSec.MEDIA_HOSTS)||'',link:RDLSec.safeUrl(t.link,RDLSec.MEDIA_HOSTS)||''}));M.state='ok';M.onchange();return}
+      const c=JSON.parse(localStorage.getItem('rdl_tracks2')||'null');
+      if(c&&Date.now()-c.t<864e5&&Array.isArray(c.d)&&c.d.length>=6){M.tracks=c.d.map(t=>Object.assign({},t,{title:RDLSec.clean(t.title,80),artist:RDLSec.clean(t.artist,60),album:RDLSec.clean(t.album||'',80),year:RDLSec.clean(t.year||'',4),kind:RDLSec.clean(t.kind||'',30),url:RDLSec.safeUrl(t.url,RDLSec.MEDIA_HOSTS)||'',art:RDLSec.safeUrl(t.art,RDLSec.MEDIA_HOSTS)||'',link:RDLSec.safeUrl(t.link,RDLSec.MEDIA_HOSTS)||''}));M.state='ok';M.onchange();return}
     }catch(e){}
     const out=new Array(QUERIES.length);let next=0;
     const worker=async()=>{while(next<QUERIES.length){const i=next++;out[i]=await one(QUERIES[i])}};
     await Promise.all([worker(),worker(),worker(),worker()]);
     const got=out.filter(Boolean);
-    if(got.length>=6){M.tracks=got;try{localStorage.setItem('rdl_tracks',JSON.stringify({t:Date.now(),d:got}))}catch(e){}}
+    if(got.length>=6){M.tracks=got;try{localStorage.setItem('rdl_tracks2',JSON.stringify({t:Date.now(),d:got}))}catch(e){}}
     else M.tracks=got.length?got:fallback();
     M.state='ok';M.onchange();
   };
@@ -101,7 +123,7 @@ const RDLMusic=(function(){
   };
   M.shuffle=false;M.repeat=false;
   M.next=function(){const n=M.tracks.length;if(!n)return;if(M.shuffle&&n>2){let i;do i=Math.floor(Math.random()*n);while(i===M.cur);return M.play(i)}M.play((M.cur+1)%M.tracks.length)};
-  const over=()=>{if(M.repeat){audio.currentTime=0;return start()}M.next()};
+  const over=()=>{if(M.repeat||M.looping&&M.looping()){audio.currentTime=0;return start()}M.next()};
   M.prev=function(){if(!M.tracks.length)return;if(audio.currentTime>3){audio.currentTime=0;return}M.play((M.cur-1+M.tracks.length)%M.tracks.length)};
   M.seek=function(f){if(M.cur<0)return;try{audio.currentTime=Math.max(0,Math.min(M.dur,f*M.dur))}catch(e){}};
   M.setVolume=function(v){M.volume=Math.max(0,Math.min(1,v));audio.volume=M.volume};

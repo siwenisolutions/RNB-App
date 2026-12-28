@@ -9,7 +9,7 @@ S.notifs.forEach(n=>{const s=SEED.find(x=>x.id===n.id);if(s)Object.assign(n,{t:s
 const saveN=()=>store(NKEY,S.notifs.slice(0,40));
 /* Likes, comments, follows and tags come from the server with the feed (S.alerts, social.js); the rest is kept on the phone. */
 const alertItem=(a,i)=>{const n=nameOf(a.by),who=a.n>1?n+' and '+(a.n-1)+(a.n===2?' other':' others'):n,w=a.words?': '+a.words.slice(0,90):'';
-  return{id:'a'+i,al:a,who:n,ts:Date.parse(a.at),r:!a.unread,act:({like:' liked your post',comment:' commented'+w,comment_like:' liked your comment'+w,follow:' started following you',tag:' tagged you',mention:' mentioned you'+w})[a.kind],t:who}};
+  return{id:'a'+i,al:a,who:n,ts:Date.parse(a.at),r:!a.unread,act:({like:' liked your post',comment:(/^s-/.test(a.post||'')?' said something about a song'+w:' commented'+w),comment_like:' liked your comment'+w,follow:' started following you',tag:' tagged you',mention:' mentioned you'+w})[a.kind],t:who}};
 const unread=()=>S.notifs.filter(n=>!n.r).length+(S.alertsSeen?0:(S.alerts||[]).filter(a=>a.unread).length);
 const ago=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?'Just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':m<2880?'Yesterday':Math.round(m/1440)+'d ago'};
 const agoN=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?'now':m<60?m+'m':m<1440?Math.round(m/60)+'h':m<10080?Math.round(m/1440)+'d':Math.round(m/10080)+'w'};
@@ -136,6 +136,7 @@ window.addEventListener('offline',netChange);window.addEventListener('online',ne
 /* Opening the list counts as seen; the dots stay until it is closed. */
 function seeAlerts(){if(S.alertsSeen||!(S.alerts||[]).some(a=>a.unread))return;S.alertsSeen=true;refreshBadges();RDLAuth.call('/alerts/seen',{}).then(r=>{if(r.ok)feedSig='';else{S.alertsSeen=false;refreshBadges()}})}
 function openAlert(a){a.unread=false;closeSheet();setTimeout(async()=>{if(a.kind==='follow')return A.puser(nameOf(a.by));
+  if(/^s-/.test(a.post)){A.gomusic();await RDLMusic.load();const i=RDLMusic.tracks.findIndex(t=>songKey(t)===a.post);if(i<0)return;RDLMusic.play(i);return A.room()}
   const id=await A.openpost(a.post);if(id&&a.comment)A.comments(id)},260)}
 /* ---- actions ---- */
 Object.assign(A,{

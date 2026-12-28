@@ -4,7 +4,7 @@ S.likes={};S.comments={};S.count={likes:{},comments:{}};S.mposts=[];S.mreels=[];
 ['rdl_likes','rdl_cmts','rdl_scmt','rdl_follow','rdl_blocked','rdl_psaved'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
 /* The one name a post has in all three apps (the server's appfeed.js explains them). */
 const keyOf=id=>{id=String(id).replace(/~\d+$/,'');let m;
-  if(/^u\d{1,9}$/.test(id))return id;
+  if(/^u\d{1,9}$|^s-[a-z0-9-]{2,46}$/.test(id))return id; /* a member's post, or a song (player.js) */
   if((m=/^rdl-([ftm])(\d+)$/.exec(id)))return m[1]+m[2];
   if((m=/^rdl-p(\d+)(?:-(\d+))?$/.exec(id)))return 'p'+m[1]+'-'+(m[2]||0);
   if((m=/^rdl-g(?:-(\d+))?$/.exec(id)))return 'g'+(m[1]||0);

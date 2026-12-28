@@ -176,7 +176,7 @@ tickets(){
   const head=`${topBar(pageTitle('ticket','Tickets'))}<div class="htags rise" style="--i:1">${tags.map(([v,l,n])=>`<button data-a="tview" data-v="${v}" class="${(v==='mine')===mine?'on':''}" aria-pressed="${(v==='mine')===mine}">${l}${n?` <u>${n}</u>`:''}</button>`).join('')}</div>`;
   if(mine)return head+myTickets();
   const evs=EVENTS.filter(e=>e.tiers.length);
-  return head+`${banners('tickets')}${evs.length===1?`<div class="rise" style="--i:3">${eventCard(evs[0],true)}</div>`:evs.length?`<div class="evg rise" style="--i:3">${evs.map(e=>eventCard(e)).join('')}</div>`:'<div class="empty">No tickets are on sale right now.</div>'}`;
+  return head+`${evs.length===1?`<div class="rise" style="--i:3">${eventCard(evs[0],true)}</div>`:evs.length?`<div class="evg rise" style="--i:3">${evs.map(e=>eventCard(e)).join('')}</div>`:'<div class="empty">No tickets are on sale right now.</div>'}`;
 },
 feed(){
   const v=S.fview,dark=v==='reels';
@@ -261,9 +261,9 @@ function reelHTML(r){
   <div class="rinfo" style="position:absolute;left:16px;right:80px;bottom:112px"><div class="row" style="gap:8px"><b data-a="puser" data-v="${esc(r.u)}" style="font-size:15px;color:#fff;cursor:pointer">${esc(dispName(r))}</b></div><div style="margin-top:8px;font-size:14px;line-height:1.35;color:#fff">${rich(r.cap||'')}</div>
   </div></section>`;
 }
-/* ----- music: Spotify's layout, with our own logo, playlists and song previews ----- */
+/* ----- music: Spotify's layout on our light screens, with our own logo, playlists and song previews ----- */
 const songArt=t=>`<span class="sart" style="background:${songTint(t)}">${svg('music')}<img src="${esc(RDLSec.safeUrl(t.art,RDLSec.MEDIA_HOSTS))}" alt="" loading="lazy"></span>`;
-const TINT=['#5b2338','#1f4a5e','#5a3a1c','#2c4a30','#40306a','#5c2050','#245048','#4a2a26'];
+const TINT=['#fbe1ea','#dfedf7','#fbe8d3','#dff1e3','#e9e2f8','#f8e0ef','#dcf1ee','#f4e7dc'];
 const songTint=t=>TINT[hsh(String(t.id||t.n))%TINT.length];
 const eqBars='<i class="eq"><u></u><u></u><u></u></i>';
 const songRow=t=>{const M=RDLMusic,on=M.cur===t.i;return `<button class="srw ${on?'on':''} ${on&&M.playing?'':'still'}" data-a="track" data-v="${t.i}" aria-label="${on&&M.playing?'Pause':'Play'} ${esc(t.title)} by ${esc(t.artist)}">${songArt(t)}<span class="srt"><b>${on?eqBars:''}${esc(t.title)}</b><em>${t.explicit?'<u>E</u>':''}${esc(t.artist)}</em></span>${svg(on&&M.playing?'pause':'play')}</button>`};
@@ -282,7 +282,7 @@ function musicHTML(){
   else songs=`<h2>${hue('Popular artists')}</h2><div class="rail">${wait(3)}</div>`;
   return `<div class="spf rise" style="--i:1">
   <div class="sseg"><button data-a="tab" data-v="profile" aria-label="My profile">${avatar(34,false)}</button>${segs.map(([c,l])=>`<button class="${S.mf===c?'on':''}" data-a="mf" data-v="${c}" aria-pressed="${S.mf===c}"><span>${l}</span></button>`).join('')}</div>
-  <div class="sqg">${quick.join('')}</div>
+  <div class="rail sqr">${quick.join('')}</div>
   ${banners('music')}
   <h2>${hue('Playlists for you')}</h2><div class="rail">${lists.map(p=>cover('plopen',p.id,`<span class="sart">${bg(p.g,p.img,420)}</span>`,esc(p.n),esc(p.d))).join('')}</div>
   ${songs}
@@ -292,7 +292,7 @@ function musicHTML(){
 function openPlaylist(id){
   const p=PLAYLISTS.find(x=>x.id===id);if(!p)return;if(RDLMusic.playing)RDLMusic.toggle();
   const pg=openPage('ppl',()=>({title:'',html:`<div class="plh" style="--t:${songTint(p)}"><span class="sart">${bg(p.g,p.img,700)}</span><h1>${esc(p.n)}</h1><p>${esc(p.d)}</p><a class="btn inv" href="https://open.spotify.com/playlist/${p.id}" target="_blank" rel="noopener noreferrer">${svg('ext')}Open in Spotify</a></div>
-   <iframe title="${esc(p.n)} on Spotify" src="https://open.spotify.com/embed/playlist/${p.id}?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe><p class="spn">Sign in to Spotify in the player to hear full songs.</p>`}),{still:true});
+   <iframe title="${esc(p.n)} on Spotify" src="https://open.spotify.com/embed/playlist/${p.id}?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe><p class="spn">Sign in to Spotify in the player to hear full songs.</p>`}),{still:true});
   pg.w.classList.add('spot');pg.w.setAttribute('aria-label',p.n);pg.w.style.setProperty('--t',songTint(p));
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -460,17 +460,6 @@ function sheetHTML(){
     <div class="mute" style="font-size:13px;margin:0 2px 12px;line-height:1.4">Your friend gets a map link that opens in Google Maps or Apple Maps. No app needed.</div>
     <div style="display:grid;gap:8px"><button class="pay" data-a="shnative" data-v="${e.id}">${svg('share','style="width:20px;height:20px"')}Share with friends</button><button class="pay" data-a="shwa" data-v="${e.id}">${svg('chat','style="width:20px;height:20px"')}Send on WhatsApp</button><button class="pay" data-a="shcopy" data-v="${e.id}">${svg('link','style="width:20px;height:20px"')}Copy map link</button><a class="pay" href="${mapLink(e)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:inherit">${svg('pin','style="width:20px;height:20px"')}Open in maps</a></div>`;
   }
-  if(s.type==='player'){
-    const M=RDLMusic,t=M.tracks[M.cur];if(!t)return '';
-    const f=Math.min(1,M.time/(M.dur||30)),link=esc(RDLSec.safeUrl(t.link,RDLSec.MEDIA_HOSTS)||'#');
-    return `<div class="npb" style="--t:${songTint(t)}"></div>
-    <div class="npt"><button data-a="close" aria-label="Minimise player">${svg('chev')}</button><span>${M.status==='loading'?'Loading':M.status==='tap'?'Tap play to start':'Playing a 30-second preview'}<b>${t.genre==='rnb'?'R&amp;B':'Dancehall'}</b></span><button data-a="shtrack" aria-label="Share song">${svg('share')}</button></div>
-    <div class="npa" id="npa">${songArt(t)}</div>
-    <div class="npi"><span><b>${esc(t.title)}</b><em>${t.explicit?'<u>E</u>':''}${esc(t.artist)}</em></span><button data-a="pstop" aria-label="Stop and close player">${svg('x')}</button></div>
-    <input id="pseek" class="rng" type="range" min="0" max="1000" value="${Math.round(f*1000)}" aria-label="Seek" style="--v:${f*100}%"><div class="row between npm"><span id="ptime">${mmss(M.time)}</span><span id="prem">-${mmss(Math.max(0,(M.dur||30)-M.time))}</span></div>
-    <div class="npc"><button data-a="pshuf" class="${M.shuffle?'on':''}" aria-label="Shuffle" aria-pressed="${!!M.shuffle}">${svg('shuf')}</button><button data-a="pprev" aria-label="Previous">${svg('prev')}</button><button data-a="ptoggle" class="main" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play')}</button><button data-a="pnext" aria-label="Next">${svg('next')}</button><button data-a="prep" class="${M.repeat?'on':''}" aria-label="Repeat this song" aria-pressed="${!!M.repeat}">${svg('rep')}</button></div>
-    <a class="btn inv npl" href="${link}" target="_blank" rel="noopener noreferrer">${svg('ext')}Hear the full song in Apple Music</a>`;
-  }
   if(s.type==='tixwait'){
     const w=S.tw||{},ph=w.status==='failed'||w.status==='cancelled';
     const how=ph?esc(w.error||'The payment did not go through. You have not been charged.'):w.manual?esc(w.manual):'Your tickets are held for you. We send the card payment link to your WhatsApp.';
@@ -522,7 +511,7 @@ function openSheet(type,extra={}){
   S.sheet={type,...extra};
   const L=$('#layer'),w=document.createElement('div'),modal=type==='success';
   w.className='sheet-wrap';w.style.cssText='position:absolute;inset:0';
-  w.innerHTML=`<div class="scrim" data-a="${modal?'noop':'close'}"></div><div class="${modal?'modal':'sheet'}${type==='player'?' np':''}${FULL[type]?' full':''}${type==='notif'?' ig':''}" role="dialog" aria-modal="true" aria-label="${({evinfo:'Event details',product:'Product',cart:'Your cart',comments:'Comments',share:'Share',pmore:'Post options',delacct:'Delete my account',filters:'Filters',notif:'Notifications',pmenu:'Menu',dm:'Messages',umore:'Profile options',player:'Now playing',success:'Done',qrbig:'Ticket QR code',shareloc:'Share location',vibe:'Plan my night'})[type]||'Dialog'}">${modal?'':FULL[type]?type==='notif'?notifHead():`<div class="shh">${logo(LOGO_H)}<b>${hue(FULL[type])}</b><button class="circ" data-a="close" aria-label="Close">${svg('x')}</button></div>`:'<div class="grab" aria-hidden="true"></div>'}<div class="sbody">${sheetHTML()}</div></div>`;
+  w.innerHTML=`<div class="scrim" data-a="${modal?'noop':'close'}"></div><div class="${modal?'modal':'sheet'}${type==='player'?' np':type==='room'?' np room':''}${FULL[type]?' full':''}${type==='notif'?' ig':''}" role="dialog" aria-modal="true" aria-label="${({evinfo:'Event details',product:'Product',cart:'Your cart',comments:'Comments',share:'Share',pmore:'Post options',delacct:'Delete my account',filters:'Filters',notif:'Notifications',pmenu:'Menu',dm:'Messages',umore:'Profile options',player:'Now playing',room:'Live chat',success:'Done',qrbig:'Ticket QR code',shareloc:'Share location',vibe:'Plan my night'})[type]||'Dialog'}">${modal?'':FULL[type]?type==='notif'?notifHead():`<div class="shh">${logo(LOGO_H)}<b>${hue(FULL[type])}</b><button class="circ" data-a="close" aria-label="Close">${svg('x')}</button></div>`:'<div class="grab" aria-hidden="true"></div>'}<div class="sbody">${sheetHTML()}</div></div>`;
   L.appendChild(w);sheetEl=w;
   const sc=w.firstChild,box=w.lastChild;
   if(modal)box.style.transform='translate(-50%,-50%)';
@@ -687,7 +676,7 @@ async function openDirections(){
   if(dr)return;
   const e=ev(),L=$('#layer'),w=document.createElement('div');w.className='dirview';
   w.innerHTML=`<div id="drmap" style="position:absolute;inset:0"></div><div class="mapfb" id="drfb">Loading map…</div>
-  <div class="row between" style="position:absolute;left:14px;right:14px;top:max(18px,env(safe-area-inset-top));z-index:2"><button class="circ" data-a="dirclose" aria-label="Close directions">${svg('x')}</button><span class="maplogo">${logo(30)}</span><div class="row" style="gap:8px"><button class="circ" data-a="shareloc" aria-label="Share event location">${svg('share')}</button><button class="circ" data-a="dircenter" aria-label="Show whole route">${svg('nav')}</button></div></div>
+  <div class="row between" style="position:absolute;left:14px;right:14px;top:max(18px,env(safe-area-inset-top));z-index:2"><span class="maplogo">${logo(30)}</span><div class="row" style="gap:8px"><button class="circ" data-a="shareloc" aria-label="Share event location">${svg('share')}</button><button class="circ" data-a="dircenter" aria-label="Show whole route">${svg('nav')}</button><button class="circ" data-a="dirclose" aria-label="Close directions">${svg('x')}</button></div></div>
   <div class="dirpanel"><div class="row between" style="align-items:flex-start;gap:12px"><div style="min-width:0"><div class="mute" style="font-size:12px;font-weight:700">DIRECTIONS TO</div><div class="title" style="font-size:19px;line-height:1.1;margin-top:2px">${esc(e.name)}</div><div class="mute" style="font-size:13px;margin-top:2px">${e.venue}, ${e.city}</div></div><div style="text-align:right;flex:none"><div class="title" style="font-size:30px;line-height:1" id="dr-eta">--</div><div class="mute" style="font-size:12px;font-weight:700" id="dr-unit">min</div></div></div>
   <div class="row between" style="margin-top:10px;font-size:13px;font-weight:600"><span id="dr-dist">Finding your location…</span><span class="mute" id="dr-arr"></span></div>
   <div class="row" style="gap:8px;margin-top:12px"><a class="btn" href="${gmapsDir(e)}" target="_blank" rel="noopener noreferrer" style="flex:1;height:48px;font-size:14px">${svg('ext','style="width:16px;height:16px"')}Open in Google Maps</a></div>
@@ -741,7 +730,7 @@ let tk=null;
 async function openTrack(mode){
   const e=ev(),L=$('#layer'),w=document.createElement('div');w.className='trackview';
   w.innerHTML=`<div id="tkmap" style="position:absolute;inset:0"></div><div class="mapfb" id="tkfb">Loading map…</div>
-  <div class="row between" style="position:absolute;left:14px;right:14px;top:max(18px,env(safe-area-inset-top));z-index:2"><button class="circ" data-a="trackclose" aria-label="Close live map">${svg('x')}</button><span class="maplogo">${logo(30)}</span><div class="row" style="gap:8px"><button class="circ" data-a="shareloc" aria-label="Share event location">${svg('share')}</button><button class="circ" data-a="trackcenter" aria-label="Recenter">${svg('nav')}</button></div></div>
+  <div class="row between" style="position:absolute;left:14px;right:14px;top:max(18px,env(safe-area-inset-top));z-index:2"><span class="maplogo">${logo(30)}</span><div class="row" style="gap:8px"><button class="circ" data-a="shareloc" aria-label="Share event location">${svg('share')}</button><button class="circ" data-a="trackcenter" aria-label="Recenter">${svg('nav')}</button><button class="circ" data-a="trackclose" aria-label="Close live map">${svg('x')}</button></div></div>
   <div class="tkpanel"><div class="row between"><div><div class="mute" style="font-size:12px;font-weight:700">HEADING TO</div><div class="title" style="font-size:19px;line-height:1.1;margin-top:2px">${esc(e.name)}</div><div class="mute" style="font-size:13px">${e.venue}, ${e.city}</div></div><div style="text-align:right"><div class="title" style="font-size:32px;line-height:1" id="tk-eta">--</div><div class="mute" style="font-size:12px;font-weight:700" id="tk-unit">min</div></div></div>
   <div style="height:5px;border-radius:3px;background:var(--fill);margin:14px 0 10px;overflow:hidden"><b id="tk-bar" style="display:block;height:100%;width:0;background:#000;border-radius:3px;transition:width .5s linear"></b></div>
   <div class="row between" style="font-size:13px;font-weight:600"><span id="tk-dist">Finding route…</span><span class="mute" id="tk-arr"></span></div></div>`;
@@ -786,11 +775,11 @@ function renderPlayer(){
   const pc=Math.min(100,(M.time/(M.dur||30))*100);
   patch(el,`<div class="mini" style="background:${songTint(t)}" data-a="player" role="button" tabindex="0" aria-label="Open player">${songArt(t)}<div class="amtx"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div><button data-a="ptoggle" class="amb" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play')}</button><button data-a="pnext" class="amb" aria-label="Next song">${svg('next')}</button><button data-a="pstop" class="amb" aria-label="Close player">${svg('x')}</button><i class="pg"><b class="pg-fill" style="width:${pc}%"></b></i></div>`);
 }
-RDLMusic.onchange=()=>{renderPlayer();if(S.screen==='feed')rerender();exploreMusic();if(S.sheet&&S.sheet.type==='player')refreshSheet()};
+RDLMusic.onchange=()=>{renderPlayer();if(S.screen==='feed')rerender();exploreMusic();if(nowSheet()){roomSync();refreshSheet()}};
 RDLMusic.ontick=(t,d)=>{
   document.querySelectorAll('.pg-fill').forEach(el=>{el.style.width=Math.min(100,t/d*100)+'%'});
   const n=$('#ptime');if(n)n.textContent=mmss(t);const r=$('#prem');if(r)r.textContent='-'+mmss(Math.max(0,d-t));
-  const sk=$('#pseek');if(sk&&!window.__seeking){sk.value=Math.round(Math.min(1,t/d)*1000);sk.style.setProperty('--v',Math.min(100,t/d*100)+'%')}
+  const sk=$('#pseek');if(sk&&!window.__seeking){sk.value=Math.round(Math.min(1,t/d)*1000);sk.style.setProperty('--v',Math.min(100,t/d*100)+'%');const w=$('#wf');if(w)w.style.setProperty('--v',Math.min(100,t/d*100)+'%')}
 };
 
 /* swipe the cover for the next or last song */
@@ -880,7 +869,7 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
     if(RDLMusic.state!=='ok'){toast('Loading preview…');await RDLMusic.load()}
     if(RDLMusic.tracks.length)RDLMusic.play(Math.min(r.track,RDLMusic.tracks.length-1));
   },
-  player:()=>openSheet('player'),shtrack:async()=>{const t=RDLMusic.tracks[RDLMusic.cur];if(!t)return;const d={title:t.title,text:t.title+' by '+t.artist,url:t.link||location.origin};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+' '+d.url);toast('Link copied')}}catch(e){}},pstop:()=>{RDLMusic.stop();if(S.sheet&&S.sheet.type==='player')closeSheet();toast('Player closed')},ptoggle:()=>RDLMusic.toggle(),pshuf:()=>{RDLMusic.shuffle=!RDLMusic.shuffle;refreshSheet()},prep:()=>{RDLMusic.repeat=!RDLMusic.repeat;refreshSheet()},pnext:()=>RDLMusic.next(),pprev:()=>RDLMusic.prev(),
+  player:()=>openSheet('player'),shtrack:async()=>{const t=RDLMusic.tracks[RDLMusic.cur];if(!t)return;const d={title:t.title,text:t.title+' by '+t.artist,url:t.link||location.origin};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+' '+d.url);toast('Link copied')}}catch(e){}},pstop:()=>{RDLMusic.stop();if(nowSheet())closeSheet();toast('Player closed')},ptoggle:()=>RDLMusic.toggle(),pshuf:()=>{RDLMusic.shuffle=!RDLMusic.shuffle;refreshSheet()},prep:()=>{RDLMusic.repeat=!RDLMusic.repeat;refreshSheet()},pnext:()=>RDLMusic.next(),pprev:()=>RDLMusic.prev(),
   cat:v=>{S.cat=v;rerender()},
   prod:v=>{S.prod=+v;S.size='M';S.pq=1;openSheet('product')},
   buynow:()=>{const p=PRODUCTS[S.prod];if(!p)return;openSiteWindow(SITE_ORIGIN+'/shop'+(p.siteId?'?item='+p.siteId:''),'Merch')},
