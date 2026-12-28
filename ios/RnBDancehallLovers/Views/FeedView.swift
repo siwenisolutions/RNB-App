@@ -173,8 +173,17 @@ struct ReelPlayer: UIViewRepresentable {
         c.mediaTypesRequiringUserActionForPlayback = []
         let w = WKWebView(frame: .zero, configuration: c)
         w.isOpaque = false; w.backgroundColor = .black; w.scrollView.isScrollEnabled = false
+        w.uiDelegate = context.coordinator
         w.loadHTMLString(Self.page(key), baseURL: URL(string: key.hasPrefix("yt:") ? "https://www.youtube-nocookie.com" : "https://rnbdancehalllovers.co.zw"))
         return w
+    }
+    func makeCoordinator() -> Links { Links() }
+    /* links inside a player, such as Watch on Instagram, open in that app or the browser */
+    final class Links: NSObject, WKUIDelegate {
+        func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+            if let u = navigationAction.request.url, u.scheme == "https" { UIApplication.shared.open(u) }
+            return nil
+        }
     }
     static func page(_ key: String) -> String {
         let id = String(key.dropFirst(3))
@@ -186,13 +195,13 @@ struct ReelPlayer: UIViewRepresentable {
         case "tt":
             body = frame("https://www.tiktok.com/player/v1/\(id)?autoplay=1&loop=1&controls=0&description=0&music_info=0&rel=0", "top:-190px;height:calc(100% + 380px)")
                 + "<script>addEventListener('message',function(e){if(e.origin!=='https://www.tiktok.com'||!e.data||e.data.type!=='onPlayerReady')return;['unMute','play'].forEach(function(t){document.getElementById('f').contentWindow.postMessage({type:t,'x-tiktok-player':true},'https://www.tiktok.com')})})</script>"
-        case "ig": body = frame("https://www.instagram.com/p/\(id)/embed/", "top:-58px;height:calc(100% + 260px);background:#fff")
+        case "ig": body = "<div style='position:fixed;left:0;right:0;top:44%;transform:translateY(-50%);aspect-ratio:4/5;overflow:hidden'><iframe scrolling='no' style='position:absolute;left:0;top:-54px;width:100%;height:calc(100% + 320px);border:0' src='https://www.instagram.com/p/\(id)/embed/' allow='autoplay; encrypted-media'></iframe></div>"
         default: body = frame("https://www.youtube-nocookie.com/embed/\(id)?autoplay=1&playsinline=1&loop=1&playlist=\(id)&modestbranding=1&rel=0", "top:0;height:100%")
         }
         return "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'></head><body style='margin:0;background:#000;overflow:hidden'>\(body)</body></html>"
     }
     func updateUIView(_ w: WKWebView, context: Context) {}
-    static func dismantleUIView(_ w: WKWebView, coordinator: ()) { w.loadHTMLString("", baseURL: nil) }
+    static func dismantleUIView(_ w: WKWebView, coordinator: Links) { w.loadHTMLString("", baseURL: nil) }
 }
 
 struct MusicView: View {

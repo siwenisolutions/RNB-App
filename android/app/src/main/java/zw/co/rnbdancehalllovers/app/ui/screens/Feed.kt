@@ -96,7 +96,7 @@ internal fun reelPage(key: String): String {
     val body = when (key.take(2)) {
         "tt" -> frame("https://www.tiktok.com/player/v1/$id?autoplay=1&loop=1&controls=0&description=0&music_info=0&rel=0", "top:-190px;height:calc(100% + 380px)") +
             "<script>addEventListener('message',function(e){if(e.origin!=='https://www.tiktok.com'||!e.data||e.data.type!=='onPlayerReady')return;['unMute','play'].forEach(function(t){document.getElementById('f').contentWindow.postMessage({type:t,'x-tiktok-player':true},'https://www.tiktok.com')})})</script>"
-        "ig" -> frame("https://www.instagram.com/p/$id/embed/", "top:-58px;height:calc(100% + 260px);background:#fff")
+        "ig" -> "<div style='position:fixed;left:0;right:0;top:44%;transform:translateY(-50%);aspect-ratio:4/5;overflow:hidden'><iframe scrolling='no' style='position:absolute;left:0;top:-54px;width:100%;height:calc(100% + 320px);border:0' src='https://www.instagram.com/p/$id/embed/' allow='autoplay; encrypted-media'></iframe></div>"
         else -> frame("https://www.youtube-nocookie.com/embed/$id?autoplay=1&playsinline=1&loop=1&playlist=$id&modestbranding=1&rel=0", "top:0;height:100%")
     }
     return "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'></head><body style='margin:0;background:#000;overflow:hidden'>$body</body></html>"
