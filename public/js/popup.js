@@ -6,6 +6,8 @@ const noEmo=s=>String(s||'').replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1
 /* Card details are always part of checkout. The boxes stay locked and Checkout stays off until a card company is connected; after that the card is typed on its own secure page. */
 const payReady=()=>window.RDL_PAY===true;
 const cardAsk=()=>`<div class="ckc"><div class="row between"><b>Card details</b><span class="row" style="gap:6px">${RDLPay.logos('card').map(u=>`<img src="${u}" alt="" style="height:22px">`).join('')}</span></div>${payReady()?'<p>You type your card on the bank\'s secure page next. Your order counts only once the bank confirms the payment.</p>':'<input class="cfld" disabled placeholder="Card number" aria-label="Card number"><div class="row" style="gap:8px"><input class="cfld" disabled placeholder="Expiry" aria-label="Expiry"><input class="cfld" disabled placeholder="CVC" aria-label="CVC"></div><p>Card payments are opening soon. You will be able to pay here with Visa or Mastercard.</p>'}</div>`;
+/* No price yet: people ask on WhatsApp. With a price: Checkout. */
+const askUrl=p=>'https://wa.me/'+String(SITE.phone||'+263 771 674 200').replace(/\D/g,'').replace(/^0/,'263')+'?text='+encodeURIComponent('Hi! I would like the '+p.n+(S.size?' in size '+S.size:'')+'. How much is it?');
 const usd=n=>'$'+(Math.round(n*100)%100?n.toFixed(2):Math.round(n));
 A.pvimg=v=>{S.pv=+v;refreshSheet()};
 A.pvmore=()=>{S.pvm=!S.pvm;refreshSheet()};
@@ -18,10 +20,10 @@ const _shP=sheetHTML;sheetHTML=function(){const s=S.sheet;if(!s)return _shP();
     return `${pvPhotos(p.imgs&&p.imgs.length?p.imgs:[p.img],p.g)}
     <h2 class="pvh">${esc(p.n)}</h2>${d?`<p class="pvd ${S.pvm?'':'cut'}" data-a="pvmore">${d}</p>`:''}
     ${pvFacts([['check','Official merch'],['pin','Delivered in 14 days'],['refresh','7-day returns'],['lock','Safe card payment']])}
-    <div class="pvp">${p.p>0?usd(p.p):'Price coming soon'}</div>${p.inStock?'':'<b style="color:var(--red)">Sold out</b>'}
+    <div class="pvp">${p.p>0?usd(p.p):'Price on request'}</div>${p.inStock?'':'<b style="color:var(--red)">Sold out</b>'}
     ${p.sizes.length?`<div class="pvl"><span>Size</span><span class="mute">${esc(S.size)}</span></div><div class="row" style="gap:8px;flex-wrap:wrap">${p.sizes.map(z=>`<button class="chip ${S.size===z?'on':''}" data-a="size" data-v="${esc(z)}">${esc(z)}</button>`).join('')}</div>`:''}
     ${can?`<div class="row between" style="margin-top:16px">${pvQty('pq',S.pq)}<button data-a="pvcart" style="font-weight:700;font-size:14.5px;padding:10px 4px">Add to cart</button></div><div class="pvgo"><button class="btn" data-a="paymerch" data-v="${S.prod}">${svg('lock','style="width:17px;height:17px;flex:none"')}Checkout · ${usd(p.p*S.pq)}</button></div>`
-    :`<div class="pvgo"><button class="btn" disabled style="opacity:.5">${svg('lock','style="width:17px;height:17px;flex:none"')}Checkout</button></div>`}`}
+    :`<div class="pvgo">${p.p>0?`<button class="btn" disabled>Sold out</button>`:`<a class="btn" href="${esc(askUrl(p))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">${svg('chat','style="width:17px;height:17px;flex:none"')}Ask on WhatsApp</a>`}</div>`}`}
   if(s.type==='evinfo'){
     const e=EVENTS.find(x=>x.id===s.id);if(!e)return '';const T=e.tiers.filter(t=>!t.unknown),open=!allSold(e),t=T.find(x=>x.id===S.tier&&x.left>0)||T.find(x=>x.left>0),own=e.own&&open&&t,d=esc(noEmo(e.about)||'R&B and dancehall at '+e.venue+', '+e.city+'.');
     return `${pvPhotos([...(e.flyers.length?e.flyers:[e.img]),...e.photos],e.g)}

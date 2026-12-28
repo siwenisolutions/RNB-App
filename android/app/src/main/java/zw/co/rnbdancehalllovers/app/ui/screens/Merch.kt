@@ -61,7 +61,7 @@ import zw.co.rnbdancehalllovers.app.ui.components.Slideshow
 import zw.co.rnbdancehalllovers.app.ui.theme.Rdl
 import zw.co.rnbdancehalllovers.app.util.Links
 
-private fun price(p: Product) = p.priceCents?.let { "$" + "%.2f".format(it / 100.0).removeSuffix(".00") } ?: "Ask for the price"
+private fun price(p: Product) = p.priceCents?.let { "$" + "%.2f".format(it / 100.0).removeSuffix(".00") } ?: "Price on request"
 
 @Composable
 fun MerchScreen(vm: AppViewModel, nav: NavController) {
