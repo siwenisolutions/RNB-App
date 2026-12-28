@@ -40,5 +40,5 @@ These are the **R&B Dancehall Lovers** apps: the web app in `public/`, Android i
 
 ### Things that must stay as they are
 
-- Story rings are pink, orange and yellow. Each tab in the bottom bar keeps its own colour.
+- Story rings are lime, mint and light blue (`--ig`), never pink, orange and yellow. Each tab in the bottom bar keeps its own colour.
 - Items without a price open WhatsApp. Items with a price open the checkout.
