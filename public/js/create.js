@@ -328,9 +328,9 @@ Object.assign(A,{
 function promptDlg(title,ph){return new Promise(res=>{
   const L=$('#layer'),w=document.createElement('div');w.className='dlg';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
   w.innerHTML=`<div class="dlgc"><b style="font-size:18px">${esc(title)}</b><textarea id="crq" maxlength="120" rows="3" placeholder="${esc(ph)}" style="width:100%;margin-top:12px;border:0;border-radius:16px;background:#F4F4F8;padding:14px;font:inherit;resize:none"></textarea>
-  <div class="row" style="gap:10px;margin-top:12px"><button class="btn sec" data-q="0" style="flex:1;background:#F4F4F8;color:#0A0A0F">Cancel</button><button class="btn" data-q="1" style="flex:1">Next</button></div></div>`;
+  <div class="row" style="gap:10px;margin-top:12px"><button class="btn sec" data-q="0" style="flex:1;background:#F4F4F8;color:#000">Cancel</button><button class="btn" data-q="1" style="flex:1">Next</button></div></div>`;
   w.style.cssText='position:absolute;inset:0;z-index:90;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:24px';
-  w.firstElementChild.style.cssText='background:#fff;color:#0A0A0F;border-radius:26px;padding:20px;width:100%;max-width:360px';
+  w.firstElementChild.style.cssText='background:#fff;color:#000;border-radius:26px;padding:20px;width:100%;max-width:360px';
   L.appendChild(w);setTimeout(()=>{const t=$('#crq',w);if(t)t.focus()},50);
   w.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const v=b.dataset.q==='1'?($('#crq',w).value||'').trim():'';w.remove();res(v)});
 })}

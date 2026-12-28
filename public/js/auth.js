@@ -46,11 +46,10 @@ const RDLAuth=(function(){
     if(sessionStorage.getItem('rdl_resume_merch')){sessionStorage.removeItem('rdl_resume_merch');setTimeout(()=>{if(S.pm&&typeof openSheet==='function')openSheet('paymerch',{})},350)}
   }
   let w=null,st={v:'home',mode:'in',err:'',busy:'',show:false,code:false};
-  const top='max(22px,env(safe-area-inset-top))';
   const field=(id,label,type,val,extra='')=>`<label class="afl"><span>${label}</span><input id="${id}" type="${type}" value="${esc(val||'')}" ${extra} style="font-size:16px"></label>`;
   function view(){
     const err=st.err?`<div class="aerr" role="alert">${esc(st.err)}</div>`:'';
-    const head=(t,s,back)=>`${back?`<button class="aback" data-u="home" aria-label="Back">${svg('back')}</button>`:''}<h1>${t}</h1><p>${s}</p>`;
+    const head=(t,s,back)=>`${back?`<button class="circ aback" data-u="home" aria-label="Back">${svg('back')}</button>`:''}<h1>${t}</h1><p>${s}</p>`;
     if(st.v==='email'){
       const up=st.mode==='up';
       return `${head(up?'Create your account':'Welcome back',up?'Use your email to get your tickets and saved events.':'Sign in with your email and password.',1)}${err}
@@ -61,12 +60,12 @@ const RDLAuth=(function(){
       <label class="afl"><span>Password</span><span class="apw"><input id="a-pw" type="${st.show?'text':'password'}" autocomplete="${up?'new-password':'current-password'}" style="font-size:16px"><button data-u="show" type="button" aria-label="Show password">${st.show?'Hide':'Show'}</button></span></label>
       ${!up&&st.code?field('a-code','Code from your authenticator app, or a recovery code','text','','autocomplete="one-time-code" autocapitalize="off" maxlength="12"')+'<div class="arow"><span></span><button data-u="sendcode">Email me a code instead</button></div>':''}
       ${up?'<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;margin:2px 0 12px"><input id="a-age" type="checkbox" style="width:auto;margin-top:3px"><span>I am 16 or older. If you are under 16, make your account on our website so a parent can agree.</span></label><label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;margin:2px 0 12px"><input id="a-news" type="checkbox" style="width:auto;margin-top:3px"><span>Send me event news and offers by WhatsApp or email. I can ask to stop at any time.</span></label>':''}
-      <button class="abig dark" data-u="email-go">${st.busy==='email'?'Please wait…':up?'Create account':'Sign in'}</button>
+      <button class="btn" data-u="email-go">${st.busy==='email'?'Please wait…':up?'Create account':'Sign in'}</button>
       <div class="arow">${up?'<span></span>':'<button data-u="forgot">Forgot password?</button>'}<button data-u="mode">${up?'I already have an account':'Create an account'}</button></div>`;
     }
-    return `<h1>${user()?'Welcome back':'Welcome'}</h1><p>Sign in to keep your tickets, saves and posts with you.</p>${err}${user()?`<button class="abig acont" data-u="cont">${svg('user','style="width:20px;height:20px"')}Continue as ${esc((user().name||user().email||'guest').split(' ')[0])}</button><div class="aor"><span>or use another account</span></div>`:''}
-    <button class="abig dark" data-u="email">${svg('send','style="width:20px;height:20px"')}Continue with email</button>
-    <button class="aguest" data-u="guest">Continue as guest</button>
+    return `<h1>${user()?'Welcome back':'Welcome'}</h1><p>Sign in to keep your tickets, saves and posts with you.</p>${err}${user()?`<button class="btn" data-u="cont">Continue as ${esc((user().name||user().email||'guest').split(' ')[0])}</button><div class="aor">or use another account</div>`:''}
+    <button class="btn ${user()?'sec':''}" data-u="email">Continue with email</button>
+    <button class="va" data-u="guest">Continue as guest</button>
     <p class="aterms">By continuing you agree to the Terms and Privacy Policy.</p>`;
   }
   function paint(){
@@ -132,7 +131,7 @@ const RDLAuth=(function(){
     if(w)return;
     st={v:'home',mode:'in',err:'',busy:'',show:false,code:false};
     const L=$('#layer');w=document.createElement('div');w.className='auth';
-    w.innerHTML=`<div class="abg" style="position:absolute;inset:0">${bg(G.d,'m:42',1100)}</div><div class="agr"></div><div class="ahero" style="padding-top:${top}">${logo(128)}</div><div class="apanel"><div class="abody"></div></div>`;
+    w.innerHTML=`<div class="apanel"><div class="ahero">${logo(96)}</div><div class="abody"></div></div>`;
     L.appendChild(w);paint();
     w.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;const f=H[b.dataset.u];if(f)f(b)});
     w.addEventListener('keydown',e=>{if(e.key==='Enter'){if(st.v==='email')emailGo()}});

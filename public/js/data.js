@@ -1,6 +1,6 @@
 /* Shared data. Events, merch, posts and stories are the real RnB Dancehall Lovers ones, filled in by
    site.js from the website (rnbdancehalllovers.co.zw). Reels and playlists are public music videos and playlists. */
-const G={a:'linear-gradient(160deg,#ff5c7e,#f2994a)',b:'linear-gradient(160deg,#4fa8ff,#c11fd6)',c:'linear-gradient(160deg,#ffe95f,#ff7a6b)',d:'linear-gradient(160deg,#5fe3c0,#4fa8ff)'};
+const G={a:'#d9d9de',b:'#cfcfd6',c:'#e2e2e6',d:'#d2d2d8'}; /* shows until a photo has loaded */
 const COUNTRIES={
   ZW:{n:'Zimbabwe',sym:'$',cur:'USD',tag:'ZW'},
   ZA:{n:'South Africa',sym:'R',cur:'ZAR',tag:'ZA'},

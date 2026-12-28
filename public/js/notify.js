@@ -2,7 +2,7 @@
    a persistent notification centre with unread badges, confirm dialogs, permission prompts, offline banner. */
 const NKEY='rdl_notifs2';
 const NICON={ticket:'ticket',order:'bag',post:'feed',story:'img',info:'bell',warn:'flag',people:'user',offer:'sparkle'};
-const NCOL={ticket:'#aaff5f',order:'#5fe3c0',post:'#4fa8ff',story:'#c11fd6',info:'#ffe95f',warn:'#ff5c7e',people:'#f2994a',offer:'#ffe95f'};
+
 const SEED=NOTIFS.map((n,i)=>({id:'site'+i,k:i<EVENTS.length?'offer':'post',t:n[0],ts:Date.now()-i*3600000,a:i<EVENTS.length?'event':'tab',v:i<EVENTS.length?String(EVENTS[i].id):'feed'}));
 S.notifs=load(NKEY,null)||SEED;
 const saveN=()=>store(NKEY,S.notifs.slice(0,40));
@@ -47,7 +47,7 @@ let bannerT;
 function banner(n){
   const L=L$();L.querySelectorAll('.nbanner').forEach(t=>t.remove());clearTimeout(bannerT);
   const b=document.createElement('button');b.type='button';b.className='nbanner';b.setAttribute('role','status');
-  b.innerHTML=`<span class="nic" style="background:${NCOL[n.k]||'#ffe95f'}">${svg(NICON[n.k]||'bell','style="width:20px;height:20px"')}</span><span style="flex:1;min-width:0;text-align:left"><b>RnB Dancehall Lovers</b><span class="nt">${esc(n.t)}</span></span><em>now</em>`;
+  b.innerHTML=`<span class="nic">${svg(NICON[n.k]||'bell','style="width:20px;height:20px"')}</span><span style="flex:1;min-width:0;text-align:left"><b>RnB Dancehall Lovers</b><span class="nt">${esc(n.t)}</span></span><em>now</em>`;
   L.appendChild(b);slideIn(b,'translateY(-90px) scale(.96)');buzz(30);
   const off=()=>{clearTimeout(bannerT);slideOut(b,'translateY(-80px)',()=>b.remove())};
   b.onclick=()=>{off();n.r=true;saveN();refreshBadges();runNotif(n)};
@@ -67,8 +67,8 @@ function notify(k,t,o={}){
 /* ---- notification centre sheet ---- */
 function notifSheet(){
   const items=(S.alerts||[]).map(alertItem).concat(S.notifs).sort((a,b)=>b.ts-a.ts);
-  const row=n=>`<button class="nrow ${n.r?'':'un'}" data-a="nopen" data-v="${n.id}">${n.al?pAv(gradFor(n.who),n.who,40):`<span class="nic" style="background:${NCOL[n.k]||'#ffe95f'}">${svg(NICON[n.k]||'bell','style="width:18px;height:18px"')}</span>`}<span style="flex:1;min-width:0;text-align:left"><span class="nt2">${esc(n.t)}</span><span class="mute" style="font-size:12px">${ago(n.ts)}</span></span>${n.r?'':'<i class="nud"></i>'}</button>`;
-  return `<div class="row between" style="margin-bottom:6px"><h2 class="sh-title" style="margin:0">Notifications</h2>${items.length?`<span class="row" style="gap:14px"><button class="nlink" data-a="nreadall" ${unread()?'':'disabled'}>Mark all read</button>${S.notifs.length?'<button class="nlink" data-a="nclear">Clear</button>':''}</span>`:''}</div>
+  const row=n=>`<button class="nrow ${n.r?'':'un'}" data-a="nopen" data-v="${n.id}">${n.al?pAv(gradFor(n.who),n.who,40):`<span class="nic">${svg(NICON[n.k]||'bell','style="width:18px;height:18px"')}</span>`}<span style="flex:1;min-width:0;text-align:left"><span class="nt2">${esc(n.t)}</span><span class="mute" style="font-size:12px">${ago(n.ts)}</span></span>${n.r?'':'<i class="nud"></i>'}</button>`;
+  return `<div class="row" style="justify-content:flex-end;min-height:0">${items.length?`<span class="row" style="gap:14px"><button class="nlink" data-a="nreadall" ${unread()?'':'disabled'}>Mark all read</button>${S.notifs.length?'<button class="nlink" data-a="nclear">Clear</button>':''}</span>`:''}</div>
   ${items.length?`<div class="nlist">${items.map(row).join('')}</div>`:`<div class="pempty" style="padding:30px 0"><div class="pcirc">${svg('bell','style="width:30px;height:30px"')}</div><b>You're all caught up</b><span>Likes, comments, new followers, tickets and orders show up here.</span></div>`}
   <button class="nset" data-a="nperm">${svg('bell','style="width:18px;height:18px"')}<span style="flex:1;text-align:left">Phone notifications<br><span class="mute" style="font-weight:500;font-size:12px">${permLabel()}</span></span><span class="nlink">${permBtn()}</span></button>`;
 }

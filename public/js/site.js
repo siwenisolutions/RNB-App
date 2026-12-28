@@ -88,27 +88,6 @@ function buildProducts(list){
   })
 }
 const relAgo=ms=>{const m=Math.max(1,Math.round((Date.now()-ms)/60000));return m<60?m+'m':m<1440?Math.round(m/60)+'h':Math.round(m/1440)+'d'};
-/* Banner pictures come from the same website slots the client edits in Admin →
-   Website details, so the app matches the site instead of using fixed stock keys. */
-let SITE_SLOTS={};
-const slotItems=k=>SITE_SLOTS[k]||[];
-const slotVideo=k=>{const v=slotItems(k).find(x=>/^video\//.test(x.mime||''));return v?SITE_ORIGIN+'/media/'+v.id:''};
-const slotImages=k=>slotItems(k).filter(x=>/^image\//.test(x.mime||'')).map(x=>mk(x.id));
-const slotPoster=k=>slotImages(k)[0]||'';
-const SHOW_SLOTS={profile:['join1','join2','exp1','exp2'],tickets:['ticket1','ticket2','exp3','promo'],shop:['shop','promo','join2']};
-const SHOW={profile:['m:36','m:463','m:485','m:24','m:496'],tickets:['m:48','m:55','m:42','m:472','m:30'],shop:['m:463','m:24','m:36','m:485','m:55']};
-function bannerImages(set){
-  const keys=SHOW_SLOTS[set]||[],out=[];
-  keys.forEach(k=>slotImages(k).forEach(id=>{if(!out.includes(id))out.push(id)}));
-  return out.length?out:(SHOW[set]||SHOW.profile);
-}
-const heroShow=set=>{const k=bannerImages(set);return `<div class="ph" style="background:#2b2b33"></div><div class="hss">${k.map((x,i)=>`<img class="phimg" src="${phUrl(x,480)}" alt="" decoding="async" ${i?'loading="lazy"':''} style="animation-delay:${i*5}s">`).join('')}</div>`};
-const heroPoster=()=>slotPoster('hero')||slotPoster('intro1')||slotPoster('exp1')||'m:24';
-const hasSlotData=()=>Object.keys(SITE_SLOTS).length>0;
-const heroVideo=()=>slotVideo('hero')||(!hasSlotData()?SITE_ORIGIN+'/media/501':'');
-function homeVid(){const v=heroVideo(),p=heroPoster();
-  if(v&&!REDUCED)return `<div class="ph" style="background:#2b2b33"></div><video class="phimg" src="${v}" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>`;
-  return `<div class="ph" style="background:#2b2b33"></div>${p?`<img class="phimg" src="${phUrl(p,700)}" alt="" decoding="async">`:''}`;}
 /* the first upcoming event, or the latest past one, for hero pictures */
 const heroEv=()=>EVENTS[0]||PAST[0]||{g:G.a,img:'',lng:CITIES[0][3][0],lat:CITIES[0][3][1],name:'RnB Dancehall Lovers',tiers:[]};
 /* Reels: the TikTok, Instagram and YouTube links the client adds in the CRM. The older YouTube clips only fill in until there are five. */
@@ -128,7 +107,6 @@ function applySite(d){
   all.filter(e=>!e.past).forEach(e=>EVENTS.push(e));
   all.filter(e=>e.past).reverse().forEach(e=>PAST.push(e));
   Object.keys(SITE).forEach(k=>delete SITE[k]);Object.assign(SITE,d.site||{});
-  SITE_SLOTS=d.slots||{};
   siteReels(d.reels);
   PRODUCTS.length=0;buildProducts(d.products||[]).forEach(p=>PRODUCTS.push(p));
   SAMPLE_POSTS.length=0;buildPosts(all,d.gallery||[]).forEach(p=>SAMPLE_POSTS.push(p));

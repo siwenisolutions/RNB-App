@@ -44,5 +44,5 @@ These are the **R&B Dancehall Lovers** apps: the web app in `public/`, Android i
 
 - Likes, comments and people's posts have one copy, on the website (`/api/app/feed`, `likes`, `comments`, `posts`). Web: `social.js`. Android: `Social.kt`. iPhone: `Social.swift`. Never keep them on the phone, and never change how a post's key is made (`keyOf` in `social.js`).
 - Follows, blocks, saved posts, tags, profiles and alerts live on the website (`people.js` there), never only on the phone. A team member acts as R&B Dancehall Lovers by switching account (`S.as` in `social.js`).
-- Story rings are lime, mint and light blue (`--ig`), never pink, orange and yellow. Each tab in the bottom bar keeps its own colour.
+- **The look is Mukoto's**, chosen by the owner on 28 December 2026: black, white and grey, the system font, Mukoto's icons, the black bottom bar with a white circle, the logo top left and round buttons top right (back is on the right too). No brand colours on buttons, chips, rings or headings; only the logo, photos, the blue tick and red for deleting have colour. The start screen has no slogan. Build new screens from `topBar`, `pageTitle`, `secHead`, `roundBtn` (app.js), `.htags`, `.hc`, `.evc`, `.pr`. Android and iPhone still have the older look.
 - Items without a price open WhatsApp. Items with a price open the checkout.

@@ -35,12 +35,12 @@
   /* ---------- asking for an organiser account ---------- */
   function openOrgForm(){
     const d=S.org||{name:'',category:'Event organiser',bio:''};
-    const pg=openPage('orgnew',()=>({title:'Organiser account',right:`<button class="crb crnext" data-a="orgsave">Send</button>`,html:`<div style="padding:8px 20px 120px">
+    const pg=openPage('orgnew',()=>({title:'Organiser account',right:`<button class="btn sm" data-a="orgsave">Send</button>`,html:`<div style="padding:8px 20px 120px">
       <div style="text-align:center;margin:6px 0 18px"><span class="orgav big"><img src="logo.png" alt=""></span><p class="mute" style="font-size:14px;line-height:1.45;margin:12px 10px 0">Organisers can send in events with tickets, and merch. Our team checks your account first, then each thing you send.</p></div>
       <div class="efl"><label for="og-n">Organisation name</label><input id="og-n" maxlength="60" value="${esc(d.name)}" autocomplete="organization"></div>
       <div class="efl"><label for="og-c">Category</label><select id="og-c">${['Event organiser','Venue','Artist','DJ','Brand'].map(c=>`<option ${c===d.category?'selected':''}>${c}</option>`).join('')}</select></div>
       <div class="efl"><label for="og-b">Bio</label><textarea id="og-b" maxlength="150" placeholder="What you run, where and when">${esc(d.bio)}</textarea></div>
-      <label class="row" style="gap:10px;margin-top:14px;font-size:14px;line-height:1.4;align-items:flex-start"><input id="og-ok" type="checkbox" style="width:20px;height:20px;flex:none;margin-top:1px;accent-color:#c11fd6"><span>I'm authorised to run this organisation's account.</span></label>
+      <label class="row" style="gap:10px;margin-top:14px;font-size:14px;line-height:1.4;align-items:flex-start"><input id="og-ok" type="checkbox" style="width:20px;height:20px;flex:none;margin-top:1px;accent-color:#000"><span>I'm authorised to run this organisation's account.</span></label>
     </div>`}));
     pg.w.dataset.org='1';
   }
@@ -60,7 +60,7 @@
     const t=S.sheet&&S.sheet.type;
     if(t==='acct'){
       const me=S.prof,o=S.org,u=RDLAuth.user()||{},row=(on,to,av,b,s)=>`<button class="acrow ${on?'on':''}" data-a="acctuse" data-v="${to}" aria-pressed="${on}">${av}<span style="flex:1;min-width:0;text-align:left"><b>${b}</b><span class="mute">${s}</span></span>${on?svg('check','style="width:20px;height:20px;flex:none"'):''}</button>`;
-      return `<h2 class="sh-title">Accounts</h2>${row(!S.as,'me',S.as?pAv(G.a,u.name||'Me',44):avatar(44,false),esc(S.as?u.name||'Your account':me.handle),(S.as?'':esc(me.name)+' · ')+'Personal')}
+      return `${row(!S.as,'me',S.as?pAv(G.a,u.name||'Me',44):avatar(44,false),esc(S.as?u.name||'Your account':me.handle),(S.as?'':esc(me.name)+' · ')+'Personal')}
       ${S.team?row(S.as,'rnb',pAv(G.b,OFFICIAL.name,44),esc(OFFICIAL.name)+tick(OFFICIAL.name),'Post, reply and share stories as R&amp;B'):''}
       ${o?`<div class="acrow"><span class="orgav"><img src="logo.png" alt=""></span><span style="flex:1;min-width:0;text-align:left"><b>${esc(o.name)}</b><span class="mute">${esc(o.category)} · ${o.status==='yes'?'Approved':WORDS[o.status]}</span></span></div>`:''}
       ${!S.as&&(!o||o.status==='no')?`<button class="btn" data-a="orgnew" style="margin-top:12px">${svg('plus','data-tg style="width:17px;height:17px;flex:none"')}${o?'Ask again':'Ask for an organiser account'}</button><p class="mute" style="font-size:12px;text-align:center;margin:8px 0 0">For venues, DJs and promoters</p>`:''}`;
@@ -75,17 +75,25 @@
     return _sh.apply(this,arguments);
   };
 
-  /* ---------- organiser tools on the profile ---------- */
-  const _pr=SCREENS.profile;
-  SCREENS.profile=function(){
-    const h=_pr.apply(this,arguments);if(!approved())return h;
-    const l=S.orgItems,live=k=>l.filter(i=>i.kind===k&&i.status==='live').length;
-    const dash=`<div class="orgdash rise" style="--i:3"><div class="row between"><b>${svg('sparkle','style="width:16px;height:16px;color:#c11fd6"')}Organiser tools</b></div>
-      <div class="orgstats"><div><b>${live('event')}</b><span>Events</span></div><div><b>${l.reduce((n,i)=>n+i.sold,0)}</b><span>Tickets sold</span></div><div><b>${live('merch')}</b><span>Merch</span></div></div>
-      <div class="row" style="gap:8px"><button class="btn" data-a="orgevent" style="flex:1;height:46px;background:#ff5c7e;color:#0A0A0F">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}New event</button><button class="btn" data-a="orgmerch" style="flex:1;height:46px;background:#5fe3c0;color:#0A0A0F">${svg('bag','data-tg style="width:17px;height:17px;flex:none"')}New merch</button></div>
-      ${l.length?`<div class="orglist">${l.map(i=>`<button class="orgli" data-a="orgitem" data-v="${i.id}"><span class="orgth">${bg(G.a,i.photo?'m:'+/\d+/.exec(i.photo)[0]:'',200)}</span><span style="flex:1;min-width:0;text-align:left"><b>${esc(i.title)}</b><span class="mute">${WORDS[i.status]}</span></span>${i.kind==='event'&&i.status==='live'?`<em>${i.sold} sold</em>`:''}</button>`).join('')}</div>`:''}</div>`;
-    return h.replace('<div class="hs rise" style="--i:3;margin-top:16px;gap:16px',dash+'<div class="hs rise" style="--i:3;margin-top:16px;gap:16px');
-  };
+  /* ---------- business side: chips on the profile, and the Business Hub ---------- */
+  const hasBiz=()=>S.as||approved();
+  window.bizChips=on=>!RDLAuth.token()||!(S.team||hasBiz()||S.prefs.who&&S.prefs.who!=='fan')?'':`<div class="htags rise" style="--i:1"><button class="${on==='me'?'on':''}" data-a="bizme">${svg(S.as?'check':'user')}${esc(S.as?OFFICIAL.name:'Me')}</button>${hasBiz()?`<button class="${on==='biz'?'on':''}" data-a="biz">${svg('grid')}Business Hub</button>`:S.org?`<button data-a="switchacct">${svg('store')}${esc(S.org.name)}</button>`:`<button data-a="orgnew">${svg('store')}Open a business account</button>`}${S.team?`<button data-a="switchacct">${svg('refresh')}Switch account</button>`:''}</div>`;
+  const stat=(n,l)=>`<div class="tile"><span>${l}</span><b>${fmtN(n)}</b></div>`;
+  function hubPage(){
+    const t=S.hubt||'over',l=S.orgItems,live=k=>l.filter(i=>i.kind===k&&i.status==='live').length,sold=l.reduce((n,i)=>n+i.sold,0),wait=l.filter(i=>i.status==='waiting').length;
+    const mine=S.posts.concat(S.mreels).filter(p=>(p.u==='You'||S.as&&isOfficial(p.u))&&!p.ad),sum=f=>mine.reduce((n,p)=>n+f(p.id),0);
+    const items=k=>{const x=l.filter(i=>!k||i.kind===k);return x.length?x.map(i=>`<button class="hc" data-a="orgitem" data-v="${i.id}"><span class="orgth">${bg(G.a,i.photo?'m:'+/\d+/.exec(i.photo)[0]:'',200)}</span><span style="flex:1;min-width:0"><b>${esc(i.title)}</b><small>${WORDS[i.status]}${i.kind==='event'&&i.status==='live'?' · '+i.sold+' sold':''}</small></span>${svg('arrow')}</button>`).join(''):`<div class="empty">Nothing here yet.</div>`};
+    const acts=S.as?[['compose','Post now'],['newstory','Add a story']]:[['orgevent','New event'],['orgmerch','New merch']];
+    const card=`<div class="hubc"><span>${S.as?'Followers':'Tickets sold'}</span><strong>${fmtN(S.as?(S.who?S.who.followers:0):sold)}</strong><div class="two"><div><span>${S.as?'Likes':'Events live'}</span><b>${fmtN(S.as?sum(nLikes):live('event'))}</b></div><div><span>${S.as?'Comments':'Merch live'}</span><b>${fmtN(S.as?sum(nCmts):live('merch'))}</b></div></div><div class="row" style="gap:8px">${acts.map(([a,x])=>`<button class="btn inv" data-a="${a}">${x}</button>`).join('')}</div></div>`;
+    const tabs=S.as?[]:[['over','Overview'],['event','Events'],['merch','Merch']];
+    const body=S.as?`${secHead('heart','Your posts')}<div class="tiles">${stat(mine.length,'Posts')}${stat(S.alerts.length,'New activity')}</div>${secHead('store','Tickets, merch and sales')}<button class="hc" data-a="bizcrm"><span class="hci">${svg('grid')}</span><span style="flex:1"><b>Open the CRM</b><small>Events, prices, orders and money</small></span>${svg('arrow')}</button>`
+      :t==='over'?`${secHead('bolt','Needs you today')}${wait?`<div class="hc"><span class="hci">${svg('clk')}</span><span><b>${wait} waiting for our team</b><small>We check each one before it goes live</small></span></div>`:'<div class="hc"><span>Nothing is waiting for you.</span></div>'}${secHead('store','Everything you sent')}${items('')}`:items(t);
+    return{title:'Business Hub',html:`<div class="pgp">${bizChips('biz')}${tabs.length?`<div class="htags">${tabs.map(([v,x])=>`<button class="${t===v?'on':''}" data-a="hubt" data-v="${v}">${x}</button>`).join('')}</div>`:''}${t==='over'||S.as?card:''}${body}</div>`};
+  }
+  Object.assign(A,{
+    biz:()=>{if(pages.some(p=>p.key==='biz'))return;S.hubt='over';const pg=openPage('biz',hubPage);pg.w.dataset.live='biz';loadOrg().then(()=>repage('biz'))},
+    bizme:()=>{if(pages.some(p=>p.key==='biz'))closePage(true)},hubt:v=>{S.hubt=v},bizcrm:()=>openSiteWindow(SITE_ORIGIN+'/admin')
+  });
 
   /* ---------- new event, new merch ---------- */
   const _crR=crRender;
@@ -101,7 +109,7 @@
       ${fld('of-venue','Venue',`<input id="of-venue" maxlength="80" value="${esc(f.venue)}">`)}
       ${fld('of-city','City',`<input id="of-city" maxlength="40" value="${esc(f.city)}" placeholder="Harare">`)}
       ${fld('of-about','About',`<textarea id="of-about" maxlength="1000" placeholder="Line-up, dress code, what to expect">${esc(f.about)}</textarea>`)}
-      <div class="row between" style="margin:18px 0 6px"><b class="hico" style="font-size:16px">${hIc('ticket','#ff5c7e')}Tickets</b><button class="crpill" data-a="oftier">${svg('plus','style="width:14px;height:14px"')}Add ticket</button></div>
+      <div class="row between" style="margin:18px 0 6px"><b class="hico" style="font-size:16px">${hIc('ticket')}Tickets</b><button class="crpill" data-a="oftier">${svg('plus','style="width:14px;height:14px"')}Add ticket</button></div>
       ${f.tiers.map((t,i)=>`<div class="oftier"><input id="of-tn-${i}" maxlength="40" value="${esc(t.name)}" placeholder="Name" aria-label="Ticket name"><input id="of-tp-${i}" inputmode="decimal" value="${esc(t.price)}" placeholder="Price $" aria-label="Price in dollars"><input id="of-tq-${i}" inputmode="numeric" value="${esc(t.qty)}" placeholder="How many" aria-label="Number of tickets">${f.tiers.length>1?`<button data-a="oftierx" data-v="${i}" aria-label="Remove ticket">${svg('x','style="width:16px;height:16px"')}</button>`:''}</div>`).join('')}`
     :`${photo}
       ${fld('of-title','Product name',`<input id="of-title" maxlength="80" value="${esc(f.title)}">`)}

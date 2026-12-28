@@ -10,7 +10,7 @@ const S={
   tview:'buy',tcountry:'all',ttype:'all',country:RDLPay.detect(),
   fview:'posts',posts:SAMPLE_POSTS.slice(),reels:SAMPLE_REELS.slice(),cmt:null,
   cat:'all',cart:[],prod:0,size:'M',pq:1,tix:load('rdl_tix2',[]),
-  prof:load('rdl_prof',{name:'You',handle:'you',bio:''}),ptab:'posts',myStories:[],oldStories:[],pw:null,buy:null,sheet:null,seen:load('rdl_seen',{}),saved:{},pl:null,mf:'all',rmuted:true
+  prof:load('rdl_prof',{name:'You',handle:'you',bio:''}),ptab:'posts',prefs:load('rdl_prefs',{}),myStories:[],oldStories:[],pw:null,buy:null,sheet:null,seen:load('rdl_seen',{}),saved:{},pl:null,mf:'all',rmuted:true
 };
 if(!Array.isArray(S.tix))S.tix=[];
 /* Only tickets from the real ticket system are kept. Tickets made by the old test checkout are removed,
@@ -36,20 +36,20 @@ const mmss=t=>{t=Math.max(0,Math.floor(t));return Math.floor(t/60)+':'+String(t%
 const rcWhen=()=>{const d=new Date().toISOString();return fmtDate(d)+' · '+fmtTime(d)};
 
 const I={
- home:'<path d="M3 11l9-8 9 8v10H15v-6H9v6H3z"/>',
+ home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
- ticket:'<path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 3"/>',
+ ticket:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>',
  feed:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',
- bag:'<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
- back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
- arrow:'<path d="M7 17L17 7M8 7h9v9"/>',bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
- search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
- heart:'<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/>',
- share:'<path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
- filter:'<path d="M4 8h16M7 12h10M10 16h4"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
- chat:'<path d="M4 5h16v11H9l-5 4z"/>',sparkle:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+ bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+ back:'<path d="m15 18-6-6 6-6"/>',plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',minus:'<path d="M5 12h14"/>',
+ arrow:'<path d="m9 18 6-6-6-6"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+ heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+ share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>',
+ filter:'<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+ chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',sparkle:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
  cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
- bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+ bolt:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
  tbl:'<path d="M4 9h16M6 9v10M18 9v10M8 9l1-4h6l1 4"/>',
  shirt:'<path d="M8 4l-4 3 2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-2.4 3-4 3S9 6 8 4z"/>',
  hood:'<path d="M9 4c0 3 1.5 5 3 5s3-2 3-5M7 6L4 9l1 11h14l1-11-3-3M10 13v3M14 13v3"/>',
@@ -57,9 +57,9 @@ const I={
  fire:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 1.5 1 2.5 2 2.5-1-3 0-6 1-8z"/>',
  wave:'<path d="M4 12h2M8 8v8M12 5v14M16 8v8M20 11v2"/>',
  crown:'<path d="M4 8l4 4 4-6 4 6 4-4-2 11H6z"/>',
- clk:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ clk:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>',
- edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+ edit:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
  refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>',
  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',
  scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',
@@ -67,18 +67,25 @@ const I={
  next:'<path d="M5 5l10 7-10 7zM19 5v14" />',prev:'<path d="M19 5L9 12l10 7zM5 5v14"/>',
  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  music:'<path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="3"/><circle cx="17.500" cy="16" r="3"/>',
- user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
- vol0:'<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/>',vol1:'<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/>',map:'<path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/>',nav:'<path d="M12 3l7 17-7-4-7 4z"/>',bookmark:'<path d="M6 4h12v17l-6-4-6 4z"/>',send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',up:'<path d="M12 20V5M6 11l6-6 6 6"/>',tleft:'<path d="M18 20v-8a3 3 0 0 0-3-3H6M10 5L5 9l5 4"/>',tright:'<path d="M6 20v-8a3 3 0 0 1 3-3h9M14 5l5 4-5 4"/>',uturn:'<path d="M8 20V9a4 4 0 0 1 8 0v4M12 9l4 4 4-4"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.500"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',link:'<path d="M10 14a4 4 0 0 0 5.600 0l3-3a4 4 0 0 0-5.600-5.600l-1 1M14 10a4 4 0 0 0-5.600 0l-3 3a4 4 0 0 0 5.600 5.600l1-1"/>',pin:'<path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'
+ user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',grid:'<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+ vol0:'<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/>',vol1:'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',map:'<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',nav:'<polygon points="3 11 22 2 13 21 11 13 3 11"/>',bookmark:'<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',up:'<path d="M12 20V5M6 11l6-6 6 6"/>',tleft:'<path d="M18 20v-8a3 3 0 0 0-3-3H6M10 5L5 9l5 4"/>',tright:'<path d="M6 20v-8a3 3 0 0 1 3-3h9M14 5l5 4-5 4"/>',uturn:'<path d="M8 20V9a4 4 0 0 1 8 0v4M12 9l4 4 4-4"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',check:'<path d="M20 6 9 17l-5-5"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',link:'<path d="M10 14a4 4 0 0 0 5.600 0l3-3a4 4 0 0 0-5.600-5.600l-1 1M14 10a4 4 0 0 0-5.600 0l-3 3a4 4 0 0 0 5.600 5.600l1-1"/>',pin:'<path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+ reels:'<circle cx="12" cy="12" r="10"/> <polygon points="10 8 16 12 10 16 10 8"/>',go:'<path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/>',store:'<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/> <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/> <path d="M2 7h20"/> <path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>'
 };
 
 const svg=(n,x='')=>`<svg class="ic" viewBox="0 0 24 24" ${x} aria-hidden="true">${I[n]}</svg>`;
 /* Scalloped "seal" badge behind the success tick, like the checkout reference. */
 const seal=(R=40,n=14)=>{let d='';for(let i=0;i<=360;i+=3){const a=i*Math.PI/180,r=R*(1+.1*Math.cos(n*a));d+=(i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1)}return d+'Z'};
-const LOGO_H=40;
+const LOGO_H=44;
 const TAGI={all:'sparkle',rnb:'music',dancehall:'wave',free:'tag',ZW:'pin',ZA:'pin',GB:'pin',early:'bolt',table:'tbl',event:'ticket',vip:'crown',tees:'shirt',hoodies:'hood',caps:'capi',New:'sparkle',Hot:'fire',Tour:'pin',Drop:'bolt'};
 const tg=(k,l,ic)=>{const n=ic||TAGI[k]||TAGI[String(k).split(' ')[0]];return (n&&I[n]?svg(n,'data-tg style="width:15px;height:15px;flex:none;margin-right:6px;stroke-width:2.2"'):'')+l};
 const folL=(on)=>(on?svg('check','data-tg style="width:15px;height:15px;flex:none"')+'Following':svg('userplus','data-tg style="width:15px;height:15px;flex:none"')+'Follow');
-const hIc=(n,c)=>I[n]?svg(n,`data-hi style="width:20px;height:20px;flex:none;color:${c||'#c11fd6'};stroke-width:2.2"`):'';
+const hIc=n=>I[n]?svg(n,'data-hi style="width:20px;height:20px;flex:none"'):'';
+/* The parts every screen is built from: the bar with the logo, a page title, and a section heading. */
+const topBar=(right,left='')=>`<div class="row between tbar rise" style="--i:0"><div class="row" style="gap:12px;min-width:0">${logo(LOGO_H)}${left}</div><div class="row" style="gap:8px;flex:none">${right}</div></div>`;
+const pageTitle=(ic,t)=>`<h1 class="ptitle">${svg(ic)}${t}</h1>`;
+const secHead=(ic,t,a,v,l='View all')=>`<div class="sech rise" style="--i:2"><h2>${hIc(ic)}${t}</h2>${a?`<button class="va" data-a="${a}" ${v?`data-v="${v}"`:''}>${l}</button>`:''}</div>`;
+const roundBtn=(ic,a,label,v,n)=>`<button class="circ" data-a="${a}" ${v?`data-v="${v}"`:''} aria-label="${label}">${svg(ic)}${n?`<i class="nb">${n>9?'9+':n}</i>`:''}</button>`;
+const meBtn=()=>`<button class="circ" data-a="tab" data-v="profile" aria-label="My profile" style="overflow:hidden">${S.prof.photo?`<img src="${esc(S.prof.photo)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:svg('user')}</button>`;
 const logo=(px,draw)=>`<img class="logo ${draw?'draw':''}" src="logo.png" alt="RNB Dancehall Lovers" height="${px}" style="height:${px}px">`;
 
 /* ---------- DOM patching (keeps elements alive so CSS transitions run) ---------- */
@@ -101,10 +108,10 @@ function patch(parent,html){const t=document.createElement('template');t.innerHT
 
 /* ---------- shared components ---------- */
 function offerPrice(e){if(!e.tiers.length)return 'Details';if(allSold(e))return 'Sold out';const p=lowest(e);return !p?'On sale':'from '+money(e.cc,p)}
-function eventCard(e,w,h){
-  return `<div class="card" data-a="evinfo" data-v="${e.id}" role="button" tabindex="0" aria-label="${esc(e.name)}" style="width:${w}px;height:${h}px">${bg(e.g,e.img)}<div class="ovl"></div>
-  <span class="badge" style="position:absolute;left:12px;top:12px">${tg(0,COUNTRIES[e.cc].tag+' · '+e.city,'pin')}</span>
-  <div style="position:absolute;left:14px;bottom:13px;right:14px;color:#fff"><div style="font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.1">${esc(e.name)}</div><div style="margin-top:3px;font-size:12px;opacity:.9">${fmtDate(e.iso)} · ${offerPrice(e)}</div></div></div>`;
+/* The next night on its own fills the row; two or more are tall posters side by side. */
+const evWhen=e=>fmtDate(e.iso)+' · '+fmtTime(e.iso);
+function eventCard(e,big){
+  return `<button class="${big?'sc':'evc'}" data-a="evinfo" data-v="${e.id}">${bg(e.g,e.img,big?900:600)}<i class="evw">${evWhen(e)}</i><span class="evt"><b>${esc(e.name)}</b><span>${esc(e.venue)}, ${esc(e.city)}</span><em>${offerPrice(e)}</em></span></button>`;
 }
 function bell(){return `<button class="circ" data-a="notif" aria-label="Notifications">${svg('bell')}${unread()?`<i class="nb">${unread()>9?'9+':unread()}</i>`:''}</button>`}
 function typeMatch(t,f){return f==='all'||(f==='early'&&t.type==='early')||(f==='table'&&t.type==='table')||(f==='event'&&(t.type==='ga'||t.type==='vip'))}
@@ -112,134 +119,89 @@ function typeMatch(t,f){return f==='all'||(f==='early'&&t.type==='early')||(f===
 /* ---------- screens ---------- */
 const SCREENS={
 home(){
-  const e=EVENTS[0],list=exploreList(),chips=[['all','For You'],['rnb','R&B'],['dancehall','Dancehall']];
-  const hx=EVENTS[0];
-  return `<div class="rise" style="--i:0;margin:calc(-1*max(22px,env(safe-area-inset-top))) -20px 0;background:#2b2b33;padding:max(22px,env(safe-area-inset-top)) 20px 0;height:304px;border-radius:0;position:relative;overflow:hidden"><div style="position:absolute;inset:0">${homeVid()}</div><div style="position:absolute;inset:0;background:rgba(10,10,15,.42)"></div><div style="position:relative"><div class="row between"><div class="row" style="gap:10px">${logo(LOGO_H)}<b class="wh secu" style="font-size:17px">Home</b></div><button data-a="tab" data-v="profile" aria-label="Profile" style="width:46px;height:46px;border-radius:23px;background:#c11fd6;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0"><img src="logo.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;background:#0A0A0F"></button></div>
-  <h1 class="title rise wh" style="--i:1;font-size:34px;line-height:1.02;margin-top:14px"><span style="color:#ffe95f">Old</span> <span style="color:#ff5c7e">is</span> <span style="color:#a8ff60">the</span><br><span style="color:#ff9a2e">new</span> <span style="color:#5cc8ff">vibe</span></h1>
-  <div class="wh" style="margin-top:6px;font-size:14px;max-width:250px;font-weight:500;line-height:1.35">${hx?'Up next: '+esc(hx.name)+'<br>'+esc(fmtDate(hx.iso))+' · '+esc(hx.venue):'90s and 00s R&amp;B, dancehall and old school classics.'}</div></div>
-  <button class="btn" data-a="${hx?'evinfo':'gotickets'}" ${hx?`data-v="${hx.id}"`:''} style="position:absolute;left:20px;bottom:42px;width:auto;height:44px;padding:0 22px;font-size:15px">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}${hx?'Get tickets':'See events'}</button><div class="ovedge"></div></div>
-  <div class="row between rise" style="--i:3;margin-top:2px"><h2 class="title hico" style="font-size:22px">${hIc('globe','#ff5c7e')}Explore events</h2><button data-a="tab" data-v="map" class="row" style="gap:6px;font-size:14px;font-weight:700;color:var(--mute)">${svg('pin','style="width:16px;height:16px"')}Map</button></div>
-  <label class="exsearch rise" style="--i:4">${svg('search','style="width:18px;height:18px"')}<input id="exq" type="search" placeholder="Search events" value="${esc(S.q||'')}" aria-label="Search events" autocomplete="off"><button class="exvibe" data-a="vibe" aria-label="Plan my night">${svg('sparkle','style="width:16px;height:16px"')}<span>Plan my night</span></button></label>
-  <div class="hs rise" style="--i:4;margin-top:12px">${chips.map(([c,l])=>`<button class="chip ${S.genre===c?'on':''}" data-a="genre" data-v="${c}">${tg(c,l)}</button>`).join('')}</div>
-  <div class="hs rise" id="exlist" style="--i:5;margin-top:14px">${exCards(list)}</div>
-  ${e?`<div class="mute rise hico" style="--i:3;margin-top:26px;font-size:14px;font-weight:500;gap:6px">${hIc('clk','#ff5c7e')}Up next</div>
-  <div class="row between rise" style="--i:3;gap:12px;margin-top:4px">
-   <div><div class="title" style="font-size:28px;line-height:1.05">${esc(e.name)}</div>
-   <div class="row" style="gap:8px;margin-top:12px"><span class="badge" style="height:30px;padding:0 14px;font-size:13px;background:#ff5c7e;color:#0A0A0F">${tg(0,fmtDate(e.iso),'cal')}</span><span class="badge" style="height:30px;padding:0 14px;font-size:13px;background:var(--fill)">${tg(0,fmtTime(e.iso),'clk')}</span></div>
-   <div class="mute" style="margin-top:12px;font-size:13px">${e.venue}, ${e.city}</div></div>
-   <div class="card" data-a="event" data-v="${e.id}" role="button" tabindex="0" aria-label="Open ${esc(e.name)}" style="width:118px;height:118px;box-shadow:var(--sh-md);transform:rotate(6deg);border:4px solid #fff">${bg(e.g,e.img,300)}</div>
-  </div>`:`<div class="mute rise" style="--i:3;margin-top:26px;font-size:14px;line-height:1.5">No upcoming events right now. See photos from our past nights in the Feed.</div>`}
-  <button data-a="gotickets" class="rise" style="--i:4;position:relative;overflow:hidden;display:block;width:100%;height:158px;margin-top:20px;border-radius:var(--r-lg);color:#fff;text-align:left;background:#0A0A0F">${bg(G.b,(PAST[0]&&PAST[0].photos[0])||heroEv().img,800)}<div class="ovl"></div><div style="position:absolute;left:18px;right:18px;bottom:16px"><div style="font-weight:800;font-size:19px;letter-spacing:-.02em;line-height:1.15">Tickets for our next nights</div><div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${[...new Set(EVENTS.map(x=>COUNTRIES[x.cc].n))].map(c=>`<span class="badge" style="height:26px;font-size:12px">${tg(0,c,'globe')}</span>`).join('')}<span style="margin-left:auto">${svg('arrow')}</span></div></div></button>
-`;
+  const list=exploreList(),e=EVENTS[0],nights=PAST.filter(x=>x.photos.length>=4).slice(0,8),
+   cats=[['all','grid','All'],['rnb','music','R&amp;B'],['dancehall','wave','Dancehall']],
+   quick=[['ticket','Tickets','tab','tickets'],['reels','Reels','goreels',''],['music','Music','gomusic',''],['bag','Merch','tab','shop'],['sparkle','Plan my night','vibe','']];
+  return `${topBar(roundBtn('pin','tab','Map','map')+bell()+meBtn())}
+  <h1 class="hey rise" style="--i:1">${e?esc(e.city)+'? Say less.':'Say less.'}</h1>
+  <label class="ask rise" style="--i:1">${svg('search')}<input id="exq" type="search" placeholder="Search events and venues" value="${esc(S.q||'')}" aria-label="Search events" autocomplete="off"><span class="go">${svg('go')}</span></label>
+  <div class="cats rise" style="--i:2">${cats.map(([c,i,l])=>`<button class="cat ${S.genre===c?'on':''}" data-a="genre" data-v="${c}" aria-pressed="${S.genre===c}"><i>${svg(i)}</i>${l}</button>`).join('')}</div>
+  ${secHead('ticket','What’s on',EVENTS.length?'tab':'','tickets')}
+  <div class="rail rise" id="exlist" style="--i:3">${exCards(list)}</div>
+  ${secHead('bolt','Get going')}
+  <div class="cats blk rise" style="--i:3">${quick.map(([i,l,a,v])=>`<button class="cat" data-a="${a}" ${v?`data-v="${v}"`:''}><i>${svg(i)}</i>${l}</button>`).join('')}</div>
+  ${PRODUCTS.length?secHead('bag','Official merch','tab','shop')+`<div class="rail rise" style="--i:4">${PRODUCTS.map((p,i)=>`<button class="pcol" data-a="prod" data-v="${i}"><span class="pim">${bg(p.g,p.img,480)}</span><b>${esc(p.n)}</b><span>${p.p?'$'+p.p:'Ask for the price'}</span></button>`).join('')}</div>`:''}
+  ${nights.length?secHead('cam2','Past nights','gofeed','')+`<div class="rail rise" style="--i:4">${nights.map(x=>`<button class="gcol" data-a="openpost" data-v="rdl-p${x.id}"><span class="g">${x.photos.slice(0,4).map(k=>`<i>${bg(x.g,k,300)}</i>`).join('')}</span><b>${esc(x.name)}</b></button>`).join('')}</div>`:''}
+  ${secHead('music','Playlists','gomusic','')}<div class="rail rise" style="--i:4">${PLAYLISTS.map(p=>`<button class="pcol" data-a="goplay" data-v="${p.id}"><span class="pim">${bg(p.g,p.img,420)}</span><b>${esc(p.n)}</b><span>${esc(p.d)}</span></button>`).join('')}</div>`;
 },
 map(){
   const sel=EVENTS.find(x=>x.id===S.exsel),max=S.msh==='max',rows=mapRows(),chips=[['all','All'],['rnb','R&B'],['dancehall','Dancehall']];
   const price=e=>{const l=lowest(e);return l===null?(allSold(e)?'Sold out':'On sale'):l?money(e.cc,l):'On sale'};
-  const body=sel?`<div class="row" style="gap:12px"><span style="position:relative;width:60px;height:60px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #ff5c7e">${bg(sel.g,sel.img,200)}</span><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:18px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sel.name)}</div><div class="mute" style="font-size:13px;margin-top:2px">${sel.venue}, ${sel.city}</div></div><button class="circ" data-a="mclear" aria-label="Close" style="width:38px;height:38px;box-shadow:none;background:var(--fill)">${svg('x','style="width:16px;height:16px"')}</button></div>
+  const body=sel?`<div class="row" style="gap:12px"><span style="position:relative;width:60px;height:60px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #000">${bg(sel.g,sel.img,200)}</span><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:18px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sel.name)}</div><div class="mute" style="font-size:13px;margin-top:2px">${sel.venue}, ${sel.city}</div></div><button class="circ" data-a="mclear" aria-label="Close" style="width:38px;height:38px;box-shadow:none;background:var(--fill)">${svg('x','style="width:16px;height:16px"')}</button></div>
    <div class="mstats"><div><b id="mmeta">${fmtMin(evMins(evMeters(sel)))}</b><span id="mdist">${fmtDist(evMeters(sel))} drive</span></div><div><b>${fmtDate(sel.iso)}</b><span>${fmtTime(sel.iso)}</span></div><div><b>${price(sel)}</b><span>Tickets from</span></div></div>
-   <div class="row" style="gap:12px"><button class="btn" data-a="mdir" data-v="${sel.id}" style="flex:1;height:52px;background:#4fa8ff;color:#0A0A0F">${svg('nav','style="width:18px;height:18px"')}Directions</button><button class="btn" data-a="mgo" data-v="${sel.id}" style="flex:1;height:52px">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}Pay</button><button class="circ" data-a="shareloc" data-v="${sel.id}" aria-label="Share location" style="width:52px;height:52px;box-shadow:none;background:var(--fill);flex:none">${svg('share','style="width:20px;height:20px"')}</button></div>`
+   <div class="row" style="gap:12px"><button class="btn" data-a="mdir" data-v="${sel.id}" style="flex:1;height:52px;background:#000;color:#fff">${svg('nav','style="width:18px;height:18px"')}Directions</button><button class="btn" data-a="mgo" data-v="${sel.id}" style="flex:1;height:52px">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}Pay</button><button class="circ" data-a="shareloc" data-v="${sel.id}" aria-label="Share location" style="width:52px;height:52px;box-shadow:none;background:var(--fill);flex:none">${svg('share','style="width:20px;height:20px"')}</button></div>`
   :`<label class="mq">${svg('search','style="width:20px;height:20px"')}<input id="mq" type="search" placeholder="Where to?" value="${esc(S.mq||'')}" aria-label="Search events by name, venue or city" autocomplete="off"></label>
    <div class="hs" style="margin-top:10px;gap:8px">${chips.map(([c,l])=>`<button class="chip ${S.mchip===c?'on':''}" data-a="mchip" data-v="${c}">${tg(c,l)}</button>`).join('')}</div>
    <div class="mlist" id="mlist">${mapRowsHTML(rows)}</div>`;
   return `<div class="mapfull"><div class="mapfb">Loading map…</div><div id="exmap" data-keep style="position:absolute;inset:0"></div>
-  <button class="mapback" data-a="tab" data-v="home" aria-label="Back to home">${svg('back','style="width:22px;height:22px"')}</button><span class="mapcl">${logo(34)}</span>
+  <div class="mtop">${topBar(roundBtn('back','tab','Back to home','home')+roundBtn('ticket','tab','Tickets','tickets'))}</div>
   <div class="msheet ${max&&!sel?'max':''} ${sel?'msel':''}"><button class="mapfab" data-a="locateme" aria-label="Centre on my location"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:22px;height:22px"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg></button>${sel?'':`<button class="mgrab" data-a="mtoggle" aria-label="${max?'Collapse list':'Show nearby events'}"><i></i></button>`}<div id="mplayer" data-keep></div>${body}</div></div>`;
-},
-profile(){
-  const P=S.prof,tab=S.ptab;
-  const items=S.posts.filter(p=>p.u==='You').map(p=>({id:p.id,kind:'post',media:p.media,mtype:p.mtype,g:p.g,cap:p.cap})).concat(S.reels.filter(r=>r.u==='You').map(r=>({id:r.id,kind:'reel',media:r.media,mtype:'video',g:r.g,cap:r.cap}))).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
-  const saved=EVENTS.filter(e=>S.saved[e.id]);
-  const stat=(n,l)=>`<div style="text-align:center"><div style="font-size:19px;font-weight:800;letter-spacing:-.02em">${n}</div><div class="mute" style="font-size:13px">${l}</div></div>`;
-  const tile=i=>`<div class="ptile">${i.media?(i.mtype==='video'?`<video src="${i.media}" muted playsinline preload="metadata"></video>`:`<img src="${i.media}" alt="">`):`<div class="ph" style="background:${i.g}"></div><span class="ptxt">${esc(i.cap||'')}</span>`}${i.kind==='reel'?`<i class="pk">${svg('play','style="width:12px;height:12px"')}</i>`:''}</div>`;
-  let body='';
-  if(tab==='posts')body=items.length?`<div class="pgrid">${items.map(tile).join('')}</div>`:`<div class="pempty"><div class="pcirc">${svg('plus','style="width:26px;height:26px"')}</div><b>Share your first post</b><span>Photos, stories and reels you share show up here.</span><button class="btn" data-a="compose" style="width:auto;height:44px;padding:0 22px;margin-top:6px">${svg('plus','data-tg style="width:17px;height:17px;flex:none"')}Create</button></div>`;
-  else if(tab==='tix')body=S.tix.length?`<div style="display:grid;gap:10px;margin-top:14px">${S.tix.slice(0,12).map(t=>{const e=EVENTS.find(x=>x.id===t.ev)||EVENTS[0];return `<button class="row" data-a="viewticket" style="gap:12px;background:#fff;border-radius:var(--r-lg);padding:10px;box-shadow:var(--sh-sm);text-align:left"><span style="position:relative;width:54px;height:54px;border-radius:14px;overflow:hidden;flex:none">${bg(e.g,e.img,160)}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15px;letter-spacing:-.02em">${esc(e.name)}</b><span class="mute" style="font-size:12px">${fmtDate(e.iso)} · ${e.venue}</span></span>${svg('ticket','style="width:20px;height:20px"')}</button>`}).join('')}</div>`:`<div class="pempty"><div class="pcirc">${svg('ticket','style="width:26px;height:26px"')}</div><b>No tickets yet</b><span>Tickets you buy appear here with their QR codes.</span><button class="btn" data-a="gotickets" style="width:auto;height:44px;padding:0 22px;margin-top:6px">${svg('search','data-tg style="width:17px;height:17px;flex:none"')}Find events</button></div>`;
-  else body=saved.length?`<div style="display:grid;gap:10px;margin-top:14px">${saved.map(e=>`<button class="row" data-a="event" data-v="${e.id}" style="gap:12px;background:#fff;border-radius:var(--r-lg);padding:10px;box-shadow:var(--sh-sm);text-align:left"><span style="position:relative;width:54px;height:54px;border-radius:14px;overflow:hidden;flex:none">${bg(e.g,e.img,160)}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15px;letter-spacing:-.02em">${esc(e.name)}</b><span class="mute" style="font-size:12px">${fmtDate(e.iso)} · ${e.venue}</span></span>${svg('bookmark','style="width:20px;height:20px;fill:currentColor"')}</button>`).join('')}</div>`:`<div class="pempty"><div class="pcirc">${svg('bookmark','style="width:26px;height:26px"')}</div><b>Nothing saved</b><span>Tap the bookmark on an event to keep it here.</span></div>`;
-  return `<div class="row between rise" style="--i:0">${logo(LOGO_H)}${bell()}</div>
-  <div class="row rise" style="--i:1;gap:20px;margin-top:18px"><div class="pav"><span><img src="logo.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;background:#0A0A0F"></span></div><div class="row between" style="flex:1">${stat(items.length,'Posts')}${stat(S.tix.length,'Tickets')}${stat(saved.length,'Saved')}</div></div>
-  <div class="rise" style="--i:2;margin-top:12px"><b style="font-size:17px;letter-spacing:-.02em">${esc(P.name)}</b><div class="mute" style="font-size:13px;margin-top:1px">@${esc(P.handle)}</div><div style="font-size:14px;margin-top:6px;line-height:1.4">${esc(P.bio)}</div></div>
-  <div class="row rise" style="--i:2;gap:8px;margin-top:14px"><button class="btn sec" data-a="editprof" style="flex:1;height:42px;font-size:14px">${svg('edit','data-tg style="width:17px;height:17px;flex:none"')}Edit profile</button><button class="btn sec" data-a="shareprof" style="flex:1;height:42px;font-size:14px">${svg('share','data-tg style="width:17px;height:17px;flex:none"')}Share profile</button></div>
-  <div class="ptabs rise" style="--i:3" role="tablist">${[['posts','grid'],['tix','ticket'],['saved','bookmark']].map(([c,i])=>`<button class="${tab===c?'on':''}" data-a="ptab" data-v="${c}" role="tab" aria-selected="${tab===c}" aria-label="${c==='posts'?'Posts':c==='tix'?'Tickets':'Saved'}">${svg(i,'style="width:24px;height:24px"')}</button>`).join('')}</div>
-  ${body}
-  <div class="rise" style="--i:4;margin-top:26px;background:#fff;border-radius:var(--r-lg);box-shadow:var(--sh-sm);overflow:hidden">
-   <div class="row between prow"><span>Payment options</span><span class="mute">${RDLPay.name(S.country)}, automatic</span></div>
-   <button class="row between prow" data-a="shareprof"><span>Invite friends</span>${svg('share','style="width:18px;height:18px"')}</button>
-   <div class="row between prow"><span>About</span><span class="mute">RnB Dancehall Lovers</span></div></div>`;
 },
 event(){
   const e=ev(),t=tierOf(e,S.tier),total=t.price*S.qty,max=Math.max(1,Math.min(8,t.left));
   return `<div style="position:relative;height:300px;background:#EDEFEA">
    <svg width="100%" height="300" viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice" style="display:block" aria-hidden="true"><rect width="390" height="300" fill="#EDEFEA"/><path d="M0 0H150C130 40 90 60 60 110C40 140 20 150 0 150Z" fill="#cfe2f4"/><rect x="250" y="70" width="110" height="70" rx="14" fill="#e0ebda"/><g stroke="#fff" stroke-width="12" stroke-linecap="round"><path d="M-10 170L400 120"/><path d="M200 -10L170 310"/><path d="M300 -10L360 310"/></g></svg>
    <div id="evmap" data-keep style="position:absolute;inset:0"></div></div>
-  <button class="circ" data-a="back" aria-label="Back" style="position:absolute;left:16px;top:22px;z-index:2">${svg('back')}</button>
-  <div class="row" style="position:absolute;right:16px;top:22px;gap:8px;z-index:2"><button class="btn" data-a="directions" style="width:auto;height:44px;padding:0 16px;font-size:14px">${svg('nav','style="width:16px;height:16px"')}Directions</button><button class="btn sec" data-a="shareloc" aria-label="Share event location" style="width:auto;height:44px;padding:0 14px;font-size:14px;background:#fff;box-shadow:var(--sh-sm)">${svg('share','style="width:17px;height:17px"')}Share</button></div>
-  <div style="position:relative;margin-top:-26px;background:#fff;border-radius:34px 34px 0 0;padding:22px 24px 40px;min-height:620px;box-shadow:0 -8px 30px rgba(0,0,0,.1)">
-  <div class="row between"><b class="row" style="gap:8px;font-size:15px"><span style="width:28px;height:28px;border-radius:14px;background:#0A0A0F;color:#fff;display:flex;align-items:center;justify-content:center">${svg('ticket','style="width:15px;height:15px"')}</span>${COUNTRIES[e.cc].n}</b>${e.going?`<span class="badge blk"><i class="dot"></i>${e.going} going</span>`:''}</div>
+  <div class="mtop">${topBar(roundBtn('nav','directions','Directions')+roundBtn('share','shareloc','Share event location')+roundBtn('back','back','Back'))}</div>
+  <div style="position:relative;margin-top:-26px;background:#fff;border-radius:34px 34px 0 0;padding:22px 24px 40px;min-height:620px">
+  <div class="row between"><b class="row" style="gap:8px;font-size:15px"><span style="width:28px;height:28px;border-radius:14px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center">${svg('ticket','style="width:15px;height:15px"')}</span>${COUNTRIES[e.cc].n}</b>${e.going?`<span class="badge blk"><i class="dot"></i>${e.going} going</span>`:''}</div>
   <div style="position:relative;height:176px;border-radius:24px;overflow:hidden;margin-top:14px">${bg(e.g,e.img,900)}<div class="ovl"></div></div>
   <h1 class="title" style="font-size:31px;line-height:1.05;margin-top:14px">${esc(e.name)}</h1>
   <div class="mute" style="margin-top:10px;font-size:14px;font-weight:500">${fmtDate(e.iso)} · ${fmtTime(e.iso)} · ${e.venue}, ${e.city}</div>
   ${e.about?`<div style="font-size:14px;line-height:1.5;margin-top:14px;white-space:pre-line">${esc(e.about)}</div>`:''}
   ${(e.ticketUrl||e.own)?`<div style="display:grid;gap:8px;margin-top:16px">${e.tiers.map(x=>`<div class="trow" style="cursor:default"><div style="flex:1"><div style="font-weight:800;font-size:16px;letter-spacing:-.02em">${esc(x.name)}</div><div class="mute" style="font-size:12px;margin-top:2px">${esc(x.desc||'')}</div></div><div style="text-align:right"><div style="font-weight:800;font-size:18px;letter-spacing:-.02em">${tierPrice(e,x)}</div><div style="font-size:11px;font-weight:700;color:${x.left<1?'var(--red)':'var(--mute)'}">${tierState(x)}</div></div></div>`).join('')}</div>
-  ${!allSold(e)?`<button class="btn" data-a="paydirect" data-v="${e.id}" style="margin-top:16px;background:#B6F54B;color:#0A0A0F">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Checkout</button>`:''}
-  ${e.ticketUrl?`<button class="btn sec" data-a="buy" style="margin-top:10px;background:var(--fill);color:#0A0A0F">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}${e.reserve?'Reserve my ticket':allSold(e)?'Sold out. See on Megaticket':'Checkout on Megaticket'}</button>`:''}
+  ${!allSold(e)?`<button class="btn" data-a="paydirect" data-v="${e.id}" style="margin-top:16px;background:#000;color:#fff">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Checkout</button>`:''}
+  ${e.ticketUrl?`<button class="btn sec" data-a="buy" style="margin-top:10px;background:var(--fill);color:#000">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}${e.reserve?'Reserve my ticket':allSold(e)?'Sold out. See on Megaticket':'Checkout on Megaticket'}</button>`:''}
   ${e.tablesUrl?`<button class="btn sec" data-a="sitetables" data-v="${e.id}" style="margin-top:10px;background:var(--fill)">Book a table</button>`:''}
   <div class="mute row" style="justify-content:center;gap:6px;margin-top:10px;font-size:12px">${svg('lock','style="width:13px;height:13px"')}${e.own?'Tickets are sold securely by RnB Dancehall Lovers':'Tickets are sold securely on Megaticket'}</div>`
   :`<div class="mute" style="margin-top:16px;font-size:14px">Tickets for this night are not on sale in the app.</div>`}</div>`;
 },
 tickets(){
-  const mine=S.tview==='mine';
-  const seg=`<div class="seg tabs ${mine?'lt':''}"><button data-a="tview" data-v="buy" class="${mine?'':'on'}">Tickets</button><button data-a="tview" data-v="mine" class="${mine?'on':''}">My tickets${activeTix()?' ('+activeTix()+')':''}</button></div>`;
-  const nx=EVENTS[0],mineN=activeTix();
-  const head=`<div class="rise" style="--i:0;margin:calc(-1*max(22px,env(safe-area-inset-top))) -20px 0;background:#2b2b33;padding:max(22px,env(safe-area-inset-top)) 20px 0;height:304px;position:relative;isolation:isolate;border-radius:0;overflow:hidden"><div style="position:absolute;inset:0;z-index:-1">${heroShow('tickets')}</div><div style="position:absolute;inset:0;z-index:-1;background:rgba(10,10,15,.42)"></div>
-   <div class="row between"><div class="row" style="gap:10px">${logo(LOGO_H)}<b class="wh secu" style="font-size:17px">Tickets</b></div><button class="circ" data-a="tview" data-v="${mine?'buy':'mine'}" aria-label="${mine?'See tickets on sale':'My tickets, '+mineN}" style="position:relative">${svg('ticket')}${mineN?`<i style="position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#0A0A0F;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;font-style:normal">${mineN}</i>`:''}</button></div>
-   <div class="title wh" style="margin-top:14px;font-size:34px;line-height:1.02">${mine?'Your<br>tickets':'Your next<br>night out'}</div>
-   <div class="wh" style="margin-top:6px;font-size:14px;max-width:240px;font-weight:500;line-height:1.35">${mine?(mineN?mineN+' active ticket'+(mineN===1?'':'s')+'. Show the QR code at the door.':'Tickets you buy show up here with a QR code.'):nx?esc(nx.name)+'<br>'+esc(fmtDate(nx.iso))+' · '+esc(nx.venue):'New dates are on the way.'}</div>
-   <div class="ovedge" ${mine?'style="background:#7EC3F5"':''}></div>${nx&&!mine?`<button class="btn" data-a="evinfo" data-v="${nx.id}" style="position:absolute;left:20px;bottom:42px;width:auto;height:44px;padding:0 22px;font-size:15px">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}Get tickets</button>`:''}</div><div class="rise" style="--i:1;margin-top:16px">${seg}</div>`;
+  const mine=S.tview==='mine',mineN=activeTix(),tags=[['buy','What’s on',0],['mine','My tickets',mineN]];
+  const head=`${topBar(pageTitle('ticket','Tickets'))}<div class="htags rise" style="--i:1">${tags.map(([v,l,n])=>`<button data-a="tview" data-v="${v}" class="${(v==='mine')===mine?'on':''}" aria-pressed="${(v==='mine')===mine}">${l}${n?` <u>${n}</u>`:''}</button>`).join('')}</div>`;
   if(mine)return head+myTickets();
   const evs=EVENTS.filter(e=>(S.tcountry==='all'||e.cc===S.tcountry)&&e.tiers.some(t=>typeMatch(t,S.ttype)));
-  const cc=[['all','All'],['ZW','Zimbabwe'],['ZA','South Africa'],['GB','UK']],tt=[['all','All tickets'],['early','Early access'],['table','Tables'],['event','Event tickets']];
-  return head+`<div class="hs fl rise" style="--i:2;margin-top:6px">${cc.map(([c,l])=>`<button class="${S.tcountry===c?'on':''}" data-a="tcountry" data-v="${c}">${tg(c,l)}</button>`).join('')}<i class="fld"></i>${tt.filter(x=>x[0]!=='all').map(([c,l])=>`<button class="${S.ttype===c?'on':''}" data-a="ttype" data-v="${S.ttype===c?'all':c}">${tg(c,l)}</button>`).join('')}</div>
-  <div class="mute rise" style="--i:4;margin:12px 2px 10px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px">${hIc('cal','#4fa8ff')}${evs.length} upcoming event${evs.length===1?'':'s'}</div>
-  ${(()=>{const H=[250,180,210,290,200,240,190,270],card=(e,i)=>{const show=e.tiers.filter(t=>typeMatch(t,S.ttype)),lo=lowest(e),sv=!!S.saved[e.id],pp=isoParts(e.iso);return `<div class="mcard rise" style="--i:${5+i}" data-a="evinfo" data-v="${e.id}"><button class="sr" data-a="evinfo" data-v="${e.id}">${esc(e.name)} details</button><div class="mph" style="height:${H[i%H.length]}px">${bg(e.g,e.img,600)}<div class="ovl"></div>
-   <span class="badge" style="position:absolute;left:10px;top:10px;z-index:2;font-size:11px;height:24px">${COUNTRIES[e.cc].n}</span>
-   <button class="mbm" data-a="save" data-v="${e.id}" aria-label="${sv?'Remove from saved':'Save event'}" aria-pressed="${sv}">${svg('bookmark',`style="width:17px;height:17px;fill:${sv?'currentColor':'none'}"`)}</button>
-   <div class="mtx"><div class="mnm">${esc(e.name)}</div><div class="msub mic"><span>${svg('cal','style="width:12px;height:12px;flex:none"')}${pp.d} ${MN[pp.mo]}</span><span>${svg('pin','style="width:12px;height:12px;flex:none"')}${e.city}</span></div></div></div>
-   <div class="mft"><span class="mlp"><span class="mlav">${logo(16)}</span><em>${esc(e.venue)}</em></span><b style="white-space:nowrap">${offerPrice(e).replace('from ','')}</b></div></div>`};
-  if(!evs.length)return '<div class="mute" style="padding:40px 0;text-align:center">No tickets match these filters.</div>';
-  return `<div class="mas"><div>${evs.filter((_,i)=>i%2===0).map((e)=>card(e,evs.indexOf(e))).join('')}</div><div>${evs.filter((_,i)=>i%2===1).map((e)=>card(e,evs.indexOf(e))).join('')}</div></div>`})()}`;
+  const cc=[['all','Everywhere'],...[...new Set(EVENTS.map(e=>e.cc))].map(c=>[c,COUNTRIES[c].n])],tt=[['early','Early access'],['table','Tables'],['event','Event tickets']].filter(([c])=>EVENTS.some(e=>e.tiers.some(t=>typeMatch(t,c))));
+  return head+`<div class="htags rise" style="--i:2">${cc.map(([c,l])=>`<button class="${S.tcountry===c?'on':''}" data-a="tcountry" data-v="${c}">${l}</button>`).join('')}${tt.map(([c,l])=>`<button class="${S.ttype===c?'on':''}" data-a="ttype" data-v="${S.ttype===c?'all':c}">${l}</button>`).join('')}</div>
+  ${evs.length===1?`<div class="rise" style="--i:3">${eventCard(evs[0],true)}</div>`:evs.length?`<div class="evg rise" style="--i:3">${evs.map(e=>eventCard(e)).join('')}</div>`:'<div class="empty">No tickets match. Try another one.</div>'}`;
 },
 feed(){
   const v=S.fview,dark=v==='reels';
-  const tabs=`<div class="row" style="gap:10px;align-items:center;min-width:0">${logo(LOGO_H)}<div class="row" style="gap:12px;align-items:baseline">${[['posts','Posts','grid','#ff5c7e'],['reels','Reels','film','#4fa8ff'],['music','Music','music','#5fe3c0']].map(([c,l,ic,col])=>`<button data-a="fview" data-v="${c}" aria-label="${l}" aria-pressed="${v===c}" style="width:${v===c?50:42}px;height:${v===c?50:42}px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:${v===c?col:(dark?'rgba(255,255,255,.14)':'#fff')};color:${v===c?'#0A0A0F':(dark?'rgba(255,255,255,.75)':'var(--mute)')};box-shadow:none;transition:all .35s var(--spring)">${svg(ic,'style="width:'+(v===c?24:20)+'px;height:'+(v===c?24:20)+'px"')}</button>`).join('')}</div></div>`;
-  const acts=`<div class="row" style="gap:8px"><button class="circ" data-a="compose" aria-label="New post or reel">${svg('plus')}</button>${bell()}</div>`;
+  const tabs=`<div class="ftxt">${[['posts','Posts'],['reels','Reels'],['music','Music']].map(([c,l])=>`<button data-a="fview" data-v="${c}" class="${v===c?'on':''}" aria-pressed="${v===c}">${l}</button>`).join('')}</div>`;
+  const acts=roundBtn('plus','compose','New post or reel')+bell();
   if(v==='reels'){
-    return `<div class="row between" style="position:absolute;left:20px;right:20px;top:max(22px,env(safe-area-inset-top));z-index:3">${tabs}${acts}</div>
+    return `<div class="rtop">${topBar(acts,tabs)}</div>
     <div class="reels" id="reels">${S.reels.map(r=>reelHTML(r)).join('')}</div>`;
   }
-  const head=`<div class="row between rise" style="--i:0">${tabs}${acts}</div>`;
+  const head=topBar(acts,tabs);
   if(v==='music')return head+musicHTML();
   return head+`<div class="stries rise" style="--i:1;margin-top:16px">${STORIES.map(([n,g,im],i)=>`<button class="stry ${i===0&&!S.myStories.length?'me':''} ${storySeen(i)?'seen':''}" data-a="story" data-v="${i}" aria-label="${i===0?'Your story':'Story by '+esc(n)}"><span class="ringo"><span class="ringi">${bg(g,i===0&&S.myStories.length?storyPic(S.myStories[0]):im,200)}</span>${i===0?`<span class="plus" data-a="newstory" aria-label="Add to your story">${svg('plus','style="width:11px;height:11px;stroke-width:3.4"')}</span>`:''}</span><b>${esc(n)}</b></button>`).join('')}</div>
   ${`<div class="row rise" style="--i:1;gap:8px;margin-top:14px">${(S.who?[['all','All posts'],['following','Following']]:[]).map(([c,l])=>`<button class="chip ${S.ffeed===c?'on':''}" data-a="ffeed" data-v="${c}" aria-pressed="${S.ffeed===c}">${l}</button>`).join('')}<button class="chip row" data-a="pfind" style="gap:6px">${svg('search','style="width:16px;height:16px"')}Find people</button></div>`}
   ${(()=>{const fo=S.who&&S.ffeed==='following',vis=S.posts.filter(p=>!S.hidden[p.id]&&!S.blocked[p.u]&&(!fo||isMe(p)||follows(p.u))),sg=(S.sugs||[]).filter(n=>!follows(n)&&!S.sgx[n]&&!S.blocked[n]&&(canFollow(n)||!S.who)).slice(0,6).map(personOf);
    if(fo&&!vis.length)return `<div class="pempty"><div class="pcirc">${svg('userplus','style="width:26px;height:26px"')}</div><b>Nothing here yet</b><span>Posts from people you follow show up here.</span><button class="plink" data-a="pfind">Find people</button></div>`;
-   const sug=sg.length?`<section class="sugg rise" style="--i:4"><div class="row between"><b class="hico">${hIc('userplus','#c11fd6')}Suggested for you</b><button data-a="pfind" class="seeall">See all</button></div><div class="hs" style="gap:12px;margin:12px -20px 0 0;padding:0 20px 2px 0">${sg.map(q=>{const I=uinfo(q),ver=isOfficial(q[0]);return `<div class="suc"><button class="suo" data-a="puser" data-v="${esc(q[0])}" aria-label="Open ${esc(q[0])}">${q[3]?`<img src="${esc(q[3])}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:bg(q[2],isOfficial(q[0])?'m:24':'',700)}<span class="sus"></span></button><button class="sux" data-a="sux" data-v="${esc(q[0])}" aria-label="Dismiss">${svg('x','style="width:14px;height:14px"')}</button><div class="sut"><div class="sun"><b>${esc(q[0])}</b>${ver?`<i class="suv">${svg('check','style="width:11px;height:11px;stroke-width:3.4"')}</i>`:''}</div><div class="sud">${I.cat?esc(I.cat)+' · ':''}${esc(q[1])}</div><div class="row sur"><span class="sum">${svg('user','style="width:15px;height:15px"')}${fmtN(I.fol)}</span><span class="sum">${svg('grid','style="width:15px;height:15px"')}${userPosts(q[0]).length}</span><button class="suf" data-a="pfbtn" data-v="${esc(q[0])}">Follow ${svg('plus','style="width:15px;height:15px;stroke-width:2.6"')}</button></div></div></div>`}).join('')}</div></section>`:'';
+   const sug=sg.length?`<section class="sugg rise" style="--i:4"><div class="row between"><b class="hico">${hIc('userplus')}Suggested for you</b><button data-a="pfind" class="seeall">See all</button></div><div class="hs" style="gap:12px;margin:12px -20px 0 0;padding:0 20px 2px 0">${sg.map(q=>{const I=uinfo(q),ver=isOfficial(q[0]);return `<div class="suc"><button class="suo" data-a="puser" data-v="${esc(q[0])}" aria-label="Open ${esc(q[0])}">${q[3]?`<img src="${esc(q[3])}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:bg(q[2],isOfficial(q[0])?'m:24':'',700)}<span class="sus"></span></button><button class="sux" data-a="sux" data-v="${esc(q[0])}" aria-label="Dismiss">${svg('x','style="width:14px;height:14px"')}</button><div class="sut"><div class="sun"><b>${esc(q[0])}</b>${ver?`<i class="suv">${svg('check','style="width:11px;height:11px;stroke-width:3.4"')}</i>`:''}</div><div class="sud">${I.cat?esc(I.cat)+' · ':''}${esc(q[1])}</div><div class="row sur"><span class="sum">${svg('user','style="width:15px;height:15px"')}${fmtN(I.fol)}</span><span class="sum">${svg('grid','style="width:15px;height:15px"')}${userPosts(q[0]).length}</span><button class="suf" data-a="pfbtn" data-v="${esc(q[0])}">Follow ${svg('plus','style="width:15px;height:15px;stroke-width:2.6"')}</button></div></div></div>`}).join('')}</div></section>`:'';
    const shown=vis.slice(0,S.feedN||8);return shown.map((p,i)=>postHTML(p,i)+(i===1?sug:'')).join('')+(shown.length<2?sug:'')+`<div id="feedend" data-more="${vis.length>shown.length?1:0}" style="height:60px"></div>`})()}`;
 },
 shop(){
   const list=PRODUCTS.map((p,i)=>({...p,i})).filter(p=>S.cat==='all'||p.k===S.cat);
-  return `<div class="rise" style="--i:0;margin:calc(-1*max(22px,env(safe-area-inset-top))) -20px 0;background:#2b2b33;padding:max(22px,env(safe-area-inset-top)) 20px 0;height:304px;position:relative;isolation:isolate;border-radius:0;overflow:hidden"><div style="position:absolute;inset:0;z-index:-1">${heroShow('shop')}</div><div style="position:absolute;inset:0;z-index:-1;background:rgba(10,10,15,.42)"></div>
-   <div class="row between"><div class="row" style="gap:10px">${logo(LOGO_H)}<b class="wh secu" style="font-size:17px">Merch</b></div><button class="circ" data-a="cart" aria-label="Cart, ${cartCount()} items">${svg('bag')}${cartCount()?`<i style="position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#0A0A0F;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px">${cartCount()}</i>`:''}</button></div>
-   <div class="title wh" style="margin-top:14px;font-size:34px;line-height:1.02">Official<br>merch</div>
-   <div class="wh" style="margin-top:6px;font-size:14px;max-width:300px;font-weight:500;line-height:1.35">${(()=>{const n=PRODUCTS.length,kinds=[...new Set(PRODUCTS.map(p=>p.k))].map(k=>({caps:'caps',jerseys:'jerseys',accessories:'accessories'})[k]).filter(Boolean),pr=PRODUCTS.filter(p=>p.p>0).map(p=>p.p);return n?`${n} piece${n===1?'':'s'} in the official collection<br>${kinds.length?kinds.join(', ').replace(/^./,c=>c.toUpperCase())+' · ':''}${pr.length?'From $'+Math.min(...pr):'Ask us for prices'}`:'Old is the new vibe.'})()}</div>
-   <div class="ovedge"></div><button class="btn" data-a="cat" data-v="all" style="position:absolute;left:20px;bottom:42px;width:auto;height:44px;padding:0 22px;font-size:15px">${svg('bag','data-tg style="width:17px;height:17px;flex:none"')}Shop now</button></div>
-  <div class="hs rise" style="--i:1;margin-top:16px">${[['all','All','#c11fd6','#fff'],['jerseys','Jerseys','#ff5c7e','#0A0A0F'],['caps','Caps','#aaff5f','#0A0A0F'],['accessories','Accessories','#4fa8ff','#0A0A0F']].map(([c,l,bgc,fg])=>`<button class="chip ${S.cat===c?'on':''}" data-a="cat" data-v="${c}" style="${S.cat===c?`background:${bgc};color:${fg}`:`background:#fff;box-shadow:inset 0 0 0 2px ${bgc==='#0A0A0F'?'#0A0A0F':bgc}`}">${tg(c,l)}</button>`).join('')}</div>
-  <div class="row between rise" style="--i:2;margin-top:18px"><h2 class="title hico" style="font-size:20px">${hIc('sparkle','#c11fd6')}Featured merch</h2></div>
-  ${(()=>{const H=[250,176,210,270,190,230],cols=['#ff5c7e','#ffe95f','#5fe3c0','#4fa8ff'],card=(p,n)=>`<div class="mcard rise" style="--i:${3+n}" data-a="prod" data-v="${p.i}"><button class="sr" data-a="prod" data-v="${p.i}">${esc(p.n)}${p.p?', $'+p.p:''}</button><div class="mph" style="height:${H[n%H.length]}px">${bg(p.g,p.img,600)}<div class="ovl"></div><span style="position:absolute;left:10px;top:10px;z-index:2;height:24px;padding:0 10px;border-radius:12px;background:${cols[p.i%4]};color:#0A0A0F;font-size:11px;font-weight:800;display:flex;align-items:center;gap:4px">${tg(p.t,p.t)}</span><span style="position:absolute;right:10px;bottom:10px;z-index:2;width:38px;height:38px;border-radius:19px;background:#fff;color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg('plus')}</span><div class="mtx" style="right:56px"><div class="mnm">${esc(p.n)}</div><div class="msub">${p.p?'$'+p.p:'Enquire'}</div></div></div><div class="mft"><span class="mlp"><span class="mlav">${logo(16)}</span><em>${esc(p.lbl||'Merch')}</em></span><b>${p.p?'$'+p.p:'POA'}</b></div></div>`;
-  return list.length?`<div class="mas" style="margin-top:12px"><div>${list.filter((_,n)=>n%2===0).map(p=>card(p,list.indexOf(p))).join('')}</div><div>${list.filter((_,n)=>n%2===1).map(p=>card(p,list.indexOf(p))).join('')}</div></div>`:'<div class="mute" style="padding:40px 0;text-align:center">Nothing here yet.</div>'})()}`;
+  return `${topBar(roundBtn('bag','cart','Cart, '+cartCount()+' items','',cartCount()),'')}
+  <h1 class="hey rise" style="--i:1">Official merch</h1>
+  <div class="htags rise" style="--i:1">${[['all','All'],['jerseys','Jerseys'],['caps','Caps'],['accessories','Accessories']].map(([c,l])=>`<button class="${S.cat===c?'on':''}" data-a="cat" data-v="${c}" aria-pressed="${S.cat===c}">${l}</button>`).join('')}</div>
+  ${list.length?`<div class="prg rise" style="--i:2">${list.map(p=>`<div class="pr"><button class="pim" data-a="prod" data-v="${p.i}" aria-label="${esc(p.n)}">${bg(p.g,p.img,600)}</button><b>${esc(p.n)}</b><span class="${p.p?'prp':'mute'}">${p.p?'$'+p.p:'Ask for the price'}</span><button class="btn" data-a="prod" data-v="${p.i}">${p.inStock?p.p?'Add':'Enquire':'Sold out'}</button></div>`).join('')}</div>`:'<div class="empty">Nothing here yet.</div>'}`;
 }
 };
 function exploreList(){const q=(S.q||'').trim().toLowerCase();return EVENTS.filter(e=>(S.genre==='all'||e.genre===S.genre||e.genre==='both')&&(!q||(e.name+' '+e.venue+' '+e.city+' '+COUNTRIES[e.cc].n).toLowerCase().includes(q)))}
-const exCards=l=>l.map(x=>eventCard(x,250,184)).join('')||'<div class="mute" style="padding:30px 0">No events match. Try another search or filter.</div>';
+const exCards=l=>l.map(x=>eventCard(x,l.length===1)).join('')||'<div class="mute" style="padding:20px 0">No events match. Try another search.</div>';
 const evPos=()=>S.me||[EVENTS[0].lng,EVENTS[0].lat];
 const evMeters=e=>RDLMap.dist(evPos(),[e.lng,e.lat]);
 const fmtMin=n=>n>=60?Math.floor(n/60)+' h '+(n%60?(n%60)+' min':''):n+' min';
@@ -296,11 +258,11 @@ function reelHTML(r){
 function musicHTML(){
   const M=RDLMusic,h=new Date().getHours(),hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
   const segs=[['all','All'],['rnb','R&B'],['dancehall','Dancehall']];
-  const lab=S.mf==='rnb'?'R&amp;B':S.mf==='dancehall'?'dancehall':'R&amp;B and dancehall';
-  const GR=[G.a,G.b,G.c,G.d],BAND=['#ff5c7e','#4fa8ff','#ffe95f','#5fe3c0'];
+
+  const GR=[G.a,G.b,G.c,G.d];
   const vis=S.mf==='all'?PLAYLISTS:PLAYLISTS.filter(p=>p.k===S.mf);
-  const mixes=vis.map(p=>{const c=BAND[PLAYLISTS.indexOf(p)%4],on=S.pl===p.id;
-    return `<button class="mix ${on?'on':''}" data-a="plopen" data-v="${p.id}" aria-label="Open ${esc(p.n)}"><span class="mixc">${bg(p.g,p.img,420)}<span class="mixb"><u style="background:${c}"></u><b style="background:${c}">${esc(p.n)}</b></span>${on?'<i class="eq mixeq"><u></u><u></u><u></u></i>':''}</span><em>${esc(p.d)}</em></button>`}).join('');
+  const mixes=vis.map(p=>{const on=S.pl===p.id;
+    return `<button class="mix ${on?'on':''}" data-a="plopen" data-v="${p.id}" aria-label="Open ${esc(p.n)}"><span class="mixc">${bg(p.g,p.img,420)}${on?'<i class="eq mixeq"><u></u><u></u><u></u></i>':''}</span><b>${esc(p.n)}</b><em>${esc(p.d)}</em></button>`}).join('');
   const pl=PLAYLISTS.find(p=>p.id===S.pl);
   const T=M.tracks.map((t,i)=>({...t,i})).filter(t=>S.mf==='all'||t.genre===S.mf);
   const art=(t,sz,cls)=>`<span class="ta ${cls||''}" style="width:${sz};height:${sz}"><i style="background:${GR[t.i%4]}"></i><img src="${esc(RDLSec.safeUrl(t.art,RDLSec.MEDIA_HOSTS))}" alt="" loading="lazy" ></span>`;
@@ -311,19 +273,19 @@ function musicHTML(){
     const songs=T.slice(0,8).map((t,n)=>{const on=M.cur===t.i,pg=on&&M.playing;
       return `<button class="sg ${on?'on':''}" data-a="track" data-v="${t.i}" aria-label="${pg?'Pause':'Play'} ${esc(t.title)}"><b class="sgn">${n+1}</b>${art(t,'50px')}<span class="sgt"><b>${esc(t.title)}</b><em>${esc(t.artist)}</em></span>${pg?'<i class="eq"><u></u><u></u><u></u></i>':`<span class="sgp">${svg('play','style="width:14px;height:14px"')}</span>`}</button>`}).join('');
     const more=T.slice(8).map(t=>`<button class="alb" data-a="track" data-v="${t.i}" aria-label="Play ${esc(t.title)}">${art(t,'132px','alr')}<b>${esc(t.title)}</b><em>${esc(t.artist)}</em></button>`).join('');
-    body=`<h2 class="spt">${hIc('mic','#ff5c7e')}Featured artists</h2><div class="sph rks">${artists}</div>
-    <h2 class="spt">${hIc('play','#aaff5f')}Start with these</h2><div class="sgs">${songs}</div>
-    ${more?`<h2 class="spt">${hIc('music','#4fa8ff')}More to play</h2><div class="sph">${more}</div>`:''}`;
+    body=`<h2 class="spt">${hIc('mic')}Featured artists</h2><div class="sph rks">${artists}</div>
+    <h2 class="spt">${hIc('play')}Start with these</h2><div class="sgs">${songs}</div>
+    ${more?`<h2 class="spt">${hIc('music')}More to play</h2><div class="sph">${more}</div>`:''}`;
   }else if(M.state==='err'){
-    body=`<div class="mnote"><b>Songs could not load</b><span>Check your connection and try again.</span><button class="btn" data-a="musicretry" style="height:40px;margin-top:10px;padding:0 18px;border-radius:20px;background:#5fe3c0;color:#0A0A0F;font-weight:700">${svg('refresh','data-tg style="width:17px;height:17px;flex:none"')}Retry</button></div>`;
+    body=`<div class="mnote"><b>Songs could not load</b><span>Check your connection and try again.</span><button class="btn" data-a="musicretry" style="height:40px;margin-top:10px;padding:0 18px;border-radius:20px;background:#000;color:#fff;font-weight:700">${svg('refresh','data-tg style="width:17px;height:17px;flex:none"')}Retry</button></div>`;
   }else{
-    body=`<h2 class="spt">${hIc('mic','#ff5c7e')}Featured artists</h2><div class="sph">${[0,1,2].map(()=>'<div class="skel" style="flex:none;width:150px;height:210px;border-radius:22px"></div>').join('')}</div>
-    <h2 class="spt">${hIc('play','#aaff5f')}Start with these</h2>${[0,1,2,3].map(()=>'<div class="skel" style="height:50px;margin-bottom:12px;border-radius:12px"></div>').join('')}`;
+    body=`<h2 class="spt">${hIc('mic')}Featured artists</h2><div class="sph">${[0,1,2].map(()=>'<div class="skel" style="flex:none;width:150px;height:210px;border-radius:22px"></div>').join('')}</div>
+    <h2 class="spt">${hIc('play')}Start with these</h2>${[0,1,2,3].map(()=>'<div class="skel" style="height:50px;margin-bottom:12px;border-radius:12px"></div>').join('')}`;
   }
-  return `<div class="spf rise" style="--i:1"><div class="mwash"></div>
-  <div class="hs fl" role="tablist" style="margin-top:14px">${segs.map(([c,l])=>`<button class="${S.mf===c?'on':''}" data-a="mf" data-v="${c}" role="tab" aria-selected="${S.mf===c}">${tg(c,l)}</button>`).join('')}</div>
-  <h1 class="mh">${hi}. Your night starts with <b>${lab}</b>.</h1>
-  <h2 class="spt" style="margin-top:26px">${hIc('music','#5fe3c0')}Top mixes</h2><div class="sph mixes">${mixes}</div>
+  return `<div class="spf rise" style="--i:1">
+  <div class="htags" role="tablist">${segs.map(([c,l])=>`<button class="${S.mf===c?'on':''}" data-a="mf" data-v="${c}" role="tab" aria-selected="${S.mf===c}">${l}</button>`).join('')}</div>
+  <h1 class="hey">${hi}. Press play.</h1>
+  <h2 class="spt" style="margin-top:26px">${hIc('music')}Top mixes</h2><div class="sph mixes">${mixes}</div>
   ${pl?`<div class="plbar"><b>${esc(pl.n)}</b><a href="https://open.spotify.com/playlist/${pl.id}" target="_blank" rel="noopener noreferrer" class="spopen" style="margin:0">Open in Spotify ${svg('ext','style="width:14px;height:14px"')}</a><button data-a="plclose" class="circ" style="width:32px;height:32px;box-shadow:none;background:var(--fill)" aria-label="Close player">${svg('x','style="width:14px;height:14px"')}</button></div>`:''}
   <div id="plplayer" data-keep style="height:0;overflow:hidden;border-radius:14px;margin-top:10px;transition:height .45s var(--spring)"></div>
   ${body}
@@ -343,14 +305,14 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 
 /* ---------- navigation with transitions ---------- */
 let curEl=null,liveMaps=[];
-function classesFor(name){return{nopad:name==='event'||name==='map',mapmode:name==='map',sky:name==='tickets'&&S.tview==='mine',shopbg:name==='shop',reelmode:name==='feed'&&S.fview==='reels',homebg:name==='home',feedbg:name==='feed'&&S.fview==='posts'}}
+function classesFor(name){return{nopad:name==='event'||name==='map',mapmode:name==='map',reelmode:name==='feed'&&S.fview==='reels'}}
 function applyClasses(el,name){const c=classesFor(name);for(const x in c)el.classList.toggle(x,c[x])}
 function updateNav(){
-  const tabs=['home','tickets','map','feed','shop','profile'],nav=$('#nav');
-  const icons={home:'home',tickets:'ticket',map:'map',feed:'feed',shop:'bag',profile:'user'},labels={home:'Home',tickets:'Tickets',map:'Map',feed:'Feed',shop:'Merch',profile:'Profile'};
+  const tabs=['home','map','feed','tickets','shop','profile'],nav=$('#nav');
+  const icons={home:'home',tickets:'ticket',map:'map',feed:'reels',shop:'bag',profile:'user'},labels={home:'Home',tickets:'Tickets',map:'Map',feed:'Feed',shop:'Merch',profile:'Profile'};
   const act=tabs.includes(S.screen)?S.screen:((S.stack||[]).find(x=>tabs.includes(x))||'home');
-  const idx=Math.max(0,tabs.indexOf(act));
-  const html=`<div class="ind" style="opacity:1;transform:translateX(${idx*100}%);background:${['#ff5c7e','#ffe95f','#4fa8ff','#aaff5f','#5fe3c0','#f2994a'][idx]}"></div><div class="items">${tabs.map(t=>`<button data-a="tab" data-v="${t}" class="${act===t?'on':''}" aria-label="${labels[t]}">${svg(icons[t])}<span>${labels[t]}</span>${t==='tickets'&&activeTix()?`<i class="cbadge">${activeTix()}</i>`:''}${t==='shop'&&cartCount()?`<i class="cbadge">${cartCount()}</i>`:''}</button>`).join('')}</div>`;
+  const n={tickets:activeTix(),shop:cartCount()};
+  const html=tabs.map(t=>`<button data-a="tab" data-v="${t}" class="${act===t?'on':''}" aria-label="${labels[t]}" ${act===t?'aria-current="page"':''}>${svg(icons[t])}${n[t]?`<i class="cbadge">${n[t]}</i>`:''}</button>`).join('');
   if(!nav.firstChild)nav.innerHTML=html;else patch(nav,html);
   nav.classList.remove('hide');
   $('#player').classList.remove('low');
@@ -481,7 +443,7 @@ let sheetEl=null;
 function sheetHTML(){
   const s=S.sheet;if(!s)return '';
   if(s.type==='cart'){
-    return `<h2 class="sh-title">Your cart</h2>${S.cart.length?`<div class="list">${S.cart.map((i,n)=>`<div><span style="width:48px;height:48px;border-radius:14px;background:${i.g};flex:none"></span><div style="flex:1"><div style="font-weight:700;font-size:15px">${i.n}</div><div class="mute" style="font-size:13px">${i.size==='One size'?'One size':'Size '+i.size}${i.color?' · '+i.color:''} · $${i.p}</div></div><div class="row" style="gap:10px"><button class="circ" style="width:34px;height:34px;box-shadow:none;border:1px solid var(--line)" data-a="cq" data-v="${n}:-1" aria-label="Less">${svg('minus','style="width:16px;height:16px"')}</button><b>${i.q}</b><button class="circ" style="width:34px;height:34px;box-shadow:none;border:1px solid var(--line)" data-a="cq" data-v="${n}:1" aria-label="More">${svg('plus','style="width:16px;height:16px"')}</button></div></div>`).join('')}</div>
+    return `${S.cart.length?`<div class="list">${S.cart.map((i,n)=>`<div><span style="width:48px;height:48px;border-radius:14px;background:${i.g};flex:none"></span><div style="flex:1"><div style="font-weight:700;font-size:15px">${i.n}</div><div class="mute" style="font-size:13px">${i.size==='One size'?'One size':'Size '+i.size}${i.color?' · '+i.color:''} · $${i.p}</div></div><div class="row" style="gap:10px"><button class="circ" style="width:34px;height:34px;box-shadow:none;border:1px solid var(--line)" data-a="cq" data-v="${n}:-1" aria-label="Less">${svg('minus','style="width:16px;height:16px"')}</button><b>${i.q}</b><button class="circ" style="width:34px;height:34px;box-shadow:none;border:1px solid var(--line)" data-a="cq" data-v="${n}:1" aria-label="More">${svg('plus','style="width:16px;height:16px"')}</button></div></div>`).join('')}</div>
     <div class="row between" style="margin:12px 0;font-size:17px;font-weight:800"><span>Total</span><span>$${cartTotal()}</span></div><button class="btn" data-a="checkout-cart">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Checkout</button>`:`<div class="mute" style="padding:30px 0;text-align:center">Your cart is empty. Add some merch.</div><button class="btn sec" data-a="close">${svg('bag','data-tg style="width:17px;height:17px;flex:none"')}Keep shopping</button>`}`;
   }
   if(s.type==='filters'){
@@ -523,7 +485,7 @@ function sheetHTML(){
     const how=ph?esc(w.error||'The payment did not go through. You have not been charged.'):w.manual?esc(w.manual):'Your tickets are held for you. We send the card payment link to your WhatsApp.';
     return `<h2 class="sh-title">${ph?'Payment not completed':'Waiting for payment'}</h2><div class="mute" style="font-size:14px;margin:-6px 0 12px">${esc(w.title||'')} · ${money('ZW',(w.total||0)/100)}</div>
     <div style="font-size:15px;line-height:1.5;padding:14px;border-radius:16px;background:var(--fill)">${how}</div>
-    ${ph?`<button class="btn" data-a="close" style="margin-top:16px">Close</button>`:`${/^https:\/\/([a-z0-9-]+\.)*(paynow\.co\.zw|pesepay\.com)\//.test(w.pay_url||'')?`<a class="btn" href="${esc(w.pay_url)}" target="_blank" rel="noopener noreferrer" style="margin-top:14px;text-decoration:none">Checkout · ${money('ZW',(w.total||0)/100)}</a>`:''}<div class="mute" style="font-size:13px;margin-top:12px;text-align:center">This screen updates by itself. Your tickets go to My tickets once the payment is confirmed.</div><button class="btn sec" data-a="close" style="margin-top:12px;background:var(--fill);color:#0A0A0F">Hide this, keep waiting</button>`}`;
+    ${ph?`<button class="btn" data-a="close" style="margin-top:16px">Close</button>`:`${/^https:\/\/([a-z0-9-]+\.)*(paynow\.co\.zw|pesepay\.com)\//.test(w.pay_url||'')?`<a class="btn" href="${esc(w.pay_url)}" target="_blank" rel="noopener noreferrer" style="margin-top:14px;text-decoration:none">Checkout · ${money('ZW',(w.total||0)/100)}</a>`:''}<div class="mute" style="font-size:13px;margin-top:12px;text-align:center">This screen updates by itself. Your tickets go to My tickets once the payment is confirmed.</div><button class="btn sec" data-a="close" style="margin-top:12px;background:var(--fill);color:#000">Hide this, keep waiting</button>`}`;
   }
   if(s.type==='paydirect'){
     const e=EVENTS.find(x=>x.id===s.id);if(!e)return '';const d=S.pd||{};
@@ -531,7 +493,7 @@ function sheetHTML(){
     const selT=tiers.find(t=>t.id===d.tier)||tiers[0];
     const amt=selT?money(e.cc,selT.price*(d.qty||1)):'';
     return `<h2 class="sh-title">Checkout</h2><div class="mute" style="font-size:14px;margin:-6px 0 12px">${esc(e.name)} · ${fmtDate(e.iso)}</div>
-    ${e.own?'':`<div style="padding:14px;border-radius:16px;background:var(--fill);font-size:14px;line-height:1.45;margin-top:4px">Direct payment for this night is not open yet. Prices are being set by the organiser. You can still get tickets on Megaticket.</div><button class="btn sec" data-a="buy" style="margin-top:12px;background:var(--fill);color:#0A0A0F">Checkout on Megaticket</button>`}
+    ${e.own?'':`<div style="padding:14px;border-radius:16px;background:var(--fill);font-size:14px;line-height:1.45;margin-top:4px">Direct payment for this night is not open yet. Prices are being set by the organiser. You can still get tickets on Megaticket.</div><button class="btn sec" data-a="buy" style="margin-top:12px;background:var(--fill);color:#000">Checkout on Megaticket</button>`}
     ${tiers.length?`<div class="row" style="gap:8px;flex-wrap:wrap">${tiers.map(t=>`<button class="chip ${d.tier===t.id?'on':''}" data-a="pdtier" data-v="${t.id}" ${t.left<1?'disabled style="opacity:.45"':''}>${esc(t.name)} · ${tierPrice(e,t)}</button>`).join('')}</div>`:''}
     ${e.own?`<div class="row" style="gap:10px;margin-top:14px;align-items:center"><b style="flex:1">Tickets</b><button class="circ" data-a="pdqty" data-v="-1" aria-label="One less">${svg('minus')}</button><b aria-live="polite" style="min-width:24px;text-align:center">${d.qty||1}</b><button class="circ" data-a="pdqty" data-v="1" aria-label="One more">${svg('plus')}</button></div>
     
@@ -558,16 +520,18 @@ function sheetHTML(){
     const later=m.cta==='viewticket'?`<button class="btn sec" data-a="close" style="margin-top:8px">${svg('clk','data-tg style="width:17px;height:17px;flex:none"')}Later</button>`:'';
     // Payments show the receipt slip (see receipt.js); everything else shows the seal.
     if(m.receipt)return `${RDLReceipt.html(m.receipt)}<button class="btn" data-a="${m.cta}">${m.ctaLabel}</button>${later}`;
-    return `<div class="sucbadge"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${seal()}" fill="#B6F54B"/><path d="M33 51.5l11.5 11.5L68 37" fill="none" stroke="#0A0A0F" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2 class="title" style="font-size:24px">${m.title}</h2><p class="mute" style="margin:8px 0 22px;font-size:14px;line-height:1.45">${m.body}</p><button class="btn" data-a="${m.cta}">${m.ctaLabel}</button>${later}`;
+    return `<div class="sucbadge"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${seal()}" fill="#000"/><path d="M33 51.5l11.5 11.5L68 37" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2 class="title" style="font-size:24px">${m.title}</h2><p class="mute" style="margin:8px 0 22px;font-size:14px;line-height:1.45">${m.body}</p><button class="btn" data-a="${m.cta}">${m.ctaLabel}</button>${later}`;
   }
   return '';
 }
+/* Lists and menus open as a whole page with the logo, the title and a close button; short choices stay at the bottom. */
+const FULL={notif:'Notifications',cart:'Your cart',pmenu:'Menu',acct:'Accounts'};
 function openSheet(type,extra={}){
   closeSheet(true);
   S.sheet={type,...extra};
   const L=$('#layer'),w=document.createElement('div'),modal=type==='success';
   w.className='sheet-wrap';w.style.cssText='position:absolute;inset:0';
-  w.innerHTML=`<div class="scrim" data-a="${modal?'noop':'close'}"></div><div class="${modal?'modal':'sheet'}${type==='player'?' sq':''}" role="dialog" aria-modal="true" aria-label="${({evinfo:'Event details',product:'Product',cart:'Your cart',comments:'Comments',share:'Share',pmore:'Post options',delacct:'Delete my account',filters:'Filters',notif:'Notifications',pmenu:'Menu',dm:'Messages',umore:'Profile options',player:'Now playing',success:'Done',qrbig:'Ticket QR code',shareloc:'Share location',vibe:'Plan my night'})[type]||'Dialog'}">${modal?'':'<div class="grab" aria-hidden="true"></div>'}<div class="sbody">${sheetHTML()}</div></div>`;
+  w.innerHTML=`<div class="scrim" data-a="${modal?'noop':'close'}"></div><div class="${modal?'modal':'sheet'}${type==='player'?' sq':''}${FULL[type]?' full':''}" role="dialog" aria-modal="true" aria-label="${({evinfo:'Event details',product:'Product',cart:'Your cart',comments:'Comments',share:'Share',pmore:'Post options',delacct:'Delete my account',filters:'Filters',notif:'Notifications',pmenu:'Menu',dm:'Messages',umore:'Profile options',player:'Now playing',success:'Done',qrbig:'Ticket QR code',shareloc:'Share location',vibe:'Plan my night'})[type]||'Dialog'}">${modal?'':FULL[type]?`<div class="shh">${logo(LOGO_H)}<b>${FULL[type]}</b><button class="circ" data-a="close" aria-label="Close">${svg('x')}</button></div>`:'<div class="grab" aria-hidden="true"></div>'}<div class="sbody">${sheetHTML()}</div></div>`;
   L.appendChild(w);sheetEl=w;
   const sc=w.firstChild,box=w.lastChild;
   if(modal)box.style.transform='translate(-50%,-50%)';
@@ -575,7 +539,7 @@ function openSheet(type,extra={}){
     sc.animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out',fill:'both'});
     box.animate(modal?[{opacity:0,transform:'translate(-50%,-50%) scale(.85)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}]:[{transform:'translateY(100%)'},{transform:'translateY(0)'}],{duration:modal?380:460,easing:modal?POP:SP,fill:'both'});
   }
-  if(!modal)dragDismiss(w,box);
+  if(!modal&&!FULL[type])dragDismiss(w,box);
 }
 function refreshSheet(){if(!sheetEl)return;patch($('.sbody',sheetEl),sheetHTML())}
 function closeSheet(instant){
@@ -788,7 +752,7 @@ async function openTrack(mode){
   w.innerHTML=`<div id="tkmap" style="position:absolute;inset:0"></div><div class="mapfb" id="tkfb">Loading map…</div>
   <div class="row between" style="position:absolute;left:14px;right:14px;top:max(18px,env(safe-area-inset-top));z-index:2"><button class="circ" data-a="trackclose" aria-label="Close live map">${svg('x')}</button><span class="maplogo">${logo(30)}</span><div class="row" style="gap:8px"><button class="circ" data-a="shareloc" aria-label="Share event location">${svg('share')}</button><button class="circ" data-a="trackcenter" aria-label="Recenter">${svg('nav')}</button></div></div>
   <div class="tkpanel"><div class="row between"><div><div class="mute" style="font-size:12px;font-weight:700">HEADING TO</div><div class="title" style="font-size:19px;line-height:1.1;margin-top:2px">${esc(e.name)}</div><div class="mute" style="font-size:13px">${e.venue}, ${e.city}</div></div><div style="text-align:right"><div class="title" style="font-size:32px;line-height:1" id="tk-eta">--</div><div class="mute" style="font-size:12px;font-weight:700" id="tk-unit">min</div></div></div>
-  <div style="height:5px;border-radius:3px;background:var(--fill);margin:14px 0 10px;overflow:hidden"><b id="tk-bar" style="display:block;height:100%;width:0;background:#0A0A0F;border-radius:3px;transition:width .5s linear"></b></div>
+  <div style="height:5px;border-radius:3px;background:var(--fill);margin:14px 0 10px;overflow:hidden"><b id="tk-bar" style="display:block;height:100%;width:0;background:#000;border-radius:3px;transition:width .5s linear"></b></div>
   <div class="row between" style="font-size:13px;font-weight:600"><span id="tk-dist">Finding route…</span><span class="mute" id="tk-arr"></span></div></div>`;
   L.appendChild(w);document.body.classList.add('mapview');tk={w,ctrl:null,map:null};
   if(!REDUCED)w.animate([{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],{duration:420,easing:SP});
@@ -831,18 +795,7 @@ function renderPlayer(){
   const pc=Math.min(100,(M.time/(M.dur||30))*100);
   patch(el,`<div class="mini am ${M.playing?'':'paused'}" data-a="player" role="button" tabindex="0" aria-label="Open player"><span class="amdisc"><img src="${esc(RDLSec.safeUrl(t.art,RDLSec.MEDIA_HOSTS))}" alt=""></span><div class="amtx"><div class="mt">${esc(t.title)}</div><div class="ma">${esc(t.artist)}</div></div><button data-a="ptoggle" class="amb" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play','style="width:22px;height:22px"')}</button><button data-a="pnext" class="amb" aria-label="Next song">${svg('next','style="width:22px;height:22px"')}</button><button data-a="pstop" class="amb x" aria-label="Close player">${svg('x','style="width:18px;height:18px;stroke-width:2.6"')}</button><i class="pg"><b class="pg-fill" style="width:${pc}%"></b></i></div>`);
 }
-async function obPlay(){const M=RDLMusic;
-  if(M.cur>=0&&M.tracks[M.cur]&&M.tracks[M.cur].url){M.toggle();return}
-  const ti=document.querySelector('.obti');if(ti)ti.textContent='Loading songs...';
-  await M.load();let i=M.tracks.findIndex(t=>t.url&&t.genre==='rnb');if(i<0)i=M.tracks.findIndex(t=>t.url);
-  if(i<0){if(ti)ti.textContent='Songs could not load';toast('Could not load songs. Check your connection.');return}
-  M.play(i)}
-function obPaint(){const b=document.querySelector('.obpl');if(!b)return;const M=RDLMusic,t=M.tracks[M.cur];if(!t)return;
-  b.querySelector('.obti').textContent=t.title;b.querySelector('.obsu').textContent=t.artist+(M.playing?' · playing':' · paused');
-  if(t.art){const ar=b.querySelector('.obart');if(!ar.querySelector('img.real'))ar.innerHTML=`<img class="real" src="${esc(RDLSec.safeUrl(t.art,RDLSec.MEDIA_HOSTS))}" alt="" style="width:100%;height:100%;object-fit:cover">`;else ar.querySelector('img.real').src=t.art}
-  b.querySelector('.obic').innerHTML=M.playing?'<svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>':svg('play','style="width:16px;height:16px"');
-  b.setAttribute('aria-label',(M.playing?'Pause ':'Play ')+t.title)}
-RDLMusic.onchange=()=>{obPaint();renderPlayer();if(S.screen==='feed')rerender();if(S.sheet&&S.sheet.type==='player')refreshSheet()};
+RDLMusic.onchange=()=>{renderPlayer();if(S.screen==='feed')rerender();if(S.sheet&&S.sheet.type==='player')refreshSheet()};
 RDLMusic.ontick=(t,d)=>{
   document.querySelectorAll('.pg-fill').forEach(el=>{el.style.width=Math.min(100,t/d*100)+'%'});
   const n=$('#ptime');if(n)n.textContent=mmss(t);const r=$('#prem');if(r)r.textContent='-'+mmss(Math.max(0,d-t));
@@ -920,6 +873,8 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
     toast('Tickets for this event are not on sale yet. We will let you know when they are.');
   },
   ffeed:v=>{S.ffeed=v;rerender()},
+  goreels:()=>{S.fview='reels';freshReels();tab('feed')},gomusic:()=>{S.fview='music';tab('feed')},gofeed:()=>{S.fview='posts';tab('feed')},
+  goplay:v=>{A.gomusic();setTimeout(()=>A.plopen(v),350)},
   fview:v=>{if(v==='reels'){const again=S.fview==='reels';freshReels();if(again){const r=$('#reels');if(r)r.scrollTop=0;rerender();ok('New reels for you');return}}S.fview=v;rerender();const s=curEl;if(s)s.scrollTop=0},
   
   
@@ -1021,111 +976,31 @@ appEl.addEventListener('keydown',e=>{
 });
 
 /* ---------- onboarding ---------- */
-/* Real photos from the website's event galleries (no flyers, no stock images). The gradient behind each picture shows if one is ever removed. */
-const OB_PH={s1:['m:42','m:55','m:48'],s2:['m:24','m:36','m:485','m:463','m:472'],s4:['m:30','m:496'],art:'m:24'};
+/* First pages: what brings you here, then what the app does. */
+const WHO=[['fan','ticket','I want to go out','Events, tickets, music and your people.'],['dj','music','I play music','Post your sets and grow your fans.'],['host','store','I run events or sell merch','Send in events with tickets, and merch.']];
+const SLIDES=[['ticket','Your next night out','Find it, get your ticket, walk in with a QR code.',[['cal','Every R&amp;B and dancehall night'],['ticket','Tickets and tables'],['scan','A QR code at the door']]],
+ ['map','Find your way','Every venue on one map.',[['nav','Directions on foot or by car'],['clk','How long it takes'],['share','Share where you are']]],
+ ['reels','Watch and share','Post the nights you were at.',[['heart','Reels, photos and stories'],['userplus','Follow people and DJs'],['chat','Say what you thought']]],
+ ['music','Press play','R&amp;B and dancehall, all night.',[['music','Playlists'],['mic','Artists'],['bag','Official merch']]]];
 function showOnboarding(){
-  const L=$('#layer'),w=document.createElement('div');w.className='onb';
-  const scallop=(R,n)=>{let d='';for(let i=0;i<=360;i+=3){const a=i*Math.PI/180,r=R*(1+.07*Math.cos(n*a));d+=(i?'L':'M')+(60+r*Math.cos(a)*.86).toFixed(1)+' '+(60+r*Math.sin(a)*.86).toFixed(1)}return d+'Z'};
-  const top='max(22px,env(safe-area-inset-top))';
-  w.innerHTML=`<div class="track">
-  <section class="sl" style="background:#B6F54B">
-    <div style="position:absolute;left:0;right:0;top:calc(${top} + 30px);height:340px">
-      <div class="stk" style="left:16px;top:36px;width:152px;height:196px;transform:rotate(-8deg);animation:stkin .7s .05s var(--spring) both">${bg(G.a,OB_PH.s1[0],500)}</div>
-      <div class="stk" style="right:16px;top:6px;width:164px;height:206px;transform:rotate(7deg);animation:stkin .7s .15s var(--spring) both">${bg(G.c,OB_PH.s1[1],500)}</div>
-      <div class="stk" style="left:78px;top:196px;width:190px;height:132px;transform:rotate(-3deg);animation:stkin .7s .25s var(--spring) both">${bg(G.b,OB_PH.s1[2],500)}</div>
-      <div style="position:absolute;left:50%;top:132px;margin-left:-74px;z-index:3;filter:drop-shadow(0 8px 14px rgba(0,0,0,.25));animation:stkin .7s .4s var(--pop) both">${logo(120,false)}</div>
-    </div>
-    <button data-o="skip" style="position:absolute;right:18px;top:${top};height:40px;padding:0 6px;font-weight:700;font-size:15px;color:#0A0A0F;z-index:6">Skip</button>
-    <div style="position:absolute;left:24px;right:24px;bottom:150px"><h1 style="font-size:44px;color:#0A0A0F">Your night out, sorted.</h1><p style="margin:12px 0 0;font-size:16px;line-height:1.4;color:#55575c;font-weight:500">Find R&amp;B and dancehall events, buy tickets and walk in with a QR code.</p></div>
-    <div style="position:absolute;left:24px;right:24px;bottom:62px"><button class="pill" data-o="next" style="background:#c11fd6;color:#fff">Get started</button></div>
-  </section>
-  <section class="sl" style="background:#1b1030">
-    <div class="obss" style="position:absolute;inset:0">${OB_PH.s2.map((k,i)=>`<div class="obsi ${i?'':'on'}">${bg([G.d,G.a,G.b,G.c][i%4],k,1000)}</div>`).join('')}</div><div class="ovl" style="background:linear-gradient(to top,rgba(10,10,15,.92),rgba(10,10,15,.1) 60%)"></div>
-    <button data-o="skip" style="position:absolute;right:18px;top:${top};height:40px;padding:0 6px;font-weight:700;font-size:15px;color:#fff;z-index:6">Skip</button>
-    <div style="position:absolute;left:24px;top:calc(${top} + 70px);width:132px;height:132px;transform:rotate(-10deg);animation:stkin .7s .1s var(--pop) both"><svg viewBox="0 0 120 120" width="132" height="132" aria-hidden="true"><path d="${scallop(58,14)}" fill="#8B5CF6"/></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:900;font-size:19px;line-height:1;letter-spacing:-.02em">EARLY<br>ACCESS</div></div>
-    <div style="position:absolute;left:24px;right:24px;bottom:150px"><h1 style="font-size:40px;color:#fff">Tickets, tables and early access.</h1><p style="margin:12px 0 0;font-size:16px;line-height:1.4;color:rgba(255,255,255,.8);font-weight:500">Pay with Visa or Mastercard. Your ticket lives in the app.</p></div>
-    <div class="row" style="position:absolute;left:24px;right:24px;bottom:62px;gap:10px"><button data-o="heart" aria-label="Like" style="width:56px;height:56px;border-radius:28px;background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)">${svg('heart','style="width:24px;height:24px"')}</button>
-    <button data-o="obplay" aria-label="Play a song" class="row obpl" style="flex:1;height:56px;border-radius:28px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);padding:0 8px 0 6px;gap:10px;color:#fff;min-width:0;text-align:left"><span class="obart" style="width:44px;height:44px;border-radius:22px;overflow:hidden;position:relative;flex:none">${bg(G.a,OB_PH.art,120)}</span><span style="flex:1;min-width:0;display:block"><b class="obti" style="display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Tap to play R&amp;B</b><span class="obsu" style="display:block;font-size:12px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Song previews from Apple Music</span></span><span class="obic" style="width:36px;height:36px;border-radius:18px;background:#fff;color:#0A0A0F;display:flex;align-items:center;justify-content:center;flex:none">${svg('play','style="width:16px;height:16px"')}</span></button>
-    <button data-o="next" aria-label="Next" style="height:56px;padding:0 18px 0 20px;border-radius:28px;background:#B6F54B;color:#0A0A0F;display:flex;align-items:center;gap:6px;font-weight:800;font-size:16px;flex:none">Next${svg('back','style="width:18px;height:18px;transform:rotate(180deg)"')}</button></div>
-  </section>
-  <section class="sl" style="background:#ff5c7e">
-    <button data-o="skip" style="position:absolute;right:18px;top:${top};height:40px;padding:0 6px;font-weight:700;font-size:15px;color:#0A0A0F;z-index:6">Skip</button>
-    <div style="position:absolute;left:0;right:0;top:calc(${top} + 60px);height:330px;overflow:hidden">
-      <div style="position:absolute;left:24px;right:24px;top:0;bottom:0;border-radius:32px;background:#ffe3ea;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.18);animation:stkin .7s .1s var(--spring) both">
-        <svg viewBox="0 0 320 330" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-10 250C60 210 90 120 170 140S290 60 340 40" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="M-10 90C80 110 120 190 200 210S290 300 340 290" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/><path d="M60 -10C80 80 70 160 110 340" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M-10 250C60 210 90 120 170 140S290 60 340 40" fill="none" stroke="#0A0A0F" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 12"/></svg>
-        <span style="position:absolute;left:46%;top:128px;width:20px;height:20px;border-radius:50%;background:#4fa8ff;border:4px solid #fff;box-shadow:0 0 0 10px rgba(79,168,255,.25)"></span>
-        <span style="position:absolute;left:62%;top:34px;width:44px;height:44px;border-radius:22px 22px 22px 4px;transform:rotate(-45deg);background:#ffe95f;border:3px solid #0A0A0F"></span>
-        <span style="position:absolute;left:14%;top:176px;width:44px;height:44px;border-radius:22px 22px 22px 4px;transform:rotate(-45deg);background:#aaff5f;border:3px solid #0A0A0F"></span>
-        <span style="position:absolute;left:68%;top:214px;width:44px;height:44px;border-radius:22px 22px 22px 4px;transform:rotate(-45deg);background:#c11fd6;border:3px solid #0A0A0F"></span>
-      </div>
-    </div>
-    <div style="position:absolute;left:24px;right:24px;bottom:150px"><h1 style="font-size:42px;color:#0A0A0F">Find the night near you.</h1><p style="margin:12px 0 0;font-size:16px;line-height:1.4;color:rgba(10,10,15,.72);font-weight:500">See events on the map, check the drive time and get directions in one tap.</p></div>
-    <div class="row" style="position:absolute;left:24px;right:24px;bottom:62px;gap:10px"><button data-o="back" aria-label="Back" style="width:58px;height:58px;border-radius:29px;background:rgba(10,10,15,.12);color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg('back')}</button><button class="pill" data-o="next" style="flex:1;background:#ffe95f;color:#0A0A0F">Next</button></div>
-  </section>
-  <section class="sl" style="background:#4fa8ff">
-    <button data-o="skip" style="position:absolute;right:18px;top:${top};height:40px;padding:0 6px;font-weight:700;font-size:15px;color:#0A0A0F;z-index:6">Skip</button>
-    <div style="position:absolute;left:0;right:0;top:calc(${top} + 30px);height:340px">
-      <div class="stk" style="left:22px;top:30px;width:160px;height:200px;transform:rotate(-7deg);animation:stkin .7s .05s var(--spring) both">${bg(G.b,OB_PH.s4[0],500)}</div>
-      <div class="stk" style="right:22px;top:60px;width:150px;height:190px;transform:rotate(8deg);animation:stkin .7s .15s var(--spring) both">${bg(G.c,OB_PH.s4[1],500)}</div>
-      <div style="position:absolute;left:50%;top:210px;margin-left:-120px;width:240px;height:84px;border-radius:42px;background:#fff;box-shadow:0 14px 30px rgba(0,0,0,.22);display:flex;align-items:center;gap:12px;padding:0 14px;animation:stkin .7s .3s var(--pop) both"><span style="width:56px;height:56px;border-radius:28px;background:#ffe95f;display:flex;align-items:center;justify-content:center">${svg('music','style="width:26px;height:26px"')}</span><span style="text-align:left;line-height:1.2"><b style="display:block;font-size:16px">Playlists</b><span style="font-size:13px;color:#6c6c70">R&amp;B and dancehall</span></span></div>
-    </div>
-    <div style="position:absolute;left:24px;right:24px;bottom:150px"><h1 style="font-size:42px;color:#0A0A0F">Music, merch and your people.</h1><p style="margin:12px 0 0;font-size:16px;line-height:1.4;color:rgba(10,10,15,.72);font-weight:500">Share posts and reels, hear the playlists and grab the official merch.</p></div>
-    <div class="row" style="position:absolute;left:24px;right:24px;bottom:62px;gap:10px"><button data-o="back" aria-label="Back" style="width:58px;height:58px;border-radius:29px;background:rgba(10,10,15,.12);color:#0A0A0F;display:flex;align-items:center;justify-content:center">${svg('back')}</button><button class="pill" data-o="next" style="flex:1;background:#aaff5f;color:#0A0A0F">Next</button></div>
-  </section>
-  <section class="sl" style="background:#151515;color:#fff"><div style="position:absolute;inset:0">${bg('#151515','m:36',1000)}</div><div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,10,15,.55),rgba(10,10,15,.82))"></div>
-    <button data-o="back" aria-label="Back" style="position:absolute;left:18px;top:${top};width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;z-index:6">${svg('back')}</button>
-    <div style="position:absolute;left:24px;right:24px;top:calc(${top} + 70px)"><span id="qb" style="display:inline-flex;height:32px;padding:0 14px;border-radius:16px;background:#B6F54B;color:#0A0A0F;font-weight:800;font-size:13px;align-items:center">Your sound</span><h1 id="qh" style="font-size:42px;margin-top:16px;color:#fff">What do you play on repeat?</h1></div>
-    <div id="qwrap" style="position:absolute;left:28px;right:28px;bottom:112px"></div>
-  </section></div>
-  <div class="dots" style="bottom:max(26px,env(safe-area-inset-bottom))"></div>`;
-  L.appendChild(w);
-  const SL=[...w.querySelectorAll('.sl')],N=SL.length,TR=$('.track',w);
-  TR.style.width=N*100+'%';SL.forEach(s=>s.style.width=100/N+'%');
-  const dots=$('.dots',w);dots.innerHTML=SL.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
-  const BGS=['#B6F54B','#1b1030','#ff5c7e','#4fa8ff','#151515'];
-  let n=0;
-  RDLMusic.load();let obT=0;
-  // Music only ever plays when the person taps "Tap to play R&B" themselves. Nothing autoplays,
-  // and stepping away from the tickets slide (or finishing onboarding) stops anything already playing.
-  const obStop=()=>{clearInterval(obT);obT=0;RDLMusic.stop()};
-  const obStart=()=>{const ss=[...w.querySelectorAll('.obsi')];let k=0;clearInterval(obT);obT=setInterval(()=>{ss[k].classList.remove('on');k=(k+1)%ss.length;ss[k].classList.add('on')},3200)};
-  const go=i=>{const prev=n;n=Math.max(0,Math.min(N-1,i));if(n===1&&prev!==1)obStart();else if(n!==1&&prev===1)obStop();TR.style.transform=`translateX(${-n*100/N}%)`;dots.querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===n));w.classList.toggle('d2',n!==0&&n!==2&&n!==3);w.style.background=BGS[n]||'#151515'};
-  const prefs={sound:'all',city:'',want:[]};
-  const STEPS=[
-    {b:'Your sound',h:'What do you play on repeat?',t:'Pick your sound',kind:'one',opts:[['rnb','R&B','#FFD84A','#0A0A0F'],['dancehall','Dancehall','#0A0A0F','#fff'],['all','Both','#F2F2F6','#0A0A0F']]},
-    {b:'Your city',h:'Where do you go out?',t:'Pick your city',kind:'one',opts:[['Bulawayo','Bulawayo','#FF5C7E','#0A0A0F'],['Harare','Harare','#4FA8FF','#0A0A0F'],['Johannesburg','Johannesburg','#AAFF5F','#0A0A0F'],['Other','Somewhere else','#F2F2F6','#0A0A0F']]},
-    {b:'Your plans',h:'What are you here for?',t:'Pick all that fit',kind:'many',opts:[['tickets','Tickets and events'],['music','Music and playlists'],['merch','Merch'],['people','Meeting people']]}
-  ];
-  let qs=0;
-  const qpaint=()=>{
-    const s=STEPS[qs];
-    $('#qb',w).textContent=s.b;$('#qh',w).textContent=s.h;
-    const body=s.kind==='one'
-      ?`<div style="display:grid;gap:10px;margin-top:16px">${s.opts.map(([v,l,bgc,fg])=>`<button class="opt" data-o="q" data-v="${v}" style="background:${bgc};color:${fg}">${l}</button>`).join('')}</div>`
-      :`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">${s.opts.map(([v,l])=>`<button class="opt qm ${prefs.want.includes(v)?'on':''}" data-o="qm" data-v="${v}" style="width:auto;padding:0 20px;height:48px;background:${prefs.want.includes(v)?'#B6F54B':'#F2F2F6'};color:#0A0A0F;font-size:15px">${l}</button>`).join('')}</div><button class="pill" data-o="qdone" style="margin-top:18px">Finish</button>`;
-    $('#qwrap',w).innerHTML=`<div style="position:absolute;left:10px;right:10px;top:-14px;height:60px;border-radius:34px;background:#2a2a2a;transform:rotate(-3deg)"></div><div style="position:relative;background:#fff;border-radius:34px;padding:22px 18px 18px;color:#0A0A0F;box-shadow:0 18px 40px rgba(0,0,0,.4)"><div class="row between"><b style="font-size:19px;letter-spacing:-.02em">${s.t}</b><span style="font-size:13px;font-weight:700;color:#8e8e93">${qs+1}/${STEPS.length}</span></div>${body}</div>`;
-  };
-  qpaint();
+  const L=$('#layer'),w=document.createElement('div');w.className='onb gw';w.tabIndex=-1;
+  const pf=S.prefs||{};let n=-1,who=pf.who||'';
+  const draw=()=>{const s=SLIDES[n];w.innerHTML=n<0
+    ?`<div class="row between">${logo(64)}<button class="va" data-o="skip">Log in</button></div><div class="gmid pick"><h1>Welcome to R&amp;B Dancehall Lovers</h1><p class="mute">What brings you here?</p>${WHO.map(([v,i,t,d])=>`<button class="hc" data-o="who" data-v="${v}"><span class="hci">${svg(i)}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>`
+    :`<div class="row between">${logo(56)}<button class="va" data-o="skip">Skip</button></div><div class="gmid"><span class="gic">${svg(s[0])}</span><h1>${s[1]}</h1><p class="mute">${s[2]}</p><div class="gbul">${s[3].map(([i,l])=>`<span>${svg(i)}${l}</span>`).join('')}</div></div><div class="dots">${SLIDES.map((_,j)=>`<i class="${j===n?'on':''}"></i>`).join('')}</div><button class="btn" data-o="next">${n<SLIDES.length-1?'Next':'Get started'}</button>`;
+    if(!REDUCED){const m=$('.gmid',w);m&&m.animate([{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}],{duration:320,easing:SP})}};
   const finish=()=>{
-    obStop();S.genre=prefs.sound;S.prefs=prefs;store('rdl_prefs',prefs);
-    try{localStorage.setItem('rdl_onboarded','1')}catch(e){}
+    S.prefs={...pf,who};store('rdl_prefs',S.prefs);try{localStorage.setItem('rdl_onboarded','1')}catch(e){}
     if(S.screen==='home')rerender();
     setTimeout(()=>{if(typeof gateLogin==='function')gateLogin()},120);
-    const rm=()=>w.remove();if(REDUCED)rm();else w.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.04)'}],{duration:380,easing:SP,fill:'both'}).onfinish=rm
+    if(REDUCED)w.remove();else w.animate([{opacity:1},{opacity:0}],{duration:320,easing:SP,fill:'both'}).onfinish=()=>w.remove();
   };
-  w.addEventListener('click',e=>{
-    const b=e.target.closest('[data-o]');if(!b)return;const a=b.dataset.o;
-    if(a==='next')go(n+1);else if(a==='back'){if(n===N-1&&qs>0){qs--;qpaint()}else go(n-1)}else if(a==='skip')finish();
-    else if(a==='obplay'){obPlay()}
-    else if(a==='heart'){const on=b.dataset.on!=='1';b.dataset.on=on?'1':'';b.style.color=on?'#ff3b5c':'#fff';b.firstChild.style.fill=on?'#ff3b5c':'none';if(!REDUCED)b.animate([{transform:'scale(.7)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:320,easing:SP})}
-    else if(a==='q'){if(qs===0)prefs.sound=b.dataset.v;else prefs.city=b.dataset.v;qs++;qpaint()}
-    else if(a==='qm'){const v=b.dataset.v,i=prefs.want.indexOf(v);if(i<0)prefs.want.push(v);else prefs.want.splice(i,1);qpaint()}
-    else if(a==='qdone')finish()
-  });
+  const go=d=>{if(n+d>=SLIDES.length)return finish();n=Math.max(-1,n+d);draw()};
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const a=b.dataset.o;if(a==='skip')finish();else if(a==='who'){who=b.dataset.v;go(1)}else go(1)});
   let x0=0,y0=0;
   w.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
-  w.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>60&&Math.abs(dy)<50)go(n+(dx<0?1:-1))},{passive:true});
-  w.tabIndex=-1;
+  w.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x0;if(n>=0&&Math.abs(dx)>60&&Math.abs(t.clientY-y0)<50)go(dx<0?1:-1)},{passive:true});
+  draw();L.appendChild(w);
 }
 const onboarded=()=>{try{return !!localStorage.getItem('rdl_onboarded')}catch(e){return false}};
 function maybeOnboard(){if(/[?&]noonb/.test(location.search)){if(typeof gateLogin==='function'&&!/[?&]nologin/.test(location.search))gateLogin();return}if(!openLinked())showOnboarding()}
@@ -1135,13 +1010,11 @@ function maybeOnboard(){if(/[?&]noonb/.test(location.search)){if(typeof gateLogi
 RDLPay.locate().then(cc=>{S.country=cc});
 (function boot(){
   const sp=$('#splash'),fav=$('link[rel=icon]');
-  const SPC=[['m:24','m:463','m:36'],['m:55','m:485','m:42'],['m:48','m:496','m:30']];
-  sp.innerHTML=`<div class="spcols" aria-hidden="true">${SPC.map(c=>`<div class="spcol">${c.concat(c).map(k=>`<img src="${phUrl(k,640)}" alt="" decoding="async">`).join('')}</div>`).join('')}</div><div class="spshade"></div>
-  <div class="spmid">${logo(170,true)}<div class="spslog"><span style="color:#ffe95f">Old</span> <span style="color:#ff5c7e">is</span> <span style="color:#a8ff60">the</span> <span style="color:#ff9a2e">new</span> <span style="color:#5cc8ff">vibe</span></div></div>`;
+  sp.innerHTML=logo(150);
   const enter=()=>{tab('home');maybeOnboard();if(REDUCED){sp.remove();return}sp.style.pointerEvents='none';sp.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.06)'}],{duration:520,easing:SP,fill:'both'}).onfinish=()=>sp.remove()};
   if(/[?&]nosplash/.test(location.search)){sp.remove();tab('home');maybeOnboard();return}
   let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);enter()};
-  const t=setTimeout(go,REDUCED?1600:3200);sp.addEventListener('click',go);
+  const t=setTimeout(go,REDUCED?900:2000);sp.addEventListener('click',go);
 })();
 
 document.addEventListener('scroll',e=>{const c=e.target;if(c&&c.classList&&c.classList.contains('pcar')){if(typeof lzFill==='function')lzFill(c);const n=Math.round(c.scrollLeft/c.clientWidth)+1,t=c.parentNode.querySelector('.pcnt');if(t)t.textContent=n+'/'+c.children.length;const dd=c.closest('.ig');if(dd)dd.querySelectorAll('.pdots i').forEach((x,m)=>x.classList.toggle('on',m===n-1))}},true);
