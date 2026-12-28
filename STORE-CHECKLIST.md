@@ -95,7 +95,7 @@ Status key: `[ ]` to do · `[x]` done
   - [ ] `https://rnbdancehalllovers.co.zw/.well-known/assetlinks.json` (Android)
   - [ ] `https://rnbdancehalllovers.co.zw/.well-known/apple-app-site-association` (iOS, no `.json` extension)
 - [ ] Deploy **`/api/app/photos`** (the apps' photo feed endpoint).
-- [ ] Replace the **simulated Paynow checkout** with the real integration (`public/js/pay.js`).
+- [x] Checkout goes through the website; card payments open when the Pesepay keys are saved in the CRM.
 - [ ] Confirm the website serves **`/privacy`, `/terms`, `/returns`** — the app's Profile links to them.
 - [ ] Remove the third-party **`api.country.is`** IP lookup from the web checkout, or disclose it
       in the privacy policy (it transmits the visitor's IP to a third party).
@@ -107,7 +107,7 @@ Status key: `[ ]` to do · `[x]` done
 - [ ] Play icon 512×512 · Feature graphic 1024×500
 - [ ] Android phone screenshots · foldable screenshots (3) · tablet screenshots
 - [ ] iOS screenshots (6.9" and 6.5")
-- [ ] Store text: short + full descriptions, keywords, release notes
+- [x] Store text: `STORE-LISTING.md`
 - [ ] Live privacy policy URL
 
 ---
