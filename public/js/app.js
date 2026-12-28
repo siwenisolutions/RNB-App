@@ -10,7 +10,7 @@ const S={
   tview:'buy',country:RDLPay.detect(),
   fview:'posts',posts:SAMPLE_POSTS.slice(),reels:SAMPLE_REELS.slice(),cmt:null,
   cat:'all',cart:[],prod:0,size:'M',pq:1,tix:load('rdl_tix2',[]),
-  prof:load('rdl_prof',{name:'You',handle:'you',bio:''}),ptab:'posts',prefs:load('rdl_prefs',{}),myStories:[],oldStories:[],pw:null,buy:null,sheet:null,seen:load('rdl_seen',{}),saved:{},mf:'all',rmuted:true
+  prof:load('rdl_prof',{name:'You',handle:'you',bio:''}),ptab:'posts',myStories:[],oldStories:[],pw:null,buy:null,sheet:null,seen:load('rdl_seen',{}),saved:{},mf:'all',rmuted:true
 };
 if(!Array.isArray(S.tix))S.tix=[];
 /* Only tickets from the real ticket system are kept. Tickets made by the old test checkout are removed,
@@ -953,34 +953,26 @@ appEl.addEventListener('keydown',e=>{
 });
 
 /* ---------- onboarding ---------- */
-/* First pages: what brings you here, then what the app does. */
-const WHO=[['fan','ticket','I want to go out','Events, tickets, music and your people.'],['dj','music','I play music','Post your sets, grow your fans and get booked.'],['host','store','I run events or sell merch','Send in events and merch, and see your sales.']];
-/* DJs and hosts get their own tour, then their business side. */
-const TOUR={dj:[['music','Your name, your sound','A page of your own that fans can follow.',[['reels','Clips and photos of your sets'],['heart','Likes and comments from fans'],['userplus','Followers who hear about you']]],
-  ['ticket','Play your own nights','Send in an event and sell tickets to it.',[['cal','Flyer, date and venue'],['check','Our team checks it, then it is live'],['scan','A QR code for every ticket']]],
-  ['grid','See how you are doing','Everything in your Business Hub.',[['ticket','Every order in one place'],['card','Sales day by day'],['heart','Your best posts']]]],
- host:[['ticket','Your event in the app','People see it, buy a ticket and find their way.',[['cal','Flyer, date, venue and tickets'],['map','Shown on the map'],['scan','A QR code for every ticket']]],
-  ['bag','Sell your merch','Caps, jerseys and more, next to the events.',[['cam2','Add a photo, price and sizes'],['check','Our team checks it, then it is live'],['bag','Fans order in the app']]],
-  ['grid','See what sells','Your money and best sellers, every day.',[['ticket','Every order in one place'],['card','Sales day by day'],['store','What is waiting for you']]]]};
+/* First pages: a welcome, then what the app does. */
 const SLIDES=[['ticket','Your next night out','Find it, get your ticket, walk in with a QR code.',[['cal','Every R&amp;B and dancehall night'],['ticket','Tickets and tables'],['scan','A QR code at the door']]],
  ['map','Find your way','Every venue on one map.',[['nav','Directions on foot or by car'],['clk','How long it takes'],['share','Share where you are']]],
  ['reels','Watch and share','Post the nights you were at.',[['heart','Reels, photos and stories'],['userplus','Follow people and DJs'],['chat','Say what you thought']]],
  ['music','Press play','R&amp;B and dancehall, all night.',[['music','Playlists'],['mic','Artists'],['bag','Official merch']]]];
 function showOnboarding(){
   const L=$('#layer'),w=document.createElement('div');w.className='onb gw';w.tabIndex=-1;
-  const pf=S.prefs||{};let n=-1,who=pf.who||'';const slides=()=>TOUR[who]||SLIDES;
-  const draw=()=>{const s=slides()[n];w.innerHTML=n<0
-    ?`<div class="row between">${logo(64)}<button class="va" data-o="skip">Log in</button></div><div class="gmid pick"><h1>${hue('Welcome to R&amp;B Dancehall Lovers')}</h1><p class="mute">What brings you here?</p>${WHO.map(([v,i,t,d])=>`<button class="hc" data-o="who" data-v="${v}"><span class="hci">${svg(i)}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>`
-    :`<div class="row between">${logo(56)}<button class="va" data-o="skip">Skip</button></div><div class="gmid"><span class="gic">${svg(s[0])}</span><h1>${hue(s[1])}</h1><p class="mute">${s[2]}</p><div class="gbul">${s[3].map(([i,l])=>`<span>${svg(i)}${l}</span>`).join('')}</div></div><div class="dots">${slides().map((_,j)=>`<i class="${j===n?'on':''}"></i>`).join('')}</div><button class="btn" data-o="next">${n<slides().length-1?'Next':'Get started'}</button>`;
+  let n=-1;
+  const draw=()=>{const s=SLIDES[n];w.innerHTML=n<0
+    ?`<div class="row between">${logo(64)}<button class="va" data-o="skip">Log in</button></div><div class="gmid"><h1>${hue('Welcome to R&amp;B Dancehall Lovers')}</h1><p class="mute">Events, tickets, music and your people.</p></div><button class="btn" data-o="next">Get started</button>`
+    :`<div class="row between">${logo(56)}<button class="va" data-o="skip">Skip</button></div><div class="gmid"><span class="gic">${svg(s[0])}</span><h1>${hue(s[1])}</h1><p class="mute">${s[2]}</p><div class="gbul">${s[3].map(([i,l])=>`<span>${svg(i)}${l}</span>`).join('')}</div></div><div class="dots">${SLIDES.map((_,j)=>`<i class="${j===n?'on':''}"></i>`).join('')}</div><button class="btn" data-o="next">${n<SLIDES.length-1?'Next':'Get started'}</button>`;
     if(!REDUCED){const m=$('.gmid',w);m&&m.animate([{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}],{duration:320,easing:SP})}};
   const finish=up=>{
-    S.prefs={...pf,who};store('rdl_prefs',S.prefs);try{localStorage.setItem('rdl_onboarded','1')}catch(e){}
+    try{localStorage.setItem('rdl_onboarded','1')}catch(e){}
     if(S.screen==='home')rerender();
-    const biz=TOUR[who];setTimeout(()=>biz&&RDLAuth.token()?openBusiness(who==='dj'?'DJ':''):RDLAuth.token()?0:RDLAuth.show(up?{mode:'up',type:biz?'biz':'fan',role:who==='dj'?'DJ':''}:{}),120);
+    if(!RDLAuth.token())setTimeout(()=>RDLAuth.show(up?{mode:'up'}:{}),120);
     if(REDUCED)w.remove();else w.animate([{opacity:1},{opacity:0}],{duration:320,easing:SP,fill:'both'}).onfinish=()=>w.remove();
   };
-  const go=d=>{if(n+d>=slides().length)return finish(1);n=Math.max(-1,n+d);draw()};
-  w.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const a=b.dataset.o;if(a==='skip')finish();else if(a==='who'){who=b.dataset.v;go(1)}else go(1)});
+  const go=d=>{if(n+d>=SLIDES.length)return finish(1);n=Math.max(-1,n+d);draw()};
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const a=b.dataset.o;if(a==='skip')finish();else go(1)});
   let x0=0,y0=0;
   w.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
   w.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x0;if(n>=0&&Math.abs(dx)>60&&Math.abs(t.clientY-y0)<50)go(dx<0?1:-1)},{passive:true});

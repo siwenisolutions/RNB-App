@@ -54,7 +54,7 @@ const RDLMusic=(function(){
     const who=mainArtist(t.artist),out={};
     const music=async()=>{
       const f=await jsonp('https://api.deezer.com/search?limit=8&output=jsonp&q='+encodeURIComponent(t.artist+' '+t.title.replace(/\s*[([].*/,'')));
-      const hit=(f&&f.data||[]).find(r=>r.artist&&mainArtist(r.artist.name)===who);if(!hit)return;const id=+hit.artist.id;
+      const hit=(f&&f.data||[]).find(r=>{const n=r.artist&&mainArtist(r.artist.name);return n&&(n===who||plain(r.title_short||r.title)===plain(t.title.replace(/\s*[([].*/,''))&&(who.endsWith(' '+n)||n.endsWith(' '+who)))}); /* some go by a longer name on one service */if(!hit)return;const id=+hit.artist.id;
       const [a,l]=await Promise.all([jsonp('https://api.deezer.com/artist/'+id+'?output=jsonp'),jsonp('https://api.deezer.com/artist/'+id+'/top?limit=6&output=jsonp').catch(()=>null)]);
       if(a&&a.name)out.artist={name:RDLSec.clean(a.name,60),pic:RDLSec.safeUrl(a.picture_xl||a.picture_big,H)||'',fans:+a.nb_fan||0};
       out.top=(l&&l.data||[]).map(fromDeezer).filter(x=>x&&plain(x.title)!==plain(t.title)).slice(0,5).map(x=>({...x,genre:t.genre}));

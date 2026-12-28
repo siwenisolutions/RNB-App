@@ -1,5 +1,5 @@
-/* The business side, laid out like Mukoto's: Home, Map, Reels, Orders and Business Hub, for people who run events,
-   play music or sell merch, and for the R&B team. Every figure is a real order (organiser.js loads them). */
+/* The business side, laid out like Mukoto's: Home, Map, Reels, Orders and Business Hub. For businesses the team
+   invited, each an account of its own beside its owner's personal one, and for the R&B team. Every figure is a real order (organiser.js loads them). */
 S.biz=load('rdl_biz',0)===1;S.bset=load('rdl_bset',{});S.btab='over';S.border='waiting';S.bper=7;S.bq='';S.bpf='all';
 const inBiz=()=>S.biz&&!!RDLAuth.token()&&(S.as||!!S.org);
 const bizName=()=>S.as?OFFICIAL.name:S.org?S.org.name:'';
@@ -16,7 +16,7 @@ const soldOf=i=>S.orders.filter(o=>o.state==='paid').reduce((n,o)=>n+o.lines.red
 const bizItems=()=>S.as?EVENTS.map(e=>({id:'e'+e.id,kind:'event',title:e.name,photo:e.img,status:'live',sub:fmtDate(e.iso)+' · '+e.venue,price:offerPrice(e),a:'evinfo',v:e.id})).concat(PRODUCTS.map((p,i)=>({id:'p'+i,kind:'merch',title:p.n,photo:p.img,status:p.inStock?'live':'removed',sub:p.t,price:p.p?'$'+p.p:'No price yet',a:'prod',v:i})))
   :S.orgItems.map(i=>({id:i.id,kind:i.kind,title:i.title,photo:i.photo?'m:'+/\d+/.exec(i.photo)[0]:'',status:i.status,sub:i.kind==='event'?new Date(i.starts_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · '+i.venue:'Merch',price:i.kind==='event'?'from '+inUsd(Math.min(...i.tiers.map(t=>t.price_cents))):inUsd(i.price_cents),sold:Math.max(i.sold||0,soldOf(i)),a:'orgitem',v:i.id}));
 const bizTop=()=>topBar(roundBtn('pin','tab','Map','map')+bell()+meBtn());
-const bizState=()=>S.as||!S.org||S.org.status==='yes'?'':S.org.status==='waiting'?`<div class="hc"><span class="hci dk">${svg('clk')}</span><span><b>Our team is checking your business</b><small>You will get an email. After that you can send in events and merch.</small></span></div>`:`<button class="hc" data-a="orgnew"><span class="hci dk">${svg('store')}</span><span style="flex:1"><b>Your business was not approved</b><small>Change the details and ask again</small></span>${svg('arrow')}</button>`;
+const bizState=()=>!S.as&&S.org&&S.org.status==='waiting'?`<div class="hc"><span class="hci dk">${svg('clk')}</span><span><b>Our team is checking your business</b><small>You will get an email. After that you can post and send in events and merch. You can set up your profile now.</small></span></div>`:'';
 /* A small line chart, drawn here so it needs no library. */
 function lineChart(sets,h,labels,fmt=n=>n){
   const max=Math.max(1,...sets.flatMap(s=>s[1])),n=sets[0][1].length,x=i=>n<2?0:i/(n-1)*100,y=v=>(h-10)-(v/max)*(h-20);
@@ -37,9 +37,10 @@ SCREENS.bhome=function(){
     ...(isDj()?[]:[['ticket','Send in your first event','Flyer, date, venue and tickets',items.some(i=>i.kind==='event'),'orgevent'],['bag','Add something to sell','Caps, jerseys, anything of yours',items.some(i=>i.kind==='merch'),'orgmerch']]),
     ['user','Add a profile photo','So fans know it is you',!!S.prof.photo,'editprof'],['reels',isDj()?'Share your first set':'Share a reel or photo',isDj()?'A clip of you playing':'Show people your last night',mine,'compose']];
   const done=steps.filter(s=>s[3]).length,all=EVENTS.map(e=>['evinfo',e.id,e.img,e.name,offerPrice(e),fmtDate(e.iso)]).concat(PRODUCTS.map((p,i)=>['prod',i,p.img,p.n,p.p?'$'+p.p:'Ask for the price',p.t]));
-  return `${bizTop()}<h1 class="hey rise" style="--i:1">${hue(esc(bizName()))}</h1>${bizState()}
+  return `${bizTop()}<h1 class="hey rise" style="--i:1">${hue(esc(bizName()))}</h1>
+  <div class="stries rise" style="--i:1;margin-bottom:14px"><button class="stry me" data-a="bnew"><span class="ringo">${svg('plus')}</span><b>Add</b></button>${items.map(i=>`<button class="stry" data-a="${i.a}" data-v="${i.v}"><span class="ringo"><span class="ringi">${bg(G.a,i.photo,200)}</span></span><b>${esc(i.title)}</b></button>`).join('')}</div>
+  ${bizState()}
   ${steps.length&&done<steps.length&&!S.bset.hide?`<div class="row between bhd rise" style="--i:1"><b>Get your business ready</b><span><small>${done} of ${steps.length} done</small> <button class="va" data-a="bhide">Hide</button></span></div><div class="rail rise" style="--i:1">${steps.map(([ic,t,s,ok,a,v])=>`<button class="bst ${ok?'done':''}" data-a="${a}" ${v?`data-v="${v}"`:''}><span class="hci dk">${svg(ok?'check':ic)}</span><b>${t}</b><small>${s}</small></button>`).join('')}</div>`:''}
-  <div class="stries rise" style="--i:2;margin-top:14px"><button class="stry me" data-a="bnew"><span class="ringo">${svg('plus')}</span><b>Add</b></button>${items.map(i=>`<button class="stry" data-a="${i.a}" data-v="${i.v}"><span class="ringo"><span class="ringi">${bg(G.a,i.photo,200)}</span></span><b>${esc(i.title)}</b></button>`).join('')}</div>
   <button class="hc bnx rise" style="--i:2" data-a="tab" data-v="borders"><span style="flex:1"><small>Up next</small><b>${S.as?'Orders and sales':open+' open order'+(open===1?'':'s')}</b></span>${svg('arrow')}</button>
   ${all.length?secHead('bolt','On sale in the app')+`<div class="rail">${all.map(([a,v,im,n,p,t])=>`<button class="evc bmk" data-a="${a}" data-v="${v}">${bg(G.b,im,500)}<i class="evw">${esc(t)}</i><span class="evt"><b>${esc(n)}</b><em>${esc(p)}</em></span></button>`).join('')}</div>`:''}
   ${secHead('grid',S.as?'Events and merch':'My events and merch')}${items.length?`<div class="bpg">${items.map(itemCard).join('')}</div>`:nothing(isDj()?'music':'ticket','Nothing here yet',canSend()?'Send in an event or something to sell. Our team checks it, then it goes live.':'You can add things here once your business is approved.',canSend()?'bnew':'',canSend()?'Add something':'')}`;
@@ -81,21 +82,28 @@ SCREENS.bhub=function(){
     b=`<div class="tiles">${st(S.who?S.who.followers:0,'Followers')}${st(posts.length,'Posts and reels')}${st(reach(nLikes),'Likes')}${st(reach(nCmts),'Comments')}</div>${secHead('heart','Your best posts')}${top.map(p=>`<button class="hc" data-a="openpost" data-v="${esc(String(p.id))}"><span class="orgth">${p.media?p.mtype==='video'?`<video src="${esc(p.media)}#t=0.1" muted playsinline preload="metadata" class="phimg"></video>`:`<img class="phimg" src="${esc(p.media)}" alt="">`:bg(p.g,p.img,200)}</span><span style="flex:1;min-width:0"><b>${esc((p.cap||'Post').split('\n')[0].slice(0,50))}</b><small>${nLikes(p.id)} likes · ${nCmts(p.id)} comments</small></span>${svg('arrow')}</button>`).join('')||nothing('reels','No likes yet','Share a reel or a photo so people can find you.','compose','Share something')}`}
   else{
     const row=(ic,t,a,v)=>`<button class="mrow" data-a="${a}" ${v?`data-v="${v}"`:''}>${svg(ic,'style="width:22px;height:22px"')}<span style="flex:1">${t}</span>${svg('arrow','style="width:16px;height:16px"')}</button>`,grp=(t,h)=>`<p class="bgp">${t}</p><div class="bml">${h}</div>`;
-    b=grp('Your account',row('store','Business profile','tab','profile')+row('user','Edit profile','editprof')+row('bell','Notifications','notif')+(S.team?row('refresh','Switch account','switchacct'):''))
+    b=grp('Your account',row('store','Business profile','tab','profile')+row('user',S.as?'Edit profile':'Edit business profile','editprof')+row('bell','Notifications','notif')+(S.team?row('refresh','Switch account','switchacct'):''))
      +grp('Your business',row('ticket','Orders','tab','borders')+row('bag','Events and merch','bhtab','items')+(S.as?row('card','Open the CRM','bizcrm'):row('userplus','Customers','bcust'))+row('reels','Your reels and posts','tab','profile'))
      +grp('Support',row('chat','Message the team','bhelp'))+grp('This app',row('home','Go to the fan side','bizme')+row('logout','Log out','pitem','logout'))}
   return `${bizTop()}<h1 class="hey rise" style="--i:1">${hue('Business Hub')}</h1><div class="htags rise" style="--i:1">${[['over','Overview'],['items','Events and merch'],['money','Payments'],['reach','Reach'],['more','More']].map(([k,t])=>`<button class="${T===k?'on':''}" data-a="bhtab" data-v="${k}" aria-pressed="${T===k}">${t}</button>`).join('')}</div>${T==='over'?bizState():''}${b}`;
 };
-/* Turns the business side on, asking for an account and the business details first when they are missing. */
-function openBusiness(role){
+/* Turns the business side on. Someone who was invited fills in the business details first. */
+function openBusiness(){
   if(S.sheet)closeSheet(true);
-  if(!RDLAuth.token())return RDLAuth.show({mode:'up',type:'biz',role});
-  if(!S.org&&!S.as)return loadOrg().then(()=>S.org?openBusiness():A.orgnew(role));
-  S.biz=true;store('rdl_biz',1);closeAllPages();S.btab='over';S.stack=['bhome'];mount('bhome','tab');loadOrg();
+  if(!RDLAuth.token())return RDLAuth.show();
+  if(!S.org&&!S.as)return S.invited?A.orgnew():toast('Business accounts are by invitation. Message our team if you would like one.');
+  const was=S.biz;S.biz=true;store('rdl_biz',1);S.btab='over';S.stack=['bhome'];
+  if(!was&&!S.as){const o=S.org;S.prof={name:o.name,handle:'',bio:o.bio,cat:o.category,link:'',photo:o.photo?SITE_ORIGIN+o.photo:''};changeSelf()}else{closeAllPages();loadOrg()}
+  mount('bhome','tab');
 }
-function leaveBusiness(to='home'){S.biz=false;try{localStorage.removeItem('rdl_biz')}catch(e){}closeAllPages();S.stack=[to];mount(to,'tab')}
+const bizOff=()=>{S.biz=false;try{localStorage.removeItem('rdl_biz')}catch(e){}};
+function leaveBusiness(to='home'){
+  bizOff();S.stack=[to];
+  if(S.as)closeAllPages();else{S.prof={name:(RDLAuth.user()||{}).name||'You',handle:'',bio:'',cat:'',link:'',photo:''};changeSelf()}
+  mount(to,'tab');
+}
 Object.assign(A,{
-  biz:v=>openBusiness(v),bizme:()=>leaveBusiness('profile'),
+  biz:()=>openBusiness(),bizme:()=>leaveBusiness('profile'),
   bhide:()=>{S.bset.hide=1;store('rdl_bset',S.bset);rerender()},
   bhtab:v=>{S.btab=v;S.bq='';if(S.screen!=='bhub'){S.stack=['bhub'];mount('bhub','tab')}else{rerender();curEl.scrollTop=0}},
   bitems:()=>A.bhtab('items'),borders:()=>{S.border='waiting';tab('borders')},border:v=>{S.border=v;rerender()},bper:v=>{S.bper=+v;rerender()},bpf:v=>{S.bpf=v;rerender()},
