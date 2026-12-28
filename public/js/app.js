@@ -989,8 +989,8 @@ RDLPay.locate().then(cc=>{S.country=cc});
   const sp=$('#splash'),fav=$('link[rel=icon]');
   sp.innerHTML=logo(150);
   const enter=()=>{first();maybeOnboard();if(REDUCED){sp.remove();return}sp.style.pointerEvents='none';sp.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.06)'}],{duration:520,easing:SP,fill:'both'}).onfinish=()=>sp.remove()};
-  if(/[?&]nosplash/.test(location.search)){sp.remove();first();maybeOnboard();return}
-  let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);enter()};
+  /* never before every file has arrived: on a slow phone some are still downloading when the time is up */
+  let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);document.readyState==='loading'?document.addEventListener('DOMContentLoaded',enter,{once:true}):enter()};
   const t=setTimeout(go,REDUCED?900:2000);sp.addEventListener('click',go);
 })();
 
