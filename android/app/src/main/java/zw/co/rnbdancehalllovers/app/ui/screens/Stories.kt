@@ -70,8 +70,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
@@ -105,14 +103,14 @@ fun StoryRow(vm: AppViewModel, nav: NavController) {
     val social by vm.social.state.collectAsState()
     val prefs by vm.prefs.collectAsState()
     val groups = remember(c, social.stories, prefs?.hidden) { social.storyGroups(c, prefs?.hidden.orEmpty()) }
-    var showing by remember { mutableStateOf<String?>(null) }
+    fun open(id: String) = nav.navigate("story/$id")
     val mine = groups.firstOrNull { it.mine }
     fun add() { if (!vm.needsLogin()) nav.navigate("newstory") }
     LazyRow(contentPadding = PaddingValues(16.dp, 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         item(key = "you") {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(72.dp)) {
                 Box {
-                    Ring("Your story", mine?.frames.orEmpty(), seen = mine?.frames?.lastOrNull()?.key in prefs?.stories.orEmpty()) { if (mine != null) showing = mine.id else add() }
+                    Ring("Your story", mine?.frames.orEmpty(), seen = mine?.frames?.lastOrNull()?.key in prefs?.stories.orEmpty()) { if (mine != null) open(mine.id) else add() }
                     Box(Modifier.align(Alignment.BottomEnd).size(26.dp).clip(CircleShape).background(Rdl.Purple).border(2.dp, Color.White, CircleShape).clickable { add() }, contentAlignment = Alignment.Center) {
                         Icon(Icons.Outlined.Add, "Add to your story", tint = Color.White, modifier = Modifier.size(16.dp))
                     }
@@ -122,16 +120,25 @@ fun StoryRow(vm: AppViewModel, nav: NavController) {
         }
         itemsIndexed(groups.filter { !it.mine }, key = { _, g -> g.id }) { _, g ->
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(72.dp)) {
-                Ring(g.name, g.frames, seen = g.frames.last().key in prefs?.stories.orEmpty()) { showing = g.id }
+                Ring(g.name, g.frames, seen = g.frames.last().key in prefs?.stories.orEmpty()) { open(g.id) }
                 Text(g.name, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
             }
         }
     }
-    showing?.let { id ->
-        val at = groups.indexOfFirst { it.id == id }
-        if (at < 0) showing = null
-        else StoryViewer(vm, nav, groups[at], onNext = { showing = groups.getOrNull(at + 1)?.id }, onBack = { groups.getOrNull(at - 1)?.let { showing = it.id } }, onClose = { showing = null })
-    }
+}
+
+/* One person's stories, full screen; it goes on to the next person by itself. */
+@Composable
+fun StoryScreen(vm: AppViewModel, nav: NavController, start: String) {
+    val c by vm.content.collectAsState()
+    val social by vm.social.state.collectAsState()
+    val prefs by vm.prefs.collectAsState()
+    val groups = remember(c, social.stories, prefs?.hidden) { social.storyGroups(c, prefs?.hidden.orEmpty()) }
+    var id by rememberSaveable { mutableStateOf(start) }
+    val at = groups.indexOfFirst { it.id == id }
+    val close = { nav.popBackStack("feed", false); Unit }
+    if (at < 0) { LaunchedEffect(Unit) { close() }; return }
+    StoryViewer(vm, nav, groups[at], onNext = { groups.getOrNull(at + 1)?.let { id = it.id } ?: close() }, onBack = { groups.getOrNull(at - 1)?.let { id = it.id } }, onClose = close)
 }
 
 @Composable
@@ -161,54 +168,54 @@ private fun StoryViewer(vm: AppViewModel, nav: NavController, group: StoryGroup,
         while (bar < 1f) { delay(50); bar += .05f / SECONDS }
         step(1)
     }
-    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Box(Modifier.fillMaxSize().background(if (f.photo == null && f.video == null) look(f.look ?: 0) else Brush.verticalGradient(listOf(Color.Black, Color.Black)))) {
-            if (f.video != null) androidx.compose.runtime.key(f.key) { VideoBanner("${Media.ORIGIN}/media/${f.video}", Modifier.fillMaxSize(), sound = true) }
-            else if (f.photo != null) Photo(f.photo, Modifier.fillMaxSize(), small = false)
-            else Text(f.text, color = Color.White, style = BIG, textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.Center).padding(32.dp))
-            Box(Modifier.fillMaxSize().pointerInput(group.id, i) { detectTapGestures { at -> step(if (at.x < size.width / 3) -1 else 1) } })
-            Column(Modifier.statusBarsPadding().padding(12.dp, 10.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    frames.forEachIndexed { n, _ ->
-                        Box(Modifier.weight(1f).height(3.dp).clip(CircleShape).background(Color.White.copy(alpha = .35f))) {
-                            Box(Modifier.fillMaxHeight().fillMaxWidth(if (n < i) 1f else if (n == i) bar.coerceAtMost(1f) else 0f).background(Color.White))
-                        }
+    Box(Modifier.fillMaxSize().background(if (f.photo == null && f.video == null) look(f.look ?: 0) else Brush.verticalGradient(listOf(Color.Black, Color.Black)))) {
+        if (f.video != null) androidx.compose.runtime.key(f.key) { VideoBanner("${Media.ORIGIN}/media/${f.video}", Modifier.fillMaxSize(), sound = true) }
+        else if (f.photo != null) Photo(f.photo, Modifier.fillMaxSize(), small = false)
+        else Text(f.text, color = Color.White, style = BIG, textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.Center).padding(32.dp))
+        Box(Modifier.fillMaxSize().pointerInput(group.id, i) { detectTapGestures { at -> step(if (at.x < size.width / 3) -1 else 1) } })
+        // keeps the white words readable on a bright photo
+        if (f.photo != null || f.video != null) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0xA6000000), .2f to Color.Transparent, .65f to Color.Transparent, 1f to Color(0xD9000000))))
+        Column(Modifier.statusBarsPadding().padding(12.dp, 10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                frames.forEachIndexed { n, _ ->
+                    Box(Modifier.weight(1f).height(3.dp).clip(CircleShape).background(Color.White.copy(alpha = .35f))) {
+                        Box(Modifier.fillMaxHeight().fillMaxWidth(if (n < i) 1f else if (n == i) bar.coerceAtMost(1f) else 0f).background(Color.White))
                     }
-                }
-                Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(group.name, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    Text("  " + f.time.agoLabel(), color = Color.White.copy(alpha = .8f), style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                    Spacer(Modifier.weight(1f))
-                    if (f.mine) WhiteIcon(Icons.Outlined.DeleteOutline, "Delete this story") { sheet = "delete" }
-                    else if (f.byMember) WhiteIcon(Icons.Outlined.Flag, "Report this story") { sheet = "report" }
-                    WhiteIcon(Icons.Outlined.Close, "Close story", onClick = onClose)
                 }
             }
-            Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if ((f.photo != null || f.video != null) && f.text.isNotEmpty()) Text(f.text, color = Color.White, style = MaterialTheme.typography.titleLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    c.upcoming.firstOrNull { it.id == f.eventId }?.let { e ->
-                        Row(Modifier.clip(CircleShape).background(Rdl.Lime).clickable { onClose(); nav.navigate("event/${e.id}") }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Outlined.ConfirmationNumber, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Get tickets", style = MaterialTheme.typography.labelLarge)
-                        }
-                    }
-                    Spacer(Modifier.weight(1f))
-                    val liked = f.key in social.liked
-                    WhiteIcon(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, if (liked) "Unlike" else "Like", if (liked) Rdl.Heart else Color.White) { if (!social.signedIn) onClose(); vm.like(f.key) }
-                    WhiteIcon(Icons.Outlined.ChatBubbleOutline, "Comments") { if (!social.signedIn) { onClose(); vm.needsLogin() } else sheet = "comments" }
-                    (social.comments[f.key] ?: 0).takeIf { it > 0 }?.let { Text("$it", color = Color.White, style = MaterialTheme.typography.labelLarge) }
-                }
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(group.name, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text("  " + f.time.agoLabel(), color = Color.White.copy(alpha = .8f), style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Spacer(Modifier.weight(1f))
+                if (f.mine) WhiteIcon(Icons.Outlined.DeleteOutline, "Delete this story") { sheet = "delete" }
+                else if (f.byMember) WhiteIcon(Icons.Outlined.Flag, "Report this story") { sheet = "report" }
+                WhiteIcon(Icons.Outlined.Close, "Close story", onClick = onClose)
             }
-            when (sheet) {
-                "comments" -> CommentsSheet(vm, f.key, f.mine) { sheet = "" }
-                "delete" -> Sheet("Delete this story?", { sheet = "" }) {
-                    BigButton("Delete", Color(0xFFD70015)) { scope.launch { vm.say(vm.social.deletePost(f.key) ?: "Story deleted"); onClose() } }
-                }
-                "report" -> Sheet("Report this story?", { sheet = "" }) {
-                    Text("Our team will look at it.", style = MaterialTheme.typography.bodyMedium)
-                    BigButton("Report", Color(0xFFD70015)) {
-                        if (vm.needsLogin()) onClose() else scope.launch { val e = vm.social.reportPost(f.key, "Other"); if (e == null) vm.hide(f.key); vm.say(e ?: "Thanks. Our team will look at it."); onClose() }
+        }
+        Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if ((f.photo != null || f.video != null) && f.text.isNotEmpty()) Text(f.text, color = Color.White, style = MaterialTheme.typography.titleLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                c.upcoming.firstOrNull { it.id == f.eventId }?.let { e ->
+                    Row(Modifier.clip(CircleShape).background(Rdl.Lime).clickable { onClose(); nav.navigate("event/${e.id}") }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.ConfirmationNumber, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Get tickets", style = MaterialTheme.typography.labelLarge)
                     }
+                }
+                Spacer(Modifier.weight(1f))
+                val liked = f.key in social.liked
+                WhiteIcon(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, if (liked) "Unlike" else "Like", if (liked) Rdl.Heart else Color.White) { vm.like(f.key) }
+                WhiteIcon(Icons.Outlined.ChatBubbleOutline, "Comments") { sheet = "comments" }
+                (social.comments[f.key] ?: 0).takeIf { it > 0 }?.let { Text("$it", color = Color.White, style = MaterialTheme.typography.labelLarge) }
+            }
+        }
+        when (sheet) {
+            "comments" -> CommentsSheet(vm, f.key, f.mine) { sheet = "" }
+            "delete" -> Sheet("Delete this story?", { sheet = "" }) {
+                BigButton("Delete", Color(0xFFD70015)) { scope.launch { vm.say(vm.social.deletePost(f.key) ?: "Story deleted"); onClose() } }
+            }
+            "report" -> Sheet("Report this story?", { sheet = "" }) {
+                Text("Our team will look at it.", style = MaterialTheme.typography.bodyMedium)
+                BigButton("Report", Color(0xFFD70015)) {
+                    if (vm.needsLogin()) sheet = "" else scope.launch { val e = vm.social.reportPost(f.key, "Other"); if (e == null) vm.hide(f.key); vm.say(e ?: "Thanks. Our team will look at it."); onClose() }
                 }
             }
         }

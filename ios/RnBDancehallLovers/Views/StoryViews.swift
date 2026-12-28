@@ -110,6 +110,11 @@ struct StoryViewer: View {
             if let v = f.video { VideoBanner(url: URL(string: "\(Media.origin)/media/\(v)")!, sound: true).id(f.key).ignoresSafeArea() }
             else if let id = f.photo { Color.clear.overlay { Photo(id: id, small: false) }.clipped().ignoresSafeArea() }
             else { look(f.look).ignoresSafeArea(); Text(f.text).font(.rdl(30, .heavy)).multilineTextAlignment(.center).padding(32) }
+            // keeps the white words readable on a bright photo
+            if f.photo != nil || f.video != nil {
+                LinearGradient(stops: [.init(color: .black.opacity(0.65), location: 0), .init(color: .clear, location: 0.2), .init(color: .clear, location: 0.65), .init(color: .black.opacity(0.85), location: 1)], startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea().allowsHitTesting(false)
+            }
             HStack(spacing: 0) {
                 Color.clear.contentShape(Rectangle()).frame(maxWidth: 130).onTapGesture { step(-1) }.accessibilityLabel("Back").accessibilityAddTraits(.isButton)
                 Color.clear.contentShape(Rectangle()).onTapGesture { step(1) }.accessibilityLabel("Next").accessibilityAddTraits(.isButton)
