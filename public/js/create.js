@@ -251,7 +251,7 @@ function crShareNow(){
 }
 /* Closes the create screen and shows a bar at the top until the post is saved. If it could not be saved, the screen comes back as it was. */
 async function shareWithBar(c,post,done,thumb){
-  closeCreate();S.fview=post.kind==='reel'?'reels':'posts';S.screen==='feed'?rerender():tab('feed');
+  closeCreate();S.fview=post.kind==='reel'?'reels':'posts';if(post.kind==='reel')S.rpick=post.key;S.screen==='feed'?rerender():tab('feed');
   const bar=document.createElement('div');bar.className='postbar';
   bar.innerHTML=`<span class="pbt">${thumb}</span><div style="flex:1"><b>Sharing...</b><i class="pbp"><u></u></i></div>`;
   $('#app').appendChild(bar);

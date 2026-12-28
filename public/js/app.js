@@ -80,14 +80,13 @@ const LOGO_H=44;
 const TAGI={all:'sparkle',rnb:'music',dancehall:'wave',free:'tag',ZW:'pin',ZA:'pin',GB:'pin',early:'bolt',table:'tbl',event:'ticket',vip:'crown',tees:'shirt',hoodies:'hood',caps:'capi',New:'sparkle',Hot:'fire',Tour:'pin',Drop:'bolt'};
 const tg=(k,l,ic)=>{const n=ic||TAGI[k]||TAGI[String(k).split(' ')[0]];return (n&&I[n]?svg(n,'data-tg style="width:15px;height:15px;flex:none;margin-right:6px;stroke-width:2.2"'):'')+l};
 const folL=(on)=>(on?svg('check','data-tg style="width:15px;height:15px;flex:none"')+'Following':svg('userplus','data-tg style="width:15px;height:15px;flex:none"')+'Follow');
-/* The R&B colours for words: big titles change colour word by word, a section heading and its icon share one. */
+/* Words are black or white; only the icon beside a section heading has a colour. */
 const HUE={ticket:1,bolt:2,music:3,play:3,bag:4,userplus:4,user:4,grid:4,cam2:5,mic:5,store:2,chat:4,lock:2,gear:5,arch:3,film:1,reels:1};
 const hIc=n=>I[n]?svg(n,`data-hi style="width:20px;height:20px;flex:none;color:var(--w${HUE[n]||4})"`):'';
-const hue=t=>`<span class="hue">${t.split(' ').map(w=>`<i>${w}</i>`).join(' ')}</span>`;
 /* The parts every screen is built from: the bar with the logo, a page title, and a section heading. */
 const topBar=(right,left='')=>`<div class="row between tbar rise" style="--i:0"><div class="row" style="gap:12px;min-width:0">${logo(LOGO_H)}${left}</div><div class="row" style="gap:8px;flex:none">${right}</div></div>`;
-const pageTitle=(ic,t)=>`<h1 class="ptitle">${svg(ic,'style="color:var(--w1)"')}${hue(t)}</h1>`;
-const secHead=(ic,t,a,v,l='View all')=>`<div class="sech rise" style="--i:2"><h2 style="color:var(--w${HUE[ic]||4})">${hIc(ic)}${t}</h2>${a?`<button class="va" data-a="${a}" ${v?`data-v="${v}"`:''}>${l}</button>`:''}</div>`;
+const pageTitle=(ic,t)=>`<h1 class="ptitle">${hIc(ic)}${(t)}</h1>`;
+const secHead=(ic,t,a,v,l='View all')=>`<div class="sech rise" style="--i:2"><h2>${hIc(ic)}${t}</h2>${a?`<button class="va" data-a="${a}" ${v?`data-v="${v}"`:''}>${l}</button>`:''}</div>`;
 const roundBtn=(ic,a,label,v,n)=>`<button class="circ" data-a="${a}" ${v?`data-v="${v}"`:''} aria-label="${label}">${svg(ic)}${n?`<i class="nb">${n>9?'9+':n}</i>`:''}</button>`;
 const meBtn=()=>`<button class="circ" data-a="tab" data-v="profile" aria-label="My profile" style="overflow:hidden">${S.prof.photo?`<img src="${esc(S.prof.photo)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:svg('user')}</button>`;
 const logo=(px,draw)=>`<img class="logo ${draw?'draw':''}" src="logo.png" alt="RNB Dancehall Lovers" height="${px}" style="height:${px}px">`;
@@ -99,6 +98,7 @@ function sync(a,b){
     const na=A[i];
     if(!na){a.appendChild(nb.cloneNode(true));return}
     if(na.nodeType!==nb.nodeType||na.nodeName!==nb.nodeName){a.replaceChild(nb.cloneNode(true),na);return}
+    if(nb.nodeName==='IMG'&&na.getAttribute('src')!==nb.getAttribute('src')){a.replaceChild(nb.cloneNode(true),na);return}
     if(nb.nodeType===3){if(na.data!==nb.data)na.data=nb.data;return}
     if(nb.nodeType!==1)return;
     if(nb.hasAttribute('data-keep')&&na.hasAttribute('data-keep'))return; /* maps own their children */
@@ -125,16 +125,15 @@ const SCREENS={
 home(){
   const list=exploreList(),e=EVENTS[0],nights=PAST.filter(x=>x.photos.length>=4).slice(0,8),
    cats=[['all','grid','All'],['rnb','music','R&amp;B'],['dancehall','wave','Dancehall']],
-   quick=[['ticket','Tickets','tab','tickets'],['reels','Reels','goreels',''],['music','Music','gomusic',''],['bag','Merch','tab','shop'],['sparkle','Plan my night','vibe','']];
+   quick=[['ticket','Tickets','tab','tickets'],['reels','Reels','goreels',''],['disc','Music','gomusic',''],['bag','Merch','tab','shop'],['game','Games','games',''],['sparkle','Plan my night','vibe','']];
   return `${topBar(roundBtn('pin','tab','Map','map')+bell()+meBtn())}
-  <h1 class="hey rise" style="--i:1">${hue(e?esc(e.city)+'? Say less.':'Say less.')}</h1>
+  <h1 class="hey rise" style="--i:1">${(e?esc(e.city)+'? Say less.':'Say less.')}</h1>
   <label class="ask rise" style="--i:1">${svg('search')}<input id="exq" type="search" placeholder="Search events and venues" value="${esc(S.q||'')}" aria-label="Search events" autocomplete="off"><span class="go">${svg('go')}</span></label>
-  <div class="cats rise" style="--i:2">${cats.map(([c,i,l])=>`<button class="cat ${S.genre===c?'on':''}" data-a="genre" data-v="${c}" aria-pressed="${S.genre===c}"><i>${svg(i)}</i>${l}</button>`).join('')}</div>
+  <div class="cats rise" style="--i:2">${cats.map(([c,i,l])=>`<button class="cat ${S.genre===c?'on':''}" data-a="genre" data-v="${c}" aria-pressed="${S.genre===c}"><i>${svg(i)}</i>${l}</button>`).join('')}${quick.map(([i,l,a,v])=>`<button class="cat" data-a="${a}" ${v?`data-v="${v}"`:''}><i>${svg(i)}</i>${l}</button>`).join('')}</div>
+  ${gamesRow()}
   ${banners('home')}
   ${secHead('ticket','What’s on',EVENTS.length?'tab':'','tickets')}
   <div class="rail rise" id="exlist" style="--i:3">${exCards(list)}</div>
-  ${secHead('bolt','Get going')}
-  <div class="cats blk rise" style="--i:3">${quick.map(([i,l,a,v])=>`<button class="cat" data-a="${a}" ${v?`data-v="${v}"`:''}><i>${svg(i)}</i>${l}</button>`).join('')}</div>
   ${PRODUCTS.length?secHead('bag','Official merch','tab','shop')+`<div class="rail rise" style="--i:4">${PRODUCTS.map((p,i)=>`<button class="pcol" data-a="prod" data-v="${i}"><span class="pim">${bg(p.g,p.img,480)}</span><b>${esc(p.n)}</b><span>${p.p?'$'+p.p:'Ask for the price'}</span></button>`).join('')}</div>`:''}
   ${nights.length?secHead('cam2','Past nights','gofeed','')+`<div class="rail rise" style="--i:4">${nights.map(nightCard).join('')}</div>`:''}
   ${secHead('music','Playlists','gomusic','')}<div class="rail rise" style="--i:4">${PLAYLISTS.map(p=>`<button class="pcol" data-a="goplay" data-v="${p.id}"><span class="pim">${bg(p.g,p.img,420)}</span><b>${esc(p.n)}</b><span>${esc(p.d)}</span></button>`).join('')}</div>`;
@@ -144,7 +143,7 @@ map(){
   const price=e=>{const l=lowest(e);return l===null?(allSold(e)?'Sold out':'On sale'):l?money(e.cc,l):'On sale'};
   const body=sel?`<div class="row" style="gap:12px"><span style="position:relative;width:60px;height:60px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #000">${bg(sel.g,sel.img,200)}</span><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:18px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sel.name)}</div><div class="mute" style="font-size:13px;margin-top:2px">${sel.venue}, ${sel.city}</div></div><button class="circ" data-a="mclear" aria-label="Close" style="width:38px;height:38px;box-shadow:none;background:var(--fill)">${svg('x','style="width:16px;height:16px"')}</button></div>
    <div class="mstats"><div><b id="mmeta">${fmtMin(evMins(evMeters(sel)))}</b><span id="mdist">${fmtDist(evMeters(sel))} drive</span></div><div><b>${fmtDate(sel.iso)}</b><span>${fmtTime(sel.iso)}</span></div><div><b>${price(sel)}</b><span>Tickets from</span></div></div>
-   <div class="row" style="gap:12px"><button class="btn" data-a="mdir" data-v="${sel.id}" style="flex:1;height:52px;background:#000;color:#fff">${svg('nav','style="width:18px;height:18px"')}Directions</button><button class="btn" data-a="mgo" data-v="${sel.id}" style="flex:1;height:52px">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}Pay</button><button class="circ" data-a="shareloc" data-v="${sel.id}" aria-label="Share location" style="width:52px;height:52px;box-shadow:none;background:var(--fill);flex:none">${svg('share','style="width:20px;height:20px"')}</button></div>`
+   <div class="row" style="gap:12px"><button class="btn" data-a="mdir" data-v="${sel.id}" style="flex:1;height:52px;background:var(--lime);color:#000">${svg('nav','style="width:18px;height:18px"')}Directions</button><button class="btn" data-a="mgo" data-v="${sel.id}" style="flex:1;height:52px">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}Pay</button><button class="circ" data-a="shareloc" data-v="${sel.id}" aria-label="Share location" style="width:52px;height:52px;box-shadow:none;background:var(--fill);flex:none">${svg('share','style="width:20px;height:20px"')}</button></div>`
   :`<label class="mq">${svg('search','style="width:20px;height:20px"')}<input id="mq" type="search" placeholder="Where to?" value="${esc(S.mq||'')}" aria-label="Search events by name, venue or city" autocomplete="off"></label>
    <div class="hs" style="margin-top:10px;gap:8px">${chips.map(([c,l])=>`<button class="chip ${S.mchip===c?'on':''}" data-a="mchip" data-v="${c}">${tg(c,l)}</button>`).join('')}</div>
    <div class="mlist" id="mlist">${mapRowsHTML(rows)}</div>`;
@@ -159,13 +158,13 @@ event(){
    <div id="evmap" data-keep style="position:absolute;inset:0"></div></div>
   <div class="mtop">${topBar(roundBtn('nav','directions','Directions')+roundBtn('share','shareloc','Share event location')+roundBtn('back','back','Back'))}</div>
   <div style="position:relative;margin-top:-26px;background:#fff;border-radius:34px 34px 0 0;padding:22px 24px 40px;min-height:620px">
-  <div class="row between"><b class="row" style="gap:8px;font-size:15px"><span style="width:28px;height:28px;border-radius:14px;background:#000;color:#fff;display:flex;align-items:center;justify-content:center">${svg('ticket','style="width:15px;height:15px"')}</span>${COUNTRIES[e.cc].n}</b>${e.going?`<span class="badge blk"><i class="dot"></i>${e.going} going</span>`:''}</div>
+  <div class="row between"><b class="row" style="gap:8px;font-size:15px"><span style="width:28px;height:28px;border-radius:14px;background:var(--lime);color:#000;display:flex;align-items:center;justify-content:center">${svg('ticket','style="width:15px;height:15px"')}</span>${COUNTRIES[e.cc].n}</b>${e.going?`<span class="badge blk"><i class="dot"></i>${e.going} going</span>`:''}</div>
   <div style="position:relative;height:176px;border-radius:24px;overflow:hidden;margin-top:14px">${bg(e.g,e.img,900)}<div class="ovl"></div></div>
   <h1 class="title" style="font-size:31px;line-height:1.05;margin-top:14px">${esc(e.name)}</h1>
   <div class="mute" style="margin-top:10px;font-size:14px;font-weight:500">${fmtDate(e.iso)} · ${fmtTime(e.iso)} · ${e.venue}, ${e.city}</div>
   ${e.about?`<div style="font-size:14px;line-height:1.5;margin-top:14px;white-space:pre-line">${esc(e.about)}</div>`:''}
   ${(e.ticketUrl||e.own)?`<div style="display:grid;gap:8px;margin-top:16px">${e.tiers.map(x=>`<div class="trow" style="cursor:default"><div style="flex:1"><div style="font-weight:800;font-size:16px;letter-spacing:-.02em">${esc(x.name)}</div><div class="mute" style="font-size:12px;margin-top:2px">${esc(x.desc||'')}</div></div><div style="text-align:right"><div style="font-weight:800;font-size:18px;letter-spacing:-.02em">${tierPrice(e,x)}</div><div style="font-size:11px;font-weight:700;color:${x.left<1?'var(--red)':'var(--mute)'}">${tierState(x)}</div></div></div>`).join('')}</div>
-  ${!allSold(e)?`<button class="btn" data-a="paydirect" data-v="${e.id}" style="margin-top:16px;background:#000;color:#fff">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Checkout</button>`:''}
+  ${!allSold(e)?`<button class="btn" data-a="paydirect" data-v="${e.id}" style="margin-top:16px;background:var(--lime);color:#000">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Checkout</button>`:''}
   ${e.ticketUrl?`<button class="btn sec" data-a="buy" style="margin-top:10px;background:var(--fill);color:#000">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}${e.reserve?'Reserve my ticket':allSold(e)?'Sold out. See on Megaticket':'Checkout on Megaticket'}</button>`:''}
   ${e.tablesUrl?`<button class="btn sec" data-a="sitetables" data-v="${e.id}" style="margin-top:10px;background:var(--fill)">Book a table</button>`:''}
   <div class="mute row" style="justify-content:center;gap:6px;margin-top:10px;font-size:12px">${svg('lock','style="width:13px;height:13px"')}${e.own?'Tickets are sold securely by RnB Dancehall Lovers':'Tickets are sold securely on Megaticket'}</div>`
@@ -184,7 +183,7 @@ feed(){
   const acts=roundBtn('plus','compose','New post or reel')+bell();
   if(v==='reels'){
     return `<div class="rtop">${topBar(acts,tabs)}</div>
-    <div class="reels" id="reels">${S.reels.map(r=>reelHTML(r)).join('')}</div>`;
+    <div class="reels" id="reels">${pageReels().map(r=>reelHTML(r)).join('')||'<p class="rnone">New videos from our nights appear here.</p>'}</div>`;
   }
   const head=topBar(acts,tabs);
   if(v==='music')return head+musicHTML();
@@ -200,7 +199,7 @@ feed(){
 shop(){
   const list=PRODUCTS.map((p,i)=>({...p,i})).filter(p=>S.cat==='all'||p.k===S.cat);
   return `${topBar(roundBtn('bag','cart','Cart, '+cartCount()+' items','',cartCount()),'')}
-  <h1 class="hey rise" style="--i:1">${hue('Official merch')}</h1>
+  <h1 class="hey rise" style="--i:1">Official merch</h1>
   <div class="htags rise" style="--i:1">${[['all','All'],['jerseys','Jerseys'],['caps','Caps'],['accessories','Accessories']].map(([c,l])=>`<button class="${S.cat===c?'on':''}" data-a="cat" data-v="${c}" aria-pressed="${S.cat===c}">${l}</button>`).join('')}</div>
   ${banners('merch')}
   ${list.length?`<div class="prg rise" style="--i:2">${list.map(p=>`<div class="pr"><button class="pim" data-a="prod" data-v="${p.i}" aria-label="${esc(p.n)}">${bg(p.g,p.img,600)}</button><b>${esc(p.n)}</b><span class="${p.p?'prp':'mute'}">${p.p?'$'+p.p:'Ask for the price'}</span><button class="btn" data-a="prod" data-v="${p.i}">${p.inStock?p.p?'Add':'Enquire':'Sold out'}</button></div>`).join('')}</div>`:'<div class="empty">Nothing here yet.</div>'}`;
@@ -261,40 +260,6 @@ function reelHTML(r){
   <div class="rinfo" style="position:absolute;left:16px;right:80px;bottom:112px"><div class="row" style="gap:8px"><b data-a="puser" data-v="${esc(r.u)}" style="font-size:15px;color:#fff;cursor:pointer">${esc(dispName(r))}</b></div><div style="margin-top:8px;font-size:14px;line-height:1.35;color:#fff">${rich(r.cap||'')}</div>
   </div></section>`;
 }
-/* ----- music: Spotify's layout on our light screens, with our own logo, playlists and song previews ----- */
-const songArt=t=>`<span class="sart" style="background:${songTint(t)}">${svg('music')}<img src="${esc(RDLSec.safeUrl(t.art,RDLSec.MEDIA_HOSTS))}" alt="" loading="lazy"></span>`;
-const TINT=['#fbe1ea','#dfedf7','#fbe8d3','#dff1e3','#e9e2f8','#f8e0ef','#dcf1ee','#f4e7dc'];
-const songTint=t=>TINT[hsh(String(t.id||t.n))%TINT.length];
-const eqBars='<i class="eq"><u></u><u></u><u></u></i>';
-const songRow=t=>{const M=RDLMusic,on=M.cur===t.i;return `<button class="srw ${on?'on':''} ${on&&M.playing?'':'still'}" data-a="track" data-v="${t.i}" aria-label="${on&&M.playing?'Pause':'Play'} ${esc(t.title)} by ${esc(t.artist)}">${songArt(t)}<span class="srt"><b>${on?eqBars:''}${esc(t.title)}</b><em>${t.explicit?'<u>E</u>':''}${esc(t.artist)}</em></span>${svg(on&&M.playing?'pause':'play')}</button>`};
-function musicHTML(){
-  const M=RDLMusic,segs=[['all','All'],['rnb','R&B'],['dancehall','Dancehall']],gl=t=>t.genre==='rnb'?'R&amp;B':'Dancehall';
-  const lists=PLAYLISTS.filter(p=>S.mf==='all'||p.k===S.mf),T=M.tracks.map((t,i)=>({...t,i})).filter(t=>S.mf==='all'||t.genre===S.mf);
-  const quick=lists.map(p=>`<button class="sqk" data-a="plopen" data-v="${p.id}"><span class="sart">${bg(p.g,p.img,200)}</span><b>${esc(p.n)}</b></button>`)
-    .concat(T.slice(0,8-lists.length).map(t=>`<button class="sqk ${M.cur===t.i?'on':''} ${M.cur===t.i&&M.playing?'':'still'}" data-a="track" data-v="${t.i}" aria-label="Play ${esc(t.title)}">${songArt(t)}<b>${esc(t.title)}</b>${M.cur===t.i?eqBars:''}</button>`));
-  const cover=(act,v,im,n,d,round)=>`<button class="scv ${round?'round':''}" data-a="${act}" data-v="${v}">${im}<b>${n}</b><em>${d}</em></button>`;
-  const wait=n=>Array(n).fill('<span class="skel scv"></span>').join('');
-  let songs;
-  if(M.state==='ok'&&T.length)songs=`<h2>${hue('Popular artists')}</h2><div class="rail">${T.filter((t,i)=>T.findIndex(x=>x.artist===t.artist)===i).slice(0,8).map(t=>cover('track',t.i,songArt(t),esc(t.artist),'Artist · '+gl(t),true)).join('')}</div>
-    <h2>${hue('Trending songs')}</h2>${T.slice(0,6).map(songRow).join('')}
-    ${T.length>6?`<h2>${hue('More to play')}</h2><div class="rail">${T.slice(6).map(t=>cover('track',t.i,songArt(t),esc(t.title),esc(t.artist))).join('')}</div>`:''}`;
-  else if(M.state==='err')songs=`<div class="mnote"><b>Songs could not load</b><span>Check your connection and try again.</span><button class="btn inv" data-a="musicretry" style="flex:none;width:auto;margin-top:10px;padding:0 20px">${svg('refresh','data-tg style="width:17px;height:17px;flex:none"')}Retry</button></div>`;
-  else songs=`<h2>${hue('Popular artists')}</h2><div class="rail">${wait(3)}</div>`;
-  return `<div class="spf rise" style="--i:1">
-  <div class="sseg"><button data-a="tab" data-v="profile" aria-label="My profile">${avatar(34,false)}</button>${segs.map(([c,l])=>`<button class="${S.mf===c?'on':''}" data-a="mf" data-v="${c}" aria-pressed="${S.mf===c}"><span>${l}</span></button>`).join('')}</div>
-  <div class="rail sqr">${quick.join('')}</div>
-  ${banners('music')}
-  <h2>${hue('Playlists for you')}</h2><div class="rail">${lists.map(p=>cover('plopen',p.id,`<span class="sart">${bg(p.g,p.img,420)}</span>`,esc(p.n),esc(p.d))).join('')}</div>
-  ${songs}
-  <p class="spn">Playlists play through Spotify. Songs are 30-second previews from Apple Music.</p></div>`;
-}
-/* One playlist on its own page. The songs come from Spotify's own player, so the page is drawn once and left alone. */
-function openPlaylist(id){
-  const p=PLAYLISTS.find(x=>x.id===id);if(!p)return;if(RDLMusic.playing)RDLMusic.toggle();
-  const pg=openPage('ppl',()=>({title:'',html:`<div class="plh" style="--t:${songTint(p)}"><span class="sart">${bg(p.g,p.img,700)}</span><h1>${esc(p.n)}</h1><p>${esc(p.d)}</p><a class="btn inv" href="https://open.spotify.com/playlist/${p.id}" target="_blank" rel="noopener noreferrer">${svg('ext')}Open in Spotify</a></div>
-   <iframe title="${esc(p.n)} on Spotify" src="https://open.spotify.com/embed/playlist/${p.id}?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe><p class="spn">Sign in to Spotify in the player to hear full songs.</p>`}),{still:true});
-  pg.w.classList.add('spot');pg.w.setAttribute('aria-label',p.n);pg.w.style.setProperty('--t',songTint(p));
-}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 /* ---------- navigation with transitions ---------- */
@@ -317,7 +282,7 @@ function mount(name,dir){
   const el=document.createElement('div');
   el.className='screen cur entering';el.dataset.s=name;S.screen=name;
   applyClasses(el,name);
-  el.innerHTML=SCREENS[name]();
+  try{el.innerHTML=SCREENS[name]()}catch(e){if(!(window.RDLMend&&RDLMend()))el.innerHTML='<div class="empty">This page could not open. Please close the app and open it again.</div>';setTimeout(()=>{throw e})}
   stage.appendChild(el);curEl=el;
   setTimeout(()=>el.classList.remove('entering'),1000);
   updateNav();afterRender();
@@ -420,15 +385,17 @@ function unloadReel(sec){
   const box=sec.querySelector('.yt');if(box&&box.firstChild)box.firstChild.remove();
 }
 let reelGen=0;
-/* The official account's own videos come first. */
-const reelMix=()=>[...shuf(SAMPLE_REELS.filter(r=>r.off)),...shuf(SAMPLE_REELS.filter(r=>!r.off))];
+const reelMix=()=>shuf(SAMPLE_REELS);
+/* What the Reels page shows: R&B's own videos, and the one someone opened from a profile. */
+const isRnbReel=r=>r.off||isOfficial(r.u)||S.as&&r.u==='You';
+const pageReels=()=>S.reels.filter(r=>isRnbReel(r)||r.id===S.rpick);
 const shuf=l=>{const x=l.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
-function freshReels(){reelGen++;S.reels=(S.mreels||[]).concat(reelMix().map(r=>({...r,id:r.id+'~'+reelGen})))}
+function freshReels(){reelGen++;S.rpick='';S.reels=(S.mreels||[]).concat(reelMix().map(r=>({...r,id:r.id+'~'+reelGen})))}
 function moreReels(){reelGen++;const add=reelMix().map(r=>({...r,id:r.id+'~'+reelGen}));S.reels.push(...add);const root=$('#reels');if(!root)return;root.insertAdjacentHTML('beforeend',add.map(r=>reelHTML(r)).join(''));root.querySelectorAll('.reel').forEach(x=>reelIO&&reelIO.observe(x))}
 function observeReels(){
   const root=$('#reels');if(!root)return;
   if(reelIO)reelIO.disconnect();
-  reelIO=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&en.intersectionRatio>.6){loadReel(en.target);if(en.target===root.lastElementChild&&S.reels.length<200)moreReels()}else if(!en.isIntersecting||en.intersectionRatio<.2)unloadReel(en.target)}),{root,threshold:[0,.2,.6]});
+  reelIO=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting&&en.intersectionRatio>.6){loadReel(en.target);if(en.target===root.lastElementChild&&SAMPLE_REELS.length>3&&S.reels.length<200)moreReels()}else if(!en.isIntersecting||en.intersectionRatio<.2)unloadReel(en.target)}),{root,threshold:[0,.2,.6]});
   root.querySelectorAll('.reel').forEach(r=>reelIO.observe(r));
 }
 
@@ -477,15 +444,15 @@ function sheetHTML(){
     ${tiers.length?`<div class="row" style="gap:8px;flex-wrap:wrap">${tiers.map(t=>`<button class="chip ${d.tier===t.id?'on':''}" data-a="pdtier" data-v="${t.id}" ${t.left<1?'disabled style="opacity:.45"':''}>${esc(t.name)} · ${tierPrice(e,t)}</button>`).join('')}</div>`:''}
     ${e.own?`<div class="row" style="gap:10px;margin-top:14px;align-items:center"><b style="flex:1">Tickets</b><button class="circ" data-a="pdqty" data-v="-1" aria-label="One less">${svg('minus')}</button><b aria-live="polite" style="min-width:24px;text-align:center">${d.qty||1}</b><button class="circ" data-a="pdqty" data-v="1" aria-label="One more">${svg('plus')}</button></div>
     
-    <input id="pdname" class="cfld" autocomplete="name" placeholder="Full name" value="${esc(d.name||'')}" style="margin-top:14px" aria-label="Full name">
-    <input id="pdphone" class="cfld" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number, e.g. 0771 234 567" value="${esc(d.phone||'')}" style="margin-top:8px" aria-label="Mobile number">
-    <input id="pdemail" class="cfld" type="email" autocomplete="email" placeholder="Email for your ticket" value="${esc(d.email||'')}" style="margin-top:8px" aria-label="Email">
+    <input id="pdname" class="cfld" autocomplete="name" placeholder="Full name" value="${esc(d.name||'')}" aria-label="Full name">
+    <input id="pdphone" class="cfld" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number, e.g. 0771 234 567" value="${esc(d.phone||'')}" aria-label="Mobile number">
+    <input id="pdemail" class="cfld" type="email" autocomplete="email" placeholder="Email for your ticket" value="${esc(d.email||'')}" aria-label="Email">
     ${d.err?`<div role="alert" style="color:#d4183d;font-size:14px;margin-top:10px">${esc(d.err)}</div>`:''}
     ${cardAsk()}
     <button class="btn" data-a="pdgo" ${d.busy||!payReady()?'disabled':''} style="margin-top:14px;height:54px">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}${d.busy?'Starting payment...':'Checkout'+(amt?' · '+amt:'')}</button>`:''}`;
   }
   if(s.type==='paymerch'){
-    const d=S.pm||{items:[]},tot=d.items.reduce((a,i)=>a+i.q*i.p,0),fld=(id,ph,v,ex,st)=>`<input id="${id}" class="cfld" ${ex||''} placeholder="${ph}" value="${esc(v||'')}" style="margin-top:8px" aria-label="${ph}">`;
+    const d=S.pm||{items:[]},tot=d.items.reduce((a,i)=>a+i.q*i.p,0),fld=(id,ph,v,ex,st)=>`<input id="${id}" class="cfld" ${ex||''} placeholder="${ph}" value="${esc(v||'')}" aria-label="${ph}">`;
     return `<h2 class="sh-title">Checkout</h2>
     <div class="list" style="margin-top:-2px">${d.items.map(i=>`<div><div style="flex:1"><div style="font-weight:700;font-size:15px">${esc(i.n)}</div><div class="mute" style="font-size:13px">${i.size&&i.size!=='One size'?'Size '+esc(i.size)+' · ':''}Qty ${i.q}</div></div><b>${i.p?'$'+(i.p*i.q):'Price soon'}</b></div>`).join('')}</div>
     <div class="row between" style="margin:10px 0;font-size:17px;font-weight:800"><span>Total</span><span>$${tot}</span></div>
@@ -500,7 +467,7 @@ function sheetHTML(){
     const later=m.cta==='viewticket'?`<button class="btn sec" data-a="close" style="margin-top:8px">${svg('clk','data-tg style="width:17px;height:17px;flex:none"')}Later</button>`:'';
     // Payments show the receipt slip (see receipt.js); everything else shows the seal.
     if(m.receipt)return `${RDLReceipt.html(m.receipt)}<button class="btn" data-a="${m.cta}">${m.ctaLabel}</button>${later}`;
-    return `<div class="sucbadge"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${seal()}" fill="#000"/><path d="M33 51.5l11.5 11.5L68 37" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2 class="title" style="font-size:24px">${m.title}</h2><p class="mute" style="margin:8px 0 22px;font-size:14px;line-height:1.45">${m.body}</p><button class="btn" data-a="${m.cta}">${m.ctaLabel}</button>${later}`;
+    return `<div class="sucbadge"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${seal()}" fill="var(--lime)"/><path d="M33 51.5l11.5 11.5L68 37" fill="none" stroke="#000" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2 class="title" style="font-size:24px">${m.title}</h2><p class="mute" style="margin:8px 0 22px;font-size:14px;line-height:1.45">${m.body}</p><button class="btn" data-a="${m.cta}">${m.ctaLabel}</button>${later}`;
   }
   return '';
 }
@@ -511,7 +478,7 @@ function openSheet(type,extra={}){
   S.sheet={type,...extra};
   const L=$('#layer'),w=document.createElement('div'),modal=type==='success';
   w.className='sheet-wrap';w.style.cssText='position:absolute;inset:0';
-  w.innerHTML=`<div class="scrim" data-a="${modal?'noop':'close'}"></div><div class="${modal?'modal':'sheet'}${type==='player'?' np':type==='room'?' np room':''}${FULL[type]?' full':''}${type==='notif'?' ig':''}" role="dialog" aria-modal="true" aria-label="${({evinfo:'Event details',product:'Product',cart:'Your cart',comments:'Comments',share:'Share',pmore:'Post options',delacct:'Delete my account',filters:'Filters',notif:'Notifications',pmenu:'Menu',dm:'Messages',umore:'Profile options',player:'Now playing',room:'Live chat',success:'Done',qrbig:'Ticket QR code',shareloc:'Share location',vibe:'Plan my night'})[type]||'Dialog'}">${modal?'':FULL[type]?type==='notif'?notifHead():`<div class="shh">${logo(LOGO_H)}<b>${hue(FULL[type])}</b><button class="circ" data-a="close" aria-label="Close">${svg('x')}</button></div>`:'<div class="grab" aria-hidden="true"></div>'}<div class="sbody">${sheetHTML()}</div></div>`;
+  w.innerHTML=`<div class="scrim" data-a="${modal?'noop':'close'}"></div><div class="${modal?'modal':'sheet'}${type==='player'?' np':type==='room'?' np room':''}${FULL[type]?' full':''}${type==='notif'?' ig':''}" role="dialog" aria-modal="true" aria-label="${({evinfo:'Event details',product:'Product',cart:'Your cart',comments:'Comments',share:'Share',pmore:'Post options',delacct:'Delete my account',filters:'Filters',notif:'Notifications',pmenu:'Menu',dm:'Messages',umore:'Profile options',player:'Now playing',room:'Live chat',success:'Done',qrbig:'Ticket QR code',shareloc:'Share location',vibe:'Plan my night'})[type]||'Dialog'}">${modal?'':FULL[type]?type==='notif'?notifHead():`<div class="shh">${logo(LOGO_H)}<b>${(FULL[type])}</b><button class="circ" data-a="close" aria-label="Close">${svg('x')}</button></div>`:'<div class="grab" aria-hidden="true"></div>'}<div class="sbody">${sheetHTML()}</div></div>`;
   L.appendChild(w);sheetEl=w;
   const sc=w.firstChild,box=w.lastChild;
   if(modal)box.style.transform='translate(-50%,-50%)';
@@ -773,9 +740,9 @@ function renderPlayer(){
   if(!el)return;
   if(!t){el.innerHTML='';return}
   const pc=Math.min(100,(M.time/(M.dur||30))*100);
-  patch(el,`<div class="mini" style="background:${songTint(t)}" data-a="player" role="button" tabindex="0" aria-label="Open player">${songArt(t)}<div class="amtx"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div><button data-a="ptoggle" class="amb" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play')}</button><button data-a="pnext" class="amb" aria-label="Next song">${svg('next')}</button><button data-a="pstop" class="amb" aria-label="Close player">${svg('x')}</button><i class="pg"><b class="pg-fill" style="width:${pc}%"></b></i></div>`);
+  patch(el,`<div class="mini" style="${songVars(t)}" data-a="player" role="button" tabindex="0" aria-label="Open player">${songArt(t)}<div class="amtx"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div><button data-a="ptoggle" class="amb" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play')}</button><button data-a="pnext" class="amb" aria-label="Next song">${svg('next')}</button><button data-a="pstop" class="amb" aria-label="Close player">${svg('x')}</button><i class="pg"><b class="pg-fill" style="width:${pc}%"></b></i></div>`);
 }
-RDLMusic.onchange=()=>{renderPlayer();if(S.screen==='feed')rerender();exploreMusic();if(nowSheet()){roomSync();refreshSheet()}};
+RDLMusic.onchange=()=>{renderPlayer();if(S.screen==='feed'&&S.fview==='music')rerender();exploreMusic();songsFresh();if(nowSheet()){roomSync();refreshSheet()}};
 RDLMusic.ontick=(t,d)=>{
   document.querySelectorAll('.pg-fill').forEach(el=>{el.style.width=Math.min(100,t/d*100)+'%'});
   const n=$('#ptime');if(n)n.textContent=mmss(t);const r=$('#prem');if(r)r.textContent='-'+mmss(Math.max(0,d-t));
@@ -858,16 +825,15 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
   
   ptab:v=>{S.ptab=v;rerender()},
   shareprof:async()=>{const t={title:'RnB Dancehall Lovers',text:'Find R&B and dancehall nights near you.',url:location.origin};try{if(navigator.share)await navigator.share(t);else{await navigator.clipboard.writeText(t.url);toast('Link copied')}}catch(e){}},
-  musicretry:()=>{RDLMusic.state='idle';RDLMusic.load()},
+  /* v: the song's number, then the shelf it was tapped on, which plays on after it */
   track:v=>{
     if(S.screen==='event'&&v==='live'){openTrack(v);return}
-    const i=+v;if(RDLMusic.cur===i)RDLMusic.toggle();else RDLMusic.play(i);
+    const [n,key]=String(v).split('~'),i=+n,M=RDLMusic;if(M.cur===i)M.toggle();else M.play(i,key?M.shelf(key).idx:M.top);
   },
-  
   reelsound:async v=>{
     const r=S.reels.find(x=>x.id===v);if(!r||r.track==null)return;
     if(RDLMusic.state!=='ok'){toast('Loading preview…');await RDLMusic.load()}
-    if(RDLMusic.tracks.length)RDLMusic.play(Math.min(r.track,RDLMusic.tracks.length-1));
+    if(RDLMusic.top.length)RDLMusic.play(RDLMusic.top[Math.min(r.track,RDLMusic.top.length-1)],RDLMusic.top);
   },
   player:()=>openSheet('player'),shtrack:async()=>{const t=RDLMusic.tracks[RDLMusic.cur];if(!t)return;const d={title:t.title,text:t.title+' by '+t.artist,url:t.link||location.origin};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+' '+d.url);toast('Link copied')}}catch(e){}},pstop:()=>{RDLMusic.stop();if(nowSheet())closeSheet();toast('Player closed')},ptoggle:()=>RDLMusic.toggle(),pshuf:()=>{RDLMusic.shuffle=!RDLMusic.shuffle;refreshSheet()},prep:()=>{RDLMusic.repeat=!RDLMusic.repeat;refreshSheet()},pnext:()=>RDLMusic.next(),pprev:()=>RDLMusic.prev(),
   cat:v=>{S.cat=v;rerender()},
@@ -937,7 +903,6 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
   scmclose:()=>scmShow(false),
   directions:()=>openDirections(),dirclose:()=>closeDirections(),dircenter:()=>dirFit(),dirretry:()=>dirRoute(),
   save:v=>{S.saved[v]=!S.saved[v];rerender();S.saved[v]?ok('Saved to your list'):toast('Removed from saved')},
-  plopen:openPlaylist,
   mf:v=>{S.mf=v;rerender()}
 };
 const appEl=document.getElementById('app');
@@ -962,8 +927,8 @@ function showOnboarding(){
   const L=$('#layer'),w=document.createElement('div');w.className='onb gw';w.tabIndex=-1;
   let n=-1;
   const draw=()=>{const s=SLIDES[n];w.innerHTML=n<0
-    ?`<div class="row between">${logo(64)}<button class="va" data-o="skip">Log in</button></div><div class="gmid"><h1>${hue('Welcome to R&amp;B Dancehall Lovers')}</h1><p class="mute">Events, tickets, music and your people.</p></div><button class="btn" data-o="next">Get started</button>`
-    :`<div class="row between">${logo(56)}<button class="va" data-o="skip">Skip</button></div><div class="gmid"><span class="gic">${svg(s[0])}</span><h1>${hue(s[1])}</h1><p class="mute">${s[2]}</p><div class="gbul">${s[3].map(([i,l])=>`<span>${svg(i)}${l}</span>`).join('')}</div></div><div class="dots">${SLIDES.map((_,j)=>`<i class="${j===n?'on':''}"></i>`).join('')}</div><button class="btn" data-o="next">${n<SLIDES.length-1?'Next':'Get started'}</button>`;
+    ?`<div class="row between">${logo(64)}<button class="va" data-o="skip">Log in</button></div><div class="gmid"><h1>Welcome to R&amp;B Dancehall Lovers</h1><p class="mute">Events, tickets, music and your people.</p></div><button class="btn" data-o="next">Get started</button>`
+    :`<div class="row between">${logo(56)}<button class="va" data-o="skip">Skip</button></div><div class="gmid"><span class="gic">${svg(s[0])}</span><h1>${(s[1])}</h1><p class="mute">${s[2]}</p><div class="gbul">${s[3].map(([i,l])=>`<span>${svg(i)}${l}</span>`).join('')}</div></div><div class="dots">${SLIDES.map((_,j)=>`<i class="${j===n?'on':''}"></i>`).join('')}</div><button class="btn" data-o="next">${n<SLIDES.length-1?'Next':'Get started'}</button>`;
     if(!REDUCED){const m=$('.gmid',w);m&&m.animate([{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}],{duration:320,easing:SP})}};
   const finish=up=>{
     try{localStorage.setItem('rdl_onboarded','1')}catch(e){}
@@ -988,7 +953,7 @@ RDLPay.locate().then(cc=>{S.country=cc});
   const first=()=>{tab('home');if(S.biz&&RDLAuth.token()&&(S.org||S.as))openBusiness()};
   const sp=$('#splash'),fav=$('link[rel=icon]');
   sp.innerHTML=logo(150);
-  const enter=()=>{first();maybeOnboard();if(REDUCED){sp.remove();return}sp.style.pointerEvents='none';sp.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.06)'}],{duration:520,easing:SP,fill:'both'}).onfinish=()=>sp.remove()};
+  const enter=()=>{try{first();maybeOnboard()}catch(e){if(window.RDLMend&&RDLMend())return;sp.remove();throw e}if(REDUCED){sp.remove();return}sp.style.pointerEvents='none';sp.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.06)'}],{duration:520,easing:SP,fill:'both'}).onfinish=()=>sp.remove()};
   /* never before every file has arrived: on a slow phone some are still downloading when the time is up */
   let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);document.readyState==='loading'?document.addEventListener('DOMContentLoaded',enter,{once:true}):enter()};
   const t=setTimeout(go,REDUCED?900:2000);sp.addEventListener('click',go);

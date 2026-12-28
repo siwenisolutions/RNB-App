@@ -45,7 +45,7 @@ Object.assign(A,{
  ushare:n=>{S.umu=n;A.um('share')},
  unblock:async n=>{if(await setBlock(n,false)){toast('Unblocked '+n);if(await loadPerson(idOf(n)))repage('pusr')}},
  /* Reels, opening on the chosen one */
- ureel:v=>{closeAllPages();if(S.sheet)closeSheet(true);const same=x=>String(x.id).replace(/~\d+$/,'')===String(v).replace(/~\d+$/,''),r=S.reels.find(same);if(r)S.reels=[r].concat(S.reels.filter(x=>x!==r));S.fview='reels';
+ ureel:v=>{closeAllPages();if(S.sheet)closeSheet(true);const same=x=>String(x.id).replace(/~\d+$/,'')===String(v).replace(/~\d+$/,''),r=S.reels.find(same);if(r){S.reels=[r].concat(S.reels.filter(x=>x!==r));S.rpick=r.id}S.fview='reels';
   if(S.screen==='feed'&&S.stack.length<=1){curEl.innerHTML='';rerender()}else tab('feed')},
  /* one post on its own, by its key: from an alert, a tag or a link */
  openpost:async v=>{

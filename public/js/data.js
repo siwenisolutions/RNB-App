@@ -21,17 +21,7 @@ const PRODUCTS=[]; /* filled by site.js */
 const STORIES=[['Your story',G.a]]; /* the rest filled by site.js */
 const NOTIFS=[];
 const SAMPLE_POSTS=[]; /* the official account's posts, filled by site.js */
-const SAMPLE_REELS=[ /* YouTube Shorts: party, R&B and dancehall crowds. All checked to allow embedding. */
- {id:'r1',u:'Dancehall Reels',g:G.c,cap:'Jamaica party vibes, the whole yard moving',yt:'AW4gc954eG4'},
- {id:'r2',u:'R&B Reels',g:G.a,cap:'SWV had the whole room singing Weak',yt:'Q7b7St3owO0'},
- {id:'r3',u:'Dancehall Reels',g:G.b,cap:'Sunset dancehall party',yt:'fhqnelGtb2k'},
- {id:'r4',u:'R&B Reels',g:G.d,cap:'Slim of 112 and a crowd that knows every word',yt:'meAYmjpC4qw'},
- {id:'r5',u:'Dancehall Reels',g:G.a,cap:'Spice live, dancehall royalty',yt:'4F5q3f3HIhI'},
- {id:'r6',u:'R&B Reels',g:G.c,cap:'View from an R&B night out',yt:'yJvlokYxFXQ'},
- {id:'r7',u:'Dancehall Reels',g:G.b,cap:'He took over the dance floor',yt:'-MpTSrN6F-0'},
- {id:'r8',u:'R&B Reels',g:G.d,cap:'Take a Bow, everybody singing',yt:'0m7gj1H4-v4'},
- {id:'r9',u:'Dancehall Reels',g:G.a,cap:'Alkaline lights up the place',yt:'Spy0a0A7D4U'}
-];
+const SAMPLE_REELS=[]; /* R&B's own videos, filled by site.js */
 const PLAYLISTS=[
  {id:'37i9dQZF1DX4SBhb3fqCJd',k:'rnb',n:'RNB X',d:'Where R&B lives',g:G.a,img:'club'},
  {id:'37i9dQZF1DX2UgsUIg75Vg',k:'rnb',n:'Chilled R&B',d:'Slow, smooth R&B',g:G.c,img:'mic'},

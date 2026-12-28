@@ -3,6 +3,14 @@
    app version. Never a name, email, phone number, address or anything typed. */
 (function(){
   'use strict';
+  /* A file that did not arrive, or an old one beside a new one (just after an update): fetch them all fresh and open again.
+     Once per visit, so a real fault never loops. */
+  let mending=false;
+  window.RDLMend=function(){
+    try{if(mending||sessionStorage.getItem('rdl_mend'))return false;sessionStorage.setItem('rdl_mend','1')}catch(e){return false}
+    mending=true;Promise.all([...document.scripts].filter(s=>s.src.startsWith(location.origin)).map(s=>fetch(s.src,{cache:'reload'}).catch(()=>{}))).then(()=>location.reload());return true;
+  };
+  window.addEventListener('error',e=>{if(e.target&&e.target.tagName==='SCRIPT'&&e.target.src.startsWith(location.origin))RDLMend()},true);
   if(!/(^|\.)(onrender\.com|rnbdancehalllovers\.co\.zw)$/.test(location.hostname))return;
   const URL_='https://o4512679584137216.ingest.de.sentry.io/api/4512679588921424/envelope/?sentry_version=7&sentry_client=rnb-web-app%2F1.0&sentry_key=150f73ba6fe9293633ae2e43be8d21ba';
   const me=document.currentScript,release='rnb-web-app@'+((me&&me.src.split('?v=')[1])||'0');

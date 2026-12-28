@@ -11,7 +11,7 @@ function exItems(){
     (p.media?[0]:p.slides||[p.img]).forEach((im,i)=>{if(p.media||im)pics.push({k:'posts',p,im,i})}));
   S.reels.forEach(r=>{const id=String(r.id).replace(/~\d+$/,'');if(seen.has(id)||S.blocked[r.u]||!exHit(r.cap||'',dispName(r)))return;seen.add(id);reels.push({k:'reels',r})});
   return{pics,reels,events:EVENTS.filter(e=>exHit(e.name,e.venue,e.city)).map(e=>({k:'events',e})),nights:PAST.filter(e=>e.photos.length>=4&&exHit(e.name,e.venue,e.city)),
-    merch:PRODUCTS.map((m,i)=>({k:'merch',m,i})).filter(x=>exHit(x.m.n,x.m.k)),lists:PLAYLISTS.filter(l=>exHit(l.n,l.d)).map(l=>({k:'music',l})),songs:RDLMusic.tracks.map((t,i)=>({...t,i})).filter(t=>exHit(t.title,t.artist))};
+    merch:PRODUCTS.map((m,i)=>({k:'merch',m,i})).filter(x=>exHit(x.m.n,x.m.k)),lists:PLAYLISTS.filter(l=>exHit(l.n,l.d)).map(l=>({k:'music',l})),songs:(exp.q?RDLMusic.tracks.map((t,i)=>i):RDLMusic.top).map(songAt).filter(t=>exHit(t.title,t.artist)).slice(0,40)};
 }
 /* All kinds together: photos, with a tall reel on each side in turn and an event, item or playlist in every fourth place. */
 function exMix(d){
@@ -29,8 +29,8 @@ const exTile=x=>{
   return `<button class="ptile" data-a="plopen" data-v="${x.l.id}">${bg(x.l.g,x.l.img,400)}${cap('music',esc(x.l.n))}</button>`};
 function exBody(){
   const d=exItems(),k=exp.k,ppl=exPeople(),many=l=>{exp.more=l.length>exp.n;return `<div class="pgrid xg ${k==='reels'?'tall':''}">${l.slice(0,exp.n).map(exTile).join('')}</div>`};
-  let h=ppl.length&&k==='all'?`<h2 class="xh" style="color:var(--w4)">${hIc('user')}People</h2>`+(exp.q?ppl.slice(0,6).map(personRow).join(''):`<div class="rail xppl">${ppl.map((n,i)=>`<button data-a="puser" data-v="${esc(n)}"><span style="border-color:var(--w${i%5+1})">${pAv(gradFor(n),n,66)}</span><b>${esc(n)}</b></button>`).join('')}</div>`):'';
-  const head=(ic,t)=>`<h2 class="xh" style="color:var(--w${HUE[ic]||4})">${hIc(ic)}${t}</h2>`,wrap=x=>`<div style="padding:0 16px">${x}</div>`;exp.more=false;
+  let h=ppl.length&&k==='all'?`<h2 class="xh">${hIc('user')}People</h2>`+(exp.q?ppl.slice(0,6).map(personRow).join(''):`<div class="rail xppl">${ppl.map((n,i)=>`<button data-a="puser" data-v="${esc(n)}"><span style="border-color:var(--w${i%5+1})">${pAv(gradFor(n),n,66)}</span><b>${esc(n)}</b></button>`).join('')}</div>`):'';
+  const head=(ic,t)=>`<h2 class="xh">${hIc(ic)}${t}</h2>`,wrap=x=>`<div style="padding:0 16px">${x}</div>`;exp.more=false;
   const music=()=>(d.lists.length?head('music','Playlists')+`<div class="pgrid xg">${d.lists.map(exTile).join('')}</div>`:'')+(d.songs.length?head('play','Songs')+wrap(d.songs.map(songRow).join('')):'');
   let b='';
   if(k==='all'){const l=exMix(d);b=l.length?(ppl.length?head('grid',exp.q?'Results':'Everything'):'')+many(l):'';if(exp.q&&d.songs.length)b+=head('play','Songs')+wrap(d.songs.map(songRow).join(''))}

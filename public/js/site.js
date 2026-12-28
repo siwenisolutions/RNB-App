@@ -92,13 +92,12 @@ const relAgo=ms=>{const m=Math.max(1,Math.round((Date.now()-ms)/60000));return m
 const heroEv=()=>EVENTS[0]||PAST[0]||{g:G.a,img:'',lng:CITIES[0][3][0],lat:CITIES[0][3][1],name:'RnB Dancehall Lovers',tiers:[]};
 /* Reels that play inside the app: R&B's own video from the website, then the TikTok and YouTube links from the CRM.
    Instagram only lets its videos play on Instagram, so its links are left out; those videos are shared from the app instead.
-   The older YouTube clips only fill in until there are five. */
-const YT_FILL=SAMPLE_REELS.slice();
+   The Reels page shows these and what R&B posts itself, and nothing from anyone else. */
 function siteReels(list,hero){
   const own=(Array.isArray(list)?list:[]).filter(r=>r&&/^(tt:\d{8,}|yt:[\w-]{11})$/.test(r.key||'')).map((r,i)=>({id:'sr-'+r.key.replace(/\W/g,'-'),u:OFFICIAL.handle,off:1,g:gOf(i),cap:String(r.text||''),
     ...(r.key.slice(0,2)==='yt'?{yt:r.key.slice(3)}:{ext:r.key})}));
   (Array.isArray(hero)?hero:[]).filter(m=>m&&/^video\//.test(m.mime||'')&&m.id>0).forEach(m=>own.unshift({id:'sr-v'+m.id,u:OFFICIAL.handle,off:1,g:G.b,cap:'A night with R&B Dancehall Lovers',media:SITE_ORIGIN+'/media/'+m.id,mtype:'video'}));
-  SAMPLE_REELS.length=0;own.forEach(r=>SAMPLE_REELS.push(r));if(own.length<5)YT_FILL.forEach(r=>SAMPLE_REELS.push(r));
+  SAMPLE_REELS.length=0;own.forEach(r=>SAMPLE_REELS.push(r));
   const sig=SAMPLE_REELS.map(r=>r.id).join();if(sig!==siteReels.sig){siteReels.sig=sig;if(typeof freshReels==='function')freshReels()}
 }
 function applySite(d){

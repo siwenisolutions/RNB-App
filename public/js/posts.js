@@ -124,7 +124,7 @@ function lzFill(c){
 
 /* merch tagged on a post opens that product */
 /* play the 30-second preview of a song attached to a post */
-function playTrack(t){if(!t||!t.url)return;let i=RDLMusic.tracks.findIndex(x=>x.id===t.id);if(i<0){RDLMusic.tracks.push(Object.assign({},t));i=RDLMusic.tracks.length-1}RDLMusic.toggle(i)}
+function playTrack(t){if(!t||!t.url)return;RDLMusic.toggle(RDLMusic.add([{...t}])[0])}
 A.smusic=()=>{if(!sv)return;const F=storyFrames(sv.u)[sv.f];if(F&&F.track)playTrack(F.track)};
 A.pmusic=v=>{const p=S.posts.find(x=>String(x.id)===String(v));if(p)playTrack(p.track)};
 A.ptagprod=v=>{const i=PRODUCTS.findIndex(x=>x.siteId===+v);if(i>=0)A.prod(i)};

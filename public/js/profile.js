@@ -26,7 +26,7 @@ function openPage(key,render,o={}){
   return pg;
 }
 function paint(pg){if(pg.o.still&&pg.w.firstChild)return;const st=pg.w.querySelector('.pbody'),y=st?st.scrollTop:0,r=pg.render();
-  pg.w.setAttribute('aria-label',String(r.title).replace(/<[^>]*>/g,''));pg.w.innerHTML=`<div class="shh">${logo(LOGO_H)}<b>${pg.key==='pusr'||pg.key==='pfol'&&pg.tab!=='discover'||r.title.includes('<')?r.title:hue(r.title)}</b>${r.right||''}<button class="circ" data-a="pgback" aria-label="Back">${svg('back')}</button></div><div class="pbody">${r.html}</div>`;
+  pg.w.setAttribute('aria-label',String(r.title).replace(/<[^>]*>/g,''));pg.w.innerHTML=`<div class="shh">${logo(LOGO_H)}<b>${pg.key==='pusr'||pg.key==='pfol'&&pg.tab!=='discover'||r.title.includes('<')?r.title:(r.title)}</b>${r.right||''}<button class="circ" data-a="pgback" aria-label="Back">${svg('back')}</button></div><div class="pbody">${r.html}</div>`;
   const n=pg.w.querySelector('.pbody');if(n)n.scrollTop=y;if(r.after)r.after(pg.w)}
 function repage(key){pages.forEach(p=>{if(!key||p.key===key)paint(p)})}
 async function closePage(force){

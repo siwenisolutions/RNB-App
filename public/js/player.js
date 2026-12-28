@@ -1,5 +1,5 @@
 /* The full-screen player: the controls first, then the song's live chat, lyrics, the artist and the song's details.
-   "Live chat" opens the listening room: the song on top, everyone's messages under it, and how many people are there.
+   "Live chat" opens the listening room: the song on top, everyone's messages under it in colours of their own, and how many people are there.
    Messages are ordinary comments on the song (social.js), passed on at once by the website's rooms (room.js there). */
 const slugify=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s*[([].*?[)\]]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 /* One chat per song, whichever service the preview comes from */
@@ -40,7 +40,7 @@ function songCards(t){
   const i=about[songKey(t)]||{},a=i.artist,q=encodeURIComponent(t.artist+' '+t.title),c=chatOf(t).slice(-2),facts=[['Album',t.album],['Released',t.year],['Genre',t.kind||(t.genre==='rnb'?'R&B':t.genre==='dancehall'?'Dancehall':'')]].filter(f=>f[1]);
   return `<section class="pcd pch"><div class="row between"><h3>${svg('chat')}Live chat</h3><button class="va" data-a="room">Open</button></div>
     ${c.map(m=>chatLine(m,true)).join('')||'<p>Nobody has said anything about this song yet.</p>'}<button class="psay" data-a="room" data-v="say">Say something about this song</button></section>
-  <section class="pcd ply" style="background:${songTint(t)}"><h3>${svg('txt')}Lyrics</h3><p>Follow the words to ${esc(t.title)}.</p>${outLink('https://www.musixmatch.com/search?query='+q,'Read the lyrics on Musixmatch')}</section>
+  <section class="pcd ply" style="${songVars(t)}"><h3>${svg('txt')}Lyrics</h3><p>Follow the words to ${esc(t.title)}.</p>${outLink('https://www.musixmatch.com/search?query='+q,'Read the lyrics on Musixmatch')}</section>
   ${a?`<section class="pcd par">${a.pic?`<img src="${esc(a.pic)}" alt="${esc(a.name)}" loading="lazy">`:''}<div><h3>About the artist</h3><b>${esc(a.name)}</b>${a.fans?`<em>${a.fans.toLocaleString('en-US')} fans on Deezer</em>`:''}${i.bio?`<p>${esc(i.bio)}</p>${outLink(i.wiki,'More on Wikipedia')}`:''}</div></section>`:''}
   ${i.top&&i.top.length?`<section class="pcd"><h3>${svg('music')}More from ${esc(t.artist)}</h3>${i.top.map((x,n)=>`<button class="srw" data-a="pmoreby" data-v="${n}" aria-label="Play ${esc(x.title)}">${songArt(x)}<span class="srt"><b>${esc(x.title)}</b><em>${esc(x.album||x.artist)}</em></span>${svg('play')}</button>`).join('')}</section>`:''}
   <section class="pcd"><h3>${svg('disc')}About this song</h3>${facts.map(([l,v])=>`<div class="row between pfa2"><span>${l}</span><b>${esc(String(v))}</b></div>`).join('')}${t.link?outLink(t.link,'Hear the full song in '+(/deezer/.test(t.link)?'Deezer':'Apple Music')):''}</section>`;
@@ -49,19 +49,19 @@ function songCards(t){
 /* ---------- the listening room ---------- */
 function chatLine(c,short){
   const n=c.mine?(S.as?OFFICIAL.name:S.prof.handle):nameOf(c.author),off=c.author.official,star=off||c.dj;
-  return `<div class="rml ${star?'star':''}">${c.mine&&!S.as?avatar(38,false):pAv(gradFor(n),n,38)}<div><b ${c.mine?'':`data-a="puser" data-v="${esc(n)}"`}>${off?esc(n)+tick(n):'@'+esc(c.author.handle||n)}${c.dj?'<u>DJ</u>':''}</b><p>${short?esc(c.text):rich(c.text)}</p>${short?'':`<small>${ago(Date.parse(c.at))}<button data-a="${c.mine||S.as?'cdel':'creport'}" data-v="${c.id}">${c.mine||S.as?'Delete':'Report'}</button></small>`}</div></div>`;
+  return `<div class="rml ${star?'star':'b'+hsh(n)%5}">${c.mine&&!S.as?avatar(38,false):pAv(gradFor(n),n,38)}<div><b ${c.mine?'':`data-a="puser" data-v="${esc(n)}"`}>${off?esc(n)+tick(n):'@'+esc(c.author.handle||n)}${c.dj?'<u>DJ</u>':''}</b><p>${short?esc(c.text):rich(c.text)}</p>${short?'':`<small>${ago(Date.parse(c.at))}<button data-a="${c.mine||S.as?'cdel':'creport'}" data-v="${c.id}">${c.mine||S.as?'Delete':'Report'}</button></small>`}</div></div>`;
 }
 const bars=t=>{let h=hsh(songKey(t));return Array.from({length:42},()=>{h=(h*1103515245+12345)>>>0;return `<i style="height:${24+h%76}%"></i>`}).join('')};
 function roomHTML(t){
   const M=RDLMusic,k=songKey(t),l=S.comments[k],msgs=chatOf(t),f=Math.min(1,M.time/(M.dur||30))*100,b=bars(t),on=isLiked(k);
-  return `<div class="rmh">${bigArt(t)}<div class="rmt"><button data-a="roomback" aria-label="Back to the player">${svg('back')}</button><span class="rmn" role="status">${svg('user')}${hereL()}</span><button data-a="shtrack" aria-label="Share song">${svg('up2')}</button></div>
+  return `<div class="rmw" style="${songVars(t)}"><div class="rmh">${bigArt(t)}<div class="rmt"><button data-a="roomback" aria-label="Back to the player">${svg('back')}</button><span class="rmn" role="status">${svg('user')}${hereL()}</span><button data-a="shtrack" aria-label="Share song">${svg('up2')}</button></div>
     <div class="rmi"><b>${esc(t.title)}</b><em>${esc(t.artist)}</em><div class="rmp"><button data-a="ptoggle" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play')}</button><span class="wf" id="wf" style="--v:${f}%"><span>${b}</span><span>${b}</span><input id="pseek" type="range" min="0" max="1000" value="${Math.round(f*10)}" aria-label="Seek"></span><span id="ptime">${mmss(M.time)}</span></div></div></div>
   <div class="rms" id="rmsgs"><h3>Live chat</h3>${!l?'<p class="rme">Loading the chat...</p>':msgs.map(c=>chatLine(c)).join('')||'<p class="rme">Be the first to say something about this song.</p>'}</div>
-  <div class="rmb"><input id="rin" placeholder="${RDLAuth.token()?'Say something':'Log in to say something'}" aria-label="Say something" maxlength="300" autocomplete="off" enterkeyhint="send"><button data-a="roomlike" class="${on?'on':''}" aria-label="Like this song" aria-pressed="${on}">${svg('heart')}</button><button data-a="roomsay" class="go" aria-label="Send">${svg('up')}</button></div>`;
+  <div class="rmb"><input id="rin" placeholder="${RDLAuth.token()?'Say something':'Log in to say something'}" aria-label="Say something" maxlength="300" autocomplete="off" enterkeyhint="send"><button data-a="roomlike" class="${on?'on':''}" aria-label="Like this song" aria-pressed="${on}">${svg('heart')}</button><button data-a="roomsay" class="go" aria-label="Send">${svg('up')}</button></div></div>`;
 }
 function playerHTML(t){
   const M=RDLMusic,f=Math.min(1,M.time/(M.dur||30));
-  return `<div class="npb" style="--t:${songTint(t)}"></div><div class="npm1">
+  return `<div class="npb" style="${songVars(t)}"></div><div class="npm1" style="${songVars(t)}">
     <div class="npt"><button data-a="close" aria-label="Minimise player">${svg('chev')}</button><button class="npl2" data-a="room">${svg('chat')}${hereL()}</button><button data-a="shtrack" aria-label="Share song">${svg('share')}</button></div>
     <div class="npa" id="npa">${bigArt(t)}</div>
     <div class="npi"><span><b>${esc(t.title)}</b><em>${t.explicit?'<u>E</u>':''}${esc(t.artist)}</em></span><button data-a="pstop" aria-label="Stop and close player">${svg('x')}</button></div>

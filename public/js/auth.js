@@ -53,12 +53,12 @@ const RDLAuth=(function(){
   function view(){
     const err=st.err?`<div class="aerr" role="alert">${esc(st.err)}</div>`:'<div class="aerr" role="alert" hidden></div>',hp='<input id="a-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">';
     const main=(u,t)=>`${err}<button class="btn" data-u="${u}" ${st.busy?'disabled':''}>${st.busy?'Please wait…':t}</button>`,swap=(q,t)=>`<p class="asw">${q} <button class="va" data-u="swap">${t}</button></p>`;
-    if(st.mode==='in')return `<h1>${hue('Log in')}</h1>${field('a-id','Username or email','text','autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="254"')}${pwField('a-pw','Password','current-password')}${hp}
+    if(st.mode==='in')return `<h1>Log in</h1>${field('a-id','Username or email','text','autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="254"')}${pwField('a-pw','Password','current-password')}${hp}
       ${st.code?field('a-code','Code from your authenticator app, or a recovery code','text','autocomplete="one-time-code" autocapitalize="off" maxlength="12"')+'<div class="arow"><span></span><button data-u="sendcode">Email me a code instead</button></div>':''}
       <div class="arow"><span></span><button data-u="forgot">Forgot password?</button></div>${main('go','Log in')}${swap('New here?','Sign up')}<button class="va" data-u="guest">Look around as a guest</button>`;
     const you=field('a-name','Your name','text','autocomplete="name" maxlength="40"')+field('a-email','Email address','email','autocomplete="email" inputmode="email" autocapitalize="off"')+field('a-phone','WhatsApp number (optional)','tel','autocomplete="tel" inputmode="tel" placeholder="0771 234 567" maxlength="30"');
     const login=field('a-user','Username','text','autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="30" placeholder="tariro.moyo"')+pwField('a-pw','Password (10 characters or more)','new-password')+pwField('a-pw2','Confirm password','new-password')+hp+tick('a-age','I am 16 or older. If you are under 16, make your account on our website so a parent can agree.')+tick('a-news','Send me event news and offers by WhatsApp or email. I can ask to stop at any time.');
-    return `<h1>${hue('Sign up')}</h1>${you+login}${main('go','Create account')}<p class="aterms">By signing up you agree to the Terms and Privacy Policy.</p>${swap('Already have an account?','Log in')}`;
+    return `<h1>Sign up</h1>${you+login}${main('go','Create account')}<p class="aterms">By signing up you agree to the Terms and Privacy Policy.</p>${swap('Already have an account?','Log in')}`;
   }
   const val=id=>{const e=w&&w.querySelector('#'+id);return e?e.type==='checkbox'?e.checked:e.value.trim():D[id]||''};
   const keep=()=>w.querySelectorAll('input[id],select[id],textarea[id]').forEach(e=>{if(!/^a-(pw|hp|code)/.test(e.id))D[e.id]=val(e.id)});

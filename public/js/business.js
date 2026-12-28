@@ -37,7 +37,7 @@ SCREENS.bhome=function(){
     ...(isDj()?[]:[['ticket','Send in your first event','Flyer, date, venue and tickets',items.some(i=>i.kind==='event'),'orgevent'],['bag','Add something to sell','Caps, jerseys, anything of yours',items.some(i=>i.kind==='merch'),'orgmerch']]),
     ['user','Add a profile photo','So fans know it is you',!!S.prof.photo,'editprof'],['reels',isDj()?'Share your first set':'Share a reel or photo',isDj()?'A clip of you playing':'Show people your last night',mine,'compose']];
   const done=steps.filter(s=>s[3]).length,all=EVENTS.map(e=>['evinfo',e.id,e.img,e.name,offerPrice(e),fmtDate(e.iso)]).concat(PRODUCTS.map((p,i)=>['prod',i,p.img,p.n,p.p?'$'+p.p:'Ask for the price',p.t]));
-  return `${bizTop()}<h1 class="hey rise" style="--i:1">${hue(esc(bizName()))}</h1>
+  return `${bizTop()}<h1 class="hey rise" style="--i:1">${(esc(bizName()))}</h1>
   <div class="stries rise" style="--i:1;margin-bottom:14px"><button class="stry me" data-a="bnew"><span class="ringo">${svg('plus')}</span><b>Add</b></button>${items.map(i=>`<button class="stry" data-a="${i.a}" data-v="${i.v}"><span class="ringo"><span class="ringi">${bg(G.a,i.photo,200)}</span></span><b>${esc(i.title)}</b></button>`).join('')}</div>
   ${bizState()}
   ${steps.length&&done<steps.length&&!S.bset.hide?`<div class="row between bhd rise" style="--i:1"><b>Get your business ready</b><span><small>${done} of ${steps.length} done</small> <button class="va" data-a="bhide">Hide</button></span></div><div class="rail rise" style="--i:1">${steps.map(([ic,t,s,ok,a,v])=>`<button class="bst ${ok?'done':''}" data-a="${a}" ${v?`data-v="${v}"`:''}><span class="hci dk">${svg(ok?'check':ic)}</span><b>${t}</b><small>${s}</small></button>`).join('')}</div>`:''}
@@ -85,7 +85,7 @@ SCREENS.bhub=function(){
     b=grp('Your account',row('store','Business profile','tab','profile')+row('user',S.as?'Edit profile':'Edit business profile','editprof')+row('bell','Notifications','notif')+(S.team?row('refresh','Switch account','switchacct'):''))
      +grp('Your business',row('ticket','Orders','tab','borders')+row('bag','Events and merch','bhtab','items')+(S.as?row('card','Open the CRM','bizcrm'):row('userplus','Customers','bcust'))+row('reels','Your reels and posts','tab','profile'))
      +grp('Support',row('chat','Message the team','bhelp'))+grp('This app',row('home','Go to the fan side','bizme')+row('logout','Log out','pitem','logout'))}
-  return `${bizTop()}<h1 class="hey rise" style="--i:1">${hue('Business Hub')}</h1><div class="htags rise" style="--i:1">${[['over','Overview'],['items','Events and merch'],['money','Payments'],['reach','Reach'],['more','More']].map(([k,t])=>`<button class="${T===k?'on':''}" data-a="bhtab" data-v="${k}" aria-pressed="${T===k}">${t}</button>`).join('')}</div>${T==='over'?bizState():''}${b}`;
+  return `${bizTop()}<h1 class="hey rise" style="--i:1">Business Hub</h1><div class="htags rise" style="--i:1">${[['over','Overview'],['items','Events and merch'],['money','Payments'],['reach','Reach'],['more','More']].map(([k,t])=>`<button class="${T===k?'on':''}" data-a="bhtab" data-v="${k}" aria-pressed="${T===k}">${t}</button>`).join('')}</div>${T==='over'?bizState():''}${b}`;
 };
 /* Turns the business side on. Someone who was invited fills in the business details first. */
 function openBusiness(){
