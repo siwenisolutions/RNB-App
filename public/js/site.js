@@ -106,10 +106,6 @@ const heroShow=set=>{const k=bannerImages(set);return `<div class="ph" style="ba
 const heroPoster=()=>slotPoster('hero')||slotPoster('intro1')||slotPoster('exp1')||'m:24';
 const hasSlotData=()=>Object.keys(SITE_SLOTS).length>0;
 const heroVideo=()=>slotVideo('hero')||(!hasSlotData()?SITE_ORIGIN+'/media/501':'');
-function heroVid(){const v=heroVideo(),p=heroPoster();
-  return `<div class="ph" style="background:#2b2b33"></div>${p?`<img class="phimg" src="${phUrl(p,700)}" alt="" decoding="async">`:''}`+
-  (v&&!REDUCED?`<video class="phimg" src="${v}" ${p?`poster="${phUrl(p,700)}"`:''} autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>`:'');}
-/* Home banner: the header video when the client uploaded one, otherwise the first header photo. */
 function homeVid(){const v=heroVideo(),p=heroPoster();
   if(v&&!REDUCED)return `<div class="ph" style="background:#2b2b33"></div><video class="phimg" src="${v}" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>`;
   return `<div class="ph" style="background:#2b2b33"></div>${p?`<img class="phimg" src="${phUrl(p,700)}" alt="" decoding="async">`:''}`;}

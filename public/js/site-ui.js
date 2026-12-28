@@ -1,6 +1,6 @@
 /* Live link to the website: fetches the public /api/app feed, keeps a copy for offline use,
    and provides the in-app window used for ticket pages. */
-const waNumber=()=>'263771674200';
+
 function openSiteWindow(url,title){
   if(!/^https:\/\//.test(url))return;
   const w=document.createElement('div');

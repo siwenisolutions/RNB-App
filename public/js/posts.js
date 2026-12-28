@@ -16,7 +16,7 @@ const meta=p=>p.ts?((p.loc?p.loc+' · ':'')+ago(p.ts)):p.meta;
 S.sgx=load('rdl_sgx',{});
 const rich=t=>esc(t).replace(/(^|\s)(#[\w]+|@[\w.]+)/g,'$1<span class="ptag">$2</span>');
 const split=p=>{if(p.ts)return[p.loc||'',ago(p.ts)];const a=(p.meta||'').split(' · ');return a.length>1?[a.slice(0,-1).join(' · '),a[a.length-1]]:['',a[0]||'']};
-const likeLine=(p,liked)=>{const n=p.likes+(liked?1:0);if(n<=0)return '<b>Be the first to like this</b>';const f=liked?S.prof.handle:'nomsa.k';return `Liked by <b>${esc(f)}</b> and <b>${k(Math.max(n-1,0))} others</b>`};
+
 const longAgo=ts=>{const m=Math.round((Date.now()-ts)/60000);if(m<1)return 'Just now';if(m<60)return m+(m===1?' minute ago':' minutes ago');const h=Math.round(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');const d=Math.round(h/24);if(d===1)return 'Yesterday';if(d<7)return d+' days ago';const w=Math.round(d/7);if(d<30)return w+(w===1?' week ago':' weeks ago');return new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'long'})};
 postHTML=function(p,i){
   if(S.hidden[p.id]||(S.blocked&&S.blocked[p.u]))return '';

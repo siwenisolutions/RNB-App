@@ -7,7 +7,7 @@ Object.assign(I,{
  cam2:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',logout:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>'
 });
 const PEOPLE=[[OFFICIAL.name,OFFICIAL.handle,G.b]]; /* the official account; other people appear when they follow or comment */
-const HIGHL=[['Nights',1],['Crew',2],['Merch',3]];
+
 S.follow=load('rdl_follow',{});
 S.pset=load('rdl_pset',{private:false,activity:true,sound:true,tagging:true});
 S.prof=Object.assign({cat:'Music · Live events',link:'',photo:''},S.prof);

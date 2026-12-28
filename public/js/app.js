@@ -10,7 +10,7 @@ const S={
   tview:'buy',tcountry:'all',ttype:'all',country:RDLPay.detect(),
   fview:'posts',posts:SAMPLE_POSTS.slice(),reels:SAMPLE_REELS.slice(),likes:{},comments:{},cmt:null,
   cat:'all',cart:[],prod:0,size:'M',pq:1,tix:load('rdl_tix2',[]),
-  prof:load('rdl_prof',{name:'You',handle:'you',bio:'R&B and dancehall.'}),ptab:'posts',myStories:[],pw:null,buy:null,pcol:0,sheet:null,seen:load('rdl_seen',{}),sliked:{},saved:{},pl:null,mf:'all',rmuted:true,scm:load('rdl_scmt',{})
+  prof:load('rdl_prof',{name:'You',handle:'you',bio:'R&B and dancehall.'}),ptab:'posts',myStories:[],pw:null,buy:null,sheet:null,seen:load('rdl_seen',{}),sliked:{},saved:{},pl:null,mf:'all',rmuted:true,scm:load('rdl_scmt',{})
 };
 if(!Array.isArray(S.tix))S.tix=[];
 /* Only tickets from the real ticket system are kept. Tickets made by the old test checkout are removed,
@@ -71,7 +71,7 @@ const I={
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
  vol0:'<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/>',vol1:'<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/>',map:'<path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/>',nav:'<path d="M12 3l7 17-7-4-7 4z"/>',bookmark:'<path d="M6 4h12v17l-6-4-6 4z"/>',send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',up:'<path d="M12 20V5M6 11l6-6 6 6"/>',tleft:'<path d="M18 20v-8a3 3 0 0 0-3-3H6M10 5L5 9l5 4"/>',tright:'<path d="M6 20v-8a3 3 0 0 1 3-3h9M14 5l5 4-5 4"/>',uturn:'<path d="M8 20V9a4 4 0 0 1 8 0v4M12 9l4 4 4-4"/>',flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.500"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',link:'<path d="M10 14a4 4 0 0 0 5.600 0l3-3a4 4 0 0 0-5.600-5.600l-1 1M14 10a4 4 0 0 0-5.600 0l-3 3a4 4 0 0 0 5.600 5.600l1-1"/>',pin:'<path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>'
 };
-const ini=()=>S.prof.name.split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase()||'U';
+
 const svg=(n,x='')=>`<svg class="ic" viewBox="0 0 24 24" ${x} aria-hidden="true">${I[n]}</svg>`;
 /* Scalloped "seal" badge behind the success tick, like the checkout reference. */
 const seal=(R=40,n=14)=>{let d='';for(let i=0;i<=360;i+=3){const a=i*Math.PI/180,r=R*(1+.1*Math.cos(n*a));d+=(i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1)}return d+'Z'};
@@ -279,15 +279,7 @@ function myTickets(){
 }
 
 /* ----- feed pieces ----- */
-function postHTML(p,i){
-  const liked=!!S.likes[p.id],cm=(S.comments[p.id]||SAMPLE_COMMENTS).length;
-  const one=(m)=>m.type==='video'?`<video src="${m.url}" muted loop playsinline controls style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${m.css||'none'}"></video>`:`<img src="${m.url}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${m.css||'none'}">`;
-  const media=p.medias&&p.medias.length>1?`<div class="pcar">${p.medias.map(m=>`<div class="pslide">${one(m)}</div>`).join('')}</div><span class="pcnt">1/${p.medias.length}</span>`:p.media?(p.mtype==='video'?one({url:p.media,type:'video',css:p.css}):one({url:p.media,type:'image',css:p.css})):`${bg(p.g,p.img)}`;
-  return `<div class="rise" data-pid="${p.id}" style="--i:${2+i};margin-top:18px"><div class="row" style="gap:10px"><span style="width:44px;height:44px;border-radius:22px;background:#0A0A0F;display:block"></span><div><div style="font-size:16px;font-weight:700">${esc(p.u)}</div><div class="mute" style="font-size:13px">${p.meta}</div></div></div>
-  <div class="card" style="height:${p.media||!p.textOnly?'330':'180'}px;margin-top:12px;border-radius:32px;cursor:default">${media}<div class="ovl"></div>
-   <div style="position:absolute;left:18px;right:18px;bottom:62px;color:#fff;font-size:15px;line-height:1.35">${esc(p.cap)}</div>
-   <div class="row" style="position:absolute;left:14px;bottom:14px;gap:8px"><button data-a="like" data-v="${p.id}" aria-pressed="${liked}" class="row" style="height:40px;border-radius:20px;padding:0 14px;font-weight:700;gap:6px;background:${liked?'#fff':'rgba(255,255,255,.85)'};color:${liked?'var(--red)':'#0A0A0F'}"><span class="heart ${liked?'on':''}" style="display:flex">${svg('heart',`style="width:18px;height:18px;fill:${liked?'currentColor':'none'}"`)}</span>${k(p.likes+(liked?1:0))}</button><button data-a="comments" data-v="${p.id}" class="row" style="height:40px;border-radius:20px;padding:0 14px;font-weight:700;gap:6px;background:rgba(255,255,255,.85)">${svg('chat','style="width:18px;height:18px"')}${cm}</button><button data-a="sharepost" aria-label="Share" class="row" style="height:40px;border-radius:20px;padding:0 12px;background:rgba(255,255,255,.85)">${svg('share','style="width:18px;height:18px"')}</button></div></div></div>`;
-}
+var postHTML;
 function reelHTML(r){
   const liked=!!S.likes[r.id];
   return `<section class="reel" data-rid="${r.id}" data-yt="${r.yt||''}"><div style="position:absolute;inset:0">${r.yt?`<div class="ph" style="background:${r.g}"></div><img class="phimg" src="https://i.ytimg.com/vi/${r.yt}/hq2.jpg" alt="" loading="lazy" decoding="async">`:bg(r.g,r.img,700)}</div>
@@ -491,26 +483,6 @@ function sheetHTML(){
     return `<h2 class="sh-title">Your cart</h2>${S.cart.length?`<div class="list">${S.cart.map((i,n)=>`<div><span style="width:48px;height:48px;border-radius:14px;background:${i.g};flex:none"></span><div style="flex:1"><div style="font-weight:700;font-size:15px">${i.n}</div><div class="mute" style="font-size:13px">${i.size==='One size'?'One size':'Size '+i.size}${i.color?' · '+i.color:''} · $${i.p}</div></div><div class="row" style="gap:10px"><button class="circ" style="width:34px;height:34px;box-shadow:none;border:1px solid var(--line)" data-a="cq" data-v="${n}:-1" aria-label="Less">${svg('minus','style="width:16px;height:16px"')}</button><b>${i.q}</b><button class="circ" style="width:34px;height:34px;box-shadow:none;border:1px solid var(--line)" data-a="cq" data-v="${n}:1" aria-label="More">${svg('plus','style="width:16px;height:16px"')}</button></div></div>`).join('')}</div>
     <div class="row between" style="margin:12px 0;font-size:17px;font-weight:800"><span>Total</span><span>$${cartTotal()}</span></div><button class="btn" data-a="checkout-cart">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Checkout</button>`:`<div class="mute" style="padding:30px 0;text-align:center">Your cart is empty. Add some merch.</div><button class="btn sec" data-a="close">${svg('bag','data-tg style="width:17px;height:17px;flex:none"')}Keep shopping</button>`}`;
   }
-  if(s.type==='product'&&PRODUCTS[S.prod]&&PRODUCTS[S.prod].siteId){
-    const p=PRODUCTS[S.prod];
-    return `<div style="height:260px;border-radius:var(--r-lg);overflow:hidden;margin-bottom:14px;position:relative">${bg(p.g,p.img,800)}<span class="badge" style="position:absolute;left:12px;top:12px">${p.lbl}</span></div>
-    <div class="row between"><h2 class="title" style="font-size:24px">${esc(p.n)}</h2><b style="font-size:18px;white-space:nowrap">${p.p?'$'+p.p:'POA'}</b></div>
-    <div class="mute" style="margin:8px 0 16px;font-size:14px;line-height:1.5">${esc(p.desc)}</div>
-    <button class="btn" data-a="siteenquire" data-v="${S.prod}">${svg('chat','data-tg style="width:17px;height:17px;flex:none"')}Enquire on WhatsApp</button>
-    <button class="btn sec" data-a="siteshop" style="margin-top:8px;background:var(--fill)">${svg('bag','data-tg style="width:17px;height:17px;flex:none"')}Open the website shop</button>`;
-  }
-  if(s.type==='product'){
-    const p=PRODUCTS[S.prod],col=p.colors[S.pcol]||p.colors[0],cap=p.k==='caps';
-    const row=(l,v)=>`<div class="row" style="gap:12px;align-items:flex-start;padding:10px 0;border-bottom:.5px solid var(--line)"><span class="mute" style="width:78px;flex:none;font-size:13px;font-weight:700">${l}</span><span style="font-size:14px;line-height:1.35">${v}</span></div>`;
-    return `<div style="height:200px;border-radius:var(--r-lg);overflow:hidden;margin-bottom:14px;position:relative">${bg(p.g,p.img,800)}<span class="badge" style="position:absolute;left:12px;top:12px">${p.t}</span></div>
-    <div class="row between"><h2 class="title" style="font-size:24px">${p.n}</h2><b style="font-size:22px">${p.p?'$'+p.p:'POA'}</b></div>
-    <div class="mute" style="margin:6px 0 14px;font-size:14px;line-height:1.4">${p.desc}</div>
-    <div class="row between" style="margin-bottom:8px"><b style="font-size:13px">Colour</b><span class="mute" style="font-size:13px;font-weight:600">${col[0]}</span></div>
-    <div class="row" style="gap:12px;margin-bottom:16px">${p.colors.map((c,i)=>`<button data-a="pcol" data-v="${i}" aria-label="${c[0]}" aria-pressed="${S.pcol===i}" style="width:40px;height:40px;border-radius:20px;background:${c[1]};box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);outline:${S.pcol===i?'3px solid #0A0A0F':'3px solid transparent'};outline-offset:3px;transition:outline-color .2s"></button>`).join('')}</div>
-    ${cap?'':`<div class="row between" style="margin-bottom:8px"><b style="font-size:13px">Size</b><span class="mute" style="font-size:13px;font-weight:600">${SIZES[S.size]}</span></div><div class="row" style="gap:8px;margin-bottom:14px">${['S','M','L','XL'].map(z=>`<button class="chip ${S.size===z?'on':''}" data-a="size" data-v="${z}" style="flex:1">${z}</button>`).join('')}</div>`}
-    <div style="margin-bottom:14px">${row('Material',p.mat)}${row('Fit',p.fit)}${row('Care',p.care)}${row('Pickup','Collect at the next event, or pay on order and we hold it for you.')}${row('Product code',p.sku)}</div>
-    <div class="row" style="gap:12px;margin-bottom:10px"><div class="row" style="gap:12px;background:var(--fill);border-radius:27px;padding:5px"><button class="circ" style="width:44px;height:44px;box-shadow:none" data-a="pq" data-v="-1" aria-label="Less">${svg('minus')}</button><b style="min-width:18px;text-align:center">${S.pq}</b><button class="circ" style="width:44px;height:44px;box-shadow:none" data-a="pq" data-v="1" aria-label="More">${svg('plus')}</button></div><button class="btn sec" data-a="addcart" style="flex:1;background:var(--fill)">${svg('plus','data-tg style="width:17px;height:17px;flex:none"')}Add to cart</button></div>`
-  }
   if(s.type==='filters'){
     const n=exploreList().length;
     return `<h2 class="sh-title">Filters</h2><div class="mute" style="font-size:13px;font-weight:700;margin-bottom:8px">GENRE</div><div class="row" style="gap:8px;flex-wrap:wrap">${[['all','All'],['rnb','R&B'],['dancehall','Dancehall']].map(([c,l])=>`<button class="chip ${S.genre===c?'on':''}" data-a="genre" data-v="${c}">${tg(c,l)}</button>`).join('')}</div>
@@ -553,20 +525,6 @@ function sheetHTML(){
     <div class="tport"><button data-a="pprev" class="cfb" aria-label="Previous">${svg('prev','style="width:34px;height:34px"')}</button><button data-a="ptoggle" class="cfb main" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play','style="width:44px;height:44px"')}</button><button data-a="pnext" class="cfb" aria-label="Next">${svg('next','style="width:34px;height:34px"')}</button></div>
     <div class="cfvol"><span>${svg('vol0','style="width:18px;height:18px"')}</span><input id="pvol" class="rng" type="range" min="0" max="100" value="${Math.round(M.volume*100)}" aria-label="Volume" style="--v:${Math.round(M.volume*100)}%"><span>${svg('vol1','style="width:18px;height:18px"')}</span></div>
     <div class="cffoot"><button data-a="pstop" aria-label="Stop and close player">${svg('x','style="width:22px;height:22px"')}<span>Stop</span></button><button data-a="shtrack" aria-label="Share song">${svg('share','style="width:22px;height:22px"')}<span>Share</span></button><a href="${esc(RDLSec.safeUrl(t.link,RDLSec.MEDIA_HOSTS)||"#")}" target="_blank" rel="noopener noreferrer" aria-label="Open in Apple Music">${svg('ext','style="width:22px;height:22px"')}<span>Full song</span></a></button></div>`;
-  }
-  if(s.type==='evinfo'){
-    const e=EVENTS.find(x=>x.id===s.id);if(!e)return '';
-    const about=esc(e.about||'R&B and dancehall at '+e.venue+', '+e.city+'.');
-    const onSale=!allSold(e),sell=e.ticketUrl||e.own;
-    return `<div class="evhero">${bg(e.g,e.img,800)}<div class="ovl"></div><span class="badge" style="position:absolute;left:12px;top:12px">${COUNTRIES[e.cc].tag} · ${e.city}</span><span class="badge ${onSale?'':'blk'}" style="position:absolute;right:12px;top:12px">${onSale?'On sale':'Sold out'}</span></div>
-    <h2 class="title" style="font-size:25px;line-height:1.08">${esc(e.name)}</h2>
-    <div class="evmeta"><span>${svg('cal','style="width:15px;height:15px;flex:none"')}${fmtDate(e.iso)} · ${fmtTime(e.iso)}</span><span>${svg('pin','style="width:15px;height:15px;flex:none"')}${esc(e.venue)}, ${esc(e.city)}</span></div>
-    <p class="evabout">${about}</p>
-    ${sell?`<div class="cosub">Tickets</div><div class="evtix">${e.tiers.map(x=>`<div class="evtr${x.left<1?' out':''}"><b>${esc(x.name)}</b><span class="evtp">${tierPrice(e,x)}</span>${x.left<1?'<span class="evts">Sold out</span>':''}</div>`).join('')}</div>`:''}
-    ${sell&&onSale?`<button class="btn" data-a="paydirect" data-v="${e.id}" style="margin-top:14px">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Pay</button>`:''}
-    ${e.ticketUrl?`<button class="btn sec" data-a="buy" style="margin-top:10px;background:var(--fill);color:#0A0A0F">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}${e.reserve?'Reserve my ticket':allSold(e)?'Sold out. See on Megaticket':'Checkout on Megaticket'}</button>`:''}
-    <button class="btn sec" data-a="evdir" data-v="${e.id}" style="margin-top:10px;background:var(--fill)">${svg('nav','style="width:18px;height:18px"')}Show directions</button>
-    <button data-a="evfull" data-v="${e.id}" style="display:block;margin:14px auto 0;font-weight:700;font-size:14px;color:var(--mute);padding:6px 12px">Full event page</button>`;
   }
   if(s.type==='tixwait'){
     const w=S.tw||{},ph=w.status==='failed'||w.status==='cancelled';
@@ -774,90 +732,10 @@ function closeStory(swiped){
   w.animate(swiped?[{transform:w.style.transform||'none',opacity:1},{transform:'translateY(100%)',opacity:0}]:[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.92)'}],{duration:240,easing:SP,fill:'both'}).onfinish=done;
 }
 
-/* ---------- gate scanner ---------- */
-let scan=null;
-function evLabel(info){const e=EVENTS.find(x=>x.id===info.ev);const t=e&&e.tiers.find(x=>x.id===info.tier);return{e,t}}
-function openScanner(){
-  const L=$('#layer'),w=document.createElement('div');w.className='scanner';
-  w.innerHTML=`<video id="scv" playsinline muted></video><canvas id="scc" hidden></canvas><div class="corners"></div>
-  <div class="row between" style="position:absolute;left:16px;right:16px;top:max(18px,env(safe-area-inset-top))"><button data-a="scanclose" class="circ" aria-label="Close scanner" style="background:rgba(255,255,255,.9)">${svg('x')}</button><b style="font-size:17px">Gate scanner</b><span style="width:44px"></span></div>
-  <div style="position:absolute;left:14px;right:14px;bottom:18px;display:grid;gap:10px"><div id="scres" aria-live="polite"><div class="res" style="background:rgba(255,255,255,.15)">Point the camera at a ticket QR code</div></div>
-  <div class="row" style="gap:8px"><input id="scman" placeholder="Or paste a ticket code" aria-label="Ticket code" style="flex:1;height:46px;border-radius:23px;border:0;padding:0 16px;font:inherit;font-size:16px;outline:0"><button class="btn" data-a="scanman" style="width:auto;height:46px;padding:0 18px;font-size:15px">Check</button></div>
-  ${S.tix.length?'<button class="btn" data-a="scanself" style="background:rgba(255,255,255,.18);height:46px;font-size:14px">Test with my latest ticket</button>':''}</div>`;
-  L.appendChild(w);
-  if(!REDUCED)w.animate([{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],{duration:420,easing:SP});
-  scan={w,stream:null,raf:0,last:'',lastAt:0};
-  startCamera();
-}
-async function startCamera(){
-  const v=$('#scv',scan.w);
-  try{
-    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-    if(!scan)return stream.getTracks().forEach(t=>t.stop());
-    scan.stream=stream;v.srcObject=stream;await v.play();
-    const c=$('#scc',scan.w),ctx=c.getContext('2d',{willReadFrequently:true});
-    const tick=()=>{
-      if(!scan)return;
-      if(v.videoWidth){
-        const s=Math.min(1,480/v.videoWidth);c.width=v.videoWidth*s;c.height=v.videoHeight*s;
-        ctx.drawImage(v,0,0,c.width,c.height);
-        const d=ctx.getImageData(0,0,c.width,c.height),r=jsQR(d.data,d.width,d.height,{inversionAttempts:'dontInvert'});
-        if(r&&r.data&&(r.data!==scan.last||Date.now()-scan.lastAt>3000)){scan.last=r.data;scan.lastAt=Date.now();checkCode(r.data)}
-      }
-      scan.raf=setTimeout(()=>requestAnimationFrame(tick),110);
-    };
-    tick();
-  }catch(e){showScan('invalid','Camera not available','Allow camera access, or paste a code below.')}
-}
-async function checkRealTicket(code){
-  try{
-    const r=await fetch(SITE_ORIGIN+'/api/tickets/verify/'+encodeURIComponent(code),{cache:'no-store'});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.found){showScan('invalid','Invalid ticket','Ticket not recognised. Check the code and try again.');try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}return}
-    const ev=j.event||{},desc=(ev.title||'Event')+(ev.venue?' · '+ev.venue:'');
-    if(j.word==='valid'){showScan('valid','Valid ticket',desc+' · show this at the door');try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
-    else if(j.word==='used'){showScan('used','Already checked in',desc);try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}}
-    else{const m={expired:'Event has passed',void:'Ticket not valid',not_bought:'Not bought yet',being_purchased:'Being purchased'};showScan('invalid',m[j.word]||'Ticket not valid',desc);try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}}
-  }catch(e){showScan('invalid','Could not check ticket','Check your connection and try again.')}
-}
-async function checkCode(text){
-  const raw=String(text||'').trim(),m=raw.match(/(?:\/ticket\/)?(RNB-[0-9A-F]{4}-[0-9A-F]{4})/i);
-  if(m){await checkRealTicket(m[1].toUpperCase());return}
-  const r=await RDLQR.verify(text);
-  if(r.status==='invalid'){showScan('invalid','Invalid ticket',r.why);try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}return}
-  const {e,t}=evLabel(r.info),desc=(e?e.name:'Event')+' · '+(t?t.name:r.info.tier)+(r.info.adm>1?' · admits '+r.info.adm:'');
-  if(r.status==='used'){showScan('used','Already scanned',desc+' · used at '+new Date(r.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}return}
-  RDLQR.markUsed(r.info.id);showScan('valid','Valid ticket',desc);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
-  if(S.screen==='tickets')rerender();
-}
-function showScan(cls,title,sub){const n=$('#scres',scan&&scan.w);if(n){n.innerHTML=`<div class="res ${cls} fadein"><div style="font-size:20px">${title}</div><div style="font-weight:500;font-size:14px;margin-top:3px;opacity:.95">${esc(sub)}</div></div>`}}
-function closeScanner(){
-  if(!scan)return;const s=scan;scan=null;clearTimeout(s.raf);
-  if(s.stream)s.stream.getTracks().forEach(t=>t.stop());
-  if(REDUCED){s.w.remove();return}
-  s.w.animate([{opacity:1},{opacity:0,transform:'translateY(30px)'}],{duration:260,easing:SP,fill:'both'}).onfinish=()=>s.w.remove();
-}
-
 /* ---------- directions to the event ---------- */
 let dr=null;
 const gmapsDir=e=>`https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lng}`;
 const fmtDist=m=>m>=1000?(m/1000).toFixed(m>=10000?0:1)+' km':Math.max(10,Math.round(m/10)*10)+' m';
-function stepText(s){
-  const nm=s.name?' onto '+s.name:'',on=s.name?' on '+s.name:'',mod=s.m||'';
-  switch(s.t){
-    case 'depart':return 'Head'+(mod?' '+(/left|right/.test(mod)?mod:mod):'')+on;
-    case 'arrive':return 'Arrive at your destination';
-    case 'turn':case 'end of road':return mod==='uturn'?'Make a U-turn'+on:'Turn '+(mod||'ahead')+nm;
-    case 'new name':return 'Continue'+nm;
-    case 'continue':return 'Continue '+(mod||'straight')+on;
-    case 'merge':return 'Merge'+(mod?' '+mod:'')+nm;
-    case 'on ramp':return 'Take the ramp'+nm;
-    case 'off ramp':return 'Take the exit'+nm;
-    case 'fork':return 'Keep '+(mod||'ahead')+nm;
-    case 'roundabout':case 'rotary':case 'roundabout turn':return 'At the roundabout, continue'+nm;
-    default:return 'Continue'+nm;
-  }
-}
 async function openDirections(){
   if(dr)return;
   const e=ev(),L=$('#layer'),w=document.createElement('div');w.className='dirview';
@@ -1050,10 +928,10 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
     toast('Tickets for this event are not on sale yet. We will let you know when they are.');
   },
   fview:v=>{if(v==='reels'){const again=S.fview==='reels';freshReels();if(again){const r=$('#reels');if(r)r.scrollTop=0;rerender();ok('New reels for you');return}}S.fview=v;rerender();const s=curEl;if(s)s.scrollTop=0},
-  like:v=>{S.likes[v]=!S.likes[v];rerender()},
-  comments:v=>{S.cmt=v;if(!S.comments[v])S.comments[v]=SAMPLE_COMMENTS.slice();openSheet('comments')},
+  
+  
   send:()=>{const i=$('#cin'),v=i&&i.value.trim();if(!v)return;S.comments[S.cmt].push(['You',v]);refreshSheet();rerender();const l=$('#clist');if(l)l.scrollTop=l.scrollHeight;const n=$('#cin');if(n)n.focus()},
-  sharepost:()=>openSheet('share'),
+  
   ptab:v=>{S.ptab=v;rerender()},
   editprof:()=>openSheet('editprofile'),
   saveprof:()=>{const n=($('#pfn')||{}).value||'',h=($('#pfh')||{}).value||'',b=($('#pfb')||{}).value||'';
@@ -1065,12 +943,7 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
     if(S.screen==='event'&&(v==='live'||v==='demo')){openTrack(v);return}
     const i=+v;if(RDLMusic.cur===i)RDLMusic.toggle();else RDLMusic.play(i);
   },
-  reeltap:v=>{
-    const sec=document.querySelector('.reel[data-rid="'+v+'"]'),f=sec&&sec.querySelector('.yt iframe');if(!f)return;
-    S.rmuted=!S.rmuted;
-    try{f.contentWindow.postMessage(JSON.stringify({event:'command',func:S.rmuted?'mute':'unMute',args:[]}),'*')}catch(e){}
-    rerender();toast(S.rmuted?'Sound off':'Sound on');
-  },
+  
   reelsound:async v=>{
     const r=S.reels.find(x=>x.id===v);if(!r||r.track==null)return;
     if(RDLMusic.state!=='ok'){toast('Loading preview…');await RDLMusic.load()}
@@ -1078,12 +951,10 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
   },
   player:()=>openSheet('player'),shtrack:async()=>{const t=RDLMusic.tracks[RDLMusic.cur];if(!t)return;const d={title:t.title,text:t.title+' by '+t.artist,url:t.link||location.origin};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+' '+d.url);toast('Link copied')}}catch(e){}},pstop:()=>{RDLMusic.stop();if(S.sheet&&S.sheet.type==='player')closeSheet();toast('Player closed')},ptoggle:()=>RDLMusic.toggle(),ptrack:v=>{if(Date.now()-(window.__cfSwipe||0)<350)return;RDLMusic.play(+v)},pnext:()=>RDLMusic.next(),pprev:()=>RDLMusic.prev(),
   cat:v=>{S.cat=v;rerender()},
-  prod:v=>{S.prod=+v;S.size='M';S.pq=1;S.pcol=0;openSheet('product')},
-  pcol:v=>{S.pcol=+v;refreshSheet()},
+  prod:v=>{S.prod=+v;S.size='M';S.pq=1;openSheet('product')},
   buynow:()=>{const p=PRODUCTS[S.prod];if(!p)return;openSiteWindow(SITE_ORIGIN+'/shop'+(p.siteId?'?item='+p.siteId:''),'Merch')},
   size:v=>{S.size=v;refreshSheet()},
   pq:v=>{S.pq=Math.max(1,Math.min(9,S.pq+ +v));refreshSheet()},
-  addcart:()=>{const p=PRODUCTS[S.prod],size=p.k==='caps'?'One size':S.size;const color=p.colors[S.pcol][0],f=S.cart.find(i=>i.n===p.n&&i.size===size&&i.color===color);if(f)f.q+=S.pq;else S.cart.push({n:p.n,p:p.p,g:p.g,size,color,q:S.pq,sid:p.siteId||0});closeSheet();updateNav();rerender();setTimeout(()=>{ok(p.n+' added to cart',{action:'View cart',fn:()=>A.cart()});bump('#nav .cbadge')},200)},
   cart:()=>openSheet('cart'),
   cq:v=>{const [n,d]=v.split(':').map(Number);S.cart[n].q+=d;if(S.cart[n].q<=0)S.cart.splice(n,1);refreshSheet();updateNav()},
   'checkout-cart':()=>{if(!S.cart.length)return;A.paymerch()},
@@ -1122,9 +993,6 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
     }catch(err){d.err='Could not reach the checkout. Check your connection and try again.'}
     d.busy=false;refreshSheet()},
   qrbig:v=>openSheet('qrbig',{id:v}),
-  scanclose:()=>closeScanner(),
-  scanman:()=>{const i=$('#scman');if(i&&i.value.trim())checkCode(i.value)},
-  scanself:()=>{if(S.tix[0])checkCode(S.tix[0].code)},
   trackclose:()=>closeTrack(),trackcenter:()=>{tk&&tk.ctrl&&tk.ctrl.recenter()},
   shareloc:v=>{const id=v?+v:S.ev;openSheet('shareloc',{ev:id})},
   shnative:async v=>{const e=EVENTS.find(x=>x.id===+v);if(navigator.share){try{await navigator.share({title:e.name,text:shareText(e),url:mapLink(e)});closeSheet()}catch(err){}}else A.shcopy(v)},
@@ -1139,8 +1007,6 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
   viewticket:()=>{closeSheet();setTimeout(()=>{S.tview='mine';S.screen==='tickets'?rerender():tab('tickets')},150)},
   close:()=>closeSheet(),
   sitetables:v=>{const e=EVENTS.find(x=>x.id===+v);if(e&&e.tablesUrl)openSiteWindow(e.tablesUrl,'Tables')},
-  siteenquire:v=>{const p=PRODUCTS[+v];if(!p)return;window.open('https://wa.me/'+waNumber()+'?text='+encodeURIComponent('Hi! I would like the '+p.n+'.'),'_blank','noopener,noreferrer')},
-  siteshop:()=>openSiteWindow(SITE_ORIGIN+'/shop','Merch'),
   story:v=>{if(+v===0&&!S.myStories.length){openCreate('story');return}openStory(+v)},storyclose:()=>closeStory(),storynext:()=>nextStory(),
   storyheart:()=>{if(!sv)return;S.sliked[sv.u]=!S.sliked[sv.u];sv.heart();const h=$('#sheart',sv.w);if(h&&!REDUCED&&S.sliked[sv.u])h.animate([{transform:'scale(.6)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:340,easing:SP})},
   storysend:()=>{const i=$('#srep');if(!i||!sv)return;let v=i.value.trim();if(!v){i.focus();return}
@@ -1162,7 +1028,7 @@ appEl.addEventListener('click',e=>{
 });
 appEl.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.matches('[data-a][role=button]'))e.target.click();
-  if(e.key==='Escape'){if(scan)closeScanner();else if(tk)closeTrack();else if(dr)closeDirections();else if(sv)closeStory();else closeSheet()}
+  if(e.key==='Escape'){if(tk)closeTrack();else if(dr)closeDirections();else if(sv)closeStory();else closeSheet()}
   if(e.key==='Enter'&&e.target.id==='cin')A.send();
 });
 

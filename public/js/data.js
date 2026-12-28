@@ -16,8 +16,7 @@ function fmtTime(iso,add){const p=isoParts(iso);const h24=(p.h+(add||0))%24;cons
 function money(cc,n){const c=COUNTRIES[cc]||COUNTRIES.XX;return c.sym+n.toLocaleString('en-GB',n%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{})}
 /* Cheapest ticket still on sale; null when none is (all sold out, or prices not known yet). */
 function lowest(e){const p=e.tiers.filter(t=>!t.unknown&&t.left>0).map(t=>t.price);return p.length?Math.min(...p):null}
-const TYPE_LABEL={early:'Early access',ga:'Event',vip:'VIP',table:'Table'};
-const SIZES={S:'Chest 96 cm',M:'Chest 102 cm',L:'Chest 108 cm',XL:'Chest 114 cm'};
+
 const PRODUCTS=[]; /* filled by site.js */
 const STORIES=[['Your story',G.a]]; /* the rest filled by site.js */
 const NOTIFS=[];
@@ -39,7 +38,7 @@ const PLAYLISTS=[
  {id:'37i9dQZF1DXan38dNVDdl4',k:'dancehall',n:'Dancehall Official',d:'Dancehall and bashment',g:G.b,img:'dance'},
  {id:'37i9dQZF1DX7GUbRHVEX42',k:'dancehall',n:'Irie',d:'Reggae and island vibes',g:G.d,img:'pool'}
 ];
-const STORY_TXT=['Share your night'],STORY_AGO=['Now'],STORY_ALT=['party']; /* the rest filled by site.js */
+const STORY_TXT=['Share your night'],STORY_AGO=['Now']; /* the rest filled by site.js */
 
 const SAMPLE_COMMENTS=[];
 
