@@ -19,7 +19,13 @@ struct RnBApp: App {
                 else { MainTabs(link: $link) }
             }
             .environment(model)
-            .task { await model.refresh() }
+            .task {
+                #if DEBUG
+                // The test machine opens a screen by name to take its picture. Not in the released app.
+                if UserDefaults.standard.string(forKey: "screen") != nil { started = true }
+                #endif
+                await model.refresh()
+            }
             .onOpenURL { link = $0 }
             .preferredColorScheme(.light)
         }
@@ -66,6 +72,16 @@ struct MainTabs: View {
                 .toolbar(.hidden, for: .navigationBar)
             }
         }
+        #if DEBUG
+        .task {
+            let all: [String: Tab] = ["home": .home, "tickets": .tickets, "map": .map, "feed": .feed, "merch": .merch, "profile": .profile]
+            guard let s = UserDefaults.standard.string(forKey: "screen") else { return }
+            if let t = all[s] { tab = t; return }
+            while model.upcoming.isEmpty { try? await Task.sleep(for: .seconds(1)) }
+            if s == "event", let e = model.next { path.append(Route.event(e.id)) }
+            if s == "product", let p = model.products.first { path.append(Route.product(p.id)) }
+        }
+        #endif
         .onChange(of: link) { _, url in
             guard let url else { return }
             let parts = url.pathComponents.filter { $0 != "/" }
