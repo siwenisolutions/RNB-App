@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "213008186269",
+    "project_id": "rnb-dancehall-lovers",
+    "storage_bucket": "rnb-dancehall-lovers.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:213008186269:android:60f0df4f9efa8542af4d74",
+        "android_client_info": {
+          "package_name": "zw.co.rnbdancehalllovers.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBD9Os3gCAddcVU3deAaUums_TMtv2CIbg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
