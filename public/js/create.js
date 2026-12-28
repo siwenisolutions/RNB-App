@@ -1,6 +1,6 @@
 /* Instagram-style creation. Each type has its own screens and steps, like Instagram:
    Post:    Pick (square or 4:5, one or many) > Edit (filters, adjust) > New post (caption, tags) > Share
-   Story:   Camera (shutter, gallery, Create text) > Story editor (text, ticket sticker, filters) > Your story / Close friends
+   Story:   Camera (shutter, gallery, Create text) > Story editor (text, ticket sticker, filters) > Your story 
    Reel:    Camera (length, speed, gallery, record) > Edit (filters, speed) > New reel (cover, caption, tags) > Share
    Merch / Tickets: pick a real product or event > photo and caption > Share (with its shop / ticket tag)
    Music: pick a song, then use it on a post, story or reel */
@@ -27,7 +27,7 @@ function openCreate(mode){
   const L=$('#layer'),w=document.createElement('div');w.className='create';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Create');
   const m=mode||'post';
   cr={w,mode:m,step:firstStep(m),items:[],sel:0,etab:'filter',caption:'',loc:'',tag:'',ev:0,prod:null,open:'',alsoStory:false,alsoFeed:true,nocomment:false,
-    text:'',track:null,mq:'',pcap:'',pimg:null,pfile:null,textOn:false,multi:false,ratio:'1:1',len:30,speed:1,sticker:0,audience:'all',showFilters:false};
+    text:'',track:null,mq:'',pcap:'',pimg:null,pfile:null,textOn:false,multi:false,ratio:'1:1',len:30,speed:1,sticker:0,showFilters:false};
   L.appendChild(w);crRender();
   if(!REDUCED)w.animate([{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],{duration:340,easing:SP});
 }
@@ -153,8 +153,7 @@ function crStory(){
   ${cr.track?`<button class="crlink mus" data-a="crtrackx" aria-label="Remove music">${svg('music','style="width:16px;height:16px"')}${esc(cr.track.title)} · ${esc(cr.track.artist)}</button>`:''}
   <div class="crsbot">${cr.showFilters&&it.type!=='text'?`<div class="crfs sm">${FILTERS.map(f=>crThumb(f,it)).join('')}</div>`:''}
     <div class="row" style="gap:10px;padding:0 16px">
-      <button class="crpost" data-a="craud" data-v="all" style="flex:1"><span class="crav"><img src="logo.png" alt=""></span>Your story</button>
-      <button class="crpost cf" data-a="craud" data-v="close" style="flex:1"><span class="crstar">${svg('star','style="width:14px;height:14px;fill:currentColor"')}</span>Close friends</button>
+      <button class="crpost" data-a="crshare" style="flex:1"><span class="crav"><img src="logo.png" alt=""></span>Your story</button>
       <button class="crpost go" data-a="crshare" aria-label="Share story">${svg('arrow','style="width:22px;height:22px"')}</button>
     </div></div></div>`;
 }
@@ -228,14 +227,13 @@ function crMusic(){
 function crShareNow(){
   const c=cr,it=crCur();if(!it)return;const css=crCss(it);
   const cap=($('#crcap',c.w)||{value:c.caption}).value.trim();
-  if(c.mode==='story'){
-    S.myStories.push({track:trk(c.track),url:it.url,type:it.type,css,text:it.type==='text'?'':(($('#crtext',c.w)||{}).value||c.text||''),bg:it.bg,body:it.type==='text'?it.text:'',ev:c.sticker||0,close:c.audience==='close'});
-    closeCreate();S.fview='posts';S.screen==='feed'?rerender():tab('feed');
-    setTimeout(()=>{ok(c.audience==='close'?'Shared with close friends':'Added to your story');notify('story','Your story is live for 24 hours.',{banner:false,a:'story',v:'0'})},300);return;
-  }
   if(needAccount())return;
+  if(c.mode==='story'){
+    const words=it.type==='text';
+    shareWithBar(c,{kind:'story',caption:words?it.text:(($('#crtext',c.w)||{}).value||c.text||'').trim(),look:words?TXT_BG.indexOf(it.bg):null,ev:c.sticker||0,track:trk(c.track),items:words?[]:[{type:it.type,file:it.file,css}]},'Added to your story',
+      words?`<span style="${crFill}background:${it.bg}"></span>`:it.type==='video'?`<video src="${it.url}" muted playsinline style="${crFill}"></video>`:`<img src="${it.url}" alt="" style="${crFill}">`);return;
+  }
   const evn=c.ev?(EVENTS.find(e=>e.id===c.ev)||{}).name:'',reel=c.mode==='reel',isVid=it.type==='video';
-  if(c.alsoStory)S.myStories.push({track:trk(c.track),url:it.url,type:it.type,css,text:''});
   c.caption=cap;
   shareWithBar(c,{kind:reel?'reel':'post',caption:cap+(evn?(cap?'\n':'')+'Going to '+evn:''),place:c.loc,ev:c.ev&&EVENTS.some(e=>e.id===c.ev&&e.ticketUrl)?c.ev:0,prod:c.prod,track:trk(c.track),nocomment:c.nocomment,inFeed:!reel||c.alsoFeed,
     items:(reel?[it]:c.items).map(x=>({type:x.type,file:x.file,css:crCss(x)}))},reel?'Reel shared':'Post shared',isVid?`<video src="${it.url}" muted playsinline style="${crFill}"></video>`:`<img src="${it.url}" alt="" style="${crFill}">`);
@@ -251,8 +249,10 @@ async function shareWithBar(c,post,done,thumb){
   const saved=await publishPost(post);
   if(!saved){bar.remove();await new Promise(r=>setTimeout(r,300));if(!cr){cr=c;c.w.getAnimations().forEach(x=>x.cancel());$('#layer').appendChild(c.w);crRender()}return}
   line.animate([{width:'100%'}],{duration:200,fill:'forwards'});bar.querySelector('b').textContent='Shared';
-  c.items.forEach(x=>{if(x.url&&!c.alsoStory)URL.revokeObjectURL(x.url)});
-  notify('post',post.kind==='reel'?'Your reel is live':'Your post is live',{banner:false,a:'tab',v:'feed'});ok(done);
+  if(c.alsoStory&&c.items[0]&&c.items[0].type!=='text')await publishPost({kind:'story',caption:'',track:post.track,items:[post.items[0]]});
+  c.items.forEach(x=>{if(x.url)URL.revokeObjectURL(x.url)});
+  if(post.kind==='story')notify('story','Your story is live for 24 hours.',{banner:false,a:'story',v:'0'});
+  else notify('post',post.kind==='reel'?'Your reel is live':'Your post is live',{banner:false,a:'tab',v:'feed'});ok(done);
   if(S.screen==='feed'){rerender();if(curEl)curEl.scrollTop=0}repage();
   setTimeout(()=>{bar.animate([{opacity:1},{opacity:0,transform:'translateY(-20px)'}],{duration:260,fill:'forwards'}).onfinish=()=>bar.remove()},900);
 }
@@ -291,7 +291,6 @@ Object.assign(A,{
   crbg:()=>{const it=crCur();it.bg=TXT_BG[(TXT_BG.indexOf(it.bg)+1)%TXT_BG.length];crRender()},
   crtext:()=>{cr.textOn=!cr.textOn;crRender();const t=$('#crtext',cr.w);if(t){t.style.display='block';t.focus()}},
   crsticker:v=>{cr.sticker=cr.sticker===+v?0:+v;cr.open='';crRender()},
-  craud:v=>{cr.audience=v;crShareNow()},
   cropen:v=>{if(cr.mode!=='story')keepCap();cr.open=cr.open===v?'':v;crRender()},
   crplace:v=>{keepCap();cr.loc=v;crRender()},
   crev:v=>{keepCap();cr.ev=cr.ev===+v?0:+v;crRender()},

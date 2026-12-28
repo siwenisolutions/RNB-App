@@ -20,8 +20,8 @@ function openSiteWindow(url,title){
   document.body.appendChild(w);
 }
 /* The feed: the post you just shared, then upcoming nights, then everyone's posts and the official ones, newest first. */
-function refreshPosts(){if(typeof S==='undefined'||!S.posts)return;const top=p=>p.id===S.fresh||p.acct==='org'?2:p.pin?1:0;
-  S.posts=S.posts.filter(p=>p.acct==='org').concat(S.mposts||[],SAMPLE_POSTS).sort((a,b)=>top(b)-top(a)||b.ts-a.ts)}
+function refreshPosts(){if(typeof S==='undefined'||!S.posts)return;const top=p=>p.id===S.fresh?2:p.pin?1:0;
+  S.posts=(S.mposts||[]).concat(SAMPLE_POSTS).sort((a,b)=>top(b)-top(a)||b.ts-a.ts)}
 async function syncSite(){
   try{
     const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);

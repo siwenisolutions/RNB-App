@@ -135,11 +135,12 @@ function applySite(d){
   buildMerchPosts(SAMPLE_POSTS).forEach(p=>SAMPLE_POSTS.push(p));SAMPLE_POSTS.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.ts-a.ts);
   /* story: flyers of what is coming up first, then photos from the latest nights */
   const frames=[];
-  EVENTS.forEach(e=>e.flyers.slice(0,2).forEach(k=>frames.push({url:phUrl(k,900),text:e.name+' · '+fmtDate(e.iso)})));
-  PAST.slice(0,3).forEach(e=>e.photos.slice(0,3).forEach(k=>frames.push({url:phUrl(k,900),text:e.name})));
+  EVENTS.forEach(e=>e.flyers.slice(0,2).forEach(k=>frames.push({id:'rdl-f'+e.id,url:phUrl(k,900),text:e.name+' · '+fmtDate(e.iso)})));
+  PAST.slice(0,3).forEach(e=>e.photos.slice(0,3).forEach(k=>frames.push({id:'rdl-p'+e.id,url:phUrl(k,900),text:e.name})));
   STORIES.length=1;for(const k in STORY_FR)delete STORY_FR[k];
   if(frames.length){STORIES.push([OFFICIAL.name,G.b,heroEv().img]);STORY_FR[1]=frames;
-    STORY_AGO[1]=relAgo(Math.max(...SAMPLE_POSTS.map(p=>p.ts)));STORY_TXT[1]=frames[0].text}
+    STORY_AGO[1]=relAgo(Math.max(...SAMPLE_POSTS.map(p=>p.ts)))}
+  if(typeof placeStories==='function')placeStories();
   NOTIFS.length=0;
   EVENTS.forEach(e=>NOTIFS.push([`${e.name}: ${e.venue}, ${fmtDate(e.iso)}`,'Upcoming']));
   PAST.filter(e=>e.photos.length>=10).slice(0,1).forEach(e=>{const q=SAMPLE_POSTS.find(x=>x.id==='rdl-p'+e.id);NOTIFS.push([`Photos from ${e.name} are up`,q?relAgo(q.ts)+' ago':''])});

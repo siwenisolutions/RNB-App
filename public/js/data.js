@@ -38,7 +38,7 @@ const PLAYLISTS=[
  {id:'37i9dQZF1DXan38dNVDdl4',k:'dancehall',n:'Dancehall Official',d:'Dancehall and bashment',g:G.b,img:'dance'},
  {id:'37i9dQZF1DX7GUbRHVEX42',k:'dancehall',n:'Irie',d:'Reggae and island vibes',g:G.d,img:'pool'}
 ];
-const STORY_TXT=['Share your night'],STORY_AGO=['Now']; /* the rest filled by site.js */
+const STORY_AGO=['Now']; /* the rest filled by site.js */
 
 
 /* Photo keys: 'm:<id>' is a photo on the RnB Dancehall Lovers website. Any other word picks one of its event photos. */

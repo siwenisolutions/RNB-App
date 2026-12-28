@@ -1,7 +1,7 @@
 /* Likes, comments and people's posts. There is one copy, in the website's database, reached through /api/app,
    so the web app, Android and iPhone all show the same ones. Nothing here is kept only on the phone. */
-S.likes={};S.comments={};S.count={likes:{},comments:{}};S.mposts=[];S.mreels=[];S.commented=0;
-['rdl_likes','rdl_cmts'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+S.likes={};S.comments={};S.count={likes:{},comments:{}};S.mposts=[];S.mreels=[];S.stories=[];S.commented=0;
+['rdl_likes','rdl_cmts','rdl_scmt'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
 /* The one name a post has in all three apps (the server's appfeed.js explains them). */
 const keyOf=id=>{id=String(id).replace(/~\d+$/,'');let m;
   if(/^u\d{1,9}$/.test(id))return id;
@@ -35,7 +35,7 @@ const nameOf=a=>{const raw=(a.name||'Member').trim(),s=slug(raw);
 const mediaOf=m=>({url:SITE_ORIGIN+'/media/'+m.id+(m.mime.startsWith('image/')?'.webp':''),type:m.mime.startsWith('video/')?'video':'image',css:m.filter||''});
 function fromServer(p){
   const ms=p.media.map(mediaOf),f=ms[0]||{},e=p.event_id?EVENTS.concat(PAST).find(x=>x.id===p.event_id):null,pr=p.product_id?PRODUCTS.find(x=>x.siteId===p.product_id):null;
-  return{id:p.key,kind:p.kind,u:p.mine?'You':nameOf(p.author),acct:'me',ts:Date.parse(p.at),loc:p.place,g:[G.a,G.b,G.c,G.d][p.id%4],cap:p.caption,track:p.track||undefined,
+  return{id:p.key,kind:p.kind,u:p.mine?'You':nameOf(p.author),ts:Date.parse(p.at),loc:p.place,g:[G.a,G.b,G.c,G.d][p.id%4],cap:p.caption,track:p.track||undefined,
     ev:e&&!e.past?e.id:undefined,prod:pr?pr.siteId:undefined,nocomment:p.no_comments||undefined,media:f.url,mtype:f.type,css:f.css,medias:ms.length>1?ms:null,img:f.url?'':(e||pr||{}).img||'',textOnly:false,feed:p.in_feed}
 }
 function placeFeed(raw){
@@ -43,12 +43,31 @@ function placeFeed(raw){
   S.mposts=all.filter(p=>p.feed);S.mreels=all.filter(p=>p.kind==='reel');
   refreshPosts();S.reels=S.mreels.concat(S.reels.filter(r=>!memberPost(r.id)));
 }
+/* ---- stories: everyone sees one for 24 hours; your own older ones stay in your archive ---- */
+const DAY=864e5;
+function storyFrame(p){const m=p.media[0]&&mediaOf(p.media[0]);
+  return{id:p.key,n:p.id,ts:Date.parse(p.at),mine:p.mine,track:p.track||undefined,ev:p.event_id||0,...(m?{url:m.url,type:m.type,css:m.css,text:p.caption}:{type:'text',bg:TXT_BG[(p.look||0)%TXT_BG.length],body:p.caption})}}
+function placeStories(){
+  const official=STORIES[1]&&STORIES[1][0]===OFFICIAL.name?2:1;STORIES.length=official;
+  Object.keys(STORY_FR).forEach(k=>{if(+k>=official)delete STORY_FR[k]});
+  const own=S.stories.filter(p=>p.mine).map(storyFrame),by=new Map();
+  S.myStories=own.filter(f=>Date.now()-f.ts<DAY);S.oldStories=own.filter(f=>Date.now()-f.ts>=DAY);
+  STORY_AGO[0]=S.myStories.length?relAgo(S.myStories[S.myStories.length-1].ts):'Now';
+  S.stories.filter(p=>!p.mine&&Date.now()-Date.parse(p.at)<DAY).forEach(p=>{const n=nameOf(p.author);if(S.blocked[n])return;if(!by.has(n))by.set(n,[]);by.get(n).push(storyFrame(p))});
+  [...by.entries()].sort((a,b)=>b[1][b[1].length-1].ts-a[1][a[1].length-1].ts).forEach(([n,fr])=>{const i=STORIES.length,q=PEOPLE.find(x=>x[0]===n)||[];
+    STORIES.push([n,q[2]||G.b,storyPic(fr[fr.length-1])]);STORY_FR[i]=fr;STORY_AGO[i]=relAgo(fr[fr.length-1].ts)});
+}
+/* The small picture for a story ring: a photo, or nothing (the colour shows) for a video or words. */
+const storyPic=f=>f&&f.type==='image'?'m:'+/\/media\/(\d+)/.exec(f.url)[1]:'';
+const storySeen=i=>{const fr=i===0?S.myStories:STORY_FR[i]||[],l=fr[fr.length-1];return !!(l&&S.seen[l.id])};
+async function removeStory(id){const r=await social('/posts/'+String(id).slice(1),null,'DELETE');if(!r)return false;S.stories=S.stories.filter(p=>p.key!==id);feedSig='';placeStories();return true}
 let feedBusy=false,feedSig='';
 async function loadSocial(){
-  if(feedBusy)return;feedBusy=true;const r=await RDLAuth.call('/feed');feedBusy=false;
+  if(feedBusy)return;feedBusy=true;if(window.loadOrg)loadOrg();const r=await RDLAuth.call('/feed');feedBusy=false;
   const d=r.ok&&r.json;if(!d||!d.posts)return;
   const sig=JSON.stringify(d);if(sig===feedSig)return;feedSig=sig;
   S.likes=Object.fromEntries(d.liked.map(k=>[k,true]));S.count={likes:d.likes,comments:d.comments};S.commented=d.commented;if(d.me&&S.pset.private!==d.private){S.pset.private=d.private;store('rdl_pset',S.pset)}
+  S.stories=d.stories||[];placeStories();
   placeFeed(d.posts);
   if(['feed','profile'].includes(S.screen)&&S.fview!=='reels'&&!S.sheet&&!cr){rerender();repage()}
 }
@@ -108,7 +127,9 @@ async function publishPost(o){
   const put=(k,v)=>{if(v!=null&&v!=='')f.append(k,String(v))};
   put('kind',o.kind||'post');put('caption',o.caption);put('place',o.place);put('event_id',o.ev||'');put('product_id',o.prod);
   put('track',o.track?JSON.stringify(o.track):'');put('no_comments',o.nocomment?1:'');put('in_feed',o.inFeed===false?0:'');put('filters',JSON.stringify(filters));
+  if(o.look!=null)put('look',o.look);
   const r=await social('/posts',f);if(!r)return null;
+  if(o.kind==='story'){feedSig='';S.stories=S.stories.concat(r.post);placeStories();return r.post}
   feedSig='';placeFeed([r.post].concat(S.raw||[]));S.fresh=r.post.key;refreshPosts();
   return r.post;
 }

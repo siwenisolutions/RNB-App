@@ -2,12 +2,11 @@
 S.psaved=load('rdl_psaved',{});S.hidden={};S.capx={};
 const postBy=id=>S.posts.find(p=>String(p.id)===String(id))||S.reels.find(p=>String(p.id)===String(id));
 const isMe=p=>p&&p.u==='You';
-const sameAcct=p=>(p.acct||'me')===(S.acct||'me');
-const dispName=p=>isMe(p)?(sameAcct(p)?S.prof.handle:(typeof otherAcct==='function'?otherAcct().handle:S.prof.handle)):p.u;
+const dispName=p=>isMe(p)?S.prof.handle:p.u;
 const gradFor=n=>{const q=PEOPLE.find(x=>x[0]===n);return q?q[2]:G.b};
 const cms=id=>S.comments[keyOf(id)];
 const postLink=id=>location.origin+location.pathname+'#post-'+id;
-const headAv=p=>isMe(p)?(sameAcct(p)?avatar(44,S.myStories.length>0):(p.acct==='org'?`<span class="pa orgav" style="width:44px;height:44px"><img src="logo.png" alt=""></span>`:pAv(G.d,dispName(p),44))):pAv(gradFor(p.u),p.u,44);
+const headAv=p=>isMe(p)?avatar(44,S.myStories.length>0):pAv(gradFor(p.u),p.u,44);
 const meta=p=>p.ts?((p.loc?p.loc+' · ':'')+ago(p.ts)):p.meta;
 
 S.sgx=load('rdl_sgx',{});
@@ -25,7 +24,7 @@ postHTML=function(p,i){
   else if(p.media)media=one({url:p.media,type:p.mtype==='video'?'video':'image',css:p.css});
   else media=bg(p.g,p.img,480);
   const btn='height:40px;border-radius:20px;padding:0 14px;font-weight:700;gap:6px;background:rgba(255,255,255,.88);';
-  const who=`<button class="ighwho" data-a="puser" data-v="${esc(p.u)}" aria-label="Open ${esc(dispName(p))} profile">${headAv(p)}<span class="ighn"><span class="row" style="gap:6px"><b>${esc(dispName(p))}</b></span><span class="mute ighl">${p.ad&&!p.acct?'Sponsored':esc(loc)}</span></span></button>`;
+  const who=`<button class="ighwho" data-a="puser" data-v="${esc(p.u)}" aria-label="Open ${esc(dispName(p))} profile">${headAv(p)}<span class="ighn"><span class="row" style="gap:6px"><b>${esc(dispName(p))}</b></span><span class="mute ighl">${p.ad?'Sponsored':esc(loc)}</span></span></button>`;
   const AC=['#ff5c7e','#4fa8ff','#5fe3c0','#ffe95f','#aaff5f','#c11fd6'],ac=AC[[...String(p.u)].reduce((h,c)=>h+c.charCodeAt(0),0)%AC.length];
   return `<div class="ig rise" data-pid="${p.id}" style="--i:${Math.min(2+i,8)};margin-top:18px;--ac:${ac}"><div class="row" style="gap:10px">${who}${!isMe(p)&&!p.ad&&!S.follow[p.u]?`<button class="igfol" data-a="pfbtn" data-v="${esc(p.u)}">${svg('userplus','data-tg style="width:15px;height:15px;flex:none"')}Follow</button>`:''}<button class="pmore" data-a="pmore" data-v="${p.id}" aria-label="More options"><i></i><i></i><i></i></button></div>
   <div class="card pmedia ${n>1?'car':''}" data-dbl="${p.id}" style="height:${p.media||!p.textOnly?'330':'180'}px;margin-top:12px;border-radius:32px;cursor:default">${media}
