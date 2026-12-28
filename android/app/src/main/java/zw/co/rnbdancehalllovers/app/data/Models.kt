@@ -49,16 +49,26 @@ data class ApiEvent(
     @SerialName("photos_at") val photosAt: String? = null,
     @SerialName("flyers_at") val flyersAt: String? = null,
     val tiers: List<ApiTier> = emptyList(),
-)
+    /* tickets sold on our own website; "tiers" is the older shape */
+    @SerialName("own_tiers") val ownTiers: List<ApiTier> = emptyList(),
+) {
+    val onOurSite: Boolean get() = ownTiers.isNotEmpty()
+    val allTiers: List<ApiTier> get() = ownTiers.ifEmpty { tiers }
+    /* our own ticket page when we sell the tickets ourselves, otherwise the link the website gives */
+    val buyUrl: String get() = if (onOurSite) "${Media.ORIGIN}/events/$id" else ticketUrl.orEmpty()
+}
 
 @Serializable
 data class ApiTier(
     val name: String = "",
     val price: Double? = null,
+    @SerialName("price_cents") val priceCents: Int? = null,
     val currency: String? = null,
     @SerialName("sold_out") val soldOut: Boolean = false,
     val note: String? = null,
-)
+) {
+    val amount: Double? get() = price ?: priceCents?.let { it / 100.0 }
+}
 
 @Serializable
 data class GalleryItem(val id: Int, val at: String? = null)

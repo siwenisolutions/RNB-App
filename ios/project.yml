@@ -19,6 +19,8 @@ targets:
     platform: iOS
     sources:
       - path: RnBDancehallLovers
+    scheme:
+      testTargets: [RnBDancehallLoversTests]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: zw.co.rnbdancehalllovers.app
@@ -35,3 +37,9 @@ targets:
     sources: [RnBDancehallLoversTests]
     dependencies:
       - target: RnBDancehallLovers
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: zw.co.rnbdancehalllovers.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: $(TEST_HOST)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/RnB Dancehall Lovers.app/RnB Dancehall Lovers

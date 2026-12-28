@@ -48,6 +48,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" />
                 <data android:host="rnbdancehalllovers.co.zw" />
+                <data android:host="www.rnbdancehalllovers.co.zw" />
                 <data android:pathPrefix="/events" />
                 <data android:pathPrefix="/shop" />
             </intent-filter>

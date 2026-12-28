@@ -20,7 +20,11 @@ jobs:
   testflight:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - name: Get the code
+        # A plain clone: this repository uses 64-character commit ids, which checkout@v4 cannot fetch.
+        run: |
+          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" .
+          git log -1 --oneline
 
       - name: Select latest stable Xcode (26.x)
         uses: maxim-lobanov/setup-xcode@v1

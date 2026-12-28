@@ -78,9 +78,9 @@ final class AppModel {
             let fromSite = (e.photoIds ?? []).filter { !flyers.contains($0) }
             let every = photos.events?[String(e.id)]?.filter { !flyers.contains($0) }
             return Event(id: e.id, name: Fmt.clean(e.title), venue: place.venue, city: place.city, country: place.country,
-                         about: e.description ?? "", ticketUrl: e.ticketUrl ?? "", start: start, past: end.map { $0 < now } ?? false,
+                         about: e.description ?? "", ticketUrl: e.buyUrl, start: start, past: end.map { $0 < now } ?? false,
                          flyers: flyers, photos: (every?.count ?? 0) >= fromSite.count ? (every ?? fromSite) : fromSite,
-                         photoCount: e.photoCount ?? fromSite.count, tiers: e.tiers ?? [], lat: place.lat, lng: place.lng)
+                         photoCount: e.photoCount ?? fromSite.count, tiers: e.allTiers, lat: place.lat, lng: place.lng)
         }.sorted { ($0.start ?? .distantPast) < ($1.start ?? .distantPast) }
         site = feed.site ?? SiteInfo()
         upcoming = events.filter { !$0.past }
@@ -101,7 +101,7 @@ final class AppModel {
             let place = "\(e.venue), \(e.city)"
             if !e.flyers.isEmpty {
                 out.append(Post(id: "f\(e.id)", eventId: e.id, photos: Array(e.flyers.prefix(15)),
-                                caption: "\(e.name)\n\(place) · \(Fmt.day(e.start)), \(Fmt.time(e.start))\n" + (e.past ? "Thank you to everyone who came." : "Tickets are on Megaticket.") + " #rnb #dancehall",
+                                caption: "\(e.name)\n\(place) · \(Fmt.day(e.start)), \(Fmt.time(e.start))\n" + (e.past ? "Thank you to everyone who came." : "Tickets are in the app and on our website.") + " #rnb #dancehall",
                                 place: e.city, time: Fmt.parse(r?.flyersAt) ?? e.start))
             }
             let chunks = stride(from: 0, to: e.photos.count, by: 15).map { Array(e.photos[$0..<min($0 + 15, e.photos.count)]) }

@@ -71,7 +71,7 @@ fun TicketsScreen(vm: AppViewModel, nav: NavController) {
             Banner(
                 section = "Tickets",
                 title = if (mine) "Your\ntickets" else "Your next\nnight out",
-                detail = if (mine) "Tickets bought on Megaticket are sent to your email and phone." else next?.let { "${it.name}\n${it.start.dayLabel()} · ${it.venue}" } ?: "New dates are on the way.",
+                detail = if (mine) "Your QR ticket is sent to you after you pay." else next?.let { "${it.name}\n${it.start.dayLabel()} · ${it.venue}" } ?: "New dates are on the way.",
                 action = if (!mine && next != null) "Get tickets" else null,
                 actionIcon = Icons.Outlined.ConfirmationNumber,
                 onAction = { next?.let { nav.navigate("event/${it.id}") } },
@@ -87,7 +87,7 @@ fun TicketsScreen(vm: AppViewModel, nav: NavController) {
             }
         }
         if (mine) {
-            item { Empty(Icons.Outlined.ConfirmationNumber, "No tickets here yet", "Tickets are sold on Megaticket. Your ticket and QR code arrive by email and SMS from Megaticket.", Modifier.padding(top = 20.dp)) }
+            item { Empty(Icons.Outlined.ConfirmationNumber, "No tickets here yet", "Tickets are sold on our website, which opens inside the app. Your ticket and QR code are sent to you after you pay.", Modifier.padding(top = 20.dp)) }
         } else {
             item {
                 LazyRow(contentPadding = PaddingValues(20.dp, 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -148,7 +148,7 @@ fun EventScreen(vm: AppViewModel, nav: NavController, id: Int) {
                                     Text(t.name, style = MaterialTheme.typography.titleMedium)
                                     t.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Rdl.Mute) }
                                 }
-                                Text(if (t.soldOut) "Sold out" else t.price?.let { "${t.currency ?: "USD"} ${"%.2f".format(it).removeSuffix(".00")}" } ?: "",
+                                Text(if (t.soldOut) "Sold out" else t.amount?.let { "${t.currency ?: "USD"} ${"%.2f".format(it).removeSuffix(".00")}" } ?: "",
                                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = if (t.soldOut) Rdl.Mute else Rdl.Ink)
                             }
                         }
@@ -171,7 +171,7 @@ fun EventScreen(vm: AppViewModel, nav: NavController, id: Int) {
                 Icon(Icons.Outlined.Directions, "Directions")
             }
             when {
-                e.onSale -> LimeButton(if (e.soldOut) "See on Megaticket" else "Get tickets", Icons.Outlined.ConfirmationNumber, { Links.open(ctx, e.ticketUrl) }, Modifier.weight(1f).height(52.dp))
+                e.onSale -> LimeButton(if (e.soldOut) "Sold out" else "Get tickets", Icons.Outlined.ConfirmationNumber, { Links.open(ctx, e.ticketUrl) }, Modifier.weight(1f).height(52.dp))
                 e.past -> LimeButton("See all photos", null, { nav.navigate("official") }, Modifier.weight(1f).height(52.dp))
                 else -> LimeButton("Tickets not on sale yet", null, {}, Modifier.weight(1f).height(52.dp))
             }

@@ -38,11 +38,18 @@ struct ApiEvent: Codable {
     var photosAt: String?
     var flyersAt: String?
     var tiers: [ApiTier]?
+    /* tickets sold on our own website; "tiers" is the older shape */
+    var ownTiers: [ApiTier]?
+    var allTiers: [ApiTier] { (ownTiers ?? []).isEmpty ? (tiers ?? []) : ownTiers! }
+    /* our own ticket page when we sell the tickets ourselves, otherwise the link the website gives */
+    var buyUrl: String { (ownTiers ?? []).isEmpty ? (ticketUrl ?? "") : "\(Media.origin)/events/\(id)" }
 }
 
 struct ApiTier: Codable, Hashable {
     var name: String?
     var price: Double?
+    var priceCents: Int?
+    var amount: Double? { price ?? priceCents.map { Double($0) / 100 } }
     var currency: String?
     var soldOut: Bool?
     var note: String?

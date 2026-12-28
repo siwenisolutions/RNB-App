@@ -77,7 +77,7 @@ struct VideoBanner: UIViewRepresentable {
     static func dismantleUIView(_ uiView: PlayerView, coordinator: ()) { uiView.player.pause() }
 }
 
-/* Megaticket and the website shop open in Safari inside the app, so payments run on their real checkout pages. */
+/* Our ticket page and the shop open in Safari inside the app, so payments run on their real checkout pages. */
 struct SafariView: UIViewControllerRepresentable {
     let url: URL
     func makeUIViewController(context: Context) -> SFSafariViewController {

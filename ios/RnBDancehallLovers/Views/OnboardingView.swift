@@ -11,7 +11,7 @@ struct OnboardingView: View {
 
     private let slides: [(Color, String, String, Bool)] = [
         (Rdl.lime, "Your night out, sorted.", "Find R&B and dancehall nights, see the line-up and get tickets in a few taps.", false),
-        (Color(hex: 0x1B1030), "Tickets, tables and early access.", "Tickets are sold on Megaticket and open right inside the app.", true),
+        (Color(hex: 0x1B1030), "Tickets, tables and early access.", "Buy on our own ticket page, right inside the app.", true),
         (Rdl.pink, "Find the night near you.", "See every event on the map and get directions in one tap.", false),
         (Rdl.blue, "Photos, music and merch.", "Every photo from our nights, the playlists and the official merch.", false),
     ]

@@ -5,10 +5,11 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabColorSchemeParams
+import androidx.browser.customtabs.CustomTabsClient
 import androidx.browser.customtabs.CustomTabsIntent
 
 object Links {
-    /* Megaticket, the website shop (Paynow) and other pages open in an in-app browser tab, so payments
+    /* Our ticket page, the shop and other pages open in an in-app browser tab, so payments
        happen on the real, secure checkout pages. Only https links are opened. */
     fun open(context: Context, url: String) {
         val uri = Uri.parse(url)
@@ -17,6 +18,9 @@ object Links {
             .setShowTitle(true)
             .setDefaultColorSchemeParams(CustomTabColorSchemeParams.Builder().setToolbarColor(0xFF0A0A0F.toInt()).build())
             .build()
+        /* Our own /events and /shop links also open this app, so name the browser: without it "Get tickets"
+           would only bring the app back instead of the ticket page. */
+        CustomTabsClient.getPackageName(context, null)?.let { tab.intent.setPackage(it) }
         try { tab.launchUrl(context, uri) } catch (_: ActivityNotFoundException) { external(context, url) }
     }
 

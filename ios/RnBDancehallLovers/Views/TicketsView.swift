@@ -13,7 +13,7 @@ struct TicketsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Banner(section: "Tickets", title: mine ? "Your\ntickets" : "Your next\nnight out",
-                       detail: mine ? "Tickets bought on Megaticket are sent to your email and phone." : next.map { "\($0.name)\n\(Fmt.day($0.start)) · \($0.venue)" } ?? "New dates are on the way.",
+                       detail: mine ? "Your QR ticket is sent to you after you pay." : next.map { "\($0.name)\n\(Fmt.day($0.start)) · \($0.venue)" } ?? "New dates are on the way.",
                        action: (!mine && next != nil) ? "Get tickets" : nil, icon: "ticket",
                        onAction: { if let next { path.append(Route.event(next.id)) } },
                        background: { Slideshow(ids: [48, 55, 42, 472, 30]) },
@@ -28,7 +28,7 @@ struct TicketsView: View {
                     VStack(spacing: 10) {
                         Image(systemName: "ticket").font(.system(size: 28)).frame(width: 72, height: 72).background(Circle().fill(.white))
                         Text("No tickets here yet").font(.rdl(16, .bold))
-                        Text("Tickets are sold on Megaticket. Your ticket and QR code arrive by email and SMS from Megaticket.")
+                        Text("Tickets are sold on our website, which opens inside the app. Your ticket and QR code are sent to you after you pay.")
                             .font(.rdl(14)).foregroundStyle(Rdl.mute).multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity).padding(32)
@@ -102,7 +102,7 @@ struct EventView: View {
                                             if let n = t.note, !n.isEmpty { Text(n).font(.rdl(14)).foregroundStyle(Rdl.mute) }
                                         }
                                         Spacer()
-                                        Text(t.soldOut == true ? "Sold out" : t.price.map { "\(t.currency ?? "USD") \($0 == $0.rounded() ? String(Int($0)) : String(format: "%.2f", $0))" } ?? "")
+                                        Text(t.soldOut == true ? "Sold out" : t.amount.map { "\(t.currency ?? "USD") \($0 == $0.rounded() ? String(Int($0)) : String(format: "%.2f", $0))" } ?? "")
                                             .font(.rdl(16, .heavy)).foregroundStyle(t.soldOut == true ? Rdl.mute : Rdl.ink)
                                     }
                                     .padding(16).background(RoundedRectangle(cornerRadius: 20).fill(Rdl.soft))
@@ -129,7 +129,7 @@ struct EventView: View {
                     }
                     .accessibilityLabel("Directions")
                     if e.onSale {
-                        LimeButton(title: e.soldOut ? "See on Megaticket" : "Get tickets", icon: "ticket", full: true) { if let u = URL(string: e.ticketUrl) { web = WebLink(url: u) } }
+                        LimeButton(title: e.soldOut ? "Sold out" : "Get tickets", icon: "ticket", full: true) { if let u = URL(string: e.ticketUrl) { web = WebLink(url: u) } }
                     } else {
                         LimeButton(title: e.past ? "Photos from the night" : "Tickets not on sale yet", icon: nil, full: true) {}
                             .disabled(true).opacity(e.past ? 1 : 0.6)

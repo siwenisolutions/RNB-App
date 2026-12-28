@@ -81,9 +81,9 @@ class Repository(private val context: Context) {
             Event(
                 id = e.id, name = Text.clean(e.title), venue = place.venue, city = place.city, country = place.country,
                 start = start, past = end?.isBefore(now) ?: false, about = e.description.orEmpty(),
-                ticketUrl = e.ticketUrl.orEmpty(), tablesUrl = e.tablesUrl.orEmpty(),
+                ticketUrl = e.buyUrl, tablesUrl = e.tablesUrl.orEmpty(),
                 flyers = e.flyerIds, photos = if (all != null && all.size >= e.photoIds.size) all else e.photoIds.filterNot { it in flyers },
-                photoCount = e.photoCount, tiers = e.tiers, lat = place.lat, lng = place.lng,
+                photoCount = e.photoCount, tiers = e.allTiers, lat = place.lat, lng = place.lng,
             )
         }.sortedBy { it.start }
         val upcoming = events.filter { !it.past }
@@ -112,7 +112,7 @@ class Repository(private val context: Context) {
             if (e.flyers.isNotEmpty()) {
                 out += Post("f${e.id}", e.id, e.flyers.take(15),
                     "${e.name}\n$place · ${e.start.dayLabel()}, ${e.start.timeLabel()}\n" +
-                        (if (e.past) "Thank you to everyone who came." else "Tickets are on Megaticket.") + " #rnb #dancehall",
+                        (if (e.past) "Thank you to everyone who came." else "Tickets are in the app and on our website.") + " #rnb #dancehall",
                     e.city, parse(r.flyersAt) ?: e.start)
             }
             val chunks = e.photos.chunked(15)
