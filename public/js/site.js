@@ -34,8 +34,8 @@ function tiersOf(ev){
 const gOf=i=>[G.a,G.b,G.c,G.d][i%4];
 /* Ticket types sold on our own checkout (set in the website admin: Events, Sell tickets here). */
 function ownTiersOf(ev){
-  return(ev.own_tiers||[]).map((t,i)=>({id:'o'+i,type:/vip/i.test(t.name)?'vip':/package|table/i.test(t.name)?'table':'ga',name:cleanName(t.name),raw:t.name,
-    price:(+t.price_cents||0)/100,left:t.left!=null?t.left:(t.sold_out?0:99),desc:'',cur:'USD',own:true}));
+  return(ev.own_tiers||[]).map((t,i)=>({id:'o'+i,type:/vip/i.test(t.name)?'vip':/package|table/i.test(t.name)?'table':'ga',name:t.name,raw:t.name,
+    price:(+t.price_cents||0)/100,left:t.left!=null?t.left:(t.sold_out?0:99),desc:[t.qty>1?t.qty+' tickets':'',t.note||''].filter(Boolean).join(' · '),cur:'USD',own:true}));
 }
 function mapEvent(ev,i){
   const p=placeOf(ev),cc=p.cc,iso=shiftIso(ev.starts_at,cc),end=ev.ends_at?Date.parse(ev.ends_at):Date.parse(ev.starts_at)+8*3600000;
