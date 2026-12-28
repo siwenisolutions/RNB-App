@@ -33,7 +33,7 @@ struct MerchView: View {
                                     HStack(alignment: .bottom, spacing: 8) {
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text(p.name).font(.rdl(16, .bold)).lineLimit(3).multilineTextAlignment(.leading)
-                                            Text(p.inStock ? p.priceText : "Sold out").font(.rdl(13, .semibold)).opacity(0.85)
+                                            Text(p.inStock ? p.priceText : "Sold out").font(.rdl(13, .semibold)).multilineTextAlignment(.leading).opacity(0.85)
                                         }
                                         .foregroundStyle(.white)
                                         Spacer(minLength: 0)
@@ -78,11 +78,10 @@ struct ProductView: View {
                     LimeButton(title: "Ask on WhatsApp", icon: "bubble.left", full: true) { ask(p) }
                 }
             } content: {
-                TopPill(text: "Delivery within 14 days", icon: "bag")
                 SidePhotos(photos: p.photos)
                 Text(p.name).font(.rdl(25, .heavy)).padding(.top, 16)
                 if !p.description.isEmpty { Text(plain(p.description)).font(.rdl(15)).foregroundStyle(Rdl.mute).padding(.top, 8) }
-                Facts(items: [("checkmark", "Official merch"), ("mappin", "Delivered to you"), ("arrow.clockwise", "7-day returns"), ("lock", "Safe card payment")])
+                Facts(items: [("checkmark", "Official merch"), ("mappin", "Delivered in 14 days"), ("arrow.clockwise", "7-day returns"), ("lock", "Safe card payment")])
                 Text(p.priceText).font(.rdl(28, .heavy))
                 if !p.inStock { Text("Sold out").font(.rdl(14, .bold)).foregroundStyle(Rdl.pink) }
                 if !p.sizes.isEmpty {

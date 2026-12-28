@@ -12,16 +12,16 @@ A.pvcart=()=>{const p=PRODUCTS[S.prod],size=p.sizes.length?S.size:'One size',f=S
 const _shP=sheetHTML;sheetHTML=function(){const s=S.sheet;if(!s)return _shP();
   if(s.type==='product'&&PRODUCTS[S.prod]&&PRODUCTS[S.prod].siteId){
     const p=PRODUCTS[S.prod],can=p.p>0&&p.inStock,d=esc(noEmo(p.desc));
-    return `<div class="pvbar">${svg('bag','style="width:17px;height:17px"')}Delivery within 14 days</div>${pvPhotos(p.imgs&&p.imgs.length?p.imgs:[p.img],p.g)}
+    return `${pvPhotos(p.imgs&&p.imgs.length?p.imgs:[p.img],p.g)}
     <h2 class="pvh">${esc(p.n)}</h2>${d?`<p class="pvd ${S.pvm?'':'cut'}" data-a="pvmore">${d}</p>`:''}
-    ${pvFacts([['check','Official merch'],['pin','Delivered to you'],['refresh','7-day returns'],['lock','Safe card payment']])}
+    ${pvFacts([['check','Official merch'],['pin','Delivered in 14 days'],['refresh','7-day returns'],['lock','Safe card payment']])}
     <div class="pvp">${p.p>0?usd(p.p):'Ask for the price'}</div>${p.inStock?'':'<b style="color:var(--red)">Sold out</b>'}
     ${p.sizes.length?`<div class="pvl"><span>Size</span><span class="mute">${esc(S.size)}</span></div><div class="row" style="gap:8px;flex-wrap:wrap">${p.sizes.map(z=>`<button class="chip ${S.size===z?'on':''}" data-a="size" data-v="${esc(z)}">${esc(z)}</button>`).join('')}</div>`:''}
     ${can?`<div class="row between" style="margin-top:16px">${pvQty('pq',S.pq)}<button data-a="pvcart" style="font-weight:700;font-size:14.5px;padding:10px 4px">Add to cart</button></div><div class="pvgo"><button class="btn" data-a="paymerch" data-v="${S.prod}">${svg('lock','style="width:17px;height:17px;flex:none"')}Checkout · ${usd(p.p*S.pq)}</button></div>`
     :`<div class="pvgo"><button class="btn" data-a="siteenquire" data-v="${S.prod}">${svg('chat','style="width:17px;height:17px;flex:none"')}Ask on WhatsApp</button></div>`}`}
   if(s.type==='evinfo'){
     const e=EVENTS.find(x=>x.id===s.id);if(!e)return '';const T=e.tiers.filter(t=>!t.unknown),open=!allSold(e),t=T.find(x=>x.id===S.tier&&x.left>0)||T.find(x=>x.left>0),own=e.own&&open&&t,d=esc(noEmo(e.about)||'R&B and dancehall at '+e.venue+', '+e.city+'.');
-    return `<div class="pvbar">${svg('ticket','style="width:17px;height:17px"')}${open||e.ticketUrl?fmtDate(e.iso)+' · '+fmtTime(e.iso):'Sold out'}</div>${pvPhotos([...(e.flyers.length?e.flyers:[e.img]),...e.photos],e.g)}
+    return `${pvPhotos([...(e.flyers.length?e.flyers:[e.img]),...e.photos],e.g)}
     <h2 class="pvh">${esc(e.name)}</h2><p class="pvd ${S.pvm?'':'cut'}" data-a="pvmore">${d}</p>
     ${pvFacts([['pin',esc(e.venue)],['cal',fmtDate(e.iso)],['clk',fmtTime(e.iso)],['ticket','QR code entry']])}
     ${T.length?`${t?`<div class="pvp">${tierPrice(e,t)}</div>`:''}<div class="pvl"><span>Choose your ticket</span></div>${T.map(x=>`<button class="pvt ${t&&t.id===x.id?'on':''}" data-a="evtier" data-v="${x.id}" ${x.left<1?'disabled':''} aria-pressed="${!!t&&t.id===x.id}"><span><b>${esc(x.name)}</b><small>${x.left<1?'Sold out here':esc(x.desc||'')||'Entry on the night'}</small></span><b>${tierPrice(e,x)}</b></button>`).join('')}`:''}

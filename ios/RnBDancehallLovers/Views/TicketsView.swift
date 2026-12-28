@@ -78,7 +78,6 @@ struct EventView: View {
                         .disabled(true).opacity(e.past ? 1 : 0.6)
                 }
             } content: {
-                TopPill(text: e.past ? "Past event" : "\(Fmt.day(e.start)) · \(Fmt.time(e.start))", icon: "ticket")
                 SidePhotos(photos: e.flyers + e.photos)
                 Text(e.name).font(.rdl(25, .heavy)).padding(.top, 16)
                 if !e.about.isEmpty {

@@ -55,7 +55,6 @@ import zw.co.rnbdancehalllovers.app.ui.components.Facts
 import zw.co.rnbdancehalllovers.app.ui.components.LimeButton
 import zw.co.rnbdancehalllovers.app.ui.components.ProductSheet
 import zw.co.rnbdancehalllovers.app.ui.components.SidePhotos
-import zw.co.rnbdancehalllovers.app.ui.components.TopPill
 import zw.co.rnbdancehalllovers.app.ui.components.plain
 import zw.co.rnbdancehalllovers.app.ui.components.Photo
 import zw.co.rnbdancehalllovers.app.ui.components.Slideshow
@@ -131,7 +130,6 @@ fun EventScreen(vm: AppViewModel, nav: NavController, id: Int) {
                 }
             }
         }) {
-        TopPill(if (e.past) "Past event" else "${e.start.dayLabel()} · ${e.start.timeLabel()}", Icons.Outlined.ConfirmationNumber)
         SidePhotos(e.flyers + e.photos)
         Text(e.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 16.dp))
         if (e.about.isNotBlank()) {

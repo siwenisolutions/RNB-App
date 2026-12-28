@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -79,7 +80,7 @@ fun VideoBanner(url: String, modifier: Modifier = Modifier) {
         owner.lifecycle.addObserver(obs)
         onDispose { owner.lifecycle.removeObserver(obs); player.release() }
     }
-    Box(modifier.background(Color(0xFF2B2B33))) {
+    Box(modifier.clipToBounds().background(Color(0xFF2B2B33))) {
         AndroidView(factory = {
             (android.view.LayoutInflater.from(it).inflate(zw.co.rnbdancehalllovers.app.R.layout.banner_player, null) as PlayerView).apply {
                 setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)

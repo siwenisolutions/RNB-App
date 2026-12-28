@@ -37,15 +37,6 @@ struct ProductSheet<Corner: View, Bar: View, Content: View>: View {
     }
 }
 
-struct TopPill: View {
-    let text: String
-    let icon: String
-    var body: some View {
-        HStack(spacing: 8) { Image(systemName: icon).font(.system(size: 15, weight: .semibold)); Text(text).font(.rdl(14, .bold)) }
-            .foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 42).background(Capsule().fill(Rdl.ink))
-    }
-}
-
 /* One big photo with up to four small ones beside it. */
 struct SidePhotos: View {
     let list: [Int]
@@ -69,7 +60,7 @@ struct SidePhotos: View {
                 }
             }
         }
-        .padding(.top, 14)
+        .padding(.top, 2)
     }
 }
 

@@ -55,7 +55,6 @@ import zw.co.rnbdancehalllovers.app.ui.components.Facts
 import zw.co.rnbdancehalllovers.app.ui.components.LimeButton
 import zw.co.rnbdancehalllovers.app.ui.components.ProductSheet
 import zw.co.rnbdancehalllovers.app.ui.components.SidePhotos
-import zw.co.rnbdancehalllovers.app.ui.components.TopPill
 import zw.co.rnbdancehalllovers.app.ui.components.plain
 import zw.co.rnbdancehalllovers.app.ui.components.Photo
 import zw.co.rnbdancehalllovers.app.ui.components.Slideshow
@@ -123,11 +122,10 @@ fun ProductScreen(vm: AppViewModel, nav: NavController, id: Int) {
             } else LimeButton("Ask on WhatsApp", Icons.Outlined.Chat, { ask() }, Modifier.weight(1f).height(52.dp))
         }
     }) {
-        TopPill("Delivery within 14 days", Icons.Outlined.ShoppingBag)
         SidePhotos(p.photos)
         Text(p.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 16.dp))
         if (p.description.isNotBlank()) Text(plain(p.description), style = MaterialTheme.typography.bodyLarge, color = Rdl.Mute, modifier = Modifier.padding(top = 8.dp))
-        Facts(listOf(Icons.Outlined.Check to "Official merch", Icons.Outlined.Place to "Delivered to you", Icons.Outlined.Refresh to "7-day returns", Icons.Outlined.Lock to "Safe card payment"))
+        Facts(listOf(Icons.Outlined.Check to "Official merch", Icons.Outlined.Place to "Delivered in 14 days", Icons.Outlined.Refresh to "7-day returns", Icons.Outlined.Lock to "Safe card payment"))
         Text(price(p), style = MaterialTheme.typography.headlineSmall)
         if (!p.inStock) Text("Sold out", style = MaterialTheme.typography.labelLarge, color = Rdl.Pink)
         if (p.sizes.isNotEmpty()) {

@@ -65,20 +65,12 @@ fun ProductSheet(behind: Int?, onBack: () -> Unit, corner: @Composable () -> Uni
     }
 }
 
-@Composable
-fun TopPill(text: String, icon: ImageVector) {
-    Row(Modifier.fillMaxWidth().clip(CircleShape).background(Rdl.Ink).padding(12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = Color.White, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
-        Text(text, color = Color.White, style = MaterialTheme.typography.labelLarge)
-    }
-}
-
 /* One big photo with up to four small ones beside it. */
 @Composable
 fun SidePhotos(photos: List<Int>) {
     val list = photos.distinct().take(4)
     var on by rememberSaveable { mutableIntStateOf(0) }
-    Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Photo(list.getOrNull(on), Modifier.weight(1f).aspectRatio(0.94f).clip(RoundedCornerShape(26.dp)), small = false, tint = Rdl.Soft)
         if (list.size > 1) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             list.forEachIndexed { n, id ->
