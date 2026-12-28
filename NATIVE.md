@@ -27,6 +27,7 @@ Both read the same live data as the web app: `https://rnbdancehalllovers.co.zw/a
 
 - HTTPS only (Android network security config, iOS App Transport Security defaults). No API keys or secrets in either app.
 - The website's own account (email and password); the phone keeps only its token. No tracking. Saved posts and onboarding answers stay on the phone. Accounts can be deleted in Profile. iOS privacy manifest (`PrivacyInfo.xcprivacy`) declares what is collected.
+- Released apps send crashes to Sentry (organisation `siweni`, projects `rnb-android` and `rnb-iphone`; the web app uses `rnb-web-app` through `js/errors.js`). Nothing personal is attached. Test builds send nothing.
 - Android: backups and device transfer are switched off; release builds are minified and obfuscated (R8).
 - Payments never happen inside the apps: Megaticket and the website's Paynow checkout run on their own secure pages.
 

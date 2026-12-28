@@ -22,8 +22,8 @@ android {
         applicationId = "zw.co.rnbdancehalllovers.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.4.0"
+        versionCode = 6
+        versionName = "1.4.1"
         buildConfigField("String", "SITE_ORIGIN", "\"https://rnbdancehalllovers.co.zw\"")
     }
 
@@ -88,5 +88,6 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
     implementation(libs.maplibre)
+    implementation(libs.sentry.android)
     testImplementation(libs.junit)
 }

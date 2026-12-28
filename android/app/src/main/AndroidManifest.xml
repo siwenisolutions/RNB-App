@@ -35,6 +35,9 @@
         android:enableOnBackInvokedCallback="true"
         tools:targetApi="36">
 
+        <!-- Crash reports start in RdlApp.kt, with nothing personal attached. -->
+        <meta-data android:name="io.sentry.auto-init" android:value="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

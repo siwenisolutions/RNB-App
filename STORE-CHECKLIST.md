@@ -13,7 +13,7 @@ Status key: `[ ]` to do · `[x]` done
 - [ ] **Privacy policy URL** — mandatory for every app. Must be a live, public, HTTPS page
       (e.g. `https://rnbdancehalllovers.co.zw/privacy`). The page must exist — the app links to it.
 - [ ] **Data safety form** — answer *honestly for the developer's own collection*:
-  - Collected, linked to the account, for the app to work: **name, email, photos and videos you share, comments and likes**. No analytics, no ads. Saved posts and onboarding answers stay on the device.
+  - Collected, linked to the account, for the app to work: **name, email, photos and videos you share, comments and likes**. **Crash logs**, not linked to the person (sent to Sentry). No analytics, no ads. Saved posts and onboarding answers stay on the device.
   - Shared: **none** by us.
   - Note in the form/notes that the app embeds **YouTube** videos and loads **map tiles from
     OpenFreeMap**; those third parties see the user's IP per their own policies.
@@ -58,7 +58,7 @@ Status key: `[ ]` to do · `[x]` done
       (needs a free **D-U-N-S number** + legal entity + domain website + work email).
 - [ ] **Create the app record** with bundle ID `zw.co.rnbdancehalllovers.app` (exact match).
 - [ ] **Agreements, Tax, Banking** — accept the free-app agreement.
-- [ ] **App Privacy questionnaire** — must match `PrivacyInfo.xcprivacy`: no tracking; name, email, user ID, photos or videos and other user content, linked to the person, for app functionality.
+- [ ] **App Privacy questionnaire** — must match `PrivacyInfo.xcprivacy`: no tracking; name, email, user ID, photos or videos and other user content, linked to the person, for app functionality; crash data, not linked to the person.
 - [ ] **Age rating questionnaire** — Apple's new system; complete for every app.
 - [ ] **Screenshots** — required for the **6.9"** and **6.5"** iPhone sizes (and iPad sizes if you enable iPad).
 - [ ] **App information** — name (30), subtitle (30), description, keywords, support URL, marketing URL.

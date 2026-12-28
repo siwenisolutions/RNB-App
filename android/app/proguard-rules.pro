@@ -1,5 +1,7 @@
 # kotlinx.serialization: keep generated serializers for the API models.
 -keepattributes *Annotation*, InnerClasses
+# Crash reports need real line numbers.
+-keepattributes SourceFile, LineNumberTable
 -dontnote kotlinx.serialization.**
 -keepclassmembers class zw.co.rnbdancehalllovers.app.data.** {
     *** Companion;

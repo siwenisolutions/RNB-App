@@ -1,4 +1,7 @@
 import SwiftUI
+#if !DEBUG
+import Sentry
+#endif
 
 @main
 struct RnBApp: App {
@@ -7,6 +10,19 @@ struct RnBApp: App {
     @State private var link: URL?
 
     init() {
+        #if !DEBUG
+        // A crash or freeze is sent to Sentry (project rnb-iphone) from released apps only. No names, emails, taps,
+        // screens or web addresses. The address below can only send, so it is not a secret.
+        SentrySDK.start { o in
+            o.dsn = "https://f6110292f165fbf33411a79d38495c11@o4512679584137216.ingest.de.sentry.io/4512679589118032"
+            o.environment = "production"
+            o.sendDefaultPii = false
+            o.enableAutoSessionTracking = false
+            o.enableNetworkBreadcrumbs = false
+            o.enableCaptureFailedRequests = false
+            o.enableSwizzling = false
+        }
+        #endif
         // room for photos on disk and in memory, so scrolling back never downloads them again
         URLCache.shared = URLCache(memoryCapacity: 40 * 1024 * 1024, diskCapacity: 300 * 1024 * 1024)
     }
