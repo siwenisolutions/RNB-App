@@ -90,11 +90,14 @@ function buildProducts(list){
 const relAgo=ms=>{const m=Math.max(1,Math.round((Date.now()-ms)/60000));return m<60?m+'m':m<1440?Math.round(m/60)+'h':Math.round(m/1440)+'d'};
 /* the first upcoming event, or the latest past one, for hero pictures */
 const heroEv=()=>EVENTS[0]||PAST[0]||{g:G.a,img:'',lng:CITIES[0][3][0],lat:CITIES[0][3][1],name:'RnB Dancehall Lovers',tiers:[]};
-/* Reels: the TikTok, Instagram and YouTube links the client adds in the CRM. The older YouTube clips only fill in until there are five. */
+/* Reels that play inside the app: R&B's own video from the website, then the TikTok and YouTube links from the CRM.
+   Instagram only lets its videos play on Instagram, so its links are left out; those videos are shared from the app instead.
+   The older YouTube clips only fill in until there are five. */
 const YT_FILL=SAMPLE_REELS.slice();
-function siteReels(list){
-  const own=(Array.isArray(list)?list:[]).filter(r=>r&&/^(tt:\d{8,}|ig:[\w-]{5,}|yt:[\w-]{11})$/.test(r.key||'')).map((r,i)=>({id:'sr-'+r.key.replace(/\W/g,'-'),u:OFFICIAL.handle,off:1,g:gOf(i),cap:String(r.text||''),
+function siteReels(list,hero){
+  const own=(Array.isArray(list)?list:[]).filter(r=>r&&/^(tt:\d{8,}|yt:[\w-]{11})$/.test(r.key||'')).map((r,i)=>({id:'sr-'+r.key.replace(/\W/g,'-'),u:OFFICIAL.handle,off:1,g:gOf(i),cap:String(r.text||''),
     ...(r.key.slice(0,2)==='yt'?{yt:r.key.slice(3)}:{ext:r.key})}));
+  (Array.isArray(hero)?hero:[]).filter(m=>m&&/^video\//.test(m.mime||'')&&m.id>0).forEach(m=>own.unshift({id:'sr-v'+m.id,u:OFFICIAL.handle,off:1,g:G.b,cap:'A night with R&B Dancehall Lovers',media:SITE_ORIGIN+'/media/'+m.id,mtype:'video'}));
   SAMPLE_REELS.length=0;own.forEach(r=>SAMPLE_REELS.push(r));if(own.length<5)YT_FILL.forEach(r=>SAMPLE_REELS.push(r));
   const sig=SAMPLE_REELS.map(r=>r.id).join();if(sig!==siteReels.sig){siteReels.sig=sig;if(typeof freshReels==='function')freshReels()}
 }
@@ -107,7 +110,7 @@ function applySite(d){
   all.filter(e=>!e.past).forEach(e=>EVENTS.push(e));
   all.filter(e=>e.past).reverse().forEach(e=>PAST.push(e));
   Object.keys(SITE).forEach(k=>delete SITE[k]);Object.assign(SITE,d.site||{});
-  siteReels(d.reels);
+  siteReels(d.reels,(d.slots||{}).hero);
   PRODUCTS.length=0;buildProducts(d.products||[]).forEach(p=>PRODUCTS.push(p));
   SAMPLE_POSTS.length=0;buildPosts(all,d.gallery||[]).forEach(p=>SAMPLE_POSTS.push(p));
   buildMerchPosts(SAMPLE_POSTS).forEach(p=>SAMPLE_POSTS.push(p));SAMPLE_POSTS.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.ts-a.ts);
@@ -120,8 +123,8 @@ function applySite(d){
     STORY_AGO[1]=relAgo(Math.max(...SAMPLE_POSTS.map(p=>p.ts)))}
   if(typeof placeStories==='function')placeStories();
   NOTIFS.length=0;
-  EVENTS.forEach(e=>NOTIFS.push([`${e.name}: ${e.venue}, ${fmtDate(e.iso)}`,'Upcoming']));
-  PAST.filter(e=>e.photos.length>=10).slice(0,1).forEach(e=>{const q=SAMPLE_POSTS.find(x=>x.id==='rdl-p'+e.id);NOTIFS.push([`Photos from ${e.name} are up`,q?relAgo(q.ts)+' ago':''])});
+  EVENTS.forEach(e=>{const q=SAMPLE_POSTS.find(x=>x.ev===e.id);NOTIFS.push([`${e.name}: ${e.venue}, ${fmtDate(e.iso)}`,q?q.ts:e.startMs])});
+  PAST.filter(e=>e.photos.length>=10).slice(0,1).forEach(e=>{const q=SAMPLE_POSTS.find(x=>x.id==='rdl-p'+e.id);NOTIFS.push([`Photos from ${e.name} are up`,q?q.ts:e.startMs])});
   return true
 }
 function loadSaved(){try{const s=JSON.parse(localStorage.getItem('rdl_site')||'null');return s&&s.events?s:null}catch(e){return null}}

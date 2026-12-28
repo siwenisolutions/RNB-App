@@ -1,17 +1,18 @@
-/* Organiser accounts. A member asks for one; the team approves it in the CRM. An organiser sends in events
+/* Business accounts (organisers). A member asks for one; the team approves it in the CRM. An organiser sends in events
    and merch from the + button; the team checks each one and puts it live on the website, and it then shows
    here like every other event or product. Everything is kept on the server (/api/app/organiser). */
 (function(){
   'use strict';
   ['rdl_acct','rdl_org','rdl_orgev','rdl_orgmerch'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
-  S.org=null;S.orgItems=[];
+  S.org=null;S.orgItems=[];S.orders=[];
   const approved=()=>!!S.org&&S.org.status==='yes';
   let busy=false;
   async function loadOrg(){
-    if(!RDLAuth.token()){if(S.org){S.org=null;S.orgItems=[]}return}
+    if(!RDLAuth.token()){if(S.org){S.org=null;S.orgItems=[];S.orders=[]}return}
     const r=await RDLAuth.call('/organiser');if(!r.ok||!r.json)return;
-    const sig=JSON.stringify([S.org,S.orgItems]);S.org=r.json.organiser;S.orgItems=r.json.items;
-    if(sig!==JSON.stringify([S.org,S.orgItems])&&S.screen==='profile'&&!S.sheet&&!cr)rerender();
+    const all=()=>JSON.stringify([S.org,S.orgItems,S.orders]),sig=all();S.org=r.json.organiser;S.orgItems=r.json.items;S.orders=r.json.orders||[];
+    if(sig!==all()&&['profile','bhome','borders','bhub'].includes(S.screen)&&!S.sheet&&!cr)rerender();
+    if(S.biz&&S.screen==='home'&&S.org&&!loadOrg.done&&!S.sheet&&!cr&&!pages.length)openBusiness();if(S.screen)loadOrg.done=1; /* a business opens on its own side */
   }
   window.loadOrg=loadOrg; /* social.js calls it whenever the feed is loaded */
   const WORDS={waiting:'Waiting for the team',live:'Live',no:'Not approved',removed:'No longer on sale'};
@@ -20,9 +21,9 @@
   Object.assign(A,{
     acctuse:v=>{const on=v==='rnb';closeSheet();if(on!==S.as)actAs(on)},
     switchacct:()=>{openSheet('acct');loadOrg().then(()=>{if(S.sheet&&S.sheet.type==='acct')refreshSheet()})},
-    orgnew:()=>{if(S.sheet)closeSheet();if(needAccount())return;setTimeout(openOrgForm,240)},
-    orgevent:()=>openCreate('event'),
-    orgmerch:()=>openCreate('merch'),
+    orgnew:v=>{if(S.sheet)closeSheet();if(needAccount())return;setTimeout(()=>openOrgForm(v),240)},
+    orgevent:()=>sendIn('event'),
+    orgmerch:()=>sendIn('merch'),
     orgitem:v=>{const i=S.orgItems.find(x=>x.id===+v);if(!i)return;if(i.status==='live'&&i.event_id&&EVENTS.some(e=>e.id===i.event_id))return A.evinfo(i.event_id);S.orgv=i.id;openSheet('orgitem')},
     orgdrop:async v=>{
       const i=S.orgItems.find(x=>x.id===+v);if(!i)return;
@@ -32,26 +33,29 @@
     }
   });
 
-  /* ---------- asking for an organiser account ---------- */
-  function openOrgForm(){
-    const d=S.org||{name:'',category:'Event organiser',bio:''};
-    const pg=openPage('orgnew',()=>({title:'Organiser account',right:`<button class="btn sm" data-a="orgsave">Send</button>`,html:`<div style="padding:8px 20px 120px">
-      <div style="text-align:center;margin:6px 0 18px"><span class="orgav big"><img src="logo.png" alt=""></span><p class="mute" style="font-size:14px;line-height:1.45;margin:12px 10px 0">Organisers can send in events with tickets, and merch. Our team checks your account first, then each thing you send.</p></div>
-      <div class="efl"><label for="og-n">Organisation name</label><input id="og-n" maxlength="60" value="${esc(d.name)}" autocomplete="organization"></div>
-      <div class="efl"><label for="og-c">Category</label><select id="og-c">${['Event organiser','Venue','Artist','DJ','Brand'].map(c=>`<option ${c===d.category?'selected':''}>${c}</option>`).join('')}</select></div>
+  const sendIn=k=>approved()?openCreate(k):toast(S.org&&S.org.status==='waiting'?'Our team is still checking your business.':'Your business has to be approved first.');
+
+  /* ---------- asking for a business account ---------- */
+  window.BIZ_CATS=['Event organiser','Venue','Artist','DJ','Brand'];
+  function openOrgForm(role){
+    const d=S.org||{name:'',category:BIZ_CATS.includes(role)?role:'Event organiser',bio:''};
+    const pg=openPage('orgnew',()=>({title:'Business account',right:`<button class="btn sm" data-a="orgsave">Send</button>`,html:`<div style="padding:8px 20px 120px">
+      <div style="text-align:center;margin:6px 0 18px"><span class="orgav big"><img src="logo.png" alt=""></span><p class="mute" style="font-size:14px;line-height:1.45;margin:12px 10px 0">For hosts, DJs, venues and brands. You can send in events with tickets, and merch. Our team checks your business first, then each thing you send.</p></div>
+      <div class="efl"><label for="og-n">Business or stage name</label><input id="og-n" maxlength="60" value="${esc(d.name)}" autocomplete="organization"></div>
+      <div class="efl"><label for="og-c">Category</label><select id="og-c">${BIZ_CATS.map(c=>`<option ${c===d.category?'selected':''}>${c}</option>`).join('')}</select></div>
       <div class="efl"><label for="og-b">Bio</label><textarea id="og-b" maxlength="150" placeholder="What you run, where and when">${esc(d.bio)}</textarea></div>
-      <label class="row" style="gap:10px;margin-top:14px;font-size:14px;line-height:1.4;align-items:flex-start"><input id="og-ok" type="checkbox" style="width:20px;height:20px;flex:none;margin-top:1px;accent-color:#000"><span>I'm authorised to run this organisation's account.</span></label>
+      <label class="row" style="gap:10px;margin-top:14px;font-size:14px;line-height:1.4;align-items:flex-start"><input id="og-ok" type="checkbox" style="width:20px;height:20px;flex:none;margin-top:1px;accent-color:#000"><span>I may run this business's account.</span></label>
     </div>`}));
     pg.w.dataset.org='1';
   }
   A.orgsave=async()=>{
     const w=document.querySelector('.ppage[data-org]');if(!w||busy)return;const v=id=>(w.querySelector('#'+id)||{}).value||'';
     const name=RDLSec.clean(v('og-n'),60),bio=RDLSec.clean(v('og-b'),150,true);
-    if(name.length<2)return fail('Add the organisation name.');
+    if(name.length<2)return fail('Add the name of your business.');
     if(!w.querySelector('#og-ok').checked)return fail('Confirm that you can run this account.');
     const sb=RDLSec.spam(bio);if(sb)return fail('Bio: '+sb);
     busy=true;const r=await social('/organiser',{name,category:v('og-c'),bio,agree:true});busy=false;if(!r)return;
-    S.org=r.organiser;closePage(true);rerender();ok('Sent. We will let you know.');
+    S.org=r.organiser;closePage(true);openBusiness();ok('Sent. We will let you know.');
   };
 
   /* ---------- sheets ---------- */
@@ -62,8 +66,8 @@
       const me=S.prof,o=S.org,u=RDLAuth.user()||{},row=(on,to,av,b,s)=>`<button class="acrow ${on?'on':''}" data-a="acctuse" data-v="${to}" aria-pressed="${on}">${av}<span style="flex:1;min-width:0;text-align:left"><b>${b}</b><span class="mute">${s}</span></span>${on?svg('check','style="width:20px;height:20px;flex:none"'):''}</button>`;
       return `${row(!S.as,'me',S.as?pAv(G.a,u.name||'Me',44):avatar(44,false),esc(S.as?u.name||'Your account':me.handle),(S.as?'':esc(me.name)+' · ')+'Personal')}
       ${S.team?row(S.as,'rnb',pAv(G.b,OFFICIAL.name,44),esc(OFFICIAL.name)+tick(OFFICIAL.name),'Post, reply and share stories as R&amp;B'):''}
-      ${o?`<div class="acrow"><span class="orgav"><img src="logo.png" alt=""></span><span style="flex:1;min-width:0;text-align:left"><b>${esc(o.name)}</b><span class="mute">${esc(o.category)} · ${o.status==='yes'?'Approved':WORDS[o.status]}</span></span></div>`:''}
-      ${!S.as&&(!o||o.status==='no')?`<button class="btn" data-a="orgnew" style="margin-top:12px">${svg('plus','data-tg style="width:17px;height:17px;flex:none"')}${o?'Ask again':'Ask for an organiser account'}</button><p class="mute" style="font-size:12px;text-align:center;margin:8px 0 0">For venues, DJs and promoters</p>`:''}`;
+      ${o?`<button class="acrow" data-a="biz"><span class="orgav"><img src="logo.png" alt=""></span><span style="flex:1;min-width:0;text-align:left"><b>${esc(o.name)}</b><span class="mute">${esc(o.category)} · ${o.status==='yes'?'Business side':WORDS[o.status]}</span></span></button>`:''}
+      ${!S.as&&(!o||o.status==='no')?`<button class="btn" data-a="orgnew" style="margin-top:12px">${svg('plus','data-tg style="width:17px;height:17px;flex:none"')}${o?'Ask again':'Open a business account'}</button><p class="mute" style="font-size:12px;text-align:center;margin:8px 0 0">For hosts, DJs, venues and brands</p>`:''}`;
     }
     if(t==='orgitem'){
       const i=S.orgItems.find(x=>x.id===S.orgv);if(!i)return '';
@@ -75,25 +79,10 @@
     return _sh.apply(this,arguments);
   };
 
-  /* ---------- business side: chips on the profile, and the Business Hub ---------- */
-  const hasBiz=()=>S.as||approved();
-  window.bizChips=on=>!RDLAuth.token()||!(S.team||hasBiz()||S.prefs.who&&S.prefs.who!=='fan')?'':`<div class="htags rise" style="--i:1"><button class="${on==='me'?'on':''}" data-a="bizme">${svg(S.as?'check':'user')}${esc(S.as?OFFICIAL.name:'Me')}</button>${hasBiz()?`<button class="${on==='biz'?'on':''}" data-a="biz">${svg('grid')}Business Hub</button>`:S.org?`<button data-a="switchacct">${svg('store')}${esc(S.org.name)}</button>`:`<button data-a="orgnew">${svg('store')}Open a business account</button>`}${S.team?`<button data-a="switchacct">${svg('refresh')}Switch account</button>`:''}</div>`;
-  const stat=(n,l)=>`<div class="tile"><span>${l}</span><b>${fmtN(n)}</b></div>`;
-  function hubPage(){
-    const t=S.hubt||'over',l=S.orgItems,live=k=>l.filter(i=>i.kind===k&&i.status==='live').length,sold=l.reduce((n,i)=>n+i.sold,0),wait=l.filter(i=>i.status==='waiting').length;
-    const mine=S.posts.concat(S.mreels).filter(p=>(p.u==='You'||S.as&&isOfficial(p.u))&&!p.ad),sum=f=>mine.reduce((n,p)=>n+f(p.id),0);
-    const items=k=>{const x=l.filter(i=>!k||i.kind===k);return x.length?x.map(i=>`<button class="hc" data-a="orgitem" data-v="${i.id}"><span class="orgth">${bg(G.a,i.photo?'m:'+/\d+/.exec(i.photo)[0]:'',200)}</span><span style="flex:1;min-width:0"><b>${esc(i.title)}</b><small>${WORDS[i.status]}${i.kind==='event'&&i.status==='live'?' · '+i.sold+' sold':''}</small></span>${svg('arrow')}</button>`).join(''):`<div class="empty">Nothing here yet.</div>`};
-    const acts=S.as?[['compose','Post now'],['newstory','Add a story']]:[['orgevent','New event'],['orgmerch','New merch']];
-    const card=`<div class="hubc"><span>${S.as?'Followers':'Tickets sold'}</span><strong>${fmtN(S.as?(S.who?S.who.followers:0):sold)}</strong><div class="two"><div><span>${S.as?'Likes':'Events live'}</span><b>${fmtN(S.as?sum(nLikes):live('event'))}</b></div><div><span>${S.as?'Comments':'Merch live'}</span><b>${fmtN(S.as?sum(nCmts):live('merch'))}</b></div></div><div class="row" style="gap:8px">${acts.map(([a,x])=>`<button class="btn inv" data-a="${a}">${x}</button>`).join('')}</div></div>`;
-    const tabs=S.as?[]:[['over','Overview'],['event','Events'],['merch','Merch']];
-    const body=S.as?`${secHead('heart','Your posts')}<div class="tiles">${stat(mine.length,'Posts')}${stat(S.alerts.length,'New activity')}</div>${secHead('store','Tickets, merch and sales')}<button class="hc" data-a="bizcrm"><span class="hci">${svg('grid')}</span><span style="flex:1"><b>Open the CRM</b><small>Events, prices, orders and money</small></span>${svg('arrow')}</button>`
-      :t==='over'?`${secHead('bolt','Needs you today')}${wait?`<div class="hc"><span class="hci">${svg('clk')}</span><span><b>${wait} waiting for our team</b><small>We check each one before it goes live</small></span></div>`:'<div class="hc"><span>Nothing is waiting for you.</span></div>'}${secHead('store','Everything you sent')}${items('')}`:items(t);
-    return{title:'Business Hub',html:`<div class="pgp">${bizChips('biz')}${tabs.length?`<div class="htags">${tabs.map(([v,x])=>`<button class="${t===v?'on':''}" data-a="hubt" data-v="${v}">${x}</button>`).join('')}</div>`:''}${t==='over'||S.as?card:''}${body}</div>`};
-  }
-  Object.assign(A,{
-    biz:()=>{if(pages.some(p=>p.key==='biz'))return;S.hubt='over';const pg=openPage('biz',hubPage);pg.w.dataset.live='biz';loadOrg().then(()=>repage('biz'))},
-    bizme:()=>{if(pages.some(p=>p.key==='biz'))closePage(true)},hubt:v=>{S.hubt=v},bizcrm:()=>openSiteWindow(SITE_ORIGIN+'/admin')
-  });
+  /* ---------- the way between the fan side and the business side, on the profile ---------- */
+  window.bizChips=()=>{if(!RDLAuth.token())return '';const b=inBiz();
+    return `<div class="htags rise" style="--i:1"><button class="${b?'':'on'}" data-a="${b?'bizme':'noop'}">${svg(S.as?'check':'user')}${esc(S.as?OFFICIAL.name:'Me')}</button><button class="${b?'on':''}" data-a="${b?'noop':'biz'}">${svg('store')}${S.org&&!S.as?esc(S.org.name):S.as?'Business side':'Open a business account'}</button>${S.team?`<button data-a="switchacct">${svg('refresh')}Switch account</button>`:''}</div>`};
+  A.bizcrm=()=>openSiteWindow(SITE_ORIGIN+'/admin');
 
   /* ---------- new event, new merch ---------- */
   const _crR=crRender;
@@ -141,7 +130,7 @@
         put('photo',await photoFor(f.file,'',1600),'photo.jpg');put('photo_thumb',await photoFor(f.file,'',480),'thumb.jpg');
         put('kind',kind);['title','starts_at','venue','city','about','price','category','sizes'].forEach(k=>put(k,f[k]));put('tiers',JSON.stringify(f.tiers));
         const r=await social('/organiser/items',d);
-        if(r){S.orgItems.unshift(r.item);URL.revokeObjectURL(f.img);closeCreate();S.screen==='profile'?rerender():tab('profile');ok('Sent. We will let you know.')}
+        if(r){S.orgItems.unshift(r.item);URL.revokeObjectURL(f.img);closeCreate();S.screen==='bhome'?rerender():openBusiness();ok('Sent. We will let you know.')}
       }catch(e){fail('That photo could not be read. Try a JPG or PNG.')}
       busy=false;if(cr&&b)b.textContent='Send';
     }

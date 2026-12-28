@@ -23,7 +23,7 @@ const userPage=name=>()=>{
   let body='';
   if(!c)body=empty('grid','Loading...','');
   else if(tab==='posts')body=posts.length?`<div class="pgrid">${posts.map(p=>off&&!p.media?(p.slides||[p.img]).filter(Boolean).map(k=>`<button class="ptile" data-a="upview" data-v="${p.id}" aria-label="Open photo">${bg(p.g,k,300)}</button>`).join(''):tileU(p)).join('')}</div>`:empty('cam2','No posts yet','When '+esc(n)+' shares photos, they appear here.');
-  else if(tab==='reels')body=!reels.length?empty('reels','No reels yet','When '+esc(n)+' shares reels, they appear here.'):`<div class="pgrid">${reels.map(r=>`<button class="ptile rl" data-a="${r.media?'openpost':'ureel'}" data-v="${r.id}" aria-label="Open reel">${r.media?`<video src="${r.media}#t=0.1" muted playsinline preload="metadata" style="filter:${r.css||'none'}"></video>`:r.yt?`<div class="ph" style="background:${r.g}"></div><img src="https://i.ytimg.com/vi/${r.yt}/hq2.jpg" alt="" loading="lazy">`:`<div class="ph" style="background:${r.g}"></div><span class="ptxt">${esc(r.cap||'')}</span>`}<i class="pk">${svg('play','style="width:12px;height:12px"')}</i></button>`).join('')}</div>`;
+  else if(tab==='reels')body=!reels.length?empty('reels','No reels yet','When '+esc(n)+' shares reels, they appear here.'):`<div class="pgrid">${reels.map(r=>`<button class="ptile rl" data-a="${r.media&&!r.off?'openpost':'ureel'}" data-v="${r.id}" aria-label="Open reel">${r.media?`<video src="${r.media}#t=0.1" muted playsinline preload="metadata" style="filter:${r.css||'none'}"></video>`:r.yt?`<div class="ph" style="background:${r.g}"></div><img src="https://i.ytimg.com/vi/${r.yt}/hq2.jpg" alt="" loading="lazy">`:`<div class="ph" style="background:${r.g}"></div><span class="ptxt">${esc(r.cap||'')}</span>`}<i class="pk">${svg('play','style="width:12px;height:12px"')}</i></button>`).join('')}</div>`;
   else body=c.tagged.length?`<div class="pgrid">${c.tagged.map(p=>tileU(p).replace('data-a="upview"','data-a="openpost"')).join('')}</div>`:empty('tag','No tagged posts','Photos of '+esc(n)+' will appear here.');
   const st=(v,l,a)=>`<button class="pst" ${a?`data-a="ulist" data-v="${a}:${esc(n)}"`:''}><b>${fmtN(v)}</b><span>${l}</span></button>`;
   return{title:esc(q[1]),right:off?'':`<button class="circ" data-a="umore" data-v="${esc(n)}" aria-label="More options">${svg('menu')}</button>`,html:`<div class="pgp">
@@ -44,13 +44,15 @@ Object.assign(A,{
  utab:v=>{S.utab=v},
  ushare:n=>{S.umu=n;A.um('share')},
  unblock:async n=>{if(await setBlock(n,false)){toast('Unblocked '+n);if(await loadPerson(idOf(n)))repage('pusr')}},
- ureel:()=>{closeAllPages();S.fview='reels';tab('feed')},
+ /* Reels, opening on the chosen one */
+ ureel:v=>{closeAllPages();if(S.sheet)closeSheet(true);const same=x=>String(x.id).replace(/~\d+$/,'')===String(v).replace(/~\d+$/,''),r=S.reels.find(same);if(r)S.reels=[r].concat(S.reels.filter(x=>x!==r));S.fview='reels';
+  if(S.screen==='feed'&&S.stack.length<=1){curEl.innerHTML='';rerender()}else tab('feed')},
  /* one post on its own, by its key: from an alert, a tag or a link */
  openpost:async v=>{
   let p=postBy(v)||S.posts.concat(S.reels).find(x=>keyOf(x.id)===v);
   if(!p){const st=S.stories.find(x=>x.key===v);if(st){const i=st.mine?0:STORIES.findIndex(s=>s[0]===nameOf(st.author));if(i>=0){closeAllPages();return openStory(i)}}
    toast('That post is no longer there');return}
-  if(p.yt||p.ext)return A.ureel();
+  if(p.yt||p.ext||p.off)return A.ureel(p.id);
   const id=p.id,pg=openPage('pone',()=>{const x=postBy(id);return{title:'Post',html:`<div style="padding:0 20px 90px">${x?postHTML(x,0):'<div class="pempty"><b>That post is no longer there</b></div>'}</div>`}});pg.w.dataset.live='pone';return id},
  ustory:v=>{const i=STORIES.findIndex(s=>s[0]===v);if(i<1){toast('No story right now');return}closeAllPages();setTimeout(()=>openStory(i),50)},
  upview:v=>{const p=postBy(v);if(!p)return;const n=p.u;

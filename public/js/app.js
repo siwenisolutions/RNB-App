@@ -7,10 +7,10 @@ const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==nul
 
 const S={
   screen:'',stack:[],ev:(EVENTS[0]||{}).id||0,tier:'ga',qty:1,genre:'all',exview:'list',exsel:null,msh:'min',mchip:'all',mq:'',
-  tview:'buy',tcountry:'all',ttype:'all',country:RDLPay.detect(),
+  tview:'buy',country:RDLPay.detect(),
   fview:'posts',posts:SAMPLE_POSTS.slice(),reels:SAMPLE_REELS.slice(),cmt:null,
   cat:'all',cart:[],prod:0,size:'M',pq:1,tix:load('rdl_tix2',[]),
-  prof:load('rdl_prof',{name:'You',handle:'you',bio:''}),ptab:'posts',prefs:load('rdl_prefs',{}),myStories:[],oldStories:[],pw:null,buy:null,sheet:null,seen:load('rdl_seen',{}),saved:{},pl:null,mf:'all',rmuted:true
+  prof:load('rdl_prof',{name:'You',handle:'you',bio:''}),ptab:'posts',prefs:load('rdl_prefs',{}),myStories:[],oldStories:[],pw:null,buy:null,sheet:null,seen:load('rdl_seen',{}),saved:{},mf:'all',rmuted:true
 };
 if(!Array.isArray(S.tix))S.tix=[];
 /* Only tickets from the real ticket system are kept. Tickets made by the old test checkout are removed,
@@ -68,6 +68,7 @@ const I={
  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  music:'<path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="3"/><circle cx="17.500" cy="16" r="3"/>',
  user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',grid:'<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+ card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',shuf:'<path d="M3 7h3.500c2 0 3.200 1 4.200 2.700l2.600 4.600C14.300 16 15.500 17 17.500 17H21M3 17h3.500c1.700 0 2.900-.8 3.800-2M13.700 9c.9-1.200 2.100-2 3.800-2H21M18 4l3 3-3 3M18 14l3 3-3 3"/>',rep:'<path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/>',
  vol0:'<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/>',vol1:'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',map:'<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',nav:'<polygon points="3 11 22 2 13 21 11 13 3 11"/>',bookmark:'<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',up:'<path d="M12 20V5M6 11l6-6 6 6"/>',tleft:'<path d="M18 20v-8a3 3 0 0 0-3-3H6M10 5L5 9l5 4"/>',tright:'<path d="M6 20v-8a3 3 0 0 1 3-3h9M14 5l5 4-5 4"/>',uturn:'<path d="M8 20V9a4 4 0 0 1 8 0v4M12 9l4 4 4-4"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',check:'<path d="M20 6 9 17l-5-5"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',link:'<path d="M10 14a4 4 0 0 0 5.600 0l3-3a4 4 0 0 0-5.600-5.600l-1 1M14 10a4 4 0 0 0-5.600 0l-3 3a4 4 0 0 0 5.600 5.600l1-1"/>',pin:'<path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
  reels:'<circle cx="12" cy="12" r="10"/> <polygon points="10 8 16 12 10 16 10 8"/>',go:'<path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/>',store:'<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/> <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/> <path d="M2 7h20"/> <path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>'
 };
@@ -79,11 +80,14 @@ const LOGO_H=44;
 const TAGI={all:'sparkle',rnb:'music',dancehall:'wave',free:'tag',ZW:'pin',ZA:'pin',GB:'pin',early:'bolt',table:'tbl',event:'ticket',vip:'crown',tees:'shirt',hoodies:'hood',caps:'capi',New:'sparkle',Hot:'fire',Tour:'pin',Drop:'bolt'};
 const tg=(k,l,ic)=>{const n=ic||TAGI[k]||TAGI[String(k).split(' ')[0]];return (n&&I[n]?svg(n,'data-tg style="width:15px;height:15px;flex:none;margin-right:6px;stroke-width:2.2"'):'')+l};
 const folL=(on)=>(on?svg('check','data-tg style="width:15px;height:15px;flex:none"')+'Following':svg('userplus','data-tg style="width:15px;height:15px;flex:none"')+'Follow');
-const hIc=n=>I[n]?svg(n,'data-hi style="width:20px;height:20px;flex:none"'):'';
+/* The R&B colours for words: big titles change colour word by word, a section heading and its icon share one. */
+const HUE={ticket:1,bolt:2,music:3,play:3,bag:4,userplus:4,user:4,grid:4,cam2:5,mic:5,store:2,chat:4,lock:2,gear:5,arch:3,film:1,reels:1};
+const hIc=n=>I[n]?svg(n,`data-hi style="width:20px;height:20px;flex:none;color:var(--w${HUE[n]||4})"`):'';
+const hue=t=>`<span class="hue">${t.split(' ').map(w=>`<i>${w}</i>`).join(' ')}</span>`;
 /* The parts every screen is built from: the bar with the logo, a page title, and a section heading. */
 const topBar=(right,left='')=>`<div class="row between tbar rise" style="--i:0"><div class="row" style="gap:12px;min-width:0">${logo(LOGO_H)}${left}</div><div class="row" style="gap:8px;flex:none">${right}</div></div>`;
-const pageTitle=(ic,t)=>`<h1 class="ptitle">${svg(ic)}${t}</h1>`;
-const secHead=(ic,t,a,v,l='View all')=>`<div class="sech rise" style="--i:2"><h2>${hIc(ic)}${t}</h2>${a?`<button class="va" data-a="${a}" ${v?`data-v="${v}"`:''}>${l}</button>`:''}</div>`;
+const pageTitle=(ic,t)=>`<h1 class="ptitle">${svg(ic,'style="color:var(--w1)"')}${hue(t)}</h1>`;
+const secHead=(ic,t,a,v,l='View all')=>`<div class="sech rise" style="--i:2"><h2 style="color:var(--w${HUE[ic]||4})">${hIc(ic)}${t}</h2>${a?`<button class="va" data-a="${a}" ${v?`data-v="${v}"`:''}>${l}</button>`:''}</div>`;
 const roundBtn=(ic,a,label,v,n)=>`<button class="circ" data-a="${a}" ${v?`data-v="${v}"`:''} aria-label="${label}">${svg(ic)}${n?`<i class="nb">${n>9?'9+':n}</i>`:''}</button>`;
 const meBtn=()=>`<button class="circ" data-a="tab" data-v="profile" aria-label="My profile" style="overflow:hidden">${S.prof.photo?`<img src="${esc(S.prof.photo)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:svg('user')}</button>`;
 const logo=(px,draw)=>`<img class="logo ${draw?'draw':''}" src="logo.png" alt="RNB Dancehall Lovers" height="${px}" style="height:${px}px">`;
@@ -113,8 +117,8 @@ const evWhen=e=>fmtDate(e.iso)+' · '+fmtTime(e.iso);
 function eventCard(e,big){
   return `<button class="${big?'sc':'evc'}" data-a="evinfo" data-v="${e.id}">${bg(e.g,e.img,big?900:600)}<i class="evw">${evWhen(e)}</i><span class="evt"><b>${esc(e.name)}</b><span>${esc(e.venue)}, ${esc(e.city)}</span><em>${offerPrice(e)}</em></span></button>`;
 }
+const nightCard=x=>`<button class="gcol" data-a="openpost" data-v="rdl-p${x.id}"><span class="g">${x.photos.slice(0,4).map(k=>`<i>${bg(x.g,k,300)}</i>`).join('')}</span><b>${esc(x.name)}</b></button>`;
 function bell(){return `<button class="circ" data-a="notif" aria-label="Notifications">${svg('bell')}${unread()?`<i class="nb">${unread()>9?'9+':unread()}</i>`:''}</button>`}
-function typeMatch(t,f){return f==='all'||(f==='early'&&t.type==='early')||(f==='table'&&t.type==='table')||(f==='event'&&(t.type==='ga'||t.type==='vip'))}
 
 /* ---------- screens ---------- */
 const SCREENS={
@@ -123,15 +127,16 @@ home(){
    cats=[['all','grid','All'],['rnb','music','R&amp;B'],['dancehall','wave','Dancehall']],
    quick=[['ticket','Tickets','tab','tickets'],['reels','Reels','goreels',''],['music','Music','gomusic',''],['bag','Merch','tab','shop'],['sparkle','Plan my night','vibe','']];
   return `${topBar(roundBtn('pin','tab','Map','map')+bell()+meBtn())}
-  <h1 class="hey rise" style="--i:1">${e?esc(e.city)+'? Say less.':'Say less.'}</h1>
+  <h1 class="hey rise" style="--i:1">${hue(e?esc(e.city)+'? Say less.':'Say less.')}</h1>
   <label class="ask rise" style="--i:1">${svg('search')}<input id="exq" type="search" placeholder="Search events and venues" value="${esc(S.q||'')}" aria-label="Search events" autocomplete="off"><span class="go">${svg('go')}</span></label>
   <div class="cats rise" style="--i:2">${cats.map(([c,i,l])=>`<button class="cat ${S.genre===c?'on':''}" data-a="genre" data-v="${c}" aria-pressed="${S.genre===c}"><i>${svg(i)}</i>${l}</button>`).join('')}</div>
+  ${banners('home')}
   ${secHead('ticket','What’s on',EVENTS.length?'tab':'','tickets')}
   <div class="rail rise" id="exlist" style="--i:3">${exCards(list)}</div>
   ${secHead('bolt','Get going')}
   <div class="cats blk rise" style="--i:3">${quick.map(([i,l,a,v])=>`<button class="cat" data-a="${a}" ${v?`data-v="${v}"`:''}><i>${svg(i)}</i>${l}</button>`).join('')}</div>
   ${PRODUCTS.length?secHead('bag','Official merch','tab','shop')+`<div class="rail rise" style="--i:4">${PRODUCTS.map((p,i)=>`<button class="pcol" data-a="prod" data-v="${i}"><span class="pim">${bg(p.g,p.img,480)}</span><b>${esc(p.n)}</b><span>${p.p?'$'+p.p:'Ask for the price'}</span></button>`).join('')}</div>`:''}
-  ${nights.length?secHead('cam2','Past nights','gofeed','')+`<div class="rail rise" style="--i:4">${nights.map(x=>`<button class="gcol" data-a="openpost" data-v="rdl-p${x.id}"><span class="g">${x.photos.slice(0,4).map(k=>`<i>${bg(x.g,k,300)}</i>`).join('')}</span><b>${esc(x.name)}</b></button>`).join('')}</div>`:''}
+  ${nights.length?secHead('cam2','Past nights','gofeed','')+`<div class="rail rise" style="--i:4">${nights.map(nightCard).join('')}</div>`:''}
   ${secHead('music','Playlists','gomusic','')}<div class="rail rise" style="--i:4">${PLAYLISTS.map(p=>`<button class="pcol" data-a="goplay" data-v="${p.id}"><span class="pim">${bg(p.g,p.img,420)}</span><b>${esc(p.n)}</b><span>${esc(p.d)}</span></button>`).join('')}</div>`;
 },
 map(){
@@ -144,7 +149,7 @@ map(){
    <div class="hs" style="margin-top:10px;gap:8px">${chips.map(([c,l])=>`<button class="chip ${S.mchip===c?'on':''}" data-a="mchip" data-v="${c}">${tg(c,l)}</button>`).join('')}</div>
    <div class="mlist" id="mlist">${mapRowsHTML(rows)}</div>`;
   return `<div class="mapfull"><div class="mapfb">Loading map…</div><div id="exmap" data-keep style="position:absolute;inset:0"></div>
-  <div class="mtop">${topBar(roundBtn('back','tab','Back to home','home')+roundBtn('ticket','tab','Tickets','tickets'))}</div>
+  <div class="mtop">${topBar(roundBtn('back','tab','Back to home',inBiz()?'bhome':'home')+roundBtn('ticket','tab',inBiz()?'Orders':'Tickets',inBiz()?'borders':'tickets'))}</div>
   <div class="msheet ${max&&!sel?'max':''} ${sel?'msel':''}"><button class="mapfab" data-a="locateme" aria-label="Centre on my location"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:22px;height:22px"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg></button>${sel?'':`<button class="mgrab" data-a="mtoggle" aria-label="${max?'Collapse list':'Show nearby events'}"><i></i></button>`}<div id="mplayer" data-keep></div>${body}</div></div>`;
 },
 event(){
@@ -170,10 +175,8 @@ tickets(){
   const mine=S.tview==='mine',mineN=activeTix(),tags=[['buy','What’s on',0],['mine','My tickets',mineN]];
   const head=`${topBar(pageTitle('ticket','Tickets'))}<div class="htags rise" style="--i:1">${tags.map(([v,l,n])=>`<button data-a="tview" data-v="${v}" class="${(v==='mine')===mine?'on':''}" aria-pressed="${(v==='mine')===mine}">${l}${n?` <u>${n}</u>`:''}</button>`).join('')}</div>`;
   if(mine)return head+myTickets();
-  const evs=EVENTS.filter(e=>(S.tcountry==='all'||e.cc===S.tcountry)&&e.tiers.some(t=>typeMatch(t,S.ttype)));
-  const cc=[['all','Everywhere'],...[...new Set(EVENTS.map(e=>e.cc))].map(c=>[c,COUNTRIES[c].n])],tt=[['early','Early access'],['table','Tables'],['event','Event tickets']].filter(([c])=>EVENTS.some(e=>e.tiers.some(t=>typeMatch(t,c))));
-  return head+`<div class="htags rise" style="--i:2">${cc.map(([c,l])=>`<button class="${S.tcountry===c?'on':''}" data-a="tcountry" data-v="${c}">${l}</button>`).join('')}${tt.map(([c,l])=>`<button class="${S.ttype===c?'on':''}" data-a="ttype" data-v="${S.ttype===c?'all':c}">${l}</button>`).join('')}</div>
-  ${evs.length===1?`<div class="rise" style="--i:3">${eventCard(evs[0],true)}</div>`:evs.length?`<div class="evg rise" style="--i:3">${evs.map(e=>eventCard(e)).join('')}</div>`:'<div class="empty">No tickets match. Try another one.</div>'}`;
+  const evs=EVENTS.filter(e=>e.tiers.length);
+  return head+`${banners('tickets')}${evs.length===1?`<div class="rise" style="--i:3">${eventCard(evs[0],true)}</div>`:evs.length?`<div class="evg rise" style="--i:3">${evs.map(e=>eventCard(e)).join('')}</div>`:'<div class="empty">No tickets are on sale right now.</div>'}`;
 },
 feed(){
   const v=S.fview,dark=v==='reels';
@@ -186,7 +189,9 @@ feed(){
   const head=topBar(acts,tabs);
   if(v==='music')return head+musicHTML();
   return head+`<div class="stries rise" style="--i:1;margin-top:16px">${STORIES.map(([n,g,im],i)=>`<button class="stry ${i===0&&!S.myStories.length?'me':''} ${storySeen(i)?'seen':''}" data-a="story" data-v="${i}" aria-label="${i===0?'Your story':'Story by '+esc(n)}"><span class="ringo"><span class="ringi">${bg(g,i===0&&S.myStories.length?storyPic(S.myStories[0]):im,200)}</span>${i===0?`<span class="plus" data-a="newstory" aria-label="Add to your story">${svg('plus','style="width:11px;height:11px;stroke-width:3.4"')}</span>`:''}</span><b>${esc(n)}</b></button>`).join('')}</div>
-  ${`<div class="row rise" style="--i:1;gap:8px;margin-top:14px">${(S.who?[['all','All posts'],['following','Following']]:[]).map(([c,l])=>`<button class="chip ${S.ffeed===c?'on':''}" data-a="ffeed" data-v="${c}" aria-pressed="${S.ffeed===c}">${l}</button>`).join('')}<button class="chip row" data-a="pfind" style="gap:6px">${svg('search','style="width:16px;height:16px"')}Find people</button></div>`}
+  <button class="ask xbar rise" data-a="explore" style="--i:1">${svg('search')}<span>Search people, posts, reels, events</span></button>
+  ${S.who?`<div class="htags rise" style="--i:1">${[['all','All posts'],['following','Following']].map(([c,l])=>`<button class="${S.ffeed===c?'on':''}" data-a="ffeed" data-v="${c}" aria-pressed="${S.ffeed===c}">${l}</button>`).join('')}</div>`:''}  ${banners('posts')}
+
   ${(()=>{const fo=S.who&&S.ffeed==='following',vis=S.posts.filter(p=>!S.hidden[p.id]&&!S.blocked[p.u]&&(!fo||isMe(p)||follows(p.u))),sg=(S.sugs||[]).filter(n=>!follows(n)&&!S.sgx[n]&&!S.blocked[n]&&(canFollow(n)||!S.who)).slice(0,6).map(personOf);
    if(fo&&!vis.length)return `<div class="pempty"><div class="pcirc">${svg('userplus','style="width:26px;height:26px"')}</div><b>Nothing here yet</b><span>Posts from people you follow show up here.</span><button class="plink" data-a="pfind">Find people</button></div>`;
    const sug=sg.length?`<section class="sugg rise" style="--i:4"><div class="row between"><b class="hico">${hIc('userplus')}Suggested for you</b><button data-a="pfind" class="seeall">See all</button></div><div class="hs" style="gap:12px;margin:12px -20px 0 0;padding:0 20px 2px 0">${sg.map(q=>{const I=uinfo(q),ver=isOfficial(q[0]);return `<div class="suc"><button class="suo" data-a="puser" data-v="${esc(q[0])}" aria-label="Open ${esc(q[0])}">${q[3]?`<img src="${esc(q[3])}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:bg(q[2],isOfficial(q[0])?'m:24':'',700)}<span class="sus"></span></button><button class="sux" data-a="sux" data-v="${esc(q[0])}" aria-label="Dismiss">${svg('x','style="width:14px;height:14px"')}</button><div class="sut"><div class="sun"><b>${esc(q[0])}</b>${ver?`<i class="suv">${svg('check','style="width:11px;height:11px;stroke-width:3.4"')}</i>`:''}</div><div class="sud">${I.cat?esc(I.cat)+' · ':''}${esc(q[1])}</div><div class="row sur"><span class="sum">${svg('user','style="width:15px;height:15px"')}${fmtN(I.fol)}</span><span class="sum">${svg('grid','style="width:15px;height:15px"')}${userPosts(q[0]).length}</span><button class="suf" data-a="pfbtn" data-v="${esc(q[0])}">Follow ${svg('plus','style="width:15px;height:15px;stroke-width:2.6"')}</button></div></div></div>`}).join('')}</div></section>`:'';
@@ -195,8 +200,9 @@ feed(){
 shop(){
   const list=PRODUCTS.map((p,i)=>({...p,i})).filter(p=>S.cat==='all'||p.k===S.cat);
   return `${topBar(roundBtn('bag','cart','Cart, '+cartCount()+' items','',cartCount()),'')}
-  <h1 class="hey rise" style="--i:1">Official merch</h1>
+  <h1 class="hey rise" style="--i:1">${hue('Official merch')}</h1>
   <div class="htags rise" style="--i:1">${[['all','All'],['jerseys','Jerseys'],['caps','Caps'],['accessories','Accessories']].map(([c,l])=>`<button class="${S.cat===c?'on':''}" data-a="cat" data-v="${c}" aria-pressed="${S.cat===c}">${l}</button>`).join('')}</div>
+  ${banners('merch')}
   ${list.length?`<div class="prg rise" style="--i:2">${list.map(p=>`<div class="pr"><button class="pim" data-a="prod" data-v="${p.i}" aria-label="${esc(p.n)}">${bg(p.g,p.img,600)}</button><b>${esc(p.n)}</b><span class="${p.p?'prp':'mute'}">${p.p?'$'+p.p:'Ask for the price'}</span><button class="btn" data-a="prod" data-v="${p.i}">${p.inStock?p.p?'Add':'Enquire':'Sold out'}</button></div>`).join('')}</div>`:'<div class="empty">Nothing here yet.</div>'}`;
 }
 };
@@ -255,64 +261,52 @@ function reelHTML(r){
   <div class="rinfo" style="position:absolute;left:16px;right:80px;bottom:112px"><div class="row" style="gap:8px"><b data-a="puser" data-v="${esc(r.u)}" style="font-size:15px;color:#fff;cursor:pointer">${esc(dispName(r))}</b></div><div style="margin-top:8px;font-size:14px;line-height:1.35;color:#fff">${rich(r.cap||'')}</div>
   </div></section>`;
 }
+/* ----- music: Spotify's layout, with our own logo, playlists and song previews ----- */
+const songArt=t=>`<span class="sart" style="background:${songTint(t)}">${svg('music')}<img src="${esc(RDLSec.safeUrl(t.art,RDLSec.MEDIA_HOSTS))}" alt="" loading="lazy"></span>`;
+const TINT=['#5b2338','#1f4a5e','#5a3a1c','#2c4a30','#40306a','#5c2050','#245048','#4a2a26'];
+const songTint=t=>TINT[hsh(String(t.id||t.n))%TINT.length];
+const eqBars='<i class="eq"><u></u><u></u><u></u></i>';
+const songRow=t=>{const M=RDLMusic,on=M.cur===t.i;return `<button class="srw ${on?'on':''} ${on&&M.playing?'':'still'}" data-a="track" data-v="${t.i}" aria-label="${on&&M.playing?'Pause':'Play'} ${esc(t.title)} by ${esc(t.artist)}">${songArt(t)}<span class="srt"><b>${on?eqBars:''}${esc(t.title)}</b><em>${t.explicit?'<u>E</u>':''}${esc(t.artist)}</em></span>${svg(on&&M.playing?'pause':'play')}</button>`};
 function musicHTML(){
-  const M=RDLMusic,h=new Date().getHours(),hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
-  const segs=[['all','All'],['rnb','R&B'],['dancehall','Dancehall']];
-
-  const GR=[G.a,G.b,G.c,G.d];
-  const vis=S.mf==='all'?PLAYLISTS:PLAYLISTS.filter(p=>p.k===S.mf);
-  const mixes=vis.map(p=>{const on=S.pl===p.id;
-    return `<button class="mix ${on?'on':''}" data-a="plopen" data-v="${p.id}" aria-label="Open ${esc(p.n)}"><span class="mixc">${bg(p.g,p.img,420)}${on?'<i class="eq mixeq"><u></u><u></u><u></u></i>':''}</span><b>${esc(p.n)}</b><em>${esc(p.d)}</em></button>`}).join('');
-  const pl=PLAYLISTS.find(p=>p.id===S.pl);
-  const T=M.tracks.map((t,i)=>({...t,i})).filter(t=>S.mf==='all'||t.genre===S.mf);
-  const art=(t,sz,cls)=>`<span class="ta ${cls||''}" style="width:${sz};height:${sz}"><i style="background:${GR[t.i%4]}"></i><img src="${esc(RDLSec.safeUrl(t.art,RDLSec.MEDIA_HOSTS))}" alt="" loading="lazy" ></span>`;
-  const gl=t=>t.genre==='rnb'?'R&amp;B':'Dancehall';
-  let body='';
-  if(M.state==='ok'&&T.length){
-    const artists=T.slice(0,6).map((t,n)=>`<button class="rk" data-a="track" data-v="${t.i}" aria-label="Play ${esc(t.artist)}"><i style="background:${GR[t.i%4]}"></i><img src="${esc(RDLSec.safeUrl(t.art,RDLSec.MEDIA_HOSTS))}" alt="" loading="lazy" ><b class="rkn">${n+1}</b><span class="rkt"><b>${esc(t.artist)}</b><em>${gl(t)}</em></span></button>`).join('');
-    const songs=T.slice(0,8).map((t,n)=>{const on=M.cur===t.i,pg=on&&M.playing;
-      return `<button class="sg ${on?'on':''}" data-a="track" data-v="${t.i}" aria-label="${pg?'Pause':'Play'} ${esc(t.title)}"><b class="sgn">${n+1}</b>${art(t,'50px')}<span class="sgt"><b>${esc(t.title)}</b><em>${esc(t.artist)}</em></span>${pg?'<i class="eq"><u></u><u></u><u></u></i>':`<span class="sgp">${svg('play','style="width:14px;height:14px"')}</span>`}</button>`}).join('');
-    const more=T.slice(8).map(t=>`<button class="alb" data-a="track" data-v="${t.i}" aria-label="Play ${esc(t.title)}">${art(t,'132px','alr')}<b>${esc(t.title)}</b><em>${esc(t.artist)}</em></button>`).join('');
-    body=`<h2 class="spt">${hIc('mic')}Featured artists</h2><div class="sph rks">${artists}</div>
-    <h2 class="spt">${hIc('play')}Start with these</h2><div class="sgs">${songs}</div>
-    ${more?`<h2 class="spt">${hIc('music')}More to play</h2><div class="sph">${more}</div>`:''}`;
-  }else if(M.state==='err'){
-    body=`<div class="mnote"><b>Songs could not load</b><span>Check your connection and try again.</span><button class="btn" data-a="musicretry" style="height:40px;margin-top:10px;padding:0 18px;border-radius:20px;background:#000;color:#fff;font-weight:700">${svg('refresh','data-tg style="width:17px;height:17px;flex:none"')}Retry</button></div>`;
-  }else{
-    body=`<h2 class="spt">${hIc('mic')}Featured artists</h2><div class="sph">${[0,1,2].map(()=>'<div class="skel" style="flex:none;width:150px;height:210px;border-radius:22px"></div>').join('')}</div>
-    <h2 class="spt">${hIc('play')}Start with these</h2>${[0,1,2,3].map(()=>'<div class="skel" style="height:50px;margin-bottom:12px;border-radius:12px"></div>').join('')}`;
-  }
+  const M=RDLMusic,segs=[['all','All'],['rnb','R&B'],['dancehall','Dancehall']],gl=t=>t.genre==='rnb'?'R&amp;B':'Dancehall';
+  const lists=PLAYLISTS.filter(p=>S.mf==='all'||p.k===S.mf),T=M.tracks.map((t,i)=>({...t,i})).filter(t=>S.mf==='all'||t.genre===S.mf);
+  const quick=lists.map(p=>`<button class="sqk" data-a="plopen" data-v="${p.id}"><span class="sart">${bg(p.g,p.img,200)}</span><b>${esc(p.n)}</b></button>`)
+    .concat(T.slice(0,8-lists.length).map(t=>`<button class="sqk ${M.cur===t.i?'on':''} ${M.cur===t.i&&M.playing?'':'still'}" data-a="track" data-v="${t.i}" aria-label="Play ${esc(t.title)}">${songArt(t)}<b>${esc(t.title)}</b>${M.cur===t.i?eqBars:''}</button>`));
+  const cover=(act,v,im,n,d,round)=>`<button class="scv ${round?'round':''}" data-a="${act}" data-v="${v}">${im}<b>${n}</b><em>${d}</em></button>`;
+  const wait=n=>Array(n).fill('<span class="skel scv"></span>').join('');
+  let songs;
+  if(M.state==='ok'&&T.length)songs=`<h2>${hue('Popular artists')}</h2><div class="rail">${T.filter((t,i)=>T.findIndex(x=>x.artist===t.artist)===i).slice(0,8).map(t=>cover('track',t.i,songArt(t),esc(t.artist),'Artist · '+gl(t),true)).join('')}</div>
+    <h2>${hue('Trending songs')}</h2>${T.slice(0,6).map(songRow).join('')}
+    ${T.length>6?`<h2>${hue('More to play')}</h2><div class="rail">${T.slice(6).map(t=>cover('track',t.i,songArt(t),esc(t.title),esc(t.artist))).join('')}</div>`:''}`;
+  else if(M.state==='err')songs=`<div class="mnote"><b>Songs could not load</b><span>Check your connection and try again.</span><button class="btn inv" data-a="musicretry" style="flex:none;width:auto;margin-top:10px;padding:0 20px">${svg('refresh','data-tg style="width:17px;height:17px;flex:none"')}Retry</button></div>`;
+  else songs=`<h2>${hue('Popular artists')}</h2><div class="rail">${wait(3)}</div>`;
   return `<div class="spf rise" style="--i:1">
-  <div class="htags" role="tablist">${segs.map(([c,l])=>`<button class="${S.mf===c?'on':''}" data-a="mf" data-v="${c}" role="tab" aria-selected="${S.mf===c}">${l}</button>`).join('')}</div>
-  <h1 class="hey">${hi}. Press play.</h1>
-  <h2 class="spt" style="margin-top:26px">${hIc('music')}Top mixes</h2><div class="sph mixes">${mixes}</div>
-  ${pl?`<div class="plbar"><b>${esc(pl.n)}</b><a href="https://open.spotify.com/playlist/${pl.id}" target="_blank" rel="noopener noreferrer" class="spopen" style="margin:0">Open in Spotify ${svg('ext','style="width:14px;height:14px"')}</a><button data-a="plclose" class="circ" style="width:32px;height:32px;box-shadow:none;background:var(--fill)" aria-label="Close player">${svg('x','style="width:14px;height:14px"')}</button></div>`:''}
-  <div id="plplayer" data-keep style="height:0;overflow:hidden;border-radius:14px;margin-top:10px;transition:height .45s var(--spring)"></div>
-  ${body}
-  <div class="spnote">Playlists by Spotify, song previews by Apple Music. Sign in to Spotify inside the player for full songs.</div></div>`;
+  <div class="sseg"><button data-a="tab" data-v="profile" aria-label="My profile">${avatar(34,false)}</button>${segs.map(([c,l])=>`<button class="${S.mf===c?'on':''}" data-a="mf" data-v="${c}" aria-pressed="${S.mf===c}"><span>${l}</span></button>`).join('')}</div>
+  <div class="sqg">${quick.join('')}</div>
+  ${banners('music')}
+  <h2>${hue('Playlists for you')}</h2><div class="rail">${lists.map(p=>cover('plopen',p.id,`<span class="sart">${bg(p.g,p.img,420)}</span>`,esc(p.n),esc(p.d))).join('')}</div>
+  ${songs}
+  <p class="spn">Playlists play through Spotify. Songs are 30-second previews from Apple Music.</p></div>`;
 }
-function syncPlaylists(){
-  const el=$('#plplayer');if(!el)return;
-  let f=el.firstChild;
-  if(S.pl){
-    const src='https://open.spotify.com/embed/playlist/'+S.pl+'?utm_source=generator';
-    if(!f){f=document.createElement('iframe');f.title='Spotify playlist';f.setAttribute('allow','autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture');f.style.cssText='display:block;width:100%;border:0;height:380px;border-radius:12px';f.height='380';f.src=src;el.appendChild(f)}
-    else if(f.dataset.pid!==S.pl)f.src=src;
-    f.dataset.pid=S.pl;el.style.height='380px';
-  }else{el.style.height='0px';if(f)setTimeout(()=>{if(!S.pl&&f.parentNode===el)f.remove()},500)}
+/* One playlist on its own page. The songs come from Spotify's own player, so the page is drawn once and left alone. */
+function openPlaylist(id){
+  const p=PLAYLISTS.find(x=>x.id===id);if(!p)return;if(RDLMusic.playing)RDLMusic.toggle();
+  const pg=openPage('ppl',()=>({title:'',html:`<div class="plh" style="--t:${songTint(p)}"><span class="sart">${bg(p.g,p.img,700)}</span><h1>${esc(p.n)}</h1><p>${esc(p.d)}</p><a class="btn inv" href="https://open.spotify.com/playlist/${p.id}" target="_blank" rel="noopener noreferrer">${svg('ext')}Open in Spotify</a></div>
+   <iframe title="${esc(p.n)} on Spotify" src="https://open.spotify.com/embed/playlist/${p.id}?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe><p class="spn">Sign in to Spotify in the player to hear full songs.</p>`}),{still:true});
+  pg.w.classList.add('spot');pg.w.setAttribute('aria-label',p.n);pg.w.style.setProperty('--t',songTint(p));
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 /* ---------- navigation with transitions ---------- */
 let curEl=null,liveMaps=[];
-function classesFor(name){return{nopad:name==='event'||name==='map',mapmode:name==='map',reelmode:name==='feed'&&S.fview==='reels'}}
+function classesFor(name){return{nopad:name==='event'||name==='map',mapmode:name==='map',reelmode:name==='feed'&&S.fview==='reels',spot:name==='feed'&&S.fview==='music'}}
 function applyClasses(el,name){const c=classesFor(name);for(const x in c)el.classList.toggle(x,c[x])}
 function updateNav(){
-  const tabs=['home','map','feed','tickets','shop','profile'],nav=$('#nav');
-  const icons={home:'home',tickets:'ticket',map:'map',feed:'reels',shop:'bag',profile:'user'},labels={home:'Home',tickets:'Tickets',map:'Map',feed:'Feed',shop:'Merch',profile:'Profile'};
-  const act=tabs.includes(S.screen)?S.screen:((S.stack||[]).find(x=>tabs.includes(x))||'home');
-  const n={tickets:activeTix(),shop:cartCount()};
-  const html=tabs.map(t=>`<button data-a="tab" data-v="${t}" class="${act===t?'on':''}" aria-label="${labels[t]}" ${act===t?'aria-current="page"':''}>${svg(icons[t])}${n[t]?`<i class="cbadge">${n[t]}</i>`:''}</button>`).join('');
+  const biz=inBiz(),tabs=biz?['bhome','map','feed','borders','bhub']:['home','map','feed','tickets','shop','profile'],nav=$('#nav');
+  const icons={home:'home',bhome:'home',tickets:'ticket',borders:'ticket',bhub:'grid',map:'map',feed:'reels',shop:'bag',profile:'user'},labels={home:'Home',bhome:'Business home',tickets:'Tickets',borders:'Orders',bhub:'Business Hub',map:'Map',feed:biz?'Reels':'Feed',shop:'Merch',profile:'Profile'};
+  const act=tabs.includes(S.screen)?S.screen:((S.stack||[]).find(x=>tabs.includes(x))||(biz?'':'home'));
+  const n=biz?{borders:S.orders.filter(o=>o.state==='waiting').length}:{tickets:activeTix(),shop:cartCount()};
+  const html=tabs.map(t=>`<button data-a="${biz&&t==='feed'?'goreels':'tab'}" data-v="${t}" class="${act===t?'on':''}" aria-label="${labels[t]}" ${act===t?'aria-current="page"':''}>${svg(icons[t])}${n[t]?`<i class="cbadge">${n[t]}</i>`:''}</button>`).join('');
   if(!nav.firstChild)nav.innerHTML=html;else patch(nav,html);
   nav.classList.remove('hide');
   $('#player').classList.remove('low');
@@ -355,13 +349,13 @@ let feedIO=null;
 function watchFeedEnd(){const f=document.getElementById('feedend');if(feedIO){feedIO.disconnect();feedIO=null}
   if(!f||f.dataset.more!=='1'||!('IntersectionObserver' in window))return;
   feedIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){feedIO.disconnect();feedIO=null;S.feedN=(S.feedN||8)+8;if(S.screen==='feed')rerender()}},{rootMargin:'600px 0px'});feedIO.observe(f)}
-function afterRender(){setTimeout(watchFeedEnd,0);
+function afterRender(){setTimeout(watchFeedEnd,0);bannerDots();
   renderPlayer();
   gcMaps();
   const em=$('#evmap');if(em&&!em._map)initEventMap(em);
   const xm=$('#exmap');if(xm){if(!xm._map)initExploreMap(xm);else updatePins(xm._map)}
   if(S.screen==='feed'){
-    if(S.fview==='music'){syncPlaylists();if(RDLMusic.state==='idle')RDLMusic.load()}
+    if(S.fview==='music'){if(RDLMusic.state==='idle')RDLMusic.load()}
     if(S.fview==='reels')observeReels();
   }
 }
@@ -468,17 +462,14 @@ function sheetHTML(){
   }
   if(s.type==='player'){
     const M=RDLMusic,t=M.tracks[M.cur];if(!t)return '';
-    const pos=[[0,1,0,1,0],[58,.8,32,.8,-90],[98,.62,42,.4,-180]];
-    const cards=M.tracks.map((k,i)=>{const d=i-M.cur,ad=Math.abs(d),p=pos[Math.min(ad,2)],sg=d<0?-1:1,vis=ad<=2;
-      return `<button class="cfc" data-a="ptrack" data-v="${i}" aria-label="${esc(k.title)} by ${esc(k.artist)}" tabindex="${vis?0:-1}" style="transform:translateX(${sg*p[0]}%) translateZ(${p[4]}px) rotateY(${-sg*p[2]}deg) scale(${p[1]});opacity:${vis?p[3]:0};z-index:${10-ad};pointer-events:${vis?'auto':'none'}"><img src="${k.art}" alt=""><span class="cft"><b>${esc(k.title)}</b><i>${esc(k.artist)}</i></span></button>`}).join('');
-    return `<div class="cfbg" style="background-image:url('${esc(RDLSec.safeUrl(t.art,RDLSec.MEDIA_HOSTS))}')"></div>
-    <div class="cfbar"><button class="cfi" data-a="close" aria-label="Minimise player">${svg('chev','style="width:18px;height:18px"')}</button><div class="cfmid"><b>${M.status==='loading'?'Buffering':M.status==='tap'?'Tap play to start':M.playing?'Now playing':'Paused'}</b><span>${M.tracks.length>1?(M.cur+1)+' of '+M.tracks.length+' · ':''}30s preview</span></div><span class="cfi" style="visibility:hidden"></span></div>
-    <div class="cfw" id="cfw"><div class="cfs">${cards}</div></div>
-    <div class="cfinfo"><div class="cfti"><div class="cft2">${esc(t.title)}</div><div class="cfa">${esc(t.artist)}</div></div><a class="cfdot" href="${esc(RDLSec.safeUrl(t.link,RDLSec.MEDIA_HOSTS)||"#")}" target="_blank" rel="noopener noreferrer" aria-label="Hear the full song in Apple Music">${svg('ext','style="width:18px;height:18px"')}</a></div>
-    <div class="cfpg"><input id="pseek" class="rng" type="range" min="0" max="1000" value="${Math.round(Math.min(1,M.time/(M.dur||30))*1000)}" aria-label="Seek" style="--v:${Math.min(100,M.time/(M.dur||30)*100)}%"><div class="row between"><span id="ptime">${mmss(M.time)}</span><span id="prem">-${mmss(Math.max(0,(M.dur||30)-M.time))}</span></div></div>
-    <div class="tport"><button data-a="pprev" class="cfb" aria-label="Previous">${svg('prev','style="width:34px;height:34px"')}</button><button data-a="ptoggle" class="cfb main" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play','style="width:44px;height:44px"')}</button><button data-a="pnext" class="cfb" aria-label="Next">${svg('next','style="width:34px;height:34px"')}</button></div>
-    <div class="cfvol"><span>${svg('vol0','style="width:18px;height:18px"')}</span><input id="pvol" class="rng" type="range" min="0" max="100" value="${Math.round(M.volume*100)}" aria-label="Volume" style="--v:${Math.round(M.volume*100)}%"><span>${svg('vol1','style="width:18px;height:18px"')}</span></div>
-    <div class="cffoot"><button data-a="pstop" aria-label="Stop and close player">${svg('x','style="width:22px;height:22px"')}<span>Stop</span></button><button data-a="shtrack" aria-label="Share song">${svg('share','style="width:22px;height:22px"')}<span>Share</span></button><a href="${esc(RDLSec.safeUrl(t.link,RDLSec.MEDIA_HOSTS)||"#")}" target="_blank" rel="noopener noreferrer" aria-label="Open in Apple Music">${svg('ext','style="width:22px;height:22px"')}<span>Full song</span></a></button></div>`;
+    const f=Math.min(1,M.time/(M.dur||30)),link=esc(RDLSec.safeUrl(t.link,RDLSec.MEDIA_HOSTS)||'#');
+    return `<div class="npb" style="--t:${songTint(t)}"></div>
+    <div class="npt"><button data-a="close" aria-label="Minimise player">${svg('chev')}</button><span>${M.status==='loading'?'Loading':M.status==='tap'?'Tap play to start':'Playing a 30-second preview'}<b>${t.genre==='rnb'?'R&amp;B':'Dancehall'}</b></span><button data-a="shtrack" aria-label="Share song">${svg('share')}</button></div>
+    <div class="npa" id="npa">${songArt(t)}</div>
+    <div class="npi"><span><b>${esc(t.title)}</b><em>${t.explicit?'<u>E</u>':''}${esc(t.artist)}</em></span><button data-a="pstop" aria-label="Stop and close player">${svg('x')}</button></div>
+    <input id="pseek" class="rng" type="range" min="0" max="1000" value="${Math.round(f*1000)}" aria-label="Seek" style="--v:${f*100}%"><div class="row between npm"><span id="ptime">${mmss(M.time)}</span><span id="prem">-${mmss(Math.max(0,(M.dur||30)-M.time))}</span></div>
+    <div class="npc"><button data-a="pshuf" class="${M.shuffle?'on':''}" aria-label="Shuffle" aria-pressed="${!!M.shuffle}">${svg('shuf')}</button><button data-a="pprev" aria-label="Previous">${svg('prev')}</button><button data-a="ptoggle" class="main" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play')}</button><button data-a="pnext" aria-label="Next">${svg('next')}</button><button data-a="prep" class="${M.repeat?'on':''}" aria-label="Repeat this song" aria-pressed="${!!M.repeat}">${svg('rep')}</button></div>
+    <a class="btn inv npl" href="${link}" target="_blank" rel="noopener noreferrer">${svg('ext')}Hear the full song in Apple Music</a>`;
   }
   if(s.type==='tixwait'){
     const w=S.tw||{},ph=w.status==='failed'||w.status==='cancelled';
@@ -531,7 +522,7 @@ function openSheet(type,extra={}){
   S.sheet={type,...extra};
   const L=$('#layer'),w=document.createElement('div'),modal=type==='success';
   w.className='sheet-wrap';w.style.cssText='position:absolute;inset:0';
-  w.innerHTML=`<div class="scrim" data-a="${modal?'noop':'close'}"></div><div class="${modal?'modal':'sheet'}${type==='player'?' sq':''}${FULL[type]?' full':''}" role="dialog" aria-modal="true" aria-label="${({evinfo:'Event details',product:'Product',cart:'Your cart',comments:'Comments',share:'Share',pmore:'Post options',delacct:'Delete my account',filters:'Filters',notif:'Notifications',pmenu:'Menu',dm:'Messages',umore:'Profile options',player:'Now playing',success:'Done',qrbig:'Ticket QR code',shareloc:'Share location',vibe:'Plan my night'})[type]||'Dialog'}">${modal?'':FULL[type]?`<div class="shh">${logo(LOGO_H)}<b>${FULL[type]}</b><button class="circ" data-a="close" aria-label="Close">${svg('x')}</button></div>`:'<div class="grab" aria-hidden="true"></div>'}<div class="sbody">${sheetHTML()}</div></div>`;
+  w.innerHTML=`<div class="scrim" data-a="${modal?'noop':'close'}"></div><div class="${modal?'modal':'sheet'}${type==='player'?' np':''}${FULL[type]?' full':''}${type==='notif'?' ig':''}" role="dialog" aria-modal="true" aria-label="${({evinfo:'Event details',product:'Product',cart:'Your cart',comments:'Comments',share:'Share',pmore:'Post options',delacct:'Delete my account',filters:'Filters',notif:'Notifications',pmenu:'Menu',dm:'Messages',umore:'Profile options',player:'Now playing',success:'Done',qrbig:'Ticket QR code',shareloc:'Share location',vibe:'Plan my night'})[type]||'Dialog'}">${modal?'':FULL[type]?type==='notif'?notifHead():`<div class="shh">${logo(LOGO_H)}<b>${hue(FULL[type])}</b><button class="circ" data-a="close" aria-label="Close">${svg('x')}</button></div>`:'<div class="grab" aria-hidden="true"></div>'}<div class="sbody">${sheetHTML()}</div></div>`;
   L.appendChild(w);sheetEl=w;
   const sc=w.firstChild,box=w.lastChild;
   if(modal)box.style.transform='translate(-50%,-50%)';
@@ -793,19 +784,19 @@ function renderPlayer(){
   if(!el)return;
   if(!t){el.innerHTML='';return}
   const pc=Math.min(100,(M.time/(M.dur||30))*100);
-  patch(el,`<div class="mini am ${M.playing?'':'paused'}" data-a="player" role="button" tabindex="0" aria-label="Open player"><span class="amdisc"><img src="${esc(RDLSec.safeUrl(t.art,RDLSec.MEDIA_HOSTS))}" alt=""></span><div class="amtx"><div class="mt">${esc(t.title)}</div><div class="ma">${esc(t.artist)}</div></div><button data-a="ptoggle" class="amb" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play','style="width:22px;height:22px"')}</button><button data-a="pnext" class="amb" aria-label="Next song">${svg('next','style="width:22px;height:22px"')}</button><button data-a="pstop" class="amb x" aria-label="Close player">${svg('x','style="width:18px;height:18px;stroke-width:2.6"')}</button><i class="pg"><b class="pg-fill" style="width:${pc}%"></b></i></div>`);
+  patch(el,`<div class="mini" style="background:${songTint(t)}" data-a="player" role="button" tabindex="0" aria-label="Open player">${songArt(t)}<div class="amtx"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div><button data-a="ptoggle" class="amb" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play')}</button><button data-a="pnext" class="amb" aria-label="Next song">${svg('next')}</button><button data-a="pstop" class="amb" aria-label="Close player">${svg('x')}</button><i class="pg"><b class="pg-fill" style="width:${pc}%"></b></i></div>`);
 }
-RDLMusic.onchange=()=>{renderPlayer();if(S.screen==='feed')rerender();if(S.sheet&&S.sheet.type==='player')refreshSheet()};
+RDLMusic.onchange=()=>{renderPlayer();if(S.screen==='feed')rerender();exploreMusic();if(S.sheet&&S.sheet.type==='player')refreshSheet()};
 RDLMusic.ontick=(t,d)=>{
   document.querySelectorAll('.pg-fill').forEach(el=>{el.style.width=Math.min(100,t/d*100)+'%'});
   const n=$('#ptime');if(n)n.textContent=mmss(t);const r=$('#prem');if(r)r.textContent='-'+mmss(Math.max(0,d-t));
   const sk=$('#pseek');if(sk&&!window.__seeking){sk.value=Math.round(Math.min(1,t/d)*1000);sk.style.setProperty('--v',Math.min(100,t/d*100)+'%')}
 };
 
-/* coverflow swipe */
+/* swipe the cover for the next or last song */
 (()=>{let x0=null;
-document.addEventListener('pointerdown',e=>{x0=e.target.closest('#cfw')?e.clientX:null},true);
-document.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){window.__cfSwipe=Date.now();dx<0?RDLMusic.next():RDLMusic.prev()}},true);
+document.addEventListener('pointerdown',e=>{x0=e.target.closest('#npa')?e.clientX:null},true);
+document.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40)dx<0?RDLMusic.next():RDLMusic.prev()},true);
 })();
 /* ---------- actions ---------- */
 const A={
@@ -857,12 +848,10 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
   gotickets:()=>{S.tview='buy';tab('tickets')},
   gomine:()=>{S.tview='mine';closeSheet(true);if(S.screen==='tickets')rerender();else tab('tickets')},
   event:v=>{S.ev=+v;const e=ev();S.tier=(e.tiers.find(t=>t.type==='ga')||e.tiers[0]).id;S.qty=1;if(S.screen==='event')rerender();else push('event')},
-  offer:v=>{S.ev=+v;const e=ev();const pick=e.tiers.find(t=>typeMatch(t,S.ttype)&&S.ttype!=='all')||e.tiers.find(t=>t.type==='ga')||e.tiers[0];S.tier=pick.id;S.qty=1;push('event')},
+  offer:v=>{S.ev=+v;const e=ev();const pick=e.tiers.find(t=>t.type==='ga')||e.tiers[0];S.tier=pick.id;S.qty=1;push('event')},
   back:()=>back(),
   genre:v=>{S.genre=v;rerender();refreshSheet()},
   exview:v=>{S.exview=v;S.exsel=null;rerender()},
-  tcountry:v=>{S.tcountry=v;S.exsel=null;rerender()},
-  ttype:v=>{S.ttype=v;rerender()},
   tview:v=>{S.tview=v;rerender();const s=curEl;if(s)s.scrollTop=0},
   tier:v=>{S.tier=v;S.qty=1;rerender()},
   qty:v=>{const e=ev(),t=tierOf(e,S.tier);S.qty=Math.max(1,Math.min(8,t.left,S.qty+ +v));rerender();bump('#qtyn')},
@@ -891,7 +880,7 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
     if(RDLMusic.state!=='ok'){toast('Loading preview…');await RDLMusic.load()}
     if(RDLMusic.tracks.length)RDLMusic.play(Math.min(r.track,RDLMusic.tracks.length-1));
   },
-  player:()=>openSheet('player'),shtrack:async()=>{const t=RDLMusic.tracks[RDLMusic.cur];if(!t)return;const d={title:t.title,text:t.title+' by '+t.artist,url:t.link||location.origin};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+' '+d.url);toast('Link copied')}}catch(e){}},pstop:()=>{RDLMusic.stop();if(S.sheet&&S.sheet.type==='player')closeSheet();toast('Player closed')},ptoggle:()=>RDLMusic.toggle(),ptrack:v=>{if(Date.now()-(window.__cfSwipe||0)<350)return;RDLMusic.play(+v)},pnext:()=>RDLMusic.next(),pprev:()=>RDLMusic.prev(),
+  player:()=>openSheet('player'),shtrack:async()=>{const t=RDLMusic.tracks[RDLMusic.cur];if(!t)return;const d={title:t.title,text:t.title+' by '+t.artist,url:t.link||location.origin};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+' '+d.url);toast('Link copied')}}catch(e){}},pstop:()=>{RDLMusic.stop();if(S.sheet&&S.sheet.type==='player')closeSheet();toast('Player closed')},ptoggle:()=>RDLMusic.toggle(),pshuf:()=>{RDLMusic.shuffle=!RDLMusic.shuffle;refreshSheet()},prep:()=>{RDLMusic.repeat=!RDLMusic.repeat;refreshSheet()},pnext:()=>RDLMusic.next(),pprev:()=>RDLMusic.prev(),
   cat:v=>{S.cat=v;rerender()},
   prod:v=>{S.prod=+v;S.size='M';S.pq=1;openSheet('product')},
   buynow:()=>{const p=PRODUCTS[S.prod];if(!p)return;openSiteWindow(SITE_ORIGIN+'/shop'+(p.siteId?'?item='+p.siteId:''),'Merch')},
@@ -959,8 +948,7 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
   scmclose:()=>scmShow(false),
   directions:()=>openDirections(),dirclose:()=>closeDirections(),dircenter:()=>dirFit(),dirretry:()=>dirRoute(),
   save:v=>{S.saved[v]=!S.saved[v];rerender();S.saved[v]?ok('Saved to your list'):toast('Removed from saved')},
-  plopen:v=>{S.pl=v;rerender();syncPlaylists();setTimeout(()=>{const e=$('#plplayer');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},120)},
-  plclose:()=>{S.pl=null;rerender();syncPlaylists()},
+  plopen:openPlaylist,
   mf:v=>{S.mf=v;rerender()}
 };
 const appEl=document.getElementById('app');
@@ -977,25 +965,32 @@ appEl.addEventListener('keydown',e=>{
 
 /* ---------- onboarding ---------- */
 /* First pages: what brings you here, then what the app does. */
-const WHO=[['fan','ticket','I want to go out','Events, tickets, music and your people.'],['dj','music','I play music','Post your sets and grow your fans.'],['host','store','I run events or sell merch','Send in events with tickets, and merch.']];
+const WHO=[['fan','ticket','I want to go out','Events, tickets, music and your people.'],['dj','music','I play music','Post your sets, grow your fans and get booked.'],['host','store','I run events or sell merch','Send in events and merch, and see your sales.']];
+/* DJs and hosts get their own tour, then their business side. */
+const TOUR={dj:[['music','Your name, your sound','A page of your own that fans can follow.',[['reels','Clips and photos of your sets'],['heart','Likes and comments from fans'],['userplus','Followers who hear about you']]],
+  ['ticket','Play your own nights','Send in an event and sell tickets to it.',[['cal','Flyer, date and venue'],['check','Our team checks it, then it is live'],['scan','A QR code for every ticket']]],
+  ['grid','See how you are doing','Everything in your Business Hub.',[['ticket','Every order in one place'],['card','Sales day by day'],['heart','Your best posts']]]],
+ host:[['ticket','Your event in the app','People see it, buy a ticket and find their way.',[['cal','Flyer, date, venue and tickets'],['map','Shown on the map'],['scan','A QR code for every ticket']]],
+  ['bag','Sell your merch','Caps, jerseys and more, next to the events.',[['cam2','Add a photo, price and sizes'],['check','Our team checks it, then it is live'],['bag','Fans order in the app']]],
+  ['grid','See what sells','Your money and best sellers, every day.',[['ticket','Every order in one place'],['card','Sales day by day'],['store','What is waiting for you']]]]};
 const SLIDES=[['ticket','Your next night out','Find it, get your ticket, walk in with a QR code.',[['cal','Every R&amp;B and dancehall night'],['ticket','Tickets and tables'],['scan','A QR code at the door']]],
  ['map','Find your way','Every venue on one map.',[['nav','Directions on foot or by car'],['clk','How long it takes'],['share','Share where you are']]],
  ['reels','Watch and share','Post the nights you were at.',[['heart','Reels, photos and stories'],['userplus','Follow people and DJs'],['chat','Say what you thought']]],
  ['music','Press play','R&amp;B and dancehall, all night.',[['music','Playlists'],['mic','Artists'],['bag','Official merch']]]];
 function showOnboarding(){
   const L=$('#layer'),w=document.createElement('div');w.className='onb gw';w.tabIndex=-1;
-  const pf=S.prefs||{};let n=-1,who=pf.who||'';
-  const draw=()=>{const s=SLIDES[n];w.innerHTML=n<0
-    ?`<div class="row between">${logo(64)}<button class="va" data-o="skip">Log in</button></div><div class="gmid pick"><h1>Welcome to R&amp;B Dancehall Lovers</h1><p class="mute">What brings you here?</p>${WHO.map(([v,i,t,d])=>`<button class="hc" data-o="who" data-v="${v}"><span class="hci">${svg(i)}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>`
-    :`<div class="row between">${logo(56)}<button class="va" data-o="skip">Skip</button></div><div class="gmid"><span class="gic">${svg(s[0])}</span><h1>${s[1]}</h1><p class="mute">${s[2]}</p><div class="gbul">${s[3].map(([i,l])=>`<span>${svg(i)}${l}</span>`).join('')}</div></div><div class="dots">${SLIDES.map((_,j)=>`<i class="${j===n?'on':''}"></i>`).join('')}</div><button class="btn" data-o="next">${n<SLIDES.length-1?'Next':'Get started'}</button>`;
+  const pf=S.prefs||{};let n=-1,who=pf.who||'';const slides=()=>TOUR[who]||SLIDES;
+  const draw=()=>{const s=slides()[n];w.innerHTML=n<0
+    ?`<div class="row between">${logo(64)}<button class="va" data-o="skip">Log in</button></div><div class="gmid pick"><h1>${hue('Welcome to R&amp;B Dancehall Lovers')}</h1><p class="mute">What brings you here?</p>${WHO.map(([v,i,t,d])=>`<button class="hc" data-o="who" data-v="${v}"><span class="hci">${svg(i)}</span><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>`
+    :`<div class="row between">${logo(56)}<button class="va" data-o="skip">Skip</button></div><div class="gmid"><span class="gic">${svg(s[0])}</span><h1>${hue(s[1])}</h1><p class="mute">${s[2]}</p><div class="gbul">${s[3].map(([i,l])=>`<span>${svg(i)}${l}</span>`).join('')}</div></div><div class="dots">${slides().map((_,j)=>`<i class="${j===n?'on':''}"></i>`).join('')}</div><button class="btn" data-o="next">${n<slides().length-1?'Next':'Get started'}</button>`;
     if(!REDUCED){const m=$('.gmid',w);m&&m.animate([{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}],{duration:320,easing:SP})}};
-  const finish=()=>{
+  const finish=up=>{
     S.prefs={...pf,who};store('rdl_prefs',S.prefs);try{localStorage.setItem('rdl_onboarded','1')}catch(e){}
     if(S.screen==='home')rerender();
-    setTimeout(()=>{if(typeof gateLogin==='function')gateLogin()},120);
+    const biz=TOUR[who];setTimeout(()=>biz&&RDLAuth.token()?openBusiness(who==='dj'?'DJ':''):RDLAuth.token()?0:RDLAuth.show(up?{mode:'up',type:biz?'biz':'fan',role:who==='dj'?'DJ':''}:{}),120);
     if(REDUCED)w.remove();else w.animate([{opacity:1},{opacity:0}],{duration:320,easing:SP,fill:'both'}).onfinish=()=>w.remove();
   };
-  const go=d=>{if(n+d>=SLIDES.length)return finish();n=Math.max(-1,n+d);draw()};
+  const go=d=>{if(n+d>=slides().length)return finish(1);n=Math.max(-1,n+d);draw()};
   w.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const a=b.dataset.o;if(a==='skip')finish();else if(a==='who'){who=b.dataset.v;go(1)}else go(1)});
   let x0=0,y0=0;
   w.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
@@ -1003,16 +998,17 @@ function showOnboarding(){
   draw();L.appendChild(w);
 }
 const onboarded=()=>{try{return !!localStorage.getItem('rdl_onboarded')}catch(e){return false}};
-function maybeOnboard(){if(/[?&]noonb/.test(location.search)){if(typeof gateLogin==='function'&&!/[?&]nologin/.test(location.search))gateLogin();return}if(!openLinked())showOnboarding()}
+function maybeOnboard(){if(/[?&]noonb/.test(location.search)){if(typeof gateLogin==='function'&&!/[?&]nologin/.test(location.search))gateLogin();return}if(!openLinked()&&!RDLAuth.token())showOnboarding()}
 
 
 /* ---------- boot with splash ---------- */
 RDLPay.locate().then(cc=>{S.country=cc});
 (function boot(){
+  const first=()=>{tab('home');if(S.biz&&RDLAuth.token()&&(S.org||S.as))openBusiness()};
   const sp=$('#splash'),fav=$('link[rel=icon]');
   sp.innerHTML=logo(150);
-  const enter=()=>{tab('home');maybeOnboard();if(REDUCED){sp.remove();return}sp.style.pointerEvents='none';sp.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.06)'}],{duration:520,easing:SP,fill:'both'}).onfinish=()=>sp.remove()};
-  if(/[?&]nosplash/.test(location.search)){sp.remove();tab('home');maybeOnboard();return}
+  const enter=()=>{first();maybeOnboard();if(REDUCED){sp.remove();return}sp.style.pointerEvents='none';sp.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.06)'}],{duration:520,easing:SP,fill:'both'}).onfinish=()=>sp.remove()};
+  if(/[?&]nosplash/.test(location.search)){sp.remove();first();maybeOnboard();return}
   let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);enter()};
   const t=setTimeout(go,REDUCED?900:2000);sp.addEventListener('click',go);
 })();
@@ -1034,4 +1030,4 @@ function showCaught(){const L=document.getElementById('layer'),w=document.create
     if(moved){window._mdrag=Date.now();if(dy<-28&&S.msh!=='max'){S.msh='max';rerender()}else if(dy>28&&S.msh==='max'){S.msh='min';rerender()}}};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
 document.addEventListener('focusin',e=>{if(e.target.id==='mq'&&S.msh!=='max'){S.msh='max';const s=document.querySelector('.msheet');if(s)s.classList.add('max')}});
-document.addEventListener('input',e=>{if(e.target.id==='mq'){S.mq=e.target.value;const l=document.getElementById('mlist');if(l)l.innerHTML=mapRowsHTML(mapRows());const m=document.getElementById('exmap');if(m&&m._map&&m._map.easeTo)updatePins(m._map);return}if(e.target.id==='pseek'){RDLMusic.seek(e.target.value/1000);e.target.style.setProperty('--v',e.target.value/10+'%');return}if(e.target.id==='pvol'){RDLMusic.setVolume(e.target.value/100);e.target.style.setProperty('--v',e.target.value+'%');return}if(e.target.id==='exq'){S.q=e.target.value;const l=document.getElementById('exlist');if(l)l.innerHTML=exCards(exploreList())}});
+document.addEventListener('input',e=>{if(e.target.id==='mq'){S.mq=e.target.value;const l=document.getElementById('mlist');if(l)l.innerHTML=mapRowsHTML(mapRows());const m=document.getElementById('exmap');if(m&&m._map&&m._map.easeTo)updatePins(m._map);return}if(e.target.id==='pseek'){RDLMusic.seek(e.target.value/1000);e.target.style.setProperty('--v',e.target.value/10+'%');return}if(e.target.id==='exq'){S.q=e.target.value;const l=document.getElementById('exlist');if(l)l.innerHTML=exCards(exploreList())}});

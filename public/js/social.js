@@ -8,7 +8,7 @@ const keyOf=id=>{id=String(id).replace(/~\d+$/,'');let m;
   if((m=/^rdl-([ftm])(\d+)$/.exec(id)))return m[1]+m[2];
   if((m=/^rdl-p(\d+)(?:-(\d+))?$/.exec(id)))return 'p'+m[1]+'-'+(m[2]||0);
   if((m=/^rdl-g(?:-(\d+))?$/.exec(id)))return 'g'+(m[1]||0);
-  if((m=/^sr-((?:tt|ig|yt)-[\w-]+)$/.exec(id)))return m[1];
+  if((m=/^sr-((?:tt|yt)-[\w-]+|v\d+)$/.exec(id)))return m[1];
   const r=S.reels.find(x=>String(x.id).replace(/~\d+$/,'')===id);return r&&r.yt?'yt-'+r.yt:''};
 const isLiked=id=>!!S.likes[keyOf(id)],nLikes=id=>S.count.likes[keyOf(id)]||0,nCmts=id=>S.count.comments[keyOf(id)]||0;
 const memberPost=id=>/^u\d{1,9}$/.test(String(id));
@@ -48,7 +48,7 @@ async function toggleFollow(n){
 function paintFollow(){
   if(S.screen!=='feed'||S.fview!=='reels')rerender();
   document.querySelectorAll('.reel').forEach(sec=>{const r=S.reels.find(x=>x.id===sec.dataset.rid),b=sec.querySelector('.rfol');if(b&&r){const on=follows(r.u);b.classList.toggle('on',on);b.innerHTML=folL(on)}});
-  repage('pusr');repage('pfol');
+  repage('pusr');repage('pfol');if(S.sheet&&S.sheet.type==='notif')refreshSheet();exploreFresh();
 }
 async function setBlock(n,on){
   if(needAccount())return false;const id=idOf(n);if(!id||!await social('/people/'+id+'/block',{on}))return false;
@@ -116,7 +116,7 @@ async function loadSocial(){
   S.stories=d.stories||[];placeStories();
   placeFeed(d.posts);
   if(['feed','profile'].includes(S.screen)&&S.fview!=='reels'&&!S.sheet&&!cr&&!pages.some(p=>p.key==='pedit')){rerender();repage()}
-  if(!S.sugs){S.sugs=[];RDLAuth.call('/people').then(r=>{if(r.ok&&r.json){S.sugs=r.json.people.map(nameOf);if(S.screen==='feed'&&S.fview==='posts'&&!S.sheet&&!cr)rerender()}})}
+  if(!S.sugs){S.sugs=[];RDLAuth.call('/people').then(r=>{if(r.ok&&r.json){S.sugs=r.json.people.map(nameOf);exploreFresh();if(S.screen==='feed'&&S.fview==='posts'&&!S.sheet&&!cr)rerender()}})}
 }
 /* A shared link goes straight to what it points to, without the intro: #u-name a profile, #post-id a post. */
 function openLinked(){

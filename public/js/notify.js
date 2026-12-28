@@ -3,14 +3,16 @@
 const NKEY='rdl_notifs2';
 const NICON={ticket:'ticket',order:'bag',post:'feed',story:'img',info:'bell',warn:'flag',people:'user',offer:'sparkle'};
 
-const SEED=NOTIFS.map((n,i)=>({id:'site'+i,k:i<EVENTS.length?'offer':'post',t:n[0],ts:Date.now()-i*3600000,a:i<EVENTS.length?'event':'tab',v:i<EVENTS.length?String(EVENTS[i].id):'feed'}));
+const SEED=NOTIFS.map((n,i)=>({id:'site'+i,k:i<EVENTS.length?'offer':'post',t:n[0],ts:n[1],a:i<EVENTS.length?'event':'tab',v:i<EVENTS.length?String(EVENTS[i].id):'feed'}));
 S.notifs=load(NKEY,null)||SEED;
+S.notifs.forEach(n=>{const s=SEED.find(x=>x.id===n.id);if(s)Object.assign(n,{t:s.t,ts:s.ts,v:s.v})}); /* news from the website keeps the website's date */
 const saveN=()=>store(NKEY,S.notifs.slice(0,40));
 /* Likes, comments, follows and tags come from the server with the feed (S.alerts, social.js); the rest is kept on the phone. */
 const alertItem=(a,i)=>{const n=nameOf(a.by),who=a.n>1?n+' and '+(a.n-1)+(a.n===2?' other':' others'):n,w=a.words?': '+a.words.slice(0,90):'';
-  return{id:'a'+i,al:a,who:n,ts:Date.parse(a.at),r:!a.unread,t:who+({like:' liked your post',comment:' commented'+w,comment_like:' liked your comment'+w,follow:' started following you',tag:' tagged you',mention:' mentioned you'+w})[a.kind]}};
+  return{id:'a'+i,al:a,who:n,ts:Date.parse(a.at),r:!a.unread,act:({like:' liked your post',comment:' commented'+w,comment_like:' liked your comment'+w,follow:' started following you',tag:' tagged you',mention:' mentioned you'+w})[a.kind],t:who}};
 const unread=()=>S.notifs.filter(n=>!n.r).length+(S.alertsSeen?0:(S.alerts||[]).filter(a=>a.unread).length);
 const ago=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?'Just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':m<2880?'Yesterday':Math.round(m/1440)+'d ago'};
+const agoN=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?'now':m<60?m+'m':m<1440?Math.round(m/60)+'h':m<10080?Math.round(m/1440)+'d':Math.round(m/10080)+'w'};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const L$=()=>document.getElementById('layer');
 const slideIn=(el,from)=>{if(!REDUCED)el.animate([{opacity:0,transform:from},{opacity:1,transform:'none'}],{duration:420,easing:POP,fill:'both'})};
@@ -64,13 +66,20 @@ function notify(k,t,o={}){
   if(o.banner!==false)setTimeout(()=>banner(n),o.delay||0);
   return n;
 }
-/* ---- notification centre sheet ---- */
+/* ---- notification centre: Instagram's list. New ones first, then by age; a picture or Follow button on the right. ---- */
+let fresh=new Set(); /* what was unread when the list was opened */
+const notifHead=()=>`<div class="igh"><button data-a="close" aria-label="Back">${svg('back')}</button><b>Notifications</b>${S.notifs.length?'<button class="igc" data-a="nclear">Clear</button>':''}</div>`;
+const thumbOf=n=>{if(n.al){const p=n.al.post&&S.posts.concat(S.reels).find(x=>keyOf(x.id)===n.al.post);return !p?'':p.media&&p.mtype!=='video'?`<img src="${esc(p.media)}" alt="">`:p.img?bg(p.g,p.img,160):p.media?svg('reels'):''}
+  if(n.a==='event'){const e=EVENTS.find(x=>x.id===+n.v);return e&&e.img?bg(e.g,e.img,160):''}
+  if(/^site/.test(n.id)&&n.k==='post'){const e=PAST.find(x=>x.photos.length>=10);return e?bg(e.g,e.photos[0],160):''}return ''};
 function notifSheet(){
-  const items=(S.alerts||[]).map(alertItem).concat(S.notifs).sort((a,b)=>b.ts-a.ts);
-  const row=n=>`<button class="nrow ${n.r?'':'un'}" data-a="nopen" data-v="${n.id}">${n.al?pAv(gradFor(n.who),n.who,40):`<span class="nic">${svg(NICON[n.k]||'bell','style="width:18px;height:18px"')}</span>`}<span style="flex:1;min-width:0;text-align:left"><span class="nt2">${esc(n.t)}</span><span class="mute" style="font-size:12px">${ago(n.ts)}</span></span>${n.r?'':'<i class="nud"></i>'}</button>`;
-  return `<div class="row" style="justify-content:flex-end;min-height:0">${items.length?`<span class="row" style="gap:14px"><button class="nlink" data-a="nreadall" ${unread()?'':'disabled'}>Mark all read</button>${S.notifs.length?'<button class="nlink" data-a="nclear">Clear</button>':''}</span>`:''}</div>
-  ${items.length?`<div class="nlist">${items.map(row).join('')}</div>`:`<div class="pempty" style="padding:30px 0"><div class="pcirc">${svg('bell','style="width:30px;height:30px"')}</div><b>You're all caught up</b><span>Likes, comments, new followers, tickets and orders show up here.</span></div>`}
-  <button class="nset" data-a="nperm">${svg('bell','style="width:18px;height:18px"')}<span style="flex:1;text-align:left">Phone notifications<br><span class="mute" style="font-weight:500;font-size:12px">${permLabel()}</span></span><span class="nlink">${permBtn()}</span></button>`;
+  const items=(S.alerts||[]).map(alertItem).concat(S.notifs).sort((a,b)=>b.ts-a.ts),D=864e5,day=new Date().setHours(0,0,0,0);
+  const G=['New','Today','Yesterday','Last 7 days','Last 30 days','Older'],by=G.map(()=>[]);
+  items.forEach(n=>by[fresh.has(n.id)||!n.r?0:n.ts>=day?1:n.ts>=day-D?2:n.ts>=day-7*D?3:n.ts>=day-30*D?4:5].push(n));
+  const row=n=>{const web=/^site/.test(n.id),pic=thumbOf(n),fo=n.al&&n.al.kind==='follow'&&canFollow(n.who);
+    return `<div class="igr"><button data-a="nopen" data-v="${n.id}">${n.al?pAv(gradFor(n.who),n.who,44):web?pAv('#000',OFFICIAL.name,44):`<span class="igi">${svg(NICON[n.k]||'bell')}</span>`}<span class="igt">${n.al?`<b>${esc(n.t)}</b>${esc(n.act)}`:web?`<b>${OFFICIAL.name}</b> ${esc(n.t)}`:esc(n.t)} <em>${agoN(n.ts)}</em></span>${pic?`<span class="igp">${pic}</span>`:''}</button>${fo?`<button class="fbtn ${follows(n.who)?'on':''}" data-a="pfbtn" data-v="${esc(n.who)}">${follows(n.who)?'Following':'Follow'}</button>`:''}</div>`};
+  return `${['granted','unsupported'].includes(permState())?'':`<div class="igr"><button data-a="nperm"><span class="igi">${svg('bell')}</span><span class="igt"><b>Phone notifications</b><br><em>${permLabel()}</em></span></button>${permState()==='default'?`<button class="fbtn" data-a="nperm">${permBtn()}</button>`:''}</div>`}
+  ${items.length?by.map((l,i)=>l.length?`<h3>${G[i]}</h3>${l.map(row).join('')}`:'').join(''):`<div class="pempty"><div class="pcirc">${svg('heart','style="width:30px;height:30px"')}</div><b>Activity on your posts</b><span>Likes, comments, new followers, tickets and orders show up here.</span></div>`}`;
 }
 const permState=()=>typeof Notification==='undefined'?'unsupported':Notification.permission;
 const permLabel=()=>({granted:'On: alerts reach you outside the app',denied:'Blocked in your browser settings',default:'Off: tap to get ticket and event alerts',unsupported:'Not supported on this browser'})[permState()];
@@ -130,11 +139,10 @@ function openAlert(a){a.unread=false;closeSheet();setTimeout(async()=>{if(a.kind
   const id=await A.openpost(a.post);if(id&&a.comment)A.comments(id)},260)}
 /* ---- actions ---- */
 Object.assign(A,{
-  notif:()=>{openSheet('notif');seeAlerts()},
+  notif:()=>{fresh=new Set((S.alerts||[]).map(alertItem).concat(S.notifs).filter(n=>!n.r).map(n=>n.id));S.notifs.forEach(n=>n.r=true);saveN();openSheet('notif');seeAlerts();refreshBadges()},
   nopen:v=>{const al=/^a\d+$/.test(v)&&S.alerts[+v.slice(1)];if(al)return openAlert(al);
     const n=S.notifs.find(x=>x.id===v);if(!n)return;n.r=true;saveN();refreshBadges();closeSheet();setTimeout(()=>runNotif(n),260)},
-  nreadall:()=>{S.notifs.forEach(n=>n.r=true);S.alerts.forEach(a=>a.unread=false);saveN();refreshBadges();refreshSheet()},
-  nclear:async()=>{if(!S.notifs.length)return;const y=await confirmDlg({title:'Clear all notifications?',body:S.alerts.length?'Ticket, order and event news goes from your list. Likes, comments and follows stay.':'This removes everything in your list.',ok:'Clear',danger:true});if(y){S.notifs=[];saveN();refreshBadges();refreshSheet()}},
+  nclear:async()=>{if(!S.notifs.length)return;const y=await confirmDlg({title:'Clear all notifications?',body:S.alerts.length?'Ticket, order and event news goes from your list. Likes, comments and follows stay.':'This removes everything in your list.',ok:'Clear',danger:true});if(y){S.notifs=[];saveN();refreshBadges();refreshSheet();const b=document.querySelector('.igc');if(b)b.remove()}},
   nperm:()=>askNotifPermission(true)
 });
 /* ---- hook existing flows ---- */

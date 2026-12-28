@@ -99,17 +99,19 @@ const RDLMusic=(function(){
     if(M.cur<0)return;
     if(audio.paused){audio.volume=M.volume;start()}else{audio.pause();M.playing=false;M.onchange()}
   };
-  M.next=function(){if(!M.tracks.length)return;M.play((M.cur+1)%M.tracks.length)};
+  M.shuffle=false;M.repeat=false;
+  M.next=function(){const n=M.tracks.length;if(!n)return;if(M.shuffle&&n>2){let i;do i=Math.floor(Math.random()*n);while(i===M.cur);return M.play(i)}M.play((M.cur+1)%M.tracks.length)};
+  const over=()=>{if(M.repeat){audio.currentTime=0;return start()}M.next()};
   M.prev=function(){if(!M.tracks.length)return;if(audio.currentTime>3){audio.currentTime=0;return}M.play((M.cur-1+M.tracks.length)%M.tracks.length)};
   M.seek=function(f){if(M.cur<0)return;try{audio.currentTime=Math.max(0,Math.min(M.dur,f*M.dur))}catch(e){}};
   M.setVolume=function(v){M.volume=Math.max(0,Math.min(1,v));audio.volume=M.volume};
   M.stop=function(){audio.pause();M.playing=false;M.cur=-1;M.status='idle';M.onchange()};
   audio.addEventListener('timeupdate',()=>{
     M.time=audio.currentTime;M.dur=Math.min(30,audio.duration||30);
-    if(M.time>=30){M.next();return}
+    if(M.time>=30){over();return}
     M.ontick(M.time,M.dur);
   });
-  audio.addEventListener('ended',()=>M.next());
+  audio.addEventListener('ended',over);
   audio.addEventListener('pause',()=>{M.playing=false;M.onchange()});
   audio.addEventListener('play',()=>{M.playing=true;M.onchange()});
   audio.addEventListener('playing',()=>say('ok'));
