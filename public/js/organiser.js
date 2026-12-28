@@ -199,7 +199,7 @@
         if(name.length<2)return fail('Give the product a name.');
         if(!(price>0&&price<=2000))return fail('Price must be between $0.01 and $2,000.');
         const sp=RDLSec.spam(name+' '+f.desc,{links:0});if(sp)return fail(sp);
-        const g=GR[PRODUCTS.length%4],p={k:f.k,n:name,p:price,t:f.t,g,img:f.img||'',desc:RDLSec.clean(f.desc,300,true)||name+' from '+S.prof.name+'.',colors:COLS.filter(x=>f.colors.includes(x[0])),mat:c(f.mat)||'Details coming soon',fit:c(f.fit)||'Unisex fit',care:c(f.care)||'Machine wash cold',sku:'ORG-'+Date.now().toString(36).toUpperCase(),mine:true};
+        const g=GR[PRODUCTS.length%4],p={k:f.k,n:name,p:price,t:f.t,g,img:f.img||'',desc:RDLSec.clean(f.desc,300,true)||name+' from '+S.prof.name+'.',colors:COLS.filter(x=>f.colors.includes(x[0])),mat:c(f.mat)||'Ask the seller',fit:c(f.fit)||'Unisex fit',care:c(f.care)||'Machine wash cold',sku:'ORG-'+Date.now().toString(36).toUpperCase(),mine:true};
         PRODUCTS.unshift(p);saveMerch();
         closeCreate();ok('Merch published');setTimeout(()=>{S.cat='all';tab('shop')},250);
       }

@@ -20,6 +20,8 @@ data class AppFeed(
 
 @Serializable
 data class SiteInfo(
+    /* Chosen in the CRM: auto, off, or one season. */
+    val season: String = "auto",
     val name: String? = null,
     val url: String? = null,
     @SerialName("hero_text") val heroText: String? = null,

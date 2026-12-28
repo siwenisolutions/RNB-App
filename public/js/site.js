@@ -78,7 +78,7 @@ function buildPosts(all,gallery){
 function buildMerchPosts(base){
   const top=base.length?Math.max(...base.map(p=>p.ts)):Date.now();
   return PRODUCTS.filter(p=>p.img).map((p,i)=>({id:'rdl-m'+p.siteId,u:OFFICIAL.name,g:p.g,ts:top-(i+1)*3*3600000,loc:'Merch',likes:0,img:p.img,prod:p.siteId,
-    cap:`${p.n}\n${p.p>0?'$'+p.p.toFixed(2).replace(/\.00$/,''):'Price coming soon'}${p.inStock?'':' · Sold out'}\nOfficial R&B Dancehall Lovers merch. Tap Shop this. #rnb #dancehall #merch`}))
+    cap:`${p.n}\n${p.p>0?'$'+p.p.toFixed(2).replace(/\.00$/,''):'Price on request'}${p.inStock?'':' · Sold out'}\nOfficial R&B Dancehall Lovers merch. Tap Shop this. #rnb #dancehall #merch`}))
 }
 function buildProducts(list){
   return list.map((p,i)=>{
@@ -122,6 +122,7 @@ function siteReels(list){
 function applySite(d){
   if(!d||!Array.isArray(d.events))return false;
   window.RDL_PAY=d.pay_ready===true;
+  if(window.Season&&d.site)Season.set(d.site.season);
   const all=d.events.map(mapEvent).sort((a,b)=>a.startMs-b.startMs);
   EVENTS.length=0;PAST.length=0;
   all.filter(e=>!e.past).forEach(e=>EVENTS.push(e));

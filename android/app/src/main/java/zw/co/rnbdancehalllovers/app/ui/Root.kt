@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ConfirmationNumber
@@ -55,6 +55,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import zw.co.rnbdancehalllovers.app.AppViewModel
 import zw.co.rnbdancehalllovers.app.OpenedLink
+import zw.co.rnbdancehalllovers.app.ui.components.SeasonLayer
 import zw.co.rnbdancehalllovers.app.ui.screens.EventScreen
 import zw.co.rnbdancehalllovers.app.ui.screens.FeedScreen
 import zw.co.rnbdancehalllovers.app.ui.screens.HomeScreen
@@ -84,11 +85,15 @@ private val TABS = listOf(
 fun RdlRoot(vm: AppViewModel, link: OpenedLink?) {
     val prefs by vm.prefs.collectAsState()
     var started by rememberSaveable { mutableStateOf(false) }
+    val content by vm.content.collectAsState()
     val p = prefs ?: return
-    when {
-        !started -> StartScreen { started = true }
-        !p.onboarded -> Onboarding { s, c, w -> vm.finishOnboarding(s, c, w) }
-        else -> Main(vm, link)
+    Box(Modifier.fillMaxSize()) {
+        when {
+            !started -> StartScreen { started = true }
+            !p.onboarded -> Onboarding { s, c, w -> vm.finishOnboarding(s, c, w) }
+            else -> Main(vm, link)
+        }
+        SeasonLayer(content.site.season)
     }
 }
 
@@ -142,8 +147,8 @@ private fun androidx.compose.foundation.layout.BoxScope.BottomBar(route: String,
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val item = maxWidth / TABS.size
             Box(
-                Modifier.offset(x = item * slide.value).width(item).fillMaxHeight()
-                    .clip(RoundedCornerShape(28.dp)).background(TABS[index].color),
+                Modifier.align(Alignment.CenterStart).offset(x = item * slide.value + (item - 56.dp) / 2).size(56.dp)
+                    .clip(CircleShape).background(TABS[index].color),
             )
             Row(Modifier.fillMaxSize()) {
                 TABS.forEach { t ->

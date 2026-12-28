@@ -18,6 +18,7 @@ struct RnBApp: App {
                 else if !model.onboarded { OnboardingView() }
                 else { MainTabs(link: $link) }
             }
+            .overlay { SeasonLayer(mode: model.site.season ?? "auto") }
             .environment(model)
             .task {
                 #if DEBUG

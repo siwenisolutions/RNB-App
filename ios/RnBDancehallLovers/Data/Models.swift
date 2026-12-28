@@ -19,6 +19,8 @@ struct ApiReel: Codable, Hashable {
 }
 
 struct SiteInfo: Codable {
+    /* Chosen in the CRM: auto, off, or one season. */
+    var season: String?
     var heroText: String?
     var aboutText: String?
     var phone: String?

@@ -164,7 +164,7 @@ const trk=t=>t?{id:t.id,title:t.title,artist:t.artist,art:t.art,url:t.url}:null;
 /* TICKETS and MERCH look and work like POST: a big square preview, a grid below, Next, then caption and Share. */
 const crPromoList=kind=>kind==='tix'?EVENTS.slice(0,12):PRODUCTS.slice(0,16);
 const crPromoCur=kind=>kind==='tix'?EVENTS.find(e=>e.id===cr.ev):PRODUCTS.find(p=>p.siteId===cr.prod);
-const crPromoSub=(kind,x)=>kind==='tix'?`${esc(x.venue)}, ${esc(x.city)} · ${fmtDate(x.iso)}`:(x.p>0?'$'+x.p.toFixed(2).replace(/\.00$/,''):'Price coming soon');
+const crPromoSub=(kind,x)=>kind==='tix'?`${esc(x.venue)}, ${esc(x.city)} · ${fmtDate(x.iso)}`:(x.p>0?'$'+x.p.toFixed(2).replace(/\.00$/,''):'Price on request');
 function crPromo(kind){
   const tix=kind==='tix',cur=crPromoCur(kind),list=crPromoList(kind);
   if(cr.step==='details')return crPromoDetails(kind,cur);
