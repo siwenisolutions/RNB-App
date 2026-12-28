@@ -119,7 +119,7 @@ struct Product: Identifiable, Hashable {
     let sizes: [String]
     let photos: [Int]
     var priceText: String {
-        guard let p = priceCents else { return "Price coming soon" }
+        guard let p = priceCents else { return "Ask for the price" }
         let v = Double(p) / 100
         return v == v.rounded() ? "$\(Int(v))" : String(format: "$%.2f", v)
     }

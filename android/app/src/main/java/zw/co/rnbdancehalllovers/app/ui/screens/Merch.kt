@@ -59,7 +59,7 @@ import zw.co.rnbdancehalllovers.app.ui.components.Slideshow
 import zw.co.rnbdancehalllovers.app.ui.theme.Rdl
 import zw.co.rnbdancehalllovers.app.util.Links
 
-private fun price(p: Product) = p.priceCents?.let { "$" + "%.2f".format(it / 100.0).removeSuffix(".00") } ?: "Price coming soon"
+private fun price(p: Product) = p.priceCents?.let { "$" + "%.2f".format(it / 100.0).removeSuffix(".00") } ?: "Ask for the price"
 
 @Composable
 fun MerchScreen(vm: AppViewModel, nav: NavController) {
@@ -76,7 +76,7 @@ fun MerchScreen(vm: AppViewModel, nav: NavController) {
                 section = "Merch",
                 title = "Official\nmerch",
                 detail = "${c.products.size} pieces in the official collection\n" +
-                    kinds.joinToString(", ").replaceFirstChar { it.uppercase() } + " · " + (priced.minOrNull()?.let { "From $" + it / 100 } ?: "Prices coming soon"),
+                    kinds.joinToString(", ").replaceFirstChar { it.uppercase() } + " · " + (priced.minOrNull()?.let { "From $" + it / 100 } ?: "Ask us for prices"),
                 action = "Shop now", actionIcon = Icons.Outlined.ShoppingBag,
                 onAction = { Links.open(ctx, "${Media.ORIGIN}/shop") },
                 background = { Slideshow(listOf(463, 24, 36, 485, 55), Modifier.fillMaxSize()) },

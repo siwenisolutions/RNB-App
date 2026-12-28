@@ -13,7 +13,7 @@ struct MerchView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Banner(section: "Merch", title: "Official\nmerch",
-                       detail: "\(model.products.count) pieces in the official collection\n" + kinds.joined(separator: ", ").capitalized + " · " + (priced.min().map { "From $\($0 / 100)" } ?? "Prices coming soon"),
+                       detail: "\(model.products.count) pieces in the official collection\n" + kinds.joined(separator: ", ").capitalized + " · " + (priced.min().map { "From $\($0 / 100)" } ?? "Ask us for prices"),
                        action: "Shop now", icon: "bag", onAction: { web = WebLink(url: URL(string: "\(Media.origin)/shop")!) }) {
                     Slideshow(ids: [463, 24, 36, 485, 55])
                 }
