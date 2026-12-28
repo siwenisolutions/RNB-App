@@ -45,6 +45,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun finishOnboarding(sound: String, city: String, wants: Set<String>) = viewModelScope.launch { rdl.prefs.finishOnboarding(sound, city, wants) }
     fun toggleSaved(id: String) = viewModelScope.launch { rdl.prefs.toggleSaved(id) }
     fun like(key: String) { if (!needsLogin()) viewModelScope.launch { social.like(key)?.let { say(it) } } }
+    fun sawStory(key: String) = viewModelScope.launch { rdl.prefs.sawStory(key) }
     fun hide(id: String) = viewModelScope.launch { rdl.prefs.hide(id) }
     /* Opens the login when nobody is logged in. True means "stop here". */
     fun needsLogin(): Boolean = !social.state.value.signedIn.also { if (!it) askLogin.value = true }

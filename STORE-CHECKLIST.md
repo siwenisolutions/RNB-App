@@ -13,7 +13,7 @@ Status key: `[ ]` to do · `[x]` done
 - [ ] **Privacy policy URL** — mandatory for every app. Must be a live, public, HTTPS page
       (e.g. `https://rnbdancehalllovers.co.zw/privacy`). The page must exist — the app links to it.
 - [ ] **Data safety form** — answer *honestly for the developer's own collection*:
-  - Collected, linked to the account, for the app to work: **name, email, photos and videos you share, comments and likes**. **Crash logs**, not linked to the person (sent to Sentry). No analytics, no ads. Saved posts and onboarding answers stay on the device.
+  - Collected, linked to the account, for the app to work: **name, email, photos and videos you share, comments and likes**. **Crash logs**, not linked to the person (sent to Sentry). With notifications switched on, Google Firebase gets an **ID for that phone** (device or other IDs, for app functionality). No analytics, no ads. Saved posts and onboarding answers stay on the device.
   - Shared: **none** by us.
   - Note in the form/notes that the app embeds **YouTube** videos and loads **map tiles from
     OpenFreeMap**; those third parties see the user's IP per their own policies.
@@ -24,7 +24,7 @@ Status key: `[ ]` to do · `[x]` done
 - [ ] **Target audience** — declare the app is **not primarily for children**.
 - [ ] **Ads** — declare **no ads**.
 - [ ] **Sensitive permissions** — the app uses only `ACCESS_COARSE_LOCATION` (for "Near me"),
-      `INTERNET`, `ACCESS_NETWORK_STATE`. No precise-location declaration needed today.
+      `INTERNET`, `ACCESS_NETWORK_STATE` and `POST_NOTIFICATIONS` (asked only when somebody switches event news on). No precise-location declaration needed today.
       *(From 27 Jan 2027 Play asks for a declaration for **precise** location — N/A as long as you stay coarse-only.)*
 - [ ] **Government / news / financial / health** declarations — all **No**.
 - [ ] **Account deletion** — in the app (Profile → Delete my account). Play also asks for a web link: use the website's contact page.
@@ -32,9 +32,9 @@ Status key: `[ ]` to do · `[x]` done
 
 ### 1.2 Store listing (Console → Grow → Store presence → Main store listing)
 - [ ] App name (max 30 chars), **short description** (max 80), **full description** (max 4000).
-- [ ] **App icon** 512×512 32-bit PNG.
-- [ ] **Feature graphic** 1024×500 PNG/JPG.
-- [ ] **Phone screenshots** — 2–8 required, min 320 px on the short side.
+- [x] **App icon** 512×512: `store/google-play/icon-512.png`
+- [x] **Feature graphic** 1024×500: `store/google-play/feature-graphic.png`
+- [x] **Phone screenshots** (1080×1920; Play refuses anything taller than 2:1): `store/google-play/1-…` to `5-…`, made from the real app
 - [ ] **Tablet screenshots** — optional now, becoming expected.
 - [ ] **Foldable screenshots (3 required from April 2027)** — plan the captures now.
 - [ ] Category, tags, contact email (required), website, support URL.
@@ -104,8 +104,8 @@ Status key: `[ ]` to do · `[x]` done
 
 ## 5. Assets to prepare (one folder to gather)
 
-- [ ] Play icon 512×512 · Feature graphic 1024×500
-- [ ] Android phone screenshots · foldable screenshots (3) · tablet screenshots
+- [x] Play icon, feature graphic and phone screenshots: `store/google-play/`
+- [ ] Android foldable screenshots (3) · tablet screenshots
 - [ ] iOS screenshots (6.9" and 6.5")
 - [x] Store text: `STORE-LISTING.md`
 - [ ] Live privacy policy URL

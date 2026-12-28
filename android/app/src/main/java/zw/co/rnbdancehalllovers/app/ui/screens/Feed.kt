@@ -151,6 +151,7 @@ private fun Posts(vm: AppViewModel, nav: NavController) {
     val social by vm.social.state.collectAsState()
     val posts = remember(c, social.posts, prefs?.hidden) { social.feed(c, prefs?.hidden.orEmpty()) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 120.dp)) {
+        item(key = "stories") { StoryRow(vm, nav) }
         items(posts, key = { it.id }) { p -> PostCard(p, vm, nav) }
     }
 }

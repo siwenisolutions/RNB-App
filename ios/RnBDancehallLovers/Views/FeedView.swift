@@ -38,6 +38,7 @@ struct FeedView: View {
             default:
                 ScrollView {
                     LazyVStack(spacing: 0) {
+                        StoryRow(path: $path)
                         ForEach(model.feed) { p in PostCard(post: p, path: $path) }
                     }
                     .padding(.bottom, 120)

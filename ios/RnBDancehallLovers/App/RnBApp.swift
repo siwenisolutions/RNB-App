@@ -60,7 +60,7 @@ struct RnBApp: App {
 
 enum Tab: Hashable { case home, tickets, map, feed, merch, profile }
 
-enum Route: Hashable { case event(Int), product(Int), post(String), official, newPost }
+enum Route: Hashable { case event(Int), product(Int), post(String), official, newPost, newStory }
 
 struct MainTabs: View {
     @Environment(AppModel.self) private var model
@@ -94,6 +94,7 @@ struct MainTabs: View {
                     case .post(let id): PostView(id: id, path: $path)
                     case .official: OfficialView(path: $path)
                     case .newPost: NewPostView()
+                    case .newStory: NewStoryView()
                     }
                 }
                 .toolbar(.hidden, for: .navigationBar)
@@ -105,6 +106,7 @@ struct MainTabs: View {
             guard let s = UserDefaults.standard.string(forKey: "screen") else { return }
             if let t = all[s] { tab = t; return }
             if s == "login" { tab = .feed; model.social.askLogin = true; return }
+            if s == "newstory" { tab = .feed; path.append(Route.newStory); return }
             if s == "newpost" { tab = .feed; path.append(Route.newPost); return }
             while model.upcoming.isEmpty { try? await Task.sleep(for: .seconds(1)) }
             if s == "event", let e = model.next { path.append(Route.event(e.id)) }

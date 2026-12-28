@@ -16,12 +16,12 @@ struct PersonPhoto: View {
     }
 }
 
-private struct Box: ViewModifier {
+struct Box: ViewModifier {
     var radius: CGFloat = 27
     func body(content: Content) -> some View { content.font(.rdl(16)).padding(.horizontal, 18).padding(.vertical, 15).background(RoundedRectangle(cornerRadius: radius).fill(Rdl.soft)) }
 }
 
-private struct BigButton: View {
+struct BigButton: View {
     let title: String
     var color = Rdl.ink
     let action: () -> Void
@@ -205,6 +205,14 @@ struct DeleteAccountSheet: View {
     }
 }
 
+extension Picked {
+    static func from(_ i: PhotosPickerItem) async -> Picked? {
+        guard let d = try? await i.loadTransferable(type: Data.self) else { return nil }
+        if let t = i.supportedContentTypes.first(where: { $0.conforms(to: .movie) }) { return .video(d, t.preferredMIMEType ?? "video/mp4") }
+        return UIImage(data: d).map { .photo($0) }
+    }
+}
+
 struct NewPostView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -254,11 +262,7 @@ struct NewPostView: View {
         .onChange(of: picked) { _, items in
             Task {
                 var out: [Picked] = []
-                for i in items {
-                    guard let d = try? await i.loadTransferable(type: Data.self) else { continue }
-                    if let t = i.supportedContentTypes.first(where: { $0.conforms(to: .movie) }) { out.append(.video(d, t.preferredMIMEType ?? "video/mp4")) }
-                    else if let im = UIImage(data: d) { out.append(.photo(im)) }
-                }
+                for i in items { if let f = await Picked.from(i) { out.append(f) } }
                 files = out
             }
         }

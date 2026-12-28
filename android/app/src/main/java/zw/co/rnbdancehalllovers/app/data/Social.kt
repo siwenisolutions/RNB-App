@@ -51,11 +51,13 @@ data class ApiPost(
     @SerialName("event_id") val eventId: Int? = null, @SerialName("product_id") val productId: Int? = null,
     @SerialName("no_comments") val noComments: Boolean = false, @SerialName("in_feed") val inFeed: Boolean = true,
     val at: String? = null, val author: ApiAuthor = ApiAuthor(), val media: List<ApiFile> = emptyList(), val mine: Boolean = false,
+    /* the colour behind a story that is only words */
+    val look: Int? = null,
 )
 
 @Serializable
 data class SocialFeed(
-    val me: Int? = null, val posts: List<ApiPost> = emptyList(), val likes: Map<String, Int> = emptyMap(),
+    val me: Int? = null, val posts: List<ApiPost> = emptyList(), val stories: List<ApiPost> = emptyList(), val likes: Map<String, Int> = emptyMap(),
     val comments: Map<String, Int> = emptyMap(), val liked: List<String> = emptyList(),
 )
 
@@ -70,7 +72,7 @@ data class Comment(val id: Int, val text: String = "", val at: String? = null, v
 
 data class SocialState(
     val token: String = "", val name: String = "", val email: String = "",
-    val posts: List<ApiPost> = emptyList(), val likes: Map<String, Int> = emptyMap(),
+    val posts: List<ApiPost> = emptyList(), val stories: List<ApiPost> = emptyList(), val likes: Map<String, Int> = emptyMap(),
     val comments: Map<String, Int> = emptyMap(), val liked: Set<String> = emptySet(),
 ) {
     val signedIn: Boolean get() = token.isNotEmpty()
@@ -79,7 +81,24 @@ data class SocialState(
     fun feed(c: Content, hidden: Set<String>): List<Post> =
         (posts.filter { it.inFeed && it.key !in hidden && "by${it.author.id}" !in hidden }.map { it.shown(c) } + c.posts)
             .sortedByDescending { it.time ?: java.time.Instant.EPOCH }
+
+    /* Stories from the last 24 hours, one group a person: yours, the official ones, then the newest. */
+    fun storyGroups(c: Content, hidden: Set<String>, now: java.time.Instant = java.time.Instant.now()): List<StoryGroup> {
+        val fresh = stories.filter { p -> parseTime(p.at)?.isAfter(now.minusSeconds(86400)) == true && p.key !in hidden && "by${p.author.id}" !in hidden }
+        val people = fresh.groupBy { it.author.id }.map { (id, l) ->
+            StoryGroup("by$id", if (l[0].mine) "Your story" else l[0].author.shown, l[0].mine, l.sortedBy { it.id }.map { p ->
+                StoryFrame(p.key, p.media.firstOrNull { !it.video }?.id, p.media.firstOrNull { it.video }?.id, p.caption, p.look, parseTime(p.at), p.eventId, p.mine, true)
+            })
+        }
+        val nights = c.upcoming.flatMap { e -> e.flyers.take(2).map { StoryFrame("f${e.id}", it, null, "${e.name} · ${e.start.dayLabel()}", null, null, e.id) } } +
+            c.past.take(3).flatMap { e -> e.photos.take(3).map { StoryFrame("p${e.id}-0", it, null, e.name, null, e.start, null) } }
+        val official = if (nights.isEmpty()) emptyList() else listOf(StoryGroup("official", "RnB Dancehall Lovers", false, nights))
+        return people.filter { it.mine } + official + people.filter { !it.mine }.sortedByDescending { it.frames.last().time }
+    }
 }
+
+data class StoryGroup(val id: String, val name: String, val mine: Boolean, val frames: List<StoryFrame>)
+data class StoryFrame(val key: String, val photo: Int?, val video: Int?, val text: String, val look: Int?, val time: java.time.Instant?, val eventId: Int?, val mine: Boolean = false, val byMember: Boolean = false)
 
 fun parseTime(s: String?): java.time.Instant? = s?.let { runCatching { OffsetDateTime.parse(it).toInstant() }.getOrNull() }
 
@@ -120,7 +139,7 @@ class Social(private val context: Context) {
         val f = if (r.ok) runCatching { json.decodeFromString<SocialFeed>(r.text) }.getOrNull() else null
         f ?: return
         if (f.me == null && _state.value.signedIn) forget()
-        _state.update { it.copy(posts = f.posts, likes = f.likes, comments = f.comments, liked = f.liked.toSet()) }
+        _state.update { it.copy(posts = f.posts, stories = f.stories, likes = f.likes, comments = f.comments, liked = f.liked.toSet()) }
     }
 
     /* Each of these gives back what went wrong, or null when it worked. */
@@ -138,7 +157,7 @@ class Social(private val context: Context) {
     }
     fun forget() {
         kept.edit().clear().apply()
-        _state.update { it.copy(token = "", name = "", email = "", liked = emptySet(), posts = it.posts.map { p -> p.copy(mine = false) }) }
+        _state.update { it.copy(token = "", name = "", email = "", liked = emptySet(), posts = it.posts.map { p -> p.copy(mine = false) }, stories = it.stories.map { p -> p.copy(mine = false) }) }
     }
     suspend fun deleteAccount(password: String): String? = problem(call("POST", "/delete-account", body { put("password", password) })).also { if (it == null) { forget(); load() } }
 
@@ -165,12 +184,13 @@ class Social(private val context: Context) {
     suspend fun deleteComment(id: Int) = problem(call("DELETE", "/comments/$id"))
     suspend fun reportComment(id: Int) = problem(call("POST", "/reports", body { put("comment", id); put("reason", "Other") }))
     suspend fun reportPost(key: String, reason: String) = problem(call("POST", "/reports", body { put("post", key); put("reason", reason) }))
-    suspend fun deletePost(key: String) = problem(call("DELETE", "/posts/${key.drop(1)}")).also { if (it == null) _state.update { s -> s.copy(posts = s.posts.filter { p -> p.key != key }) } }
+    suspend fun deletePost(key: String) = problem(call("DELETE", "/posts/${key.drop(1)}")).also { if (it == null) _state.update { s -> s.copy(posts = s.posts.filter { p -> p.key != key }, stories = s.stories.filter { p -> p.key != key }) } }
 
-    suspend fun share(files: List<Uri>, caption: String, place: String): String? {
+    suspend fun share(files: List<Uri>, caption: String, place: String, kind: String = "post", look: Int? = null): String? {
         val form = withContext(Dispatchers.IO) {
             runCatching {
-                val f = MultipartBody.Builder().setType(MultipartBody.FORM).addFormDataPart("caption", caption.trim()).addFormDataPart("place", place.trim())
+                val f = MultipartBody.Builder().setType(MultipartBody.FORM).addFormDataPart("caption", caption.trim()).addFormDataPart("place", place.trim()).addFormDataPart("kind", kind)
+                if (look != null) f.addFormDataPart("look", "$look")
                 val jpeg = "image/jpeg".toMediaType()
                 for (u in files) {
                     val type = context.contentResolver.getType(u).orEmpty()

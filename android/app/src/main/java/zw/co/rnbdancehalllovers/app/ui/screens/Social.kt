@@ -91,14 +91,14 @@ fun PersonPhoto(a: ApiAuthor, size: Dp) {
 }
 
 @Composable
-private fun Field(value: String, label: String, onChange: (String) -> Unit, modifier: Modifier = Modifier.fillMaxWidth(), secret: Boolean = false, type: KeyboardType = KeyboardType.Text, lines: Int = 1) {
+internal fun Field(value: String, label: String, onChange: (String) -> Unit, modifier: Modifier = Modifier.fillMaxWidth(), secret: Boolean = false, type: KeyboardType = KeyboardType.Text, lines: Int = 1) {
     TextField(value, onChange, modifier, placeholder = { Text(label, color = Rdl.Mute) }, singleLine = lines == 1, minLines = lines, shape = RoundedCornerShape(if (lines == 1) 27.dp else 22.dp),
         visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None, keyboardOptions = KeyboardOptions(keyboardType = type),
         colors = TextFieldDefaults.colors(focusedContainerColor = Rdl.Soft, unfocusedContainerColor = Rdl.Soft, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
 }
 
 @Composable
-private fun BigButton(text: String, color: Color = Rdl.Ink, onClick: () -> Unit) {
+internal fun BigButton(text: String, color: Color = Rdl.Ink, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(27.dp)).background(color).clickable(onClick = onClick).padding(17.dp), contentAlignment = Alignment.Center) {
         Text(text, color = if (color == Rdl.Lime) Rdl.Ink else Color.White, style = MaterialTheme.typography.labelLarge)
     }
@@ -106,7 +106,7 @@ private fun BigButton(text: String, color: Color = Rdl.Ink, onClick: () -> Unit)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Sheet(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
+internal fun Sheet(title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Color.White) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(title, style = MaterialTheme.typography.titleLarge)

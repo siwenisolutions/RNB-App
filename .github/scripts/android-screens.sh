@@ -23,6 +23,7 @@ for i in 1 2 3 4 5 6 7 8 9 10; do
 done
 sleep 20; shot home
 for s in Tickets Map Feed Merch Profile; do tap $s; sleep 14; shot $(echo $s | tr A-Z a-z); done
+tap Feed; sleep 6; tap "RnB Dancehall Lovers, story"; sleep 3; shot story; adb shell input keyevent 4; sleep 2
 adb shell am start -W -a android.intent.action.VIEW -d "https://rnbdancehalllovers.co.zw/events/6" $P; sleep 10; shot event
 adb shell am start -W -a android.intent.action.VIEW -d "https://rnbdancehalllovers.co.zw/shop?item=2" $P; sleep 10; shot product
 adb logcat -d | grep -E "AndroidRuntime|FATAL" | head -60 > shots/crash.txt || true

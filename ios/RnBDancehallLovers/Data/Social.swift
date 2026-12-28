@@ -33,7 +33,12 @@ struct ApiPost: Codable, Hashable {
     var author: Author
     var media: [ApiFile]?
     var mine: Bool?
+    /* the colour behind a story that is only words */
+    var look: Int?
 }
+
+struct StoryGroup: Identifiable, Hashable { let id, name: String; let mine: Bool; let frames: [StoryFrame] }
+struct StoryFrame: Hashable { let key: String; let photo, video: Int?; let text: String; let look: Int?; let time: Date?; let eventId: Int?; var mine = false; var byMember = false }
 
 struct Comment: Codable, Identifiable, Hashable {
     var id: Int
@@ -45,7 +50,7 @@ struct Comment: Codable, Identifiable, Hashable {
     var mine: Bool?
 }
 
-private struct SocialFeed: Decodable { var me: Int?; var posts: [ApiPost]?; var liked: [String]?; var likes: [String: Int]?; var comments: [String: Int]? }
+private struct SocialFeed: Decodable { var me: Int?; var posts: [ApiPost]?; var stories: [ApiPost]?; var liked: [String]?; var likes: [String: Int]?; var comments: [String: Int]? }
 private struct CommentList: Decodable { var comments: [Comment]? }
 private struct Login: Decodable { struct Account: Decodable { var name: String?; var email: String? }; var token: String?; var account: Account? }
 private struct Problem: Decodable { var error: String?; var code: String? }
@@ -60,6 +65,9 @@ final class Social {
     private(set) var name = UserDefaults.standard.string(forKey: "account_name") ?? ""
     private(set) var email = UserDefaults.standard.string(forKey: "account_email") ?? ""
     private(set) var posts: [ApiPost] = []
+    private(set) var stories: [ApiPost] = []
+    /* stories already looked at */
+    private(set) var seenStories = Set(UserDefaults.standard.stringArray(forKey: "stories") ?? [])
     private(set) var likes: [String: Int] = [:]
     private(set) var comments: [String: Int] = [:]
     private(set) var liked: Set<String> = []
@@ -100,7 +108,7 @@ final class Social {
         let r = await call("GET", "/feed")
         guard r.code == 200, let f = read(SocialFeed.self, r.data) else { return }
         if f.me == nil, signedIn { forget() }
-        posts = f.posts ?? []; likes = f.likes ?? [:]; comments = f.comments ?? [:]; liked = Set(f.liked ?? [])
+        posts = f.posts ?? []; stories = f.stories ?? []; likes = f.likes ?? [:]; comments = f.comments ?? [:]; liked = Set(f.liked ?? [])
     }
 
     func say(_ text: String) {
@@ -128,7 +136,7 @@ final class Social {
     }
     func forget() {
         Keychain.write(""); token = ""; name = ""; email = ""; liked = []
-        posts = posts.map { var p = $0; p.mine = false; return p }
+        posts = posts.map { var p = $0; p.mine = false; return p }; stories = stories.map { var p = $0; p.mine = false; return p }
         UserDefaults.standard.removeObject(forKey: "account_name"); UserDefaults.standard.removeObject(forKey: "account_email")
     }
     func deleteAccount(password: String) async -> String? {
@@ -157,11 +165,16 @@ final class Social {
     func reportPost(_ key: String, _ reason: String) async -> String? { problem(await call("POST", "/reports", json: ["post": key, "reason": reason])) }
     func deletePost(_ key: String) async -> String? {
         if let p = problem(await call("DELETE", "/posts/\(key.dropFirst())")) { return p }
-        posts.removeAll { $0.key == key }; return nil
+        posts.removeAll { $0.key == key }; stories.removeAll { $0.key == key }; return nil
+    }
+    func sawStory(_ key: String) {
+        if seenStories.contains(key) { return }
+        if seenStories.count > 300 { seenStories = [] }
+        seenStories.insert(key); UserDefaults.standard.set(Array(seenStories), forKey: "stories")
     }
     func hide(_ id: String) { hidden.insert(id); UserDefaults.standard.set(Array(hidden), forKey: "hidden") }
 
-    func share(_ files: [Picked], caption: String, place: String) async -> String? {
+    func share(_ files: [Picked], caption: String, place: String, kind: String = "post", look: Int? = nil) async -> String? {
         let edge = "rdl-\(UUID().uuidString)"
         var d = Data()
         func part(_ name: String, file: String? = nil, type: String? = nil, _ body: Data) {
@@ -170,6 +183,8 @@ final class Social {
         }
         part("caption", Data(caption.trimmingCharacters(in: .whitespacesAndNewlines).utf8))
         part("place", Data(place.trimmingCharacters(in: .whitespacesAndNewlines).utf8))
+        part("kind", Data(kind.utf8))
+        if let look { part("look", Data("\(look)".utf8)) }
         for f in files {
             switch f {
             case .photo(let i):
@@ -202,6 +217,19 @@ extension AppModel {
     /* Everyone's posts and the official ones together, newest first. */
     var feed: [Post] {
         (social.posts.filter { $0.inFeed != false && seen($0) }.map(shown) + posts).sorted { ($0.time ?? .distantPast) > ($1.time ?? .distantPast) }
+    }
+    /* Stories from the last 24 hours, one group a person: yours, the official ones, then the newest. */
+    var storyGroups: [StoryGroup] {
+        let fresh = social.stories.filter { p in seen(p) && (Fmt.parse(p.at).map { $0 > Date().addingTimeInterval(-86400) } ?? false) }
+        let people = Dictionary(grouping: fresh) { $0.author.id }.values.map { l in
+            StoryGroup(id: "by\(l[0].author.id)", name: l[0].mine == true ? "Your story" : l[0].author.shown, mine: l[0].mine ?? false,
+                       frames: l.map { p in StoryFrame(key: p.key, photo: p.media?.first { !$0.video }?.id, video: p.media?.first { $0.video }?.id, text: p.caption ?? "", look: p.look, time: Fmt.parse(p.at), eventId: p.eventId, mine: p.mine ?? false, byMember: true) }
+                           .sorted { ($0.time ?? .distantPast) < ($1.time ?? .distantPast) })
+        }
+        let next = upcoming.flatMap { e in e.flyers.prefix(2).map { StoryFrame(key: "f\(e.id)", photo: $0, video: nil, text: "\(e.name) · \(Fmt.day(e.start))", look: nil, time: nil, eventId: e.id) } }
+        let nights = next + past.prefix(3).flatMap { e in e.photos.prefix(3).map { StoryFrame(key: "p\(e.id)-0", photo: $0, video: nil, text: e.name, look: nil, time: e.start, eventId: nil) } }
+        let official = nights.isEmpty ? [] : [StoryGroup(id: "official", name: "RnB Dancehall Lovers", mine: false, frames: nights)]
+        return people.filter { $0.mine } + official + people.filter { !$0.mine }.sorted { ($0.frames.last?.time ?? .distantPast) > ($1.frames.last?.time ?? .distantPast) }
     }
     var peoplesReels: [Post] { social.posts.filter { $0.kind == "reel" && seen($0) }.map(shown).filter { $0.video != nil } }
 }

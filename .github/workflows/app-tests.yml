@@ -49,7 +49,8 @@ jobs:
         run: bash .github/scripts/keep.sh app-test-android
 
   iphone:
-    runs-on: macos-15
+    # Intel Macs: the Apple-chip ones had no free machine for a whole day.
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - name: Get the code
@@ -79,7 +80,7 @@ jobs:
           xcrun simctl boot $D || true; xcrun simctl bootstatus $D -b
           xcrun simctl install $D "$A"; xcrun simctl privacy $D grant location $P; xcrun simctl location $D set -17.829,31.052
           xcrun simctl launch $D $P; sleep 12; xcrun simctl io $D screenshot shots/00-start.png
-          for s in home tickets map feed merch profile event product login newpost; do
+          for s in home tickets map feed merch profile event product login newpost newstory; do
             xcrun simctl launch --terminate-running-process $D $P -onboarded YES -screen $s; sleep $([ $s = home ] && echo 35 || echo 14)
             xcrun simctl io $D screenshot shots/$s.png
           done

@@ -1,6 +1,6 @@
 name: Android Release
 
-# Builds a signed release .aab for Google Play.
+# Builds a signed release .aab for Google Play, and the same app as an .apk to install on a phone for testing.
 # Required repository secrets (Settings -> Secrets and variables -> Actions):
 #   RDL_STOREFILE_BASE64  base64 of rdl-upload.jks   (PowerShell: [Convert]::ToBase64String([IO.File]::ReadAllBytes("rdl-upload.jks")))
 #   RDL_STOREPASSWORD     keystore password
@@ -47,10 +47,16 @@ jobs:
           RDL_STOREPASSWORD: ${{ secrets.RDL_STOREPASSWORD }}
           RDL_KEYALIAS: ${{ secrets.RDL_KEYALIAS }}
           RDL_KEYPASSWORD: ${{ secrets.RDL_KEYPASSWORD }}
-        run: ./gradlew :app:bundleRelease --no-daemon
+        run: ./gradlew :app:bundleRelease :app:assembleRelease --no-daemon
 
       - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
           name: rdl-release-aab
           path: android/app/build/outputs/bundle/release/*.aab
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rdl-release-apk
+          path: android/app/build/outputs/apk/release/*.apk
