@@ -4,7 +4,7 @@ name: App tests
 # of every screen on its own branch (app-test-android / app-test-iphone). Nothing here publishes an app.
 on:
   push:
-    branches: [main]
+    branches: [main, try-emulator]
     paths: ['android/**', 'ios/**', '.github/workflows/app-tests.yml', '.github/scripts/**']
   workflow_dispatch:
 concurrency: { group: app-tests, cancel-in-progress: true }
@@ -13,6 +13,13 @@ permissions: { contents: write }
 jobs:
   android:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: a, api: 34, gpu: '-gpu swiftshader_indirect -feature -Vulkan -memory 4096' }
+          - { n: b, api: 35, gpu: '-gpu swiftshader -memory 4096' }
+          - { n: c, api: 30, gpu: '-gpu swiftshader_indirect -memory 4096' }
     timeout-minutes: 45
     steps:
       - name: Get the code
@@ -39,14 +46,14 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           arch: x86_64
           profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          emulator-options: -no-window ${{ matrix.gpu }} -noaudio -no-boot-anim
           script: bash .github/scripts/android-screens.sh
       - if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: bash .github/scripts/keep.sh app-test-android
+        run: bash .github/scripts/keep.sh app-test-android-${{ matrix.n }}
 
   iphone:
     runs-on: macos-15

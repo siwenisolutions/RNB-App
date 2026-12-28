@@ -26,3 +26,5 @@ for s in Tickets Map Feed Merch Profile; do tap $s; sleep 14; shot $(echo $s | t
 adb shell am start -W -a android.intent.action.VIEW -d "https://rnbdancehalllovers.co.zw/events/6" $P; sleep 10; shot event
 adb shell am start -W -a android.intent.action.VIEW -d "https://rnbdancehalllovers.co.zw/shop?item=2" $P; sleep 10; shot product
 adb logcat -d | grep -E "AndroidRuntime|FATAL" | head -60 > shots/crash.txt || true
+
+adb logcat -d -t 400 > shots/log.txt || true; ls -t /tmp/android-runner 2>/dev/null | head > shots/emu.txt; free -m >> shots/emu.txt; [ -n "$(find shots -name home.png -size +1k)" ] || { echo "The test phone stopped before any picture was taken."; exit 1; }
