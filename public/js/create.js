@@ -100,8 +100,7 @@ const CR_PLACES=['Bulawayo','Harare','Johannesburg','Sandton','London'];
 function crDetails(){
   const it=crCur(),ev=cr.ev?EVENTS.find(e=>e.id===cr.ev):null,reel=cr.mode==='reel';
   const sw=(on,a,label)=>`<button class="crsw ${on?'on':''}" data-a="${a}" role="switch" aria-checked="${on}" aria-label="${label}"><i></i></button>`;
-  const row=(k,ic,l,v)=>`<button class="crrow" data-a="cropen" data-v="${k}" aria-expanded="${cr.open===k}"><span class="row" style="gap:12px">${svg(ic,'style="width:20px;height:20px"')}${l}</span><span class="crval">${v?esc(v):''}<em>›</em></span></button>`;
-  const exp=cr.open==='loc'?`<div class="crexp"><input id="crloc" type="text" placeholder="Search a place" value="${esc(cr.loc)}" maxlength="60" aria-label="Location"><div class="crchips">${CR_PLACES.map(p=>`<button data-a="crplace" data-v="${esc(p)}" class="${cr.loc===p?'on':''}">${esc(p)}</button>`).join('')}</div></div>`
+  const exp=cr.open==='loc'?crPlaces()
    :cr.open==='tag'?`<div class="crexp"><input id="crtag" type="text" placeholder="Who is in this?" value="${esc(cr.tag)}" maxlength="60" aria-label="Tag people"></div>`
    :cr.open==='ev'?`<div class="crexp"><div class="crchips">${EVENTS.slice(0,6).map(e=>`<button data-a="crev" data-v="${e.id}" class="${cr.ev===e.id?'on':''}">${esc(e.name)}</button>`).join('')||'<span class="mute">No events on sale</span>'}</div></div>`
    :cr.open==='mus'?crTrackPick()
@@ -111,7 +110,7 @@ function crDetails(){
   <div class="crbody">
     ${reel?`<div class="crcover"><span class="crth cov">${thumb}</span><span class="crcovl">Cover</span></div><textarea id="crcap" placeholder="Describe your reel..." maxlength="2200" aria-label="Caption"></textarea>`
       :`<div class="crcap"><span class="crth sm" style="pointer-events:none">${thumb}${cr.items.length>1?`<i class="crn">${cr.items.length}</i>`:''}</span><textarea id="crcap" placeholder="Write a caption..." maxlength="2200" aria-label="Caption"></textarea></div>`}
-    <div class="crlist">${row('tag','user','Tag people',cr.tag)}${row('loc','pin','Add location',cr.loc)}${row('ev','ticket','Tag tickets',ev?ev.name:'')}${row('prod','bag','Tag merch',cr.prod!=null?((PRODUCTS.find(p=>p.siteId===cr.prod)||{}).n||''):'')}${row('mus','music','Add music',cr.track?cr.track.title:'')}${exp}</div>
+    <div class="crlist">${crRow('tag','user','Tag people',cr.tag)}${crRow('loc','pin','Add location',cr.loc)}${crRow('ev','ticket','Tag tickets',ev?ev.name:'')}${crRow('prod','bag','Tag merch',cr.prod!=null?((PRODUCTS.find(p=>p.siteId===cr.prod)||{}).n||''):'')}${crRow('mus','music','Add music',cr.track?cr.track.title:'')}${exp}</div>
     <div class="crlist">${reel?`<div class="crrow"><span>Also share to feed</span>${sw(cr.alsoFeed,'cralsofeed','Also share to feed')}</div>`:''}<div class="crrow"><span>Also share to story</span>${sw(cr.alsoStory,'cralso','Also share to story')}</div><div class="crrow"><span>Turn off commenting</span>${sw(cr.nocomment,'crnocom','Turn off commenting')}</div></div>
   </div>
   <div class="crfoot"><button class="crshare" data-a="crshare">Share</button></div>`;
@@ -181,16 +180,18 @@ function crPromo(kind){
   <div class="crgrid"><a class="crth add" href="${SITE_ORIGIN}/admin.html#${tix?'events':'shop'}" target="_blank" rel="noopener noreferrer" aria-label="${tix?'Add a new event':'Add a new product'}">${svg('plus','style="width:28px;height:28px"')}<span>New</span></a>${tiles}</div>
   ${crModes()}`;
 }
+/* One line that opens an option, and the place picker: shared by posts and promos. */
+const crRow=(k,ic,l,v)=>`<button class="crrow" data-a="cropen" data-v="${k}" aria-expanded="${cr.open===k}"><span class="row" style="gap:12px">${svg(ic,'style="width:20px;height:20px"')}${l}</span><span class="crval">${v?esc(v):''}<em>›</em></span></button>`;
+const crPlaces=()=>`<div class="crexp"><input id="crloc" type="text" placeholder="Search a place" value="${esc(cr.loc)}" maxlength="60" aria-label="Location"><div class="crchips">${CR_PLACES.map(p=>`<button data-a="crplace" data-v="${esc(p)}" class="${cr.loc===p?'on':''}">${esc(p)}</button>`).join('')}</div></div>`;
 function crPromoDetails(kind,cur){
   const tix=kind==='tix';
-  const row=(k,ic,l,v)=>`<button class="crrow" data-a="cropen" data-v="${k}" aria-expanded="${cr.open===k}"><span class="row" style="gap:12px">${svg(ic,'style="width:20px;height:20px"')}${l}</span><span class="crval">${v?esc(v):''}<em>›</em></span></button>`;
-  const exp=cr.open==='loc'?`<div class="crexp"><input id="crloc" type="text" placeholder="Search a place" value="${esc(cr.loc)}" maxlength="60" aria-label="Location"><div class="crchips">${CR_PLACES.map(p=>`<button data-a="crplace" data-v="${esc(p)}" class="${cr.loc===p?'on':''}">${esc(p)}</button>`).join('')}</div></div>`
+  const exp=cr.open==='loc'?crPlaces()
     :cr.open==='mus'?crTrackPick():'';
   const photo=cr.pimg?`<img src="${cr.pimg}" alt="" style="${crFill}">`:cur&&cur.img?bg(cur.g,cur.img,160):'';
   return `${crBar(crBack(),crTitle(),'<span style="width:48px"></span>')}
   <div class="crbody">
     <div class="crcap"><span class="crth sm" style="pointer-events:none">${photo}</span><textarea id="crcap" placeholder="Write a caption..." maxlength="2200" aria-label="Caption"></textarea></div>
-    <div class="crlist">${row('loc','pin','Add location',cr.loc)}${row('mus','music','Add music',cr.track?cr.track.title:'')}${exp}
+    <div class="crlist">${crRow('loc','pin','Add location',cr.loc)}${crRow('mus','music','Add music',cr.track?cr.track.title:'')}${exp}
       <label class="crrow" for="crpfile2" style="cursor:pointer"><span class="row" style="gap:12px">${svg('img','style="width:20px;height:20px"')}${cr.pimg?'Change photo':'Use your own photo'}</span><span class="crval"><em>›</em></span>${fileInput('crpfile2',ACC_IMG,false)}</label>${cr.pimg?`<button class="crrow" data-a="crpimgx"><span class="row" style="gap:12px">${svg('x','style="width:20px;height:20px"')}Use the official photo</span></button>`:''}</div>
     <p class="mute" style="font-size:12px;margin:10px 4px">Your post shows a ${tix?'Get tickets':'shop'} tag that opens the real ${tix?'event':'product'}.</p>
   </div>
