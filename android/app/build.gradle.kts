@@ -22,8 +22,8 @@ android {
         applicationId = "zw.co.rnbdancehalllovers.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.4.1"
+        versionCode = 7
+        versionName = "1.4.2"
         buildConfigField("String", "SITE_ORIGIN", "\"https://rnbdancehalllovers.co.zw\"")
     }
 

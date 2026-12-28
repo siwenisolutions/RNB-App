@@ -33,6 +33,10 @@ private struct BigButton: View {
 /* The website's own account: the same email and password. */
 struct LoginSheet: View {
     @Environment(AppModel.self) private var model
+    @State private var web: WebLink?
+    @State private var code = ""
+    @State private var wantsCode = false
+    @State private var oldEnough = false
     @State private var new = false
     @State private var name = ""
     @State private var email = ""
@@ -47,20 +51,35 @@ struct LoginSheet: View {
                 if new { TextField("Your name", text: $name).textContentType(.name).modifier(Box()) }
                 TextField("Email", text: $email).textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().modifier(Box())
                 SecureField("Password", text: $pass).textContentType(new ? .newPassword : .password).modifier(Box())
-                BigButton(title: busy ? "Please wait..." : new ? "Create account" : "Log in") {
-                    if busy { return }
-                    if (new && name.isEmpty) || email.isEmpty || pass.isEmpty { wrong = "Please fill in every box."; return }
-                    busy = true
-                    Task {
-                        wrong = await model.social.signIn(name: new ? name : nil, email: email, password: pass); busy = false
-                        if wrong == nil { model.social.askLogin = false; model.social.say("You are logged in") }
-                    }
+                if !new && wantsCode {
+                    TextField("Code from your authenticator app", text: $code).textContentType(.oneTimeCode).textInputAutocapitalization(.never).autocorrectionDisabled().modifier(Box())
+                    link("Email me a code instead") { go(sendCode: true) }
                 }
-                Button(new ? "I already have an account" : "Create an account") { new.toggle(); wrong = nil }.font(.rdl(15, .bold)).foregroundStyle(Rdl.purple).frame(minHeight: 44)
+                if new {
+                    Toggle(isOn: $oldEnough) { Text("I am 16 or older. If you are under 16, make your account on our website so a parent can agree.").font(.rdl(14)) }.tint(Rdl.purple)
+                }
+                BigButton(title: busy ? "Please wait..." : new ? "Create account" : "Log in") { go() }
+                if !new { link("Forgot password?") { web = URL(string: Media.origin + "/account?forgot=1").map { WebLink(url: $0) } } }
+                link(new ? "I already have an account" : "Create an account") { new.toggle(); wrong = nil; wantsCode = false }
             }
             .padding(20).padding(.top, 10)
         }
         .foregroundStyle(Rdl.ink).presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+        .sheet(item: $web) { SafariView(url: $0.url).ignoresSafeArea() }
+    }
+    private func link(_ title: String, _ act: @escaping () -> Void) -> some View {
+        Button(title, action: act).font(.rdl(15, .bold)).foregroundStyle(Rdl.purple).frame(minHeight: 44)
+    }
+    private func go(sendCode: Bool = false) {
+        if busy { return }
+        if (new && name.isEmpty) || email.isEmpty || pass.isEmpty { wrong = "Please fill in every box."; return }
+        if new && !oldEnough { wrong = "Please confirm that you are 16 or older."; return }
+        busy = true
+        Task {
+            wrong = await model.social.signIn(name: new ? name : nil, email: email, password: pass, code: code, sendCode: sendCode); busy = false
+            wantsCode = model.social.wantsCode; code = ""
+            if wrong == nil { model.social.askLogin = false; model.social.say("You are logged in") }
+        }
     }
 }
 

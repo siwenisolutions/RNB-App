@@ -35,6 +35,8 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -75,6 +77,7 @@ import zw.co.rnbdancehalllovers.app.data.agoLabel
 import zw.co.rnbdancehalllovers.app.data.parseTime
 import zw.co.rnbdancehalllovers.app.ui.components.CircleButton
 import zw.co.rnbdancehalllovers.app.ui.theme.Rdl
+import zw.co.rnbdancehalllovers.app.util.Links
 
 /* Pieces for people's posts: their photo, the login, comments, options and a new post. */
 
@@ -116,27 +119,44 @@ private fun Sheet(title: String, onClose: () -> Unit, content: @Composable () ->
 @Composable
 fun LoginSheet(vm: AppViewModel) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var code by remember { mutableStateOf("") }
+    var wantsCode by remember { mutableStateOf(false) }
+    var oldEnough by remember { mutableStateOf(false) }
     var new by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var pass by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var wrong by remember { mutableStateOf<String?>(null) }
+    fun go(sendCode: Boolean = false) {
+        if (busy) return
+        if ((new && name.isBlank()) || email.isBlank() || pass.isEmpty()) { wrong = "Please fill in every box."; return }
+        if (new && !oldEnough) { wrong = "Please confirm that you are 16 or older."; return }
+        busy = true
+        scope.launch {
+            wrong = vm.social.signIn(if (new) name else null, email, pass, code, sendCode); busy = false
+            wantsCode = vm.social.wantsCode; code = ""
+            if (wrong == null) { vm.askLogin.value = false; vm.say("You are logged in") }
+        }
+    }
+    @Composable fun link(text: String, act: () -> Unit) = Text(text, color = Rdl.Purple, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable(onClick = act).padding(vertical = 14.dp))
     Sheet(if (new) "Create your account" else "Log in", { vm.askLogin.value = false }) {
         wrong?.let { Text(it, color = Rdl.Heart, style = MaterialTheme.typography.bodyMedium) }
         if (new) Field(name, "Your name", { name = it.take(40) })
         Field(email, "Email", { email = it }, type = KeyboardType.Email)
         Field(pass, "Password", { pass = it }, secret = true, type = KeyboardType.Password)
-        BigButton(if (busy) "Please wait..." else if (new) "Create account" else "Log in") {
-            if (busy) return@BigButton
-            if ((new && name.isBlank()) || email.isBlank() || pass.isEmpty()) { wrong = "Please fill in every box."; return@BigButton }
-            busy = true
-            scope.launch {
-                wrong = vm.social.signIn(if (new) name else null, email, pass); busy = false
-                if (wrong == null) { vm.askLogin.value = false; vm.say("You are logged in") }
-            }
+        if (!new && wantsCode) {
+            Field(code, "Code from your authenticator app", { code = it.take(12) })
+            link("Email me a code instead") { go(sendCode = true) }
         }
-        Text(if (new) "I already have an account" else "Create an account", color = Rdl.Purple, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable { new = !new; wrong = null }.padding(vertical = 10.dp))
+        if (new) Row(Modifier.clickable { oldEnough = !oldEnough }, verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(oldEnough, { oldEnough = it }, colors = CheckboxDefaults.colors(checkedColor = Rdl.Purple))
+            Text("I am 16 or older. If you are under 16, make your account on our website so a parent can agree.", style = MaterialTheme.typography.bodyMedium)
+        }
+        BigButton(if (busy) "Please wait..." else if (new) "Create account" else "Log in") { go() }
+        if (!new) link("Forgot password?") { Links.open(context, "${Media.ORIGIN}/account?forgot=1") }
+        link(if (new) "I already have an account" else "Create an account") { new = !new; wrong = null; wantsCode = false }
     }
 }
 

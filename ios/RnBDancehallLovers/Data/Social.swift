@@ -48,7 +48,7 @@ struct Comment: Codable, Identifiable, Hashable {
 private struct SocialFeed: Decodable { var me: Int?; var posts: [ApiPost]?; var liked: [String]?; var likes: [String: Int]?; var comments: [String: Int]? }
 private struct CommentList: Decodable { var comments: [Comment]? }
 private struct Login: Decodable { struct Account: Decodable { var name: String?; var email: String? }; var token: String?; var account: Account? }
-private struct Problem: Decodable { var error: String? }
+private struct Problem: Decodable { var error: String?; var code: String? }
 
 /* What a new post is made of. */
 enum Picked { case photo(UIImage), video(Data, String) }
@@ -111,11 +111,14 @@ final class Social {
     func needsLogin() -> Bool { if !signedIn { askLogin = true }; return !signedIn }
 
     /* Each of these gives back what went wrong, or nil when it worked. */
-    func signIn(name new: String?, email: String, password: String) async -> String? {
+    /* `wantsCode` turns true when the password was right and the account also asks for a two-step code. */
+    private(set) var wantsCode = false
+    func signIn(name new: String?, email: String, password: String, code: String = "", sendCode: Bool = false) async -> String? {
         let mail = email.trimmingCharacters(in: .whitespaces)
-        var j: [String: Any] = ["email": mail, "password": password]
+        var j: [String: Any] = ["email": mail, "password": password, "code": code.trimmingCharacters(in: .whitespaces), "send_code": sendCode]
         if let new { j["name"] = new.trimmingCharacters(in: .whitespaces) }
         let r = await call("POST", new == nil ? "/login" : "/register", json: j)
+        wantsCode = r.code == 401 && read(Problem.self, r.data)?.code == "need_2fa"
         if let p = problem(r) { return p }
         guard let l = read(Login.self, r.data), let t = l.token, !t.isEmpty else { return "That did not work. Please try again." }
         Keychain.write(t); token = t; name = l.account?.name ?? ""; self.email = l.account?.email ?? mail

@@ -122,8 +122,11 @@ class Social(private val context: Context) {
     }
 
     /* Each of these gives back what went wrong, or null when it worked. */
-    suspend fun signIn(name: String?, email: String, password: String): String? {
-        val r = call("POST", if (name == null) "/login" else "/register", body { put("email", email.trim()); put("password", password); if (name != null) put("name", name.trim()) })
+    /* `wantsCode` turns true when the password was right and the account also asks for a two-step code. */
+    var wantsCode = false; private set
+    suspend fun signIn(name: String?, email: String, password: String, code: String = "", sendCode: Boolean = false): String? {
+        val r = call("POST", if (name == null) "/login" else "/register", body { put("email", email.trim()); put("password", password); if (name != null) put("name", name.trim()); put("code", code.trim()); put("send_code", sendCode) })
+        wantsCode = !r.ok && runCatching { json.decodeFromString<JsonObject>(r.text)["code"]?.jsonPrimitive?.contentOrNull }.getOrNull() == "need_2fa"
         problem(r)?.let { return it }
         val l = runCatching { json.decodeFromString<Login>(r.text) }.getOrNull()?.takeIf { it.token.isNotEmpty() } ?: return "That did not work. Please try again."
         val n = l.account.name.orEmpty(); val e = l.account.email ?: email.trim()

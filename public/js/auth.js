@@ -44,7 +44,7 @@ const RDLAuth=(function(){
     if(resume){sessionStorage.removeItem('rdl_resume_pay');setTimeout(()=>{const e=EVENTS.find(x=>x.id===+resume);if(e&&typeof A!=='undefined'&&A.paydirect)A.paydirect(e.id)},350)}
     if(sessionStorage.getItem('rdl_resume_merch')){sessionStorage.removeItem('rdl_resume_merch');setTimeout(()=>{if(S.pm&&typeof openSheet==='function')openSheet('paymerch',{})},350)}
   }
-  let w=null,st={v:'home',mode:'in',err:'',busy:'',show:false};
+  let w=null,st={v:'home',mode:'in',err:'',busy:'',show:false,code:false};
   const top='max(22px,env(safe-area-inset-top))';
   const field=(id,label,type,val,extra='')=>`<label class="afl"><span>${label}</span><input id="${id}" type="${type}" value="${esc(val||'')}" ${extra} style="font-size:16px"></label>`;
   function view(){
@@ -58,7 +58,8 @@ const RDLAuth=(function(){
       ${up?field('a-phonef','WhatsApp number (optional)','tel',st.phoneField,'autocomplete="tel" inputmode="tel"'):''}
       <input id="a-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <label class="afl"><span>Password</span><span class="apw"><input id="a-pw" type="${st.show?'text':'password'}" autocomplete="${up?'new-password':'current-password'}" style="font-size:16px"><button data-u="show" type="button" aria-label="Show password">${st.show?'Hide':'Show'}</button></span></label>
-      ${up?'<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;margin:2px 0 12px"><input id="a-news" type="checkbox" style="width:auto;margin-top:3px"><span>Send me event news and offers by WhatsApp or email. I can ask to stop at any time.</span></label>':''}
+      ${!up&&st.code?field('a-code','Code from your authenticator app, or a recovery code','text','','autocomplete="one-time-code" autocapitalize="off" maxlength="12"')+'<div class="arow"><span></span><button data-u="sendcode">Email me a code instead</button></div>':''}
+      ${up?'<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;margin:2px 0 12px"><input id="a-age" type="checkbox" style="width:auto;margin-top:3px"><span>I am 16 or older. If you are under 16, make your account on our website so a parent can agree.</span></label><label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;margin:2px 0 12px"><input id="a-news" type="checkbox" style="width:auto;margin-top:3px"><span>Send me event news and offers by WhatsApp or email. I can ask to stop at any time.</span></label>':''}
       <button class="abig dark" data-u="email-go">${st.busy==='email'?'Please wait…':up?'Create account':'Sign in'}</button>
       <div class="arow">${up?'<span></span>':'<button data-u="forgot">Forgot password?</button>'}<button data-u="mode">${up?'I already have an account':'Create an account'}</button></div>`;
     }
@@ -81,8 +82,9 @@ const RDLAuth=(function(){
     if(!w)return;const x=w;w=null;
     if(REDUCED)x.remove();else x.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-out',fill:'both'}).onfinish=()=>x.remove();
   }
-  async function emailGo(){
+  async function emailGo(sendCode){
     const em=RDLSec.clean($('#a-email',w).value||'',254).toLowerCase(),pw=$('#a-pw',w).value||'',nm=st.mode==='up'?RDLSec.clean($('#a-name',w).value||'',40):'';
+    const code=$('#a-code',w)?$('#a-code',w).value.trim():'',age=st.mode!=='up'||$('#a-age',w).checked;
     const ph=st.mode==='up'?RDLSec.clean($('#a-phonef',w).value||'',30):'';
     st.email=em;st.name=nm;st.phoneField=ph;
     if(RDLSec.looksLikeBot('auth',$('#a-hp',w)))return go('email',{err:'Please try again.',email:em,name:nm});
@@ -92,12 +94,13 @@ const RDLAuth=(function(){
     if(st.mode==='up'&&nm.length<2)return go('email',{err:'Enter your name.',email:em,name:nm});
     if(st.mode==='up'){const iss=RDLSec.pwIssue(pw,em,nm);if(iss)return go('email',{err:iss,email:em,name:nm})}
     else if(!pw)return go('email',{err:'Enter your password.',email:em});
+    if(!age)return go('email',{err:'Please confirm that you are 16 or older.',email:em,name:nm});
     st.busy='email';paint();
     /* The real account is made on the website, so it is the same one there. */
     const res=await api(st.mode==='up'?'/register':'/login',
       st.mode==='up'
         ?{name:nm,email:em,phone:ph,password:pw,news:!!($('#a-news',w)&&$('#a-news',w).checked)}
-        :{email:em,password:pw});
+        :{email:em,password:pw,code,send_code:sendCode===true});
     if(res.ok&&res.json&&res.json.token){
       RDLSec.succeeded('e:'+em);
       const a=res.json.account||{};
@@ -106,23 +109,27 @@ const RDLAuth=(function(){
     }
     if(!res.offline){
       const msg=apiErr(res.json,st.mode==='up'?'Could not create your account. Please try again.':'Email or password is wrong.');
-      if(res.status===401)RDLSec.failed('e:'+em);
-      return go('email',{err:msg,email:em,name:nm});
+      /* The password was right; the account also wants a code (two-step login). */
+      const two=!!(res.json&&res.json.code==='need_2fa');
+      if(res.status===401&&!(two&&!code))RDLSec.failed('e:'+em);
+      go('email',{err:msg,email:em,name:nm,code:two});
+      if(two){$('#a-pw',w).value=pw;setTimeout(()=>{const c=w&&$('#a-code',w);if(c)c.focus()},80)}
+      return;
     }
     go('email',{err:'You need a connection for this. Please try again once you are online.',email:em,name:nm});
   }
   const H={
     home:()=>go('home'),email:()=>go('email',{mode:st.mode||'in'}),
-    mode:()=>go('email',{mode:st.mode==='up'?'in':'up',email:($('#a-email',w)||{}).value||st.email}),
-    show:()=>{const pw=$('#a-pw',w).value,em=$('#a-email',w).value,nm=st.mode==='up'?$('#a-name',w).value:'';st.show=!st.show;st.email=em;st.name=nm;st._nofocus=1;paint();st._nofocus=0;$('#a-pw',w).value=pw},
-    'email-go':emailGo,
-    forgot:()=>{const em=(($('#a-email',w)||{}).value||'').trim();window.open('https://wa.me/263771674200?text='+encodeURIComponent('Hello, I forgot the password for my account'+(em?': '+em:'')+'. Please help me set a new one.'),'_blank','noopener')},
+    mode:()=>go('email',{code:false,mode:st.mode==='up'?'in':'up',email:($('#a-email',w)||{}).value||st.email}),
+    show:()=>{const pw=$('#a-pw',w).value,cd=($('#a-code',w)||{}).value,em=$('#a-email',w).value,nm=st.mode==='up'?$('#a-name',w).value:'';st.show=!st.show;st.email=em;st.name=nm;st._nofocus=1;paint();st._nofocus=0;$('#a-pw',w).value=pw;if(cd)$('#a-code',w).value=cd},
+    'email-go':()=>emailGo(),sendcode:()=>emailGo(true),
+    forgot:()=>window.open(SITE_ORIGIN+'/account?forgot=1','_blank','noopener'),
     cont:()=>{close();ok('Welcome back'+(user().name?', '+user().name.split(' ')[0]:''))},
     guest:()=>{done({method:'guest',id:'guest',name:''})}
   };
   function show(){
     if(w)return;
-    st={v:'home',mode:'in',err:'',busy:'',show:false};
+    st={v:'home',mode:'in',err:'',busy:'',show:false,code:false};
     const L=$('#layer');w=document.createElement('div');w.className='auth';
     w.innerHTML=`<div class="abg" style="position:absolute;inset:0">${bg(G.d,'m:42',1100)}</div><div class="agr"></div><div class="ahero" style="padding-top:${top}">${logo(128)}</div><div class="apanel"><div class="abody"></div></div>`;
     L.appendChild(w);paint();
