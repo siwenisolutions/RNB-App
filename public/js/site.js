@@ -125,6 +125,7 @@ function siteReels(list){
 }
 function applySite(d){
   if(!d||!Array.isArray(d.events))return false;
+  window.RDL_PAY=d.pay_ready===true;
   const all=d.events.map(mapEvent).sort((a,b)=>a.startMs-b.startMs);
   EVENTS.length=0;PAST.length=0;
   all.filter(e=>!e.past).forEach(e=>EVENTS.push(e));

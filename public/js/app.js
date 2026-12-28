@@ -584,24 +584,24 @@ function sheetHTML(){
     ${e.own?'':`<div style="padding:14px;border-radius:16px;background:var(--fill);font-size:14px;line-height:1.45;margin-top:4px">Direct payment for this night is not open yet. Prices are being set by the organiser. You can still get tickets on Megaticket.</div><button class="btn sec" data-a="buy" style="margin-top:12px;background:var(--fill);color:#0A0A0F">Checkout on Megaticket</button>`}
     ${tiers.length?`<div class="row" style="gap:8px;flex-wrap:wrap">${tiers.map(t=>`<button class="chip ${d.tier===t.id?'on':''}" data-a="pdtier" data-v="${t.id}" ${t.left<1?'disabled style="opacity:.45"':''}>${esc(t.name)} · ${tierPrice(e,t)}</button>`).join('')}</div>`:''}
     ${e.own?`<div class="row" style="gap:10px;margin-top:14px;align-items:center"><b style="flex:1">Tickets</b><button class="circ" data-a="pdqty" data-v="-1" aria-label="One less">${svg('minus')}</button><b aria-live="polite" style="min-width:24px;text-align:center">${d.qty||1}</b><button class="circ" data-a="pdqty" data-v="1" aria-label="One more">${svg('plus')}</button></div>
-    <div style="display:grid;gap:8px;margin-top:14px">${[['card','Visa or Mastercard']].map(([k,l])=>`<button class="pay ${d.method===k?'on':''}" data-a="pdmethod" data-v="${k}" aria-pressed="${d.method===k}"><span class="plogo">${RDLPay.logos(k).map(u=>`<img src="${u}" alt="">`).join('')||`<b>${l}</b>`}</span><span style="flex:1;text-align:left">${l}</span><i class="radio"></i></button>`).join('')}</div>
+    
     <input id="pdname" class="cfld" autocomplete="name" placeholder="Full name" value="${esc(d.name||'')}" style="margin-top:14px" aria-label="Full name">
     <input id="pdphone" class="cfld" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number, e.g. 0771 234 567" value="${esc(d.phone||'')}" style="margin-top:8px" aria-label="Mobile number">
     <input id="pdemail" class="cfld" type="email" autocomplete="email" placeholder="Email for your ticket" value="${esc(d.email||'')}" style="margin-top:8px" aria-label="Email">
     ${d.err?`<div role="alert" style="color:#d4183d;font-size:14px;margin-top:10px">${esc(d.err)}</div>`:''}
-    <button class="btn" data-a="pdgo" ${d.busy?'disabled':''} style="margin-top:14px;height:54px">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}${d.busy?'Starting payment...':'Checkout'+(amt?' · '+amt:'')}</button>
-    <div class="row" style="justify-content:center;gap:6px;margin-top:10px;font-size:12px;color:var(--mute)">${svg('lock','style="width:12px;height:12px"')}<span>Secure checkout · paid through Paynow. Your ticket code appears in My tickets as soon as the payment goes through.</span></div>`:''}`;
+    ${cardAsk()}
+    <button class="btn" data-a="pdgo" ${d.busy||!payReady()?'disabled':''} style="margin-top:14px;height:54px">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}${d.busy?'Starting payment...':'Checkout'+(amt?' · '+amt:'')}</button>`:''}`;
   }
   if(s.type==='paymerch'){
     const d=S.pm||{items:[]},tot=d.items.reduce((a,i)=>a+i.q*i.p,0),fld=(id,ph,v,ex,st)=>`<input id="${id}" class="cfld" ${ex||''} placeholder="${ph}" value="${esc(v||'')}" style="margin-top:8px" aria-label="${ph}">`;
     return `<h2 class="sh-title">Checkout</h2>
-    <div class="list" style="margin-top:-2px">${d.items.map(i=>`<div><div style="flex:1"><div style="font-weight:700;font-size:15px">${esc(i.n)}</div><div class="mute" style="font-size:13px">${i.size&&i.size!=='One size'?'Size '+esc(i.size)+' · ':''}Qty ${i.q}</div></div><b>${i.p?'$'+(i.p*i.q):'POA'}</b></div>`).join('')}</div>
+    <div class="list" style="margin-top:-2px">${d.items.map(i=>`<div><div style="flex:1"><div style="font-weight:700;font-size:15px">${esc(i.n)}</div><div class="mute" style="font-size:13px">${i.size&&i.size!=='One size'?'Size '+esc(i.size)+' · ':''}Qty ${i.q}</div></div><b>${i.p?'$'+(i.p*i.q):'Price soon'}</b></div>`).join('')}</div>
     <div class="row between" style="margin:10px 0;font-size:17px;font-weight:800"><span>Total</span><span>$${tot}</span></div>
-    <div style="display:grid;gap:8px;margin-top:2px">${[['card','Visa or Mastercard']].map(([k,l])=>`<button class="pay ${d.method===k?'on':''}" data-a="pmmethod" data-v="${k}" aria-pressed="${d.method===k}"><span class="plogo">${RDLPay.logos(k).map(u=>`<img src="${u}" alt="">`).join('')||`<b>${l}</b>`}</span><span style="flex:1;text-align:left">${l}</span><i class="radio"></i></button>`).join('')}</div>
+    
     ${fld('pmname','Full name',d.name,'autocomplete="name"')}${fld('pmphone','Mobile number, e.g. 0771 234 567',d.phone,'type="tel" inputmode="tel" autocomplete="tel"')}${fld('pmemail','Email for your receipt',d.email,'type="email" autocomplete="email"')}${fld('pmcity','City',d.city,'autocomplete="address-level2"')}${fld('pmaddr','Delivery address',d.address,'autocomplete="street-address"')}
     ${d.err?`<div role="alert" style="color:#d4183d;font-size:14px;margin-top:10px">${esc(d.err)}</div>`:''}
-    <button class="btn" data-a="pmgo" ${d.busy?'disabled':''} style="margin-top:14px;height:54px">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}${d.busy?'Starting payment...':'Checkout'+(tot?' · $'+tot:'')}</button>
-    <div class="row" style="justify-content:center;gap:6px;margin-top:10px;font-size:12px;color:var(--mute)">${svg('lock','style="width:12px;height:12px"')}<span>Secure checkout · paid through Paynow on the official RnB Dancehall Lovers checkout.</span></div>`;
+    ${cardAsk()}
+    <button class="btn" data-a="pmgo" ${d.busy||!payReady()||d.items.some(i=>!i.p)?'disabled':''} style="margin-top:14px;height:54px">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}${d.busy?'Starting payment...':'Checkout'+(tot?' · $'+tot:'')}</button>`;
   }
   if(s.type==='success'){
     const m=s.msg||{};
@@ -993,7 +993,7 @@ const A={
   pdtier:v=>{S.pd.tier=v;refreshSheet()},
   pdqty:v=>{pdKeep();S.pd.qty=Math.max(1,Math.min(10,(S.pd.qty||1)+(+v)));refreshSheet()},
   pdmethod:v=>{pdKeep();S.pd.method=v;refreshSheet()},
-  pdgo:async()=>{const d=S.pd;if(!d||d.busy)return;pdKeep();d.err='';
+  pdgo:async()=>{const d=S.pd;if(!d||d.busy||!payReady())return;pdKeep();d.err='';
     const token=typeof RDLAuth!=='undefined'&&RDLAuth.token?RDLAuth.token():'';
     if(!token){sessionStorage.setItem('rdl_resume_pay',String(d.ev));closeSheet(true);RDLAuth.show();return}
     const ph=String(d.phone||'').replace(/[\s()-]/g,'');
@@ -1093,11 +1093,11 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
     S.pm={items,method:'card',name:acct?.name||sv.name||'',phone:acct?.phone||sv.phone||'',email:acct?.email||sv.email||'',city:acct?.city||sa.city||'',address:acct?.address||sa.address||''};
     closeSheet(true);openSheet('paymerch',{})},
   pmmethod:v=>{pmKeep();S.pm.method=v;refreshSheet()},
-  pmgo:async()=>{const d=S.pm;if(!d||d.busy)return;pmKeep();d.err='';
+  pmgo:async()=>{const d=S.pm;if(!d||d.busy||!payReady())return;pmKeep();d.err='';
     const token=typeof RDLAuth!=='undefined'&&RDLAuth.token?RDLAuth.token():'';
     if(!token){sessionStorage.setItem('rdl_resume_merch','1');closeSheet(true);RDLAuth.show();return}
     const ph=String(d.phone||'').replace(/[\s()-]/g,'');
-    if(d.items.some(i=>!i.sid))d.err='One item in your bag is not on online sale yet. Remove it or enquire on WhatsApp.';
+    if(d.items.some(i=>!i.sid))d.err='One item in your bag is not on online sale yet. Remove it to carry on.';
     else if(d.name.trim().length<2)d.err='Add your full name.';
     else if(!/^(\+?263|0)7\d{8}$/.test(ph)&&!/^\+\d{8,15}$/.test(ph))d.err='Add a valid mobile number.';
     else if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(d.email))d.err='Add a valid email for your receipt.';

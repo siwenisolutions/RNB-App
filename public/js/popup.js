@@ -3,6 +3,9 @@ const pvPhotos=(L,g)=>{L=[...new Set(L.filter(Boolean))].slice(0,4);const i=Math
 const pvFacts=L=>`<div class="pvf">${L.map(([i,t])=>`<div>${svg(i)}${t}</div>`).join('')}</div>`;
 const pvQty=(a,n)=>`<div class="pvq"><button data-a="${a}" data-v="-1" aria-label="One less">${svg('minus')}</button><b aria-live="polite">${n}</b><button data-a="${a}" data-v="1" aria-label="One more">${svg('plus')}</button></div>`;
 const noEmo=s=>String(s||'').replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u200d\ufe0f]/gu,'').replace(/^[ \t]+/gm,'').replace(/[ \t]+$/gm,'').trim();
+/* Card details are always part of checkout. The boxes stay locked and Checkout stays off until a card company is connected; after that the card is typed on its own secure page. */
+const payReady=()=>window.RDL_PAY===true;
+const cardAsk=()=>`<div class="ckc"><div class="row between"><b>Card details</b><span class="row" style="gap:6px">${RDLPay.logos('card').map(u=>`<img src="${u}" alt="" style="height:22px">`).join('')}</span></div>${payReady()?'<p>You type your card on the bank\'s secure page next. Your order counts only once the bank confirms the payment.</p>':'<input class="cfld" disabled placeholder="Card number" aria-label="Card number"><div class="row" style="gap:8px"><input class="cfld" disabled placeholder="Expiry" aria-label="Expiry"><input class="cfld" disabled placeholder="CVC" aria-label="CVC"></div><p>Card payments are opening soon. You will be able to pay here with Visa or Mastercard.</p>'}</div>`;
 const usd=n=>'$'+(Math.round(n*100)%100?n.toFixed(2):Math.round(n));
 A.pvimg=v=>{S.pv=+v;refreshSheet()};
 A.pvmore=()=>{S.pvm=!S.pvm;refreshSheet()};
@@ -15,10 +18,10 @@ const _shP=sheetHTML;sheetHTML=function(){const s=S.sheet;if(!s)return _shP();
     return `${pvPhotos(p.imgs&&p.imgs.length?p.imgs:[p.img],p.g)}
     <h2 class="pvh">${esc(p.n)}</h2>${d?`<p class="pvd ${S.pvm?'':'cut'}" data-a="pvmore">${d}</p>`:''}
     ${pvFacts([['check','Official merch'],['pin','Delivered in 14 days'],['refresh','7-day returns'],['lock','Safe card payment']])}
-    <div class="pvp">${p.p>0?usd(p.p):'Ask for the price'}</div>${p.inStock?'':'<b style="color:var(--red)">Sold out</b>'}
+    <div class="pvp">${p.p>0?usd(p.p):'Price coming soon'}</div>${p.inStock?'':'<b style="color:var(--red)">Sold out</b>'}
     ${p.sizes.length?`<div class="pvl"><span>Size</span><span class="mute">${esc(S.size)}</span></div><div class="row" style="gap:8px;flex-wrap:wrap">${p.sizes.map(z=>`<button class="chip ${S.size===z?'on':''}" data-a="size" data-v="${esc(z)}">${esc(z)}</button>`).join('')}</div>`:''}
     ${can?`<div class="row between" style="margin-top:16px">${pvQty('pq',S.pq)}<button data-a="pvcart" style="font-weight:700;font-size:14.5px;padding:10px 4px">Add to cart</button></div><div class="pvgo"><button class="btn" data-a="paymerch" data-v="${S.prod}">${svg('lock','style="width:17px;height:17px;flex:none"')}Checkout · ${usd(p.p*S.pq)}</button></div>`
-    :`<div class="pvgo"><button class="btn" data-a="siteenquire" data-v="${S.prod}">${svg('chat','style="width:17px;height:17px;flex:none"')}Ask on WhatsApp</button></div>`}`}
+    :`<div class="pvgo"><button class="btn" disabled style="opacity:.5">${svg('lock','style="width:17px;height:17px;flex:none"')}Checkout</button></div>`}`}
   if(s.type==='evinfo'){
     const e=EVENTS.find(x=>x.id===s.id);if(!e)return '';const T=e.tiers.filter(t=>!t.unknown),open=!allSold(e),t=T.find(x=>x.id===S.tier&&x.left>0)||T.find(x=>x.left>0),own=e.own&&open&&t,d=esc(noEmo(e.about)||'R&B and dancehall at '+e.venue+', '+e.city+'.');
     return `${pvPhotos([...(e.flyers.length?e.flyers:[e.img]),...e.photos],e.g)}
@@ -46,3 +49,8 @@ addEventListener('message',ev=>{if(ev.origin!=='https://www.tiktok.com'||!ev.dat
   else if(t==='onStateChange'&&v===1){sec.classList.remove('tapme');if(!S.rmuted&&!sec._once){sec._once=1;sndTry(sec)}else if(!sec._try)hint(sec,'')}
   else if((t==='onStateChange'&&v===2||t==='onPlayerError'&&v&&v.errorCode===3002)&&sec._try&&Date.now()-sec._try<1300){clearTimeout(sec._t);sec._try=0;if(sec._tap){sec.classList.add('tapme');hint(sec,'Tap the video once for sound')}else{ttSay(f,'mute');ttSay(f,'play');hint(sec,'Tap the speaker for sound')}}});
 if(typeof freshReels==='function')freshReels();
+
+/* A phone can keep an old copy open for days: when a newer version is out, load it, but never in the middle of something. */
+const myV=(/[?&]v=(\w+)/.exec((document.querySelector('script[src*="popup.js"]')||{}).src||'')||[])[1];
+const freshApp=async()=>{if(!myV||S.sheet||document.hidden)return;try{const v=(/popup\.js\?v=(\w+)/.exec(await (await fetch(location.pathname,{cache:'no-store'})).text())||[])[1];if(v&&v!==myV&&!S.sheet&&sessionStorage.getItem('rdl_v')!==v){sessionStorage.setItem('rdl_v',v);location.reload()}}catch(e){}};
+document.addEventListener('visibilitychange',freshApp);setTimeout(freshApp,3000);
