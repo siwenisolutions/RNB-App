@@ -54,16 +54,16 @@ fun Slideshow(ids: List<Int>, modifier: Modifier = Modifier, seconds: Long = 5) 
     }
 }
 
-/* The website's header video: muted, looping, paused while the app is in the background. */
+/* The website's header video and people's videos: looping, paused while the app is in the background. */
 @OptIn(UnstableApi::class)
 @Composable
-fun VideoBanner(url: String, modifier: Modifier = Modifier) {
+fun VideoBanner(url: String, modifier: Modifier = Modifier, sound: Boolean = false) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val player = remember {
         ExoPlayer.Builder(context).build().apply {
             setMediaItem(MediaItem.fromUri(url))
-            volume = 0f
+            volume = if (sound) 1f else 0f
             repeatMode = Player.REPEAT_MODE_ONE
             playWhenReady = true
             prepare()

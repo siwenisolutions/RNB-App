@@ -1,14 +1,11 @@
 /* Instagram-style posts: header with more menu, double-tap like, save, real comments (add, like, reply, delete), share, caption expand, edit/delete own posts. Keeps the existing card look. */
-Object.assign(S.likes,load('rdl_likes',{}));
-const SC=load('rdl_cmts',{});Object.keys(SC).forEach(k=>{S.comments[k]=SC[k]});
 S.psaved=load('rdl_psaved',{});S.hidden={};S.capx={};
-const saveCm=()=>store('rdl_cmts',S.comments);
 const postBy=id=>S.posts.find(p=>String(p.id)===String(id))||S.reels.find(p=>String(p.id)===String(id));
 const isMe=p=>p&&p.u==='You';
 const sameAcct=p=>(p.acct||'me')===(S.acct||'me');
 const dispName=p=>isMe(p)?(sameAcct(p)?S.prof.handle:(typeof otherAcct==='function'?otherAcct().handle:S.prof.handle)):p.u;
 const gradFor=n=>{const q=PEOPLE.find(x=>x[0]===n);return q?q[2]:G.b};
-const cms=id=>{if(!S.comments[id])S.comments[id]=/^u/.test(String(id))?[]:SAMPLE_COMMENTS.map((c,i)=>[c[0],c[1],Date.now()-(i+1)*5400000,0]);return S.comments[id]};
+const cms=id=>S.comments[keyOf(id)];
 const postLink=id=>location.origin+location.pathname+'#post-'+id;
 const headAv=p=>isMe(p)?(sameAcct(p)?avatar(44,S.myStories.length>0):(p.acct==='org'?`<span class="pa orgav" style="width:44px;height:44px"><img src="logo.png" alt=""></span>`:pAv(G.d,dispName(p),44))):pAv(gradFor(p.u),p.u,44);
 const meta=p=>p.ts?((p.loc?p.loc+' · ':'')+ago(p.ts)):p.meta;
@@ -20,7 +17,7 @@ const split=p=>{if(p.ts)return[p.loc||'',ago(p.ts)];const a=(p.meta||'').split('
 const longAgo=ts=>{const m=Math.round((Date.now()-ts)/60000);if(m<1)return 'Just now';if(m<60)return m+(m===1?' minute ago':' minutes ago');const h=Math.round(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');const d=Math.round(h/24);if(d===1)return 'Yesterday';if(d<7)return d+' days ago';const w=Math.round(d/7);if(d<30)return w+(w===1?' week ago':' weeks ago');return new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'long'})};
 postHTML=function(p,i){
   if(S.hidden[p.id]||(S.blocked&&S.blocked[p.u]))return '';
-  const liked=!!S.likes[p.id],list=cms(p.id),saved=!!S.psaved[p.id],open=!!S.capx[p.id],off=!!p.nocomment,[loc,when]=split(p),sl=p.slides&&p.slides.length>1,n=sl?p.slides.length:(p.medias?p.medias.length:1);
+  const liked=isLiked(p.id),likes=nLikes(p.id),said=nCmts(p.id),saved=!!S.psaved[p.id],open=!!S.capx[p.id],off=!!p.nocomment,[loc,when]=split(p),sl=p.slides&&p.slides.length>1,n=sl?p.slides.length:(p.medias?p.medias.length:1);
   const one=m=>m.type==='video'?`<video src="${m.url}" muted loop playsinline controls style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${m.css||'none'}"></video>`:`<img src="${m.url}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${m.css||'none'}">`;
   let media;
   if(p.medias&&p.medias.length>1)media=`<div class="pcar" tabindex="0" role="group" aria-label="Photos, swipe for more">${p.medias.map(m=>`<div class="pslide">${one(m)}</div>`).join('')}</div><span class="pcnt">1/${p.medias.length}</span>`;
@@ -28,7 +25,6 @@ postHTML=function(p,i){
   else if(p.media)media=one({url:p.media,type:p.mtype==='video'?'video':'image',css:p.css});
   else media=bg(p.g,p.img,480);
   const btn='height:40px;border-radius:20px;padding:0 14px;font-weight:700;gap:6px;background:rgba(255,255,255,.88);';
-  const last=list[list.length-1];
   const who=`<button class="ighwho" data-a="puser" data-v="${esc(p.u)}" aria-label="Open ${esc(dispName(p))} profile">${headAv(p)}<span class="ighn"><span class="row" style="gap:6px"><b>${esc(dispName(p))}</b></span><span class="mute ighl">${p.ad&&!p.acct?'Sponsored':esc(loc)}</span></span></button>`;
   const AC=['#ff5c7e','#4fa8ff','#5fe3c0','#ffe95f','#aaff5f','#c11fd6'],ac=AC[[...String(p.u)].reduce((h,c)=>h+c.charCodeAt(0),0)%AC.length];
   return `<div class="ig rise" data-pid="${p.id}" style="--i:${Math.min(2+i,8)};margin-top:18px;--ac:${ac}"><div class="row" style="gap:10px">${who}${!isMe(p)&&!p.ad&&!S.follow[p.u]?`<button class="igfol" data-a="pfbtn" data-v="${esc(p.u)}">${svg('userplus','data-tg style="width:15px;height:15px;flex:none"')}Follow</button>`:''}<button class="pmore" data-a="pmore" data-v="${p.id}" aria-label="More options"><i></i><i></i><i></i></button></div>
@@ -36,11 +32,11 @@ postHTML=function(p,i){
    ${p.textOnly&&!p.media&&!p.img?`<div class="ptxt">${rich(p.cap)}</div>`:''}
    ${n>1?`<span class="pdots">${Array.from({length:n},(_,x)=>`<i class="${x?'':'on'}"></i>`).join('')}</span>`:''}</div>
   ${p.ad&&p.cta?`<button class="igcta" data-a="evinfo" data-v="${p.ev}"><span>${esc(p.cta)}</span>${svg('arrow','style="width:18px;height:18px"')}</button>`:''}
-  <div class="igact"><button data-a="like" data-v="${p.id}" aria-pressed="${liked}" aria-label="Like" class="${liked?'on':''}"><span class="heart ${liked?'on':''}" style="display:flex">${svg('heart',`style="width:26px;height:26px;fill:${liked?'currentColor':'none'}"`)}</span>${p.likes+(liked?1:0)>0?`<span>${k(p.likes+(liked?1:0))}</span>`:''}</button>${off?'':`<button data-a="comments" data-v="${p.id}" aria-label="Comments"><svg viewBox="0 0 24 24" style="width:26px;height:26px" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.2 20.3l1.4-4.5A8.5 8.5 0 1 1 20.5 11.5z"/></svg>${list.length?`<span>${k(list.length)}</span>`:''}</button>`}${(()=>{const ev=p.ev?EVENTS.find(e=>e.id===+p.ev):null,pr=!ev&&p.prod!=null?PRODUCTS.find(x=>x.siteId===p.prod):null;return ev?`<button class="igbuy" data-a="evinfo" data-v="${ev.id}">${svg('ticket','style="width:16px;height:16px"')}Get tickets</button>`:pr?`<button class="igbuy" data-a="ptagprod" data-v="${pr.siteId}">${svg('bag','style="width:16px;height:16px"')}Shop this</button>`:''})()}<button data-a="psave" data-v="${p.id}" aria-pressed="${saved}" aria-label="${saved?'Unsave':'Save'}" style="margin-left:auto">${svg('bookmark',`style="width:26px;height:26px;fill:${saved?'currentColor':'none'}"`)}</button></div>
+  <div class="igact"><button data-a="like" data-v="${p.id}" aria-pressed="${liked}" aria-label="Like" class="${liked?'on':''}"><span class="heart ${liked?'on':''}" style="display:flex">${svg('heart',`style="width:26px;height:26px;fill:${liked?'currentColor':'none'}"`)}</span>${likes>0?`<span>${k(likes)}</span>`:''}</button>${off?'':`<button data-a="comments" data-v="${p.id}" aria-label="Comments"><svg viewBox="0 0 24 24" style="width:26px;height:26px" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.2 20.3l1.4-4.5A8.5 8.5 0 1 1 20.5 11.5z"/></svg>${said?`<span>${k(said)}</span>`:''}</button>`}${(()=>{const ev=p.ev?EVENTS.find(e=>e.id===+p.ev):null,pr=!ev&&p.prod!=null?PRODUCTS.find(x=>x.siteId===p.prod):null;return ev?`<button class="igbuy" data-a="evinfo" data-v="${ev.id}">${svg('ticket','style="width:16px;height:16px"')}Get tickets</button>`:pr?`<button class="igbuy" data-a="ptagprod" data-v="${pr.siteId}">${svg('bag','style="width:16px;height:16px"')}Shop this</button>`:''})()}<button data-a="psave" data-v="${p.id}" aria-pressed="${saved}" aria-label="${saved?'Unsave':'Save'}" style="margin-left:auto">${svg('bookmark',`style="width:26px;height:26px;fill:${saved?'currentColor':'none'}"`)}</button></div>
   ${(()=>{const ev=p.ev?EVENTS.find(e=>e.id===+p.ev):null,pr=p.prod!=null?PRODUCTS.find(x=>x.siteId===p.prod):null;
     return p.track?`<div class="igtags">${p.track?`<button data-a="pmusic" data-v="${esc(String(p.id))}">${svg('music','style="width:16px;height:16px"')}${esc(p.track.title)} · ${esc(p.track.artist)}</button>`:''}</div>`:''})()}
   <div class="igb">${p.textOnly&&!p.media&&!p.img?'':`<div class="igcap ${open?'open':''}" data-a="pcap" data-v="${p.id}"><b data-a="puser" data-v="${esc(p.u)}">${esc(dispName(p))}</b> ${rich(p.cap)}</div>`}
-  ${off?'':list.length?`<button class="igvc" data-a="comments" data-v="${p.id}">View ${list.length===1?'1 comment':'all '+list.length+' comments'}</button>`:''}
+  ${off?'':said?`<button class="igvc" data-a="comments" data-v="${p.id}">View ${said===1?'1 comment':'all '+said+' comments'}</button>`:''}
   <div class="igts2">${esc(p.ts?longAgo(p.ts):(when||''))}</div></div></div>`;
 };
 /* ---- actions ---- */
@@ -48,19 +44,28 @@ const burst=el=>{const h=document.createElement('div');h.className='bheart';h.in
 let lastTap={t:0,id:''};
 document.addEventListener('pointerup',e=>{const m=e.target.closest('[data-dbl]');if(!m||e.target.closest('button,video,a'))return;
   const now=Date.now(),id=m.dataset.dbl;
-  if(lastTap.id===id&&now-lastTap.t<320){lastTap.t=0;burst(m);if(!S.likes[id]){S.likes[id]=true;store('rdl_likes',S.likes);buzz(25);setTimeout(()=>{rerender();repage()},0)}}else lastTap={t:now,id}},true);
-A.like=v=>{S.likes[v]=!S.likes[v];store('rdl_likes',S.likes);rerender()};
+  if(lastTap.id===id&&now-lastTap.t<320){lastTap.t=0;if(!RDLAuth.token())return void needAccount();burst(m);if(!isLiked(id)){setLike(id,true);buzz(25);setTimeout(()=>{rerender();repage()},0)}}else lastTap={t:now,id}},true);
+A.like=v=>{setLike(v,!isLiked(v));rerender()};
 A.psave=v=>{S.psaved[v]=!S.psaved[v];store('rdl_psaved',S.psaved);rerender();S.psaved[v]?ok('Saved to your profile'):toast('Removed from saved')};
-A.plikes=v=>{S.lk=v;openSheet('plikes')};
 A.sgx=v=>{S.sgx[v]=1;store('rdl_sgx',S.sgx);rerender()};
 A.pcap=v=>{S.capx[v]=!S.capx[v];rerender()};
-A.comments=v=>{const p=postBy(v);if(p&&p.nocomment){toast('Comments are turned off for this post');return}S.cmt=v;S.reply='';openSheet('comments')};
-A.send=()=>{const i=document.getElementById('cin'),v=i&&i.value.trim();if(!v)return;
-  cms(S.cmt).push([S.prof.handle,v,Date.now(),0,'me']);saveCm();i.value='';S.reply='';refreshSheet();rerender();repage();
-  const l=document.getElementById('clist');if(l)l.scrollTop=l.scrollHeight;const n=document.getElementById('cin');if(n)n.focus()};
-A.clike=v=>{const c=cms(S.cmt)[+v];if(c){c[3]=c[3]?0:1;saveCm();refreshSheet()}};
-A.creply=v=>{const c=cms(S.cmt)[+v];if(!c)return;S.reply='@'+c[0]+' ';refreshSheet();const n=document.getElementById('cin');if(n){n.value=S.reply;n.focus()}};
-A.cdel=async v=>{const l=cms(S.cmt),c=l[+v];if(!c)return;const y=await confirmDlg({title:'Delete comment?',body:'This cannot be undone.',ok:'Delete',danger:true});if(!y)return;l.splice(+v,1);saveCm();refreshSheet();rerender();repage();toast('Comment deleted')};
+A.comments=v=>{const p=postBy(v);if(p&&p.nocomment){toast('Comments are turned off for this post');return}S.cmt=v;S.reply='';openSheet('comments');
+  loadComments(v).then(()=>{if(S.sheet&&S.sheet.type==='comments'&&S.cmt===v)paintComments();rerender();repage()})};
+/* repaints the open comments and keeps what is being typed */
+function paintComments(end){const i=document.getElementById('cin'),t=i&&i.value,on=i&&document.activeElement===i;refreshSheet();const n=document.getElementById('cin');if(n){n.value=t||'';if(on)n.focus()}
+  if(end){const l=document.getElementById('clist');if(l)l.scrollTop=l.scrollHeight}}
+let sending=false;
+A.send=async()=>{const i=document.getElementById('cin'),v=i&&i.value.trim(),id=S.cmt,key=keyOf(id);if(!v||!key||sending||needAccount())return;
+  sending=true;const r=await social('/comments',{post:key,text:v});sending=false;if(!r)return;
+  (S.comments[key]=S.comments[key]||[]).push(r.comment);S.count.comments[key]=(S.count.comments[key]||0)+1;S.commented++;S.reply='';
+  if(S.sheet&&S.sheet.type==='comments'){const n=document.getElementById('cin');if(n)n.value='';paintComments(true)}rerender();repage()};
+const cmById=v=>(cms(S.cmt)||[]).find(c=>c.id===+v);
+A.clike=async v=>{const c=cmById(v);if(!c||needAccount())return;const on=!c.liked;c.liked=on;c.likes+=on?1:-1;paintComments();
+  const r=await social('/comments/'+c.id+'/like',{on});if(r)c.likes=r.likes;else{c.liked=!on;c.likes+=on?-1:1}paintComments()};
+A.creply=v=>{const c=cmById(v);if(!c)return;S.reply='@'+(c.mine?S.prof.handle:c.author.handle||slug(nameOf(c.author)))+' ';refreshSheet();const n=document.getElementById('cin');if(n){n.value=S.reply;n.focus()}};
+A.cdel=async v=>{const id=S.cmt,key=keyOf(id),c=cmById(v);if(!c)return;const y=await confirmDlg({title:'Delete comment?',body:'This cannot be undone.',ok:'Delete',danger:true});if(!y)return;
+  if(!await social('/comments/'+c.id,null,'DELETE'))return;S.comments[key]=S.comments[key].filter(x=>x!==c);S.count.comments[key]=S.comments[key].length;if(c.mine)S.commented--;paintComments();rerender();repage();toast('Comment deleted')};
+A.creport=async v=>{const c=cmById(v);if(!c||needAccount())return;const y=await confirmDlg({title:'Report comment?',body:'Our team will look at it.',ok:'Report',danger:true});if(!y)return;if(await social('/reports',{comment:c.id}))ok('Thanks for letting us know')};
 A.sharepost=v=>{S.shp=v||S.shp;S.sent={};openSheet('share')};
 A.shsend=v=>{S.sent[v]=1;refreshSheet();ok('Sent to '+v)};
 A.shlink=async()=>{const l=postLink(S.shp);try{await navigator.clipboard.writeText(l);closeSheet();setTimeout(()=>ok('Link copied'),250)}catch(e){closeSheet();setTimeout(()=>toast(l),250)}};
@@ -73,25 +78,21 @@ A.pm=async v=>{const p=postBy(S.mp);if(!p)return;
   else if(v==='share'){closeSheet();setTimeout(()=>A.sharepost(p.id),260)}
   else if(v==='follow'){const n=p.u;closeSheet();setTimeout(async()=>{if(S.follow[n]){const y=await confirmDlg({title:'Unfollow '+n+'?',body:'You will stop seeing their posts in your feed.',ok:'Unfollow',danger:true});if(!y)return;S.follow[n]=0}else{S.follow[n]=1;ok('Following '+n)}store('rdl_follow',S.follow);rerender()},260)}
   else if(v==='hide'){closeSheet();S.hidden[p.id]=1;rerender();setTimeout(()=>toast('We will show fewer posts like this',{action:'Undo',fn:()=>{delete S.hidden[p.id];rerender()}}),250)}
-  else if(v==='report'){S.sheet.sub='report';refreshSheet()}
-  else if(v==='nocomm'){p.nocomment=!p.nocomment;closeSheet();rerender();repage();setTimeout(()=>toast(p.nocomment?'Commenting turned off':'Commenting turned on'),250)}
+  else if(v==='report'){if(memberPost(p.id)){if(!needAccount()){S.sheet.sub='report';refreshSheet()}}else{closeSheet();setTimeout(()=>window.open('https://wa.me/263771674200?text='+encodeURIComponent('Hello, I want to report this post in the app: '+postLink(p.id)),'_blank','noopener'),250)}}
+  else if(v==='nocomm'){closeSheet();const off=!p.nocomment;if(await editPost(p.id,{no_comments:off})){rerender();repage();toast(off?'Commenting turned off':'Commenting turned on')}}
   else if(v==='edit'){S.sheet.sub='edit';refreshSheet()}
-  else if(v==='delete'){closeSheet();setTimeout(async()=>{const y=await confirmDlg({title:'Delete post?',body:'This post will be removed from your profile and the feed.',ok:'Delete',danger:true});if(!y)return;const at=S.posts.indexOf(p);S.posts.splice(at,1);rerender();repage();toast('Post deleted',{action:'Undo',fn:()=>{S.posts.splice(at,0,p);rerender();repage()}})},260)}
+  else if(v==='delete'){closeSheet();setTimeout(async()=>{const y=await confirmDlg({title:'Delete post?',body:'This post will be removed from your profile and the feed.',ok:'Delete',danger:true});if(!y||!await removePost(p.id))return;rerender();repage();toast('Post deleted')},260)}
 };
-A.preport=v=>{closeSheet();setTimeout(()=>{ok('Thanks for letting us know');notify('info','We got your report and will review the post.',{banner:false})},250)};
-A.pcapsave=()=>{const p=postBy(S.mp),t=document.getElementById('pcapt');if(!p||!t)return;p.cap=t.value.trim();closeSheet();rerender();repage();setTimeout(()=>ok('Caption updated'),250)};
+A.preport=async v=>{const id=S.mp;closeSheet();if(!await social('/reports',{post:id,reason:v}))return;S.hidden[id]=1;rerender();ok('Thanks. Our team will look at it.')};
+A.pcapsave=async()=>{const p=postBy(S.mp),t=document.getElementById('pcapt');if(!p||!t)return;const c=RDLSec.clean(t.value,2200,true);closeSheet();if(await editPost(p.id,{caption:c})){rerender();repage();ok('Caption updated')}};
 /* ---- sheets ---- */
 const _sh2=sheetHTML;sheetHTML=function(){
   const t=S.sheet&&S.sheet.type;
   if(t==='comments'){
-    const p=postBy(S.cmt),list=cms(S.cmt);
-    const row=(c,i)=>`<div class="crw">${c[4]==='me'||c[0]===S.prof.handle?avatar(36,false):`<span data-a="puser" data-v="${esc(c[0])}" style="display:flex;cursor:pointer">${pAv(gradFor(c[0]),c[0],36)}</span>`}<div style="flex:1;min-width:0"><div style="font-size:14px"><b data-a="puser" data-v="${esc(c[0])}" style="cursor:pointer">${esc(c[0])}</b> <span class="mute" style="font-size:12px">${ago(c[2]||Date.now())}</span></div><div style="font-size:14px;color:var(--ink2);margin-top:1px;word-wrap:break-word">${esc(c[1])}</div><div class="row" style="gap:14px;margin-top:4px"><button class="clk" data-a="creply" data-v="${i}">Reply</button>${c[4]==='me'?`<button class="clk" data-a="cdel" data-v="${i}">Delete</button>`:''}</div></div><button class="cheart ${c[3]?'on':''}" data-a="clike" data-v="${i}" aria-pressed="${!!c[3]}" aria-label="Like comment">${svg('heart',`style="width:16px;height:16px;fill:${c[3]?'currentColor':'none'}"`)}${c[3]?'<span>1</span>':''}</button></div>`;
-    return `<h2 class="sh-title">Comments</h2><div id="clist" style="max-height:320px;overflow:auto;display:grid;gap:14px;padding:4px 0">${list.map(row).join('')||'<div class="pempty" style="padding:24px 0"><b>No comments yet</b><span>Start the conversation.</span></div>'}</div>
-    <div class="row" style="gap:10px;margin-top:12px">${avatar(36,false)}<input id="cin" placeholder="Add a comment as ${esc(S.prof.handle)}" aria-label="Add a comment" maxlength="300" autocomplete="off" style="flex:1;min-width:0;height:46px;border-radius:23px;border:0;background:var(--fill);padding:0 16px;font:inherit;font-size:16px;outline:0"><button class="btn" data-a="send" style="width:auto;height:46px;padding:0 20px;font-size:15px">${svg('send','data-tg style="width:17px;height:17px;flex:none"')}Post</button></div>`;
-  }
-  if(t==='plikes'){
-    const pp=postBy(S.lk),n=pp?pp.likes+(S.likes[pp.id]?1:0):0;
-    return `<h2 class="sh-title">Likes</h2><div class="mute" style="font-size:13px;margin:-6px 0 10px">${n.toLocaleString()} like${n===1?'':'s'}</div><div style="display:grid;gap:12px;max-height:380px;overflow:auto">${(S.likes[S.lk]?[[S.prof.name,S.prof.handle,G.d,1]]:[]).concat(PEOPLE.slice(0,8).map(q=>[q[0],q[1],q[2],0])).map(q=>`<div class="row" style="gap:12px"><span class="row" ${q[3]?'':`data-a="puser" data-v="${esc(q[0])}"`} style="gap:12px;flex:1;min-width:0;cursor:pointer">${q[3]?avatar(44,false):pAv(q[2],q[0],44)}<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px">${esc(q[1])}</div><div class="mute" style="font-size:13px">${esc(q[0])}</div></div></span>${q[3]?'':`<button class="pbtn" data-a="pfbtn" data-v="${esc(q[0])}" style="flex:none;width:auto;padding:0 16px;height:34px;${S.follow[q[0]]?'':'background:#c11fd6;color:#fff'}">${S.follow[q[0]]?svg('check','data-tg style="width:17px;height:17px;flex:none"')+'Following':svg('userplus','data-tg style="width:17px;height:17px;flex:none"')+'Follow'}</button>`}</div>`).join('')}</div>`;
+    const list=cms(S.cmt),own=isMe(postBy(S.cmt)),token=RDLAuth.token();
+    const row=c=>{const n=c.mine?S.prof.handle:nameOf(c.author);if(!c.mine&&S.blocked[n])return '';return `<div class="crw">${c.mine?avatar(36,false):`<span data-a="puser" data-v="${esc(n)}" style="display:flex;cursor:pointer">${pAv(gradFor(n),n,36)}</span>`}<div style="flex:1;min-width:0"><div style="font-size:14px"><b data-a="puser" data-v="${esc(n)}" style="cursor:pointer">${esc(n)}</b> <span class="mute" style="font-size:12px">${ago(Date.parse(c.at))}</span></div><div style="font-size:14px;color:var(--ink2);margin-top:1px;word-wrap:break-word">${esc(c.text)}</div><div class="row" style="gap:14px;margin-top:4px"><button class="clk" data-a="creply" data-v="${c.id}">Reply</button>${c.mine||own?`<button class="clk" data-a="cdel" data-v="${c.id}">Delete</button>`:''}${c.mine?'':`<button class="clk" data-a="creport" data-v="${c.id}">Report</button>`}</div></div><button class="cheart ${c.liked?'on':''}" data-a="clike" data-v="${c.id}" aria-pressed="${c.liked}" aria-label="Like comment">${svg('heart',`style="width:16px;height:16px;fill:${c.liked?'currentColor':'none'}"`)}${c.likes?`<span>${k(c.likes)}</span>`:''}</button></div>`};
+    return `<h2 class="sh-title">Comments</h2><div id="clist" style="max-height:320px;overflow:auto;display:grid;gap:14px;padding:4px 0">${!list?'<div class="mute" style="padding:24px 0;text-align:center">Loading comments...</div>':list.map(row).join('')||'<div class="pempty" style="padding:24px 0"><b>No comments yet</b><span>Start the conversation.</span></div>'}</div>
+    <div class="row" style="gap:10px;margin-top:12px">${avatar(36,false)}<input id="cin" placeholder="${token?'Add a comment as '+esc(S.prof.handle):'Log in to comment'}" aria-label="Add a comment" maxlength="300" autocomplete="off" style="flex:1;min-width:0;height:46px;border-radius:23px;border:0;background:var(--fill);padding:0 16px;font:inherit;font-size:16px;outline:0"><button class="btn" data-a="send" style="width:auto;height:46px;padding:0 20px;font-size:15px">${svg('send','data-tg style="width:17px;height:17px;flex:none"')}Post</button></div>`;
   }
   if(t==='share'){
     const p=postBy(S.shp);
@@ -100,7 +101,7 @@ const _sh2=sheetHTML;sheetHTML=function(){
   if(t==='pmore'){
     const p=postBy(S.mp);if(!p)return '';const it=(ic,l,v,d)=>`<button class="mrow ${d?'dng':''}" data-a="pm" data-v="${v}">${svg(ic,'style="width:22px;height:22px"')}<span>${l}</span></button>`;
     if(S.sheet.sub==='report')return `<h2 class="sh-title">Report</h2><div class="mute" style="font-size:13px;margin-bottom:6px">Why are you reporting this post?</div>${['Spam','Nudity or sexual content','Hate speech or symbols','Violence or dangerous organizations','Scam or fraud','False information','I just do not like it'].map(r=>`<button class="mrow" data-a="preport" data-v="${r}"><span style="flex:1">${r}</span>${svg('arrow','style="width:16px;height:16px"')}</button>`).join('')}`;
-    if(S.sheet.sub==='edit')return `<h2 class="sh-title">Edit caption</h2><textarea id="pcapt" maxlength="300" aria-label="Caption">${esc(p.cap)}</textarea><button class="btn" data-a="pcapsave" style="margin-top:12px">${svg('check','data-tg style="width:17px;height:17px;flex:none"')}Done</button>`;
+    if(S.sheet.sub==='edit')return `<h2 class="sh-title">Edit caption</h2><textarea id="pcapt" maxlength="2200" aria-label="Caption">${esc(p.cap)}</textarea><button class="btn" data-a="pcapsave" style="margin-top:12px">${svg('check','data-tg style="width:17px;height:17px;flex:none"')}Done</button>`;
     return isMe(p)?`${it('bookmark',S.psaved[p.id]?'Unsave':'Save','save')}${it('link','Copy link','link')}${it('share','Share','share')}${it('chat',p.nocomment?'Turn on commenting':'Turn off commenting','nocomm')}${it('gear','Edit caption','edit')}${it('x','Delete','delete',1)}`
      :`${it('bookmark',S.psaved[p.id]?'Unsave':'Save','save')}${it('link','Copy link','link')}${it('share','Share','share')}${it('userplus',S.follow[p.u]?'Unfollow '+esc(p.u):'Follow '+esc(p.u),'follow')}${it('x','Not interested','hide')}${it('flag','Report','report',1)}`;
   }

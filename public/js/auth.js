@@ -10,23 +10,26 @@ const RDLAuth=(function(){
      the same on every device and in the app. The answer carries a signed token,
      kept here and never a cookie, so this works from the app's own site. */
   const API=(typeof SITE_ORIGIN!=='undefined'?SITE_ORIGIN:'https://rnbdancehalllovers.co.zw')+'/api/app';
-  async function api(path,body,bearer){
-    const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+  async function api(path,body,bearer,method){
+    const form=body instanceof FormData,c=new AbortController(),t=setTimeout(()=>c.abort(),form?300000:10000);
     try{
-      const r=await fetch(API+path,{method:body?'POST':'GET',signal:c.signal,cache:'no-store',
-        headers:Object.assign(body?{'Content-Type':'application/json'}:{},bearer?{Authorization:'Bearer '+bearer}:{}),body:body?JSON.stringify(body):undefined});
+      const r=await fetch(API+path,{method:method||(body?'POST':'GET'),signal:c.signal,cache:'no-store',
+        headers:Object.assign(body&&!form?{'Content-Type':'application/json'}:{},bearer?{Authorization:'Bearer '+bearer}:{}),body:form?body:body?JSON.stringify(body):undefined});
       clearTimeout(t);
       let j=null;try{j=await r.json()}catch(e){}
       return{status:r.status,ok:r.ok,json:j};
     }catch(e){clearTimeout(t);return{status:0,ok:false,offline:true,json:null}}
   }
+  /* The same calls with this person's login, for likes, comments and posts (social.js). */
+  const call=(path,body,method)=>api(path,body,token(),method);
+  const expired=()=>{try{localStorage.removeItem(KA)}catch(e){}};
   const apiErr=(j,fallback)=>(j&&(j.error||j.message))||fallback;
   /* On open, ask the website whether this account still exists (it may have been
      removed, or its password changed on another device). Only a definite "no"
      signs someone out; being offline never does. */
   (async()=>{const u=load(KA,null);if(!u||!u.token||!RDLSec.sessionValid(u))return;
     const r=await api('/me',null,u.token);if(!r.ok||!r.json)return;
-    if(r.json.loggedIn===false){try{localStorage.removeItem(KA)}catch(e){}return}
+    if(r.json.loggedIn===false){expired();return}
     if(r.json.account){u.name=r.json.account.name||u.name;u.email=r.json.account.email||u.email;store(KA,u)}
   })();
   function signIn(u){
@@ -35,6 +38,7 @@ const RDLAuth=(function(){
     if(u.name){S.prof.name=u.name;S.prof.handle=handleOf(u.name);store('rdl_prof',S.prof)}
     if(S.screen==='home'||S.screen==='profile')rerender();
     if(typeof syncOwnOrders==='function')syncOwnOrders();
+    loadSocial();
     /* Picking up a checkout that paused for sign-in. */
     const resume=sessionStorage.getItem('rdl_resume_pay');
     if(resume){sessionStorage.removeItem('rdl_resume_pay');setTimeout(()=>{const e=EVENTS.find(x=>x.id===+resume);if(e&&typeof A!=='undefined'&&A.paydirect)A.paydirect(e.id)},350)}
@@ -127,6 +131,6 @@ const RDLAuth=(function(){
     if(!REDUCED)w.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:420,easing:SP,fill:'both'});
   }
   function logout(){try{['rdl_rl'].forEach(k=>localStorage.removeItem(k));localStorage.removeItem(KA);sessionStorage.clear()}catch(e){}}
-  return{user,token,show,logout};
+  return{user,token,call,expired,show,logout};
 })();
 function gateLogin(){RDLAuth.show()}

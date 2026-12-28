@@ -19,6 +19,15 @@ struct RnBApp: App {
                 else { MainTabs(link: $link) }
             }
             .overlay { SeasonLayer(mode: model.site.season ?? "auto") }
+            .overlay(alignment: .top) {
+                if let m = model.social.message {
+                    Text(m).font(.rdl(15, .bold)).foregroundStyle(Rdl.ink).padding(.horizontal, 20).padding(.vertical, 14)
+                        .background(Capsule().fill(.white).shadow(color: .black.opacity(0.16), radius: 12, y: 4)).padding(.horizontal, 16).padding(.top, 8)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+            }
+            .animation(.spring(duration: 0.4), value: model.social.message)
+            .sheet(isPresented: Binding(get: { model.social.askLogin }, set: { model.social.askLogin = $0 })) { LoginSheet().environment(model) }
             .environment(model)
             .task {
                 #if DEBUG
@@ -35,7 +44,7 @@ struct RnBApp: App {
 
 enum Tab: Hashable { case home, tickets, map, feed, merch, profile }
 
-enum Route: Hashable { case event(Int), product(Int), post(String), official }
+enum Route: Hashable { case event(Int), product(Int), post(String), official, newPost }
 
 struct MainTabs: View {
     @Environment(AppModel.self) private var model
@@ -68,6 +77,7 @@ struct MainTabs: View {
                     case .product(let id): ProductView(id: id)
                     case .post(let id): PostView(id: id, path: $path)
                     case .official: OfficialView(path: $path)
+                    case .newPost: NewPostView()
                     }
                 }
                 .toolbar(.hidden, for: .navigationBar)
@@ -78,6 +88,8 @@ struct MainTabs: View {
             let all: [String: Tab] = ["home": .home, "tickets": .tickets, "map": .map, "feed": .feed, "merch": .merch, "profile": .profile]
             guard let s = UserDefaults.standard.string(forKey: "screen") else { return }
             if let t = all[s] { tab = t; return }
+            if s == "login" { tab = .feed; model.social.askLogin = true; return }
+            if s == "newpost" { tab = .feed; path.append(Route.newPost); return }
             while model.upcoming.isEmpty { try? await Task.sleep(for: .seconds(1)) }
             if s == "event", let e = model.next { path.append(Route.event(e.id)) }
             if s == "product", let p = model.products.first { path.append(Route.product(p.id)) }

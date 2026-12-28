@@ -25,9 +25,11 @@ struct FeedView: View {
                 Image("Logo").resizable().scaledToFit().frame(height: 38)
                 ForEach([("posts", "Posts"), ("reels", "Reels"), ("music", "Music")], id: \.0) { item in
                     Button(item.1) { view = item.0 }.font(.rdl(15, .bold)).foregroundStyle(Rdl.ink)
-                        .padding(.horizontal, 16).padding(.vertical, 9).background(Capsule().fill(view == item.0 ? Rdl.pink : Rdl.soft))
+                        .lineLimit(1).fixedSize().padding(.horizontal, 14).padding(.vertical, 9).background(Capsule().fill(view == item.0 ? Rdl.pink : Rdl.soft))
                 }
-                Spacer()
+                Spacer(minLength: 0)
+                Button { if !model.social.needsLogin() { path.append(Route.newPost) } } label: { Image(systemName: "plus").font(.system(size: 18, weight: .semibold)).foregroundStyle(Rdl.ink).frame(width: 44, height: 44).background(Circle().fill(Rdl.soft)) }
+                    .accessibilityLabel("New post")
             }
             .padding(.horizontal, 16).padding(.top, 60).padding(.bottom, 10)
             switch view {
@@ -36,7 +38,7 @@ struct FeedView: View {
             default:
                 ScrollView {
                     LazyVStack(spacing: 0) {
-                        ForEach(model.posts) { p in PostCard(post: p, path: $path) }
+                        ForEach(model.feed) { p in PostCard(post: p, path: $path) }
                     }
                     .padding(.bottom, 120)
                 }
@@ -54,27 +56,34 @@ struct PostCard: View {
     @Binding var path: NavigationPath
     @State private var page = 0
     @State private var open = false
+    @State private var talking = false
 
     var body: some View {
+        let liked = model.social.liked.contains(post.id), likes = model.social.likes[post.id] ?? 0, said = model.social.comments[post.id] ?? 0
+        let name = post.author?.shown ?? "RnB Dancehall Lovers"
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                Button { path.append(Route.official) } label: {
+                Button { if post.author == nil { path.append(Route.official) } } label: {
                     HStack(spacing: 10) {
-                        Image("Logo").resizable().scaledToFit().padding(7).frame(width: 44, height: 44).background(Circle().fill(Rdl.ink))
+                        if let a = post.author { PersonPhoto(author: a) }
+                        else { Image("Logo").resizable().scaledToFit().padding(7).frame(width: 44, height: 44).background(Circle().fill(Rdl.ink)) }
                         VStack(alignment: .leading, spacing: 1) {
-                            HStack(spacing: 4) { Text("RnB Dancehall Lovers").font(.rdl(16, .bold)); Image(systemName: "checkmark.seal.fill").foregroundStyle(Rdl.blue).font(.system(size: 13)) }
-                            Text(post.place).font(.rdl(13)).foregroundStyle(Rdl.mute)
+                            HStack(spacing: 4) { Text(name).font(.rdl(16, .bold)); if post.author == nil { Image(systemName: "checkmark.seal.fill").foregroundStyle(Rdl.blue).font(.system(size: 13)) } }
+                            if !post.place.isEmpty { Text(post.place).font(.rdl(13)).foregroundStyle(Rdl.mute) }
                         }
                     }
                     .foregroundStyle(Rdl.ink)
                 }
                 Spacer()
-                if !model.following {
+                if post.author != nil { PostOptions(post: post) }
+                else if !model.following {
                     Button("Follow") { model.following = true }.font(.rdl(15, .bold)).foregroundStyle(.white)
                         .padding(.horizontal, 16).padding(.vertical, 8).background(Capsule().fill(Rdl.blue))
                 }
             }
-            ZStack(alignment: .topTrailing) {
+            if let v = post.video, post.photos.isEmpty {
+                VideoBanner(url: URL(string: "\(Media.origin)/media/\(v)")!).aspectRatio(0.95, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 32))
+            } else if !post.photos.isEmpty { ZStack(alignment: .topTrailing) {
                 TabView(selection: $page) {
                     ForEach(Array(post.photos.enumerated()), id: \.offset) { n, id in Photo(id: id).tag(n) }
                 }
@@ -85,13 +94,19 @@ struct PostCard: View {
                 }
             }
             .aspectRatio(0.95, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: 32))
-            HStack(spacing: 18) {
-                Button { model.toggleLiked(post.id) } label: {
-                    Image(systemName: model.liked.contains(post.id) ? "heart.fill" : "heart").font(.system(size: 24))
-                        .foregroundStyle(model.liked.contains(post.id) ? Rdl.heart : Rdl.ink)
+            .clipShape(RoundedRectangle(cornerRadius: 32)) }
+            HStack(spacing: 14) {
+                Button { model.social.like(post.id) } label: {
+                    HStack(spacing: 6) { Image(systemName: liked ? "heart.fill" : "heart").font(.system(size: 24)); if likes > 0 { Text("\(likes)").font(.rdl(14, .bold)) } }
+                        .foregroundStyle(liked ? Rdl.heart : Rdl.ink)
                 }
-                .accessibilityLabel(model.liked.contains(post.id) ? "Unlike" : "Like")
+                .accessibilityLabel(liked ? "Unlike" : "Like")
+                if !post.noComments {
+                    Button { talking = true } label: {
+                        HStack(spacing: 6) { Image(systemName: "bubble.right").font(.system(size: 22)); if said > 0 { Text("\(said)").font(.rdl(14, .bold)) } }.foregroundStyle(Rdl.ink)
+                    }
+                    .accessibilityLabel("Comments")
+                }
                 ShareLink(item: URL(string: "\(Media.origin)/gallery")!, message: Text(post.caption.components(separatedBy: "\n").first ?? "")) {
                     Image(systemName: "paperplane").font(.system(size: 22)).foregroundStyle(Rdl.ink)
                 }
@@ -109,11 +124,12 @@ struct PostCard: View {
                 .accessibilityLabel(model.saved.contains(post.id) ? "Unsave" : "Save")
             }
             .padding(.horizontal, 4)
-            (Text("RnB Dancehall Lovers ").bold() + Text(post.caption.replacingOccurrences(of: "\n", with: " ")))
+            (Text(name + " ").bold() + Text(post.caption.replacingOccurrences(of: "\n", with: " ")))
                 .font(.rdl(15)).lineLimit(open ? nil : 2).onTapGesture { open.toggle() }.padding(.horizontal, 4)
             Text(Fmt.ago(post.time)).font(.rdl(13)).foregroundStyle(Rdl.mute).padding(.horizontal, 4)
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
+        .sheet(isPresented: $talking) { CommentsSheet(post: post.id, mine: post.mine).environment(model) }
     }
 }
 
@@ -122,9 +138,10 @@ struct ReelsView: View {
     @Environment(AppModel.self) private var model
     @Binding var path: NavigationPath
     @State private var current: String?
+    @State private var talking: ReelKey?
     private var list: [(String, String)] {
-        let own = model.reels.map { ($0.key ?? "", $0.text ?? "") }
-        return own.count < 5 ? own + reels.map { ("yt:" + $0.0, $0.1) } : own
+        let own = model.peoplesReels.map { ($0.id, "\($0.author?.shown ?? "")  \($0.caption)") } + model.reels.map { ($0.key ?? "", $0.text ?? "") }
+        return model.reels.count < 5 ? own + reels.map { ("yt:" + $0.0, $0.1) } : own
     }
     var body: some View {
         let next = model.upcoming.first { $0.onSale && !$0.soldOut }
@@ -132,13 +149,18 @@ struct ReelsView: View {
             LazyVStack(spacing: 0) {
                 ForEach(list, id: \.0) { item in
                     ZStack(alignment: .bottomLeading) {
-                        if (current ?? list.first?.0) == item.0 { ReelPlayer(key: item.0) }
+                        let member = model.peoplesReels.first { $0.id == item.0 }
+                        if let v = member?.video {
+                            if (current ?? list.first?.0) == item.0 { VideoBanner(url: URL(string: "\(Media.origin)/media/\(v)")!, sound: true) } else { Color.black }
+                        } else if (current ?? list.first?.0) == item.0 { ReelPlayer(key: item.0) }
                         else {
                             if item.0.hasPrefix("yt:") {
                                 AsyncImage(url: URL(string: "https://i.ytimg.com/vi/\(item.0.dropFirst(3))/hq2.jpg")) { $0.resizable().scaledToFill() } placeholder: { Color.black }
                             } else { Color.black }
                             Image(systemName: "play.fill").font(.system(size: 54)).foregroundStyle(.white).frame(maxWidth: .infinity, maxHeight: .infinity)
                         }
+                        ReelButtons(id: item.0.replacingOccurrences(of: ":", with: "-"), member: member) { talking = ReelKey(id: $0) }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing).padding(.trailing, 10)
                         HStack(spacing: 12) {
                             Text(item.1).font(.rdl(16, .bold)).foregroundStyle(.white).lineLimit(2)
                             Spacer()
@@ -161,6 +183,32 @@ struct ReelsView: View {
         .scrollTargetBehavior(.paging)
         .scrollPosition(id: $current)
         .background(.black)
+        .sheet(item: $talking) { k in CommentsSheet(post: k.id, mine: model.peoplesReels.first { $0.id == k.id }?.mine ?? false).environment(model) }
+    }
+}
+struct ReelKey: Identifiable { let id: String }
+
+/* Like, comments and options down the side of a reel. */
+struct ReelButtons: View {
+    @Environment(AppModel.self) private var model
+    let id: String
+    let member: Post?
+    let onComments: (String) -> Void
+    var body: some View {
+        let liked = model.social.liked.contains(id)
+        VStack(spacing: 16) {
+            Button { model.social.like(id) } label: {
+                VStack(spacing: 4) { Image(systemName: liked ? "heart.fill" : "heart").font(.system(size: 27)).foregroundStyle(liked ? Rdl.heart : .white); Text("\(model.social.likes[id] ?? 0)").font(.rdl(14, .bold)).foregroundStyle(.white) }.frame(width: 48)
+            }
+            .accessibilityLabel(liked ? "Unlike" : "Like")
+            if member?.noComments != true {
+                Button { onComments(id) } label: {
+                    VStack(spacing: 4) { Image(systemName: "bubble.right").font(.system(size: 25)); Text("\(model.social.comments[id] ?? 0)").font(.rdl(14, .bold)) }.foregroundStyle(.white).frame(width: 48)
+                }
+                .accessibilityLabel("Comments")
+            }
+            if let member { PostOptions(post: member, color: .white) }
+        }
     }
 }
 
@@ -279,7 +327,7 @@ struct PostView: View {
         ScrollView {
             VStack(alignment: .leading) {
                 CircleButton(icon: "chevron.left", label: "Back") { dismiss() }.padding(.horizontal, 16).padding(.top, 60)
-                if let p = model.posts.first(where: { $0.id == id }) { PostCard(post: p, path: $path) }
+                if let p = model.feed.first(where: { $0.id == id }) { PostCard(post: p, path: $path) }
             }
         }
         .ignoresSafeArea(edges: .top)

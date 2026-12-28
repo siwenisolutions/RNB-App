@@ -27,7 +27,7 @@ function openCreate(mode){
   const L=$('#layer'),w=document.createElement('div');w.className='create';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Create');
   const m=mode||'post';
   cr={w,mode:m,step:firstStep(m),items:[],sel:0,etab:'filter',caption:'',loc:'',tag:'',ev:0,prod:null,open:'',alsoStory:false,alsoFeed:true,nocomment:false,
-    text:'',track:null,mq:'',pcap:'',pimg:null,textOn:false,multi:false,ratio:'1:1',len:30,speed:1,sticker:0,audience:'all',showFilters:false};
+    text:'',track:null,mq:'',pcap:'',pimg:null,pfile:null,textOn:false,multi:false,ratio:'1:1',len:30,speed:1,sticker:0,audience:'all',showFilters:false};
   L.appendChild(w);crRender();
   if(!REDUCED)w.animate([{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],{duration:340,easing:SP});
 }
@@ -233,31 +233,28 @@ function crShareNow(){
     closeCreate();S.fview='posts';S.screen==='feed'?rerender():tab('feed');
     setTimeout(()=>{ok(c.audience==='close'?'Shared with close friends':'Added to your story');notify('story','Your story is live for 24 hours.',{banner:false,a:'story',v:'0'})},300);return;
   }
-  const id='u'+Date.now(),meta=(c.loc?c.loc+' · ':'')+'Just now';
-  const evn=c.ev?(EVENTS.find(e=>e.id===c.ev)||{}).name:'';
-  const medias=c.mode==='post'?c.items.map(x=>({url:x.url,type:x.type,css:crCss(x)})):[{url:it.url,type:'video',css}];
-  const capt=cap+(evn?(cap?'\n':'')+'Going to '+evn:'');
+  if(needAccount())return;
+  const evn=c.ev?(EVENTS.find(e=>e.id===c.ev)||{}).name:'',reel=c.mode==='reel',isVid=it.type==='video';
   if(c.alsoStory)S.myStories.push({track:trk(c.track),url:it.url,type:it.type,css,text:''});
-  const thumbUrl=it.url,isVid=it.type==='video';
-  closeCreate();
-  S.fview=c.mode==='reel'?'reels':'posts';S.screen==='feed'?rerender():tab('feed');
+  c.caption=cap;
+  shareWithBar(c,{kind:reel?'reel':'post',caption:cap+(evn?(cap?'\n':'')+'Going to '+evn:''),place:c.loc,ev:c.ev&&EVENTS.some(e=>e.id===c.ev&&e.ticketUrl)?c.ev:0,prod:c.prod,track:trk(c.track),nocomment:c.nocomment,inFeed:!reel||c.alsoFeed,
+    items:(reel?[it]:c.items).map(x=>({type:x.type,file:x.file,css:crCss(x)}))},reel?'Reel shared':'Post shared',isVid?`<video src="${it.url}" muted playsinline style="${crFill}"></video>`:`<img src="${it.url}" alt="" style="${crFill}">`);
+}
+/* Closes the create screen and shows a bar at the top until the post is saved. If it could not be saved, the screen comes back as it was. */
+async function shareWithBar(c,post,done,thumb){
+  closeCreate();S.fview=post.kind==='reel'?'reels':'posts';S.screen==='feed'?rerender():tab('feed');
   const bar=document.createElement('div');bar.className='postbar';
-  bar.innerHTML=`<span class="pbt">${isVid?`<video src="${thumbUrl}" muted playsinline style="${crFill}"></video>`:`<img src="${thumbUrl}" alt="" style="${crFill}">`}</span><div style="flex:1"><b>Sharing...</b><i class="pbp"><u></u></i></div>`;
+  bar.innerHTML=`<span class="pbt">${thumb}</span><div style="flex:1"><b>Sharing...</b><i class="pbp"><u></u></i></div>`;
   $('#app').appendChild(bar);
   if(!REDUCED)bar.animate([{transform:'translateY(-30px)',opacity:0},{transform:'none',opacity:1}],{duration:300,easing:SP});
-  const fillA=bar.querySelector('.pbp u').animate([{width:'8%'},{width:'100%'}],{duration:1400,easing:'ease-in-out',fill:'forwards'});
-  const tags={track:trk(c.track)||undefined,ev:c.ev&&EVENTS.some(e=>e.id===c.ev&&e.ticketUrl)?c.ev:undefined,prod:c.prod!=null?c.prod:undefined,nocomment:c.nocomment||undefined};
-  fillA.onfinish=()=>{
-    notify('post',c.mode==='reel'?'Your reel is live':'Your post is live',{banner:false,a:'tab',v:'feed'});ok(c.mode==='reel'?'Reel shared':'Post shared');
-    if(c.mode==='reel'){
-      S.reels.unshift({track:trk(c.track),id,u:'You',acct:S.acct||'me',g:G.a,cap:capt||'New reel',likes:0,media:medias[0].url,css:medias[0].css,speed:c.speed});
-      if(c.alsoFeed)S.posts.unshift({id:id+'f',u:'You',acct:S.acct||'me',ts:Date.now(),loc:c.loc,meta,g:G.d,cap:capt,likes:0,...tags,media:medias[0].url,mtype:'video',css:medias[0].css,textOnly:false});
-    }
-    else S.posts.unshift({id,u:'You',acct:S.acct||'me',ts:Date.now(),loc:c.loc,meta,g:G.d,cap:capt,likes:0,...tags,media:medias[0].url,mtype:medias[0].type,css:medias[0].css,medias:medias.length>1?medias:null,textOnly:false});
-    bar.querySelector('b').textContent='Shared';
-    if(S.screen==='feed'){rerender();if(curEl)curEl.scrollTop=0}
-    setTimeout(()=>{bar.animate([{opacity:1},{opacity:0,transform:'translateY(-20px)'}],{duration:260,fill:'forwards'}).onfinish=()=>bar.remove()},900);
-  };
+  const line=bar.querySelector('.pbp u');line.animate([{width:'8%'},{width:'90%'}],{duration:post.items.some(x=>x.type==='video')?20000:5000,easing:'ease-out',fill:'forwards'});
+  const saved=await publishPost(post);
+  if(!saved){bar.remove();await new Promise(r=>setTimeout(r,300));if(!cr){cr=c;c.w.getAnimations().forEach(x=>x.cancel());$('#layer').appendChild(c.w);crRender()}return}
+  line.animate([{width:'100%'}],{duration:200,fill:'forwards'});bar.querySelector('b').textContent='Shared';
+  c.items.forEach(x=>{if(x.url&&!c.alsoStory)URL.revokeObjectURL(x.url)});
+  notify('post',post.kind==='reel'?'Your reel is live':'Your post is live',{banner:false,a:'tab',v:'feed'});ok(done);
+  if(S.screen==='feed'){rerender();if(curEl)curEl.scrollTop=0}repage();
+  setTimeout(()=>{bar.animate([{opacity:1},{opacity:0,transform:'translateY(-20px)'}],{duration:260,fill:'forwards'}).onfinish=()=>bar.remove()},900);
 }
 
 /* ===== actions ===== */
@@ -308,14 +305,11 @@ Object.assign(A,{
   crpick:v=>{keepCap();if(cr.mode==='tix')cr.ev=cr.ev===+v?0:+v;else cr.prod=cr.prod===+v?null:+v;
     const e=cr.mode==='tix'?EVENTS.find(x=>x.id===cr.ev):PRODUCTS.find(x=>x.siteId===cr.prod);
     cr.caption=e?(cr.mode==='tix'?`${e.name}\n${e.venue}, ${e.city} · ${fmtDate(e.iso)}\nTickets are on sale. #rnb #dancehall`:`${e.n}${e.p>0?' · $'+e.p.toFixed(2).replace(/\.00$/,''):''}\nR&B Dancehall Lovers merch. #rnb #dancehall #merch`):'';crRender()},
-  crpimgx:()=>{keepCap();cr.pimg=null;crRender()},
+  crpimgx:()=>{keepCap();cr.pimg=null;cr.pfile=null;crRender()},
   crpshare:()=>{const c=cr,tix=c.mode==='tix',e=tix?EVENTS.find(x=>x.id===c.ev):PRODUCTS.find(x=>x.siteId===c.prod);if(!e)return;keepCap();
-    const cap=($('#crcap',c.w)||{value:c.caption}).value.trim(),id='u'+Date.now(),tg=trk(c.track)||undefined;
-    const post={id,u:'You',acct:S.acct||'me',ts:Date.now(),loc:c.loc||(tix?e.city:'Merch'),g:e.g||G.d,cap,likes:0,track:tg,textOnly:false};
-    if(tix)post.ev=e.id;else post.prod=e.siteId;
-    if(c.pimg){post.media=c.pimg;post.mtype='image'}else post.img=e.img
-    S.posts.unshift(post);closeCreate();S.fview='posts';S.screen==='feed'?rerender():tab('feed');
-    setTimeout(()=>ok(tix?'Ticket post shared':'Merch post shared'),300)},
+    if(needAccount())return;
+    const cap=RDLSec.clean(($('#crcap',c.w)||{value:c.caption}).value,2200,true);
+    shareWithBar(c,{caption:cap,place:c.loc||(tix?e.city:'Merch'),ev:tix?e.id:0,prod:tix?null:e.siteId,track:trk(c.track),items:c.pfile?[{type:'image',file:c.pfile,css:''}]:[]},tix?'Ticket post shared':'Merch post shared',c.pimg?`<img src="${c.pimg}" alt="" style="${crFill}">`:bg(e.g||G.d,e.img,160))},
   crsongplay:v=>{RDLMusic.toggle(+v);setTimeout(()=>{const l=$('#crml',cr&&cr.w);if(l)l.innerHTML=crMusicList()},150)},
   crsong:v=>{const t=RDLMusic.tracks[+v];if(!t)return;cr.track=cr.track&&cr.track.id===t.id?null:trk(t);crRender()},
   crusein:v=>{if(!cr)return;RDLMusic.stop();const t=cr.track;cr.mode=v;cr.step=firstStep(v);cr.items=[];cr.sel=0;cr.open='';cr.track=t;crRender();setTimeout(()=>ok('Song added. Now choose your '+(v==='post'?'photos':v==='story'?'story':'reel')+'.'),200)}
@@ -332,17 +326,18 @@ function promptDlg(title,ph){return new Promise(res=>{
 })}
 document.addEventListener('change',async e=>{
   if(cr&&(e.target.id==='crpfile'||e.target.id==='crpfile2')){const f=(e.target.files||[])[0];e.target.value='';if(!f)return;const bad=RDLSec.checkFile(f,'image');if(bad)return fail(bad);
-    keepCap();const b=await RDLSec.stripImage(f);if(cr){if(cr.pimg)URL.revokeObjectURL(cr.pimg);cr.pimg=URL.createObjectURL(b);crRender()}return}
+    keepCap();const b=await RDLSec.stripImage(f);if(cr){if(cr.pimg)URL.revokeObjectURL(cr.pimg);cr.pimg=URL.createObjectURL(b);cr.pfile=b;crRender()}return}
   if(!cr||(e.target.id!=='crfile'&&e.target.id!=='crcam'))return;
   const input=e.target,raw=[...(input.files||[])];if(!raw.length)return;
   const m=cr.mode,max=m==='post'&&cr.multi?10:1,fs=[];
   for(const f of raw){const bad=RDLSec.checkFile(f,m==='reel'?'video':null);if(bad){fail(bad);continue}
+    if(m!=='story'&&f.type.startsWith('video')&&f.size>30*1048576){fail('Videos can be up to 30 MB. Please choose a shorter one.');continue}
     fs.push(f.type.startsWith('image')?Object.assign(await RDLSec.stripImage(f),{_t:'image'}):f)}
   input.value='';if(!fs.length||!cr)return;
   fs.forEach(f=>{
     const type=f._t==='image'||(f.type||'').startsWith('image')?'image':'video';
     if(m==='reel'&&type!=='video')return;
-    const item={url:URL.createObjectURL(f),type,filter:'Normal',adj:{b:0,c:0,s:0}};
+    const item={file:f,url:URL.createObjectURL(f),type,filter:'Normal',adj:{b:0,c:0,s:0}};
     if(cr.items.length>=max){if(max===1){if(cr.items[0]&&cr.items[0].url)URL.revokeObjectURL(cr.items[0].url);cr.items=[item]}}else cr.items.push(item);
   });
   if(m==='reel'&&fs.some(f=>!f.type.startsWith('video')))fail('Reels need a video');

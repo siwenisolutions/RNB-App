@@ -39,6 +39,11 @@ data class Post(
     val caption: String,
     val place: String,
     val time: Instant?,
+    /* set on people's posts (Social.kt); the official account's have none */
+    val author: ApiAuthor? = null,
+    val video: Int? = null,
+    val mine: Boolean = false,
+    val noComments: Boolean = false,
 )
 
 data class Product(

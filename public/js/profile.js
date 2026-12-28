@@ -6,7 +6,7 @@ Object.assign(I,{
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',arch:'<rect x="4" y="4" width="16" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',
  cam2:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',logout:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>'
 });
-const PEOPLE=[[OFFICIAL.name,OFFICIAL.handle,G.b]]; /* the official account; other people appear when they follow or comment */
+const PEOPLE=[[OFFICIAL.name,OFFICIAL.handle,G.b,'',0]]; /* name, handle, colour, photo, id: the official account, then people who post or comment (social.js) */
 
 S.follow=load('rdl_follow',{});
 S.pset=load('rdl_pset',{private:false,activity:true,sound:true,tagging:true});
@@ -15,8 +15,8 @@ const fmtN=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e4?Math.round
 const nFollowing=()=>PEOPLE.filter(p=>S.follow[p[0]]).length;
 const avatar=(sz,ring,extra='')=>{const P=S.prof,inner=P.photo?`<img src="${P.photo}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:`<img src="logo.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;background:#0A0A0F">`;
   return `<span class="pav2 ${ring?'ring':''}" style="width:${sz}px;height:${sz}px;${extra}"><span class="pnn">${inner}</span></span>`};
-const pAv=(g,n,sz=48)=>`<span class="pa" style="width:${sz}px;height:${sz}px;background:${isOfficial(n)?'#0A0A0F':g};font-size:${Math.round(sz/2.7)}px;position:relative;overflow:hidden">${esc(n.slice(0,1))}${isOfficial(n)?'<img src="logo.png" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" data-rm>':''}</span>`;
-const myItems=()=>S.posts.filter(p=>p.u==='You'&&(p.acct||'me')===(S.acct||'me')).map(p=>({id:p.id,kind:'post',p})).concat(S.reels.filter(r=>r.u==='You').map(r=>({id:r.id,kind:'reel',p:r}))).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+const pAv=(g,n,sz=48)=>`<span class="pa" style="width:${sz}px;height:${sz}px;background:${isOfficial(n)?'#0A0A0F':g};font-size:${Math.round(sz/2.7)}px;position:relative;overflow:hidden">${esc(n.slice(0,1))}${isOfficial(n)?'<img src="logo.png" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" data-rm>':(q=>q&&q[3]?`<img src="${esc(q[3])}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" data-rm>`:'')(PEOPLE.find(x=>x[0]===n))}</span>`;
+const myItems=()=>S.posts.filter(p=>p.u==='You'&&p.kind!=='reel'&&(p.acct||'me')===(S.acct||'me')).map(p=>({id:p.id,kind:'post',p})).concat(S.reels.filter(r=>r.u==='You').map(r=>({id:r.id,kind:'reel',p:r}))).sort((a,b)=>b.p.ts-a.p.ts);
 
 /* ---- page overlays ---- */
 const pages=[];
@@ -92,7 +92,7 @@ Object.assign(A,{
     S.prof={...S.prof,name:d.name.trim(),handle:h,bio:d.bio.trim(),cat:d.cat.trim(),link:d.link.trim(),photo:d.photo};
     try{store('rdl_prof',S.prof)}catch(e){}
     closePage(true);rerender();ok('Profile updated')},
-  pset:v=>{S.pset[v]=!S.pset[v];store('rdl_pset',S.pset);repage('pset');
+  pset:async v=>{if(v==='private'&&(needAccount()||!await social('/privacy',{private:!S.pset.private})))return;S.pset[v]=!S.pset[v];store('rdl_pset',S.pset);repage('pset');
     if(v==='private')toast(S.pset.private?'Account is now private':'Account is now public');
     if(v==='activity')toast(S.pset.activity?'Activity status on':'Activity status off')},
   pitem:v=>{closeSheet();setTimeout(()=>({
@@ -105,21 +105,26 @@ Object.assign(A,{
     notif:()=>A.notif(),
     invite:()=>A.shareprof(),
     about:()=>openPage('pabt',aboutPage),
-    logout:async()=>{const y=await confirmDlg({title:'Log out of this device?',body:'Your tickets and posts stay saved on this device.',ok:'Log out',danger:true});if(y){RDLAuth.logout();closeAllPages();ok('Logged out');setTimeout(()=>location.reload(),900)}}
+    logout:async()=>{const y=await confirmDlg({title:'Log out of this device?',body:'Your tickets stay saved on this device.',ok:'Log out',danger:true});if(y){RDLAuth.logout();closeAllPages();ok('Logged out');setTimeout(()=>location.reload(),900)}}
   })[v](),260)}
 });
 function closeAllPagesNoAnim(key){const i=pages.findIndex(p=>p.key===key);if(i>=0){pages.splice(i,1)[0].w.remove()}}
 const rowL=(t,sub,right)=>`<div class="srow"><div style="flex:1;min-width:0"><b>${t}</b>${sub?`<span>${sub}</span>`:''}</div>${right||''}</div>`;
 const SWL={private:'Private account',tagging:'Allow tagging',activity:'Show activity status',sound:'Sounds'};
 const sw=(on,a,v)=>`<button class="crsw ${on?'on':''}" data-a="${a}" data-v="${v}" role="switch" aria-checked="${on}" aria-label="${SWL[v]||v}"><i></i></button>`;
-function settingsPage(){return{title:'Settings and privacy',html:`<div class="shd hico">${hIc('lock','#c11fd6')}Account privacy</div>${rowL('Private account','Only people you approve can see your posts',sw(S.pset.private,'pset','private'))}<div class="shd hico">${hIc('chat','#4fa8ff')}How others interact</div>${rowL('Allow tagging','Let people tag you in posts',sw(S.pset.tagging,'pset','tagging'))}${rowL('Show activity status','Let followers see when you are active',sw(S.pset.activity,'pset','activity'))}<div class="shd hico">${hIc('gear','#5fe3c0')}App</div>${rowL('Reels sound on by default','',sw(S.pset.sound,'pset','sound'))}<button class="srow" data-a="pitem" data-v="notif"><div style="flex:1;text-align:left"><b>Notifications</b></div>${svg('arrow','style="width:16px;height:16px"')}</button><div class="shd hico">${hIc('arch','#ff5c7e')}Data on this device</div><button class="srow" data-a="pclear"><div style="flex:1;text-align:left"><b style="color:#d70015">Clear saved data</b><span>Removes tickets, posts and settings stored here</span></div></button>`}}
-const activityPage=()=>({title:'Your activity',html:`${rowL('Likes',"Posts and reels you've liked",`<b>${Object.values(S.likes).filter(Boolean).length}</b>`)}${rowL('Comments','Comments you have written',`<b>${Object.values(S.comments).reduce((n,l)=>n+l.filter(c=>c[0]==='You').length,0)}</b>`)}${rowL('Tickets','Tickets on this device',`<b>${S.tix.length}</b>`)}${rowL('Saved events','',`<b>${Object.values(S.saved).filter(Boolean).length}</b>`)}${rowL('Stories shared','Active in your story',`<b>${S.myStories.length}</b>`)}`});
+function settingsPage(){return{title:'Settings and privacy',html:`<div class="shd hico">${hIc('lock','#c11fd6')}Account privacy</div>${rowL('Private account','Only you can see your posts and profile',sw(S.pset.private,'pset','private'))}<div class="shd hico">${hIc('chat','#4fa8ff')}How others interact</div>${rowL('Allow tagging','Let people tag you in posts',sw(S.pset.tagging,'pset','tagging'))}${rowL('Show activity status','Let followers see when you are active',sw(S.pset.activity,'pset','activity'))}<div class="shd hico">${hIc('gear','#5fe3c0')}App</div>${rowL('Reels sound on by default','',sw(S.pset.sound,'pset','sound'))}<button class="srow" data-a="pitem" data-v="notif"><div style="flex:1;text-align:left"><b>Notifications</b></div>${svg('arrow','style="width:16px;height:16px"')}</button><div class="shd hico">${hIc('arch','#ff5c7e')}Data on this device</div><button class="srow" data-a="pclear"><div style="flex:1;text-align:left"><b style="color:#d70015">Clear saved data</b><span>Removes tickets and settings stored here</span></div></button>${RDLAuth.token()?`<button class="srow" data-a="delacct"><div style="flex:1;text-align:left"><b style="color:#d70015">Delete my account</b><span>Removes your account, posts, comments and likes for good</span></div></button>`:''}`}}
+const activityPage=()=>({title:'Your activity',html:`${rowL('Likes',"Posts and reels you've liked",`<b>${Object.keys(S.likes).length}</b>`)}${rowL('Comments','Comments you have written',`<b>${S.commented}</b>`)}${rowL('Tickets','Tickets on this device',`<b>${S.tix.length}</b>`)}${rowL('Saved events','',`<b>${Object.values(S.saved).filter(Boolean).length}</b>`)}${rowL('Stories shared','Active in your story',`<b>${S.myStories.length}</b>`)}`});
 const archivePage=()=>({title:'Archive',html:S.myStories.length?`<div class="pgrid" style="margin:0">${S.myStories.map(m=>`<div class="ptile rl">${m.type==='video'?`<video src="${m.url}" muted playsinline preload="metadata" style="filter:${m.css}"></video>`:`<img src="${m.url}" alt="" style="filter:${m.css}">`}</div>`).join('')}</div>`:`<div class="pempty"><div class="pcirc">${svg('arch','style="width:26px;height:26px"')}</div><b>Your stories live here</b><span>Stories you share are kept in your archive after they expire.</span></div>`});
 let savedPage=()=>{const l=EVENTS.filter(e=>S.saved[e.id]);return{title:'Saved',html:l.length?`<div style="display:grid;gap:10px;padding:14px 16px">${l.map(e=>`<button class="row" data-a="event" data-v="${e.id}" style="gap:12px;background:#fff;border-radius:var(--r-lg);padding:10px;box-shadow:var(--sh-sm);text-align:left"><span style="position:relative;width:54px;height:54px;border-radius:14px;overflow:hidden;flex:none">${bg(e.g,e.img,160)}</span><span style="flex:1;min-width:0"><b style="display:block;font-size:15px">${esc(e.name)}</b><span class="mute" style="font-size:12px">${fmtDate(e.iso)} · ${esc(e.venue)}</span></span></button>`).join('')}</div>`:`<div class="pempty"><div class="pcirc">${svg('bookmark','style="width:26px;height:26px"')}</div><b>Nothing saved yet</b><span>Tap the bookmark on an event to save it here.</span></div>`}};
 const aboutPage=()=>({title:'About',html:`${rowL('RnB Dancehall Lovers','R&B and dancehall events, tickets and merch','')}${rowL('Built by','Siweni Innovative Solutions','')}`});
 A.pclear=async()=>{const y=await confirmDlg({title:'Clear saved data?',body:'This deletes your tickets, notifications, profile and settings on this device.',ok:'Clear data',danger:true});if(!y)return;try{Object.keys(localStorage).filter(k=>/^rdl_/.test(k)&&k!=='rdl_onboarded').forEach(k=>localStorage.removeItem(k))}catch(e){}ok('Data cleared');setTimeout(()=>location.reload(),800)};
+A.delacct=()=>openSheet('delacct');
+A.delacctgo=async()=>{const i=document.getElementById('dapw'),pw=i&&i.value;if(!pw)return fail('Enter your password first');
+  const r=await RDLAuth.call('/delete-account',{password:pw});if(!r.ok)return fail((r.json&&r.json.error)||'That did not work. Please try again.');
+  closeSheet();RDLAuth.logout();closeAllPages();ok('Your account is deleted');setTimeout(()=>location.reload(),1200)};
 /* ---- menu sheet ---- */
 const _sh=sheetHTML;sheetHTML=function(){
+  if(S.sheet&&S.sheet.type==='delacct')return `<h2 class="sh-title">Delete my account</h2><div style="font-size:14px;line-height:1.4;margin-bottom:12px">Your account, posts, comments and likes are removed for good. Tickets you already bought still work.</div><input id="dapw" type="password" placeholder="Your password" aria-label="Your password" autocomplete="current-password" style="width:100%;height:50px;border-radius:25px;border:0;background:var(--fill);padding:0 18px;font:inherit;font-size:16px;outline:0"><button class="btn" data-a="delacctgo" style="margin-top:12px;background:#d70015;color:#fff">Delete my account</button>`;
   if(S.sheet&&S.sheet.type==='pmenu'){
     const it=(ic,l,v)=>`<button class="mrow" data-a="pitem" data-v="${v}">${svg(ic,'style="width:22px;height:22px"')}<span>${l}</span></button>`;
     return `<div class="mhd">${esc(S.prof.handle)}</div>${it('gear','Settings and privacy','settings')}${it('clock','Your activity','activity')}${it('arch','Archive','archive')}${it('bookmark','Saved','saved')}${it('ticket','Your tickets','tickets')}${it('lock','Tickets and payments','pay')}${it('bell','Notifications','notif')}${it('userplus','Invite friends','invite')}${it('flag','About','about')}${it('logout','Log out','logout')}`;

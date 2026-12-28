@@ -7,17 +7,21 @@ import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import zw.co.rnbdancehalllovers.app.data.Prefs
 import zw.co.rnbdancehalllovers.app.data.Repository
+import zw.co.rnbdancehalllovers.app.data.Social
 
 class RdlApp : Application(), ImageLoaderFactory {
     lateinit var repo: Repository
         private set
     lateinit var prefs: Prefs
         private set
+    lateinit var social: Social
+        private set
 
     override fun onCreate() {
         super.onCreate()
         repo = Repository(this)
         prefs = Prefs(this)
+        social = Social(this)
     }
 
     /* Photos are capped in memory (20% of the app's share) so long feeds never run the phone out of memory. */

@@ -32,7 +32,7 @@ data class Content(
 }
 
 /* Live data from the website, with the last good copy kept on the phone for offline use.
-   Everything is public data; nothing personal is sent or stored. */
+   Everything here is public data. People's own posts, likes and comments are in Social.kt. */
 class Repository(private val context: Context) {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValues = true; explicitNulls = false }
     private val http = OkHttpClient.Builder()

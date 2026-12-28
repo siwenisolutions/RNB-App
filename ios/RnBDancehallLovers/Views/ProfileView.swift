@@ -5,9 +5,10 @@ struct ProfileView: View {
     @Environment(\.openURL) private var openURL
     @Binding var path: NavigationPath
     @State private var web: WebLink?
+    @State private var deleting = false
 
     var body: some View {
-        let saved = model.posts.filter { model.saved.contains($0.id) }
+        let saved = model.feed.filter { model.saved.contains($0.id) }
         let sound = ["rnb": "R&B", "dancehall": "Dancehall"][model.sound] ?? "R&B and dancehall"
         let cityLine = (model.city.isEmpty || model.city == "Other") ? "" : " · \(model.city)"
         ScrollView {
@@ -35,6 +36,11 @@ struct ProfileView: View {
                         .foregroundStyle(Rdl.ink).padding(16).background(RoundedRectangle(cornerRadius: 18).fill(.white))
                 }
                 .padding(.horizontal, 20).padding(.top, 8)
+                SectionTitle(title: "Account").padding(.top, 18).padding(.bottom, 6)
+                if model.social.signedIn {
+                    accountRow("Log out", [model.social.name, model.social.email].filter { !$0.isEmpty }.joined(separator: " · ")) { model.social.forget(); model.social.say("Logged out") }
+                    accountRow("Delete my account", "", Rdl.heart) { deleting = true }
+                } else { accountRow("Log in or create an account", "To like, comment and share posts") { model.social.askLogin = true } }
                 SectionTitle(title: "Saved").padding(.top, 18).padding(.bottom, 10)
                 if saved.isEmpty {
                     Text("Tap the bookmark on any post to keep it here.").font(.rdl(14)).foregroundStyle(Rdl.mute).padding(.horizontal, 20)
@@ -64,6 +70,15 @@ struct ProfileView: View {
         }
         .background(Rdl.soft)
         .sheet(item: $web) { SafariView(url: $0.url).ignoresSafeArea() }
+        .sheet(isPresented: $deleting) { DeleteAccountSheet().environment(model) }
+    }
+
+    private func accountRow(_ title: String, _ sub: String, _ color: Color = Rdl.ink, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 2) { Text(title).font(.rdl(15)).foregroundStyle(color); if !sub.isEmpty { Text(sub).font(.rdl(13)).foregroundStyle(Rdl.mute) } }
+                .frame(maxWidth: .infinity, alignment: .leading).padding(16).background(RoundedRectangle(cornerRadius: 18).fill(.white))
+        }
+        .padding(.horizontal, 20).padding(.vertical, 4)
     }
 
     private var links: [(String, String)] {

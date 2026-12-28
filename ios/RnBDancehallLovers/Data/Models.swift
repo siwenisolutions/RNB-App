@@ -122,6 +122,11 @@ struct Post: Identifiable, Hashable {
     let caption: String
     let place: String
     let time: Date?
+    /* set on people's posts (Social.swift); the official account's have none */
+    var author: Author?
+    var video: Int?
+    var mine = false
+    var noComments = false
 }
 
 struct Product: Identifiable, Hashable {

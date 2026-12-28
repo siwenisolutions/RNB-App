@@ -1,6 +1,9 @@
 package zw.co.rnbdancehalllovers.app.ui
 
 import android.net.Uri
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -18,6 +21,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -59,8 +63,10 @@ import zw.co.rnbdancehalllovers.app.ui.components.SeasonLayer
 import zw.co.rnbdancehalllovers.app.ui.screens.EventScreen
 import zw.co.rnbdancehalllovers.app.ui.screens.FeedScreen
 import zw.co.rnbdancehalllovers.app.ui.screens.HomeScreen
+import zw.co.rnbdancehalllovers.app.ui.screens.LoginSheet
 import zw.co.rnbdancehalllovers.app.ui.screens.MapScreen
 import zw.co.rnbdancehalllovers.app.ui.screens.MerchScreen
+import zw.co.rnbdancehalllovers.app.ui.screens.NewPostScreen
 import zw.co.rnbdancehalllovers.app.ui.screens.OfficialScreen
 import zw.co.rnbdancehalllovers.app.ui.screens.Onboarding
 import zw.co.rnbdancehalllovers.app.ui.screens.PostScreen
@@ -86,6 +92,8 @@ fun RdlRoot(vm: AppViewModel, link: OpenedLink?) {
     val prefs by vm.prefs.collectAsState()
     var started by rememberSaveable { mutableStateOf(false) }
     val content by vm.content.collectAsState()
+    val askLogin by vm.askLogin.collectAsState()
+    val message by vm.message.collectAsState()
     val p = prefs ?: return
     Box(Modifier.fillMaxSize()) {
         when {
@@ -94,6 +102,12 @@ fun RdlRoot(vm: AppViewModel, link: OpenedLink?) {
             else -> Main(vm, link)
         }
         SeasonLayer(content.site.season)
+        if (askLogin) LoginSheet(vm)
+        AnimatedVisibility(message != null, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(16.dp, 8.dp), slideInVertically { -it * 2 }, slideOutVertically { -it * 2 }) {
+            var last by remember { mutableStateOf("") }
+            message?.let { last = it }
+            Text(last, style = MaterialTheme.typography.labelLarge, modifier = Modifier.shadow(12.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Color.White).padding(horizontal = 20.dp, vertical = 14.dp))
+        }
     }
 }
 
@@ -112,6 +126,7 @@ private fun Main(vm: AppViewModel, link: OpenedLink?) {
             composable("feed") { FeedScreen(vm, nav) }
             composable("merch") { MerchScreen(vm, nav) }
             composable("profile") { ProfileScreen(vm, nav) }
+            composable("newpost") { NewPostScreen(vm, nav) }
             composable("official") { OfficialScreen(vm, nav) }
             composable("event/{id}", listOf(navArgument("id") { type = NavType.IntType })) { EventScreen(vm, nav, it.arguments?.getInt("id") ?: 0) }
             composable("product/{id}", listOf(navArgument("id") { type = NavType.IntType })) { ProductScreen(vm, nav, it.arguments?.getInt("id") ?: 0) }

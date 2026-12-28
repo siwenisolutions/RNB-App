@@ -53,11 +53,11 @@ function buildPosts(all,gallery){
   all.forEach(e=>{
     const when=e.city;
     if(e.flyers.length){
-      out.push({id:'rdl-f'+e.id,u:OFFICIAL.name,g:e.g,pin:!e.past,ts:ofMs(e.flyersAt)||at(e),loc:when,likes:0,img:e.flyers[0],slides:e.flyers.length>1?e.flyers.slice(0,15):undefined,
+      out.push({id:'rdl-f'+e.id,u:OFFICIAL.name,g:e.g,pin:!e.past,ts:ofMs(e.flyersAt)||at(e),loc:when,img:e.flyers[0],slides:e.flyers.length>1?e.flyers.slice(0,15):undefined,
         cap:`${e.name}\n${e.venue}, ${e.city} · ${fmtDate(e.iso)}, ${fmtTime(e.iso)}\n${e.past?'Thank you to everyone who came.':'Tickets are on sale now. Tap Get tickets.'} #rnb #dancehall`,ev:e.past?undefined:e.id})
     }else if(!e.past&&e.img){
       /* no flyer uploaded yet: still give every upcoming night its own ticket post */
-      out.push({id:'rdl-t'+e.id,u:OFFICIAL.name,g:e.g,pin:1,ts:ofMs(e.photosAt)||at(e),loc:when,likes:0,img:e.img,
+      out.push({id:'rdl-t'+e.id,u:OFFICIAL.name,g:e.g,pin:1,ts:ofMs(e.photosAt)||at(e),loc:when,img:e.img,
         cap:`${e.name}\n${e.venue}, ${e.city} · ${fmtDate(e.iso)}, ${fmtTime(e.iso)}\nTickets are on sale now. Tap Get tickets. #rnb #dancehall`,ev:e.id})
     }
     /* every photo the website has for this night (all of them once /api/app/photos answers), 15 per post */
@@ -65,19 +65,19 @@ function buildPosts(all,gallery){
     if(ph.length){
       const ts=e.past?Math.max(ofMs(e.photosAt),at(e)):ofMs(e.photosAt)||at(e),parts=Math.ceil(ph.length/15),left=e.photoCount-ph.length;
       for(let n=0;n<parts;n++){const sl=ph.slice(n*15,n*15+15);
-        out.push({id:'rdl-p'+e.id+(n?'-'+n:''),u:OFFICIAL.name,g:e.g,ts:ts-n*60000,loc:when,likes:0,img:sl[0],slides:sl.length>1?sl:undefined,ev:e.past?undefined:e.id,
+        out.push({id:'rdl-p'+e.id+(n?'-'+n:''),u:OFFICIAL.name,g:e.g,ts:ts-n*60000,loc:when,img:sl[0],slides:sl.length>1?sl:undefined,ev:e.past?undefined:e.id,
           cap:`${e.name}${parts>1?` (${n+1} of ${parts})`:''}\n${e.venue}, ${e.city} · ${fmtDate(e.iso)}\n${e.past?'Photos from the night.':'Sneak peek.'}${n===parts-1&&left>0?` ${left} more on rnbdancehalllovers.co.zw.`:''} #rnb #dancehall #oldisthenewvibe`})}
     }
   });
   const gIds=ALLPH.gallery.length?ALLPH.gallery:gallery.map(x=>x.id);
   if(gIds.length){const gts=gallery.length?Math.max(...gallery.map(x=>ofMs(x.at))):Date.now(),parts=Math.ceil(gIds.length/15);
-    for(let n=0;n<parts;n++){const g=gIds.slice(n*15,n*15+15).map(mk);out.push({id:'rdl-g'+(n?'-'+n:''),u:OFFICIAL.name,g:G.b,ts:gts-n*60000,loc:'Zimbabwe',likes:0,img:g[0],slides:g.length>1?g:undefined,cap:'More from our nights. Old is the new vibe. #rnb #dancehall'})}}
+    for(let n=0;n<parts;n++){const g=gIds.slice(n*15,n*15+15).map(mk);out.push({id:'rdl-g'+(n?'-'+n:''),u:OFFICIAL.name,g:G.b,ts:gts-n*60000,loc:'Zimbabwe',img:g[0],slides:g.length>1?g:undefined,cap:'More from our nights. Old is the new vibe. #rnb #dancehall'})}}
   return out.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.ts-a.ts)
 }
 /* One merch post per product, spread through the top of the feed, each tagged so it opens the product. */
 function buildMerchPosts(base){
   const top=base.length?Math.max(...base.map(p=>p.ts)):Date.now();
-  return PRODUCTS.filter(p=>p.img).map((p,i)=>({id:'rdl-m'+p.siteId,u:OFFICIAL.name,g:p.g,ts:top-(i+1)*3*3600000,loc:'Merch',likes:0,img:p.img,prod:p.siteId,
+  return PRODUCTS.filter(p=>p.img).map((p,i)=>({id:'rdl-m'+p.siteId,u:OFFICIAL.name,g:p.g,ts:top-(i+1)*3*3600000,loc:'Merch',img:p.img,prod:p.siteId,
     cap:`${p.n}\n${p.p>0?'$'+p.p.toFixed(2).replace(/\.00$/,''):'Price on request'}${p.inStock?'':' · Sold out'}\nOfficial R&B Dancehall Lovers merch. Tap Shop this. #rnb #dancehall #merch`}))
 }
 function buildProducts(list){
@@ -114,7 +114,7 @@ const heroEv=()=>EVENTS[0]||PAST[0]||{g:G.a,img:'',lng:CITIES[0][3][0],lat:CITIE
 /* Reels: the TikTok, Instagram and YouTube links the client adds in the CRM. The older YouTube clips only fill in until there are five. */
 const YT_FILL=SAMPLE_REELS.slice();
 function siteReels(list){
-  const own=(Array.isArray(list)?list:[]).filter(r=>r&&/^(tt:\d{8,}|ig:[\w-]{5,}|yt:[\w-]{11})$/.test(r.key||'')).map((r,i)=>({id:'sr-'+r.key.replace(/\W/g,'-'),u:OFFICIAL.handle,off:1,g:gOf(i),cap:String(r.text||''),likes:0,
+  const own=(Array.isArray(list)?list:[]).filter(r=>r&&/^(tt:\d{8,}|ig:[\w-]{5,}|yt:[\w-]{11})$/.test(r.key||'')).map((r,i)=>({id:'sr-'+r.key.replace(/\W/g,'-'),u:OFFICIAL.handle,off:1,g:gOf(i),cap:String(r.text||''),
     ...(r.key.slice(0,2)==='yt'?{yt:r.key.slice(3)}:{ext:r.key})}));
   SAMPLE_REELS.length=0;own.forEach(r=>SAMPLE_REELS.push(r));if(own.length<5)YT_FILL.forEach(r=>SAMPLE_REELS.push(r));
   const sig=SAMPLE_REELS.map(r=>r.id).join();if(sig!==siteReels.sig){siteReels.sig=sig;if(typeof freshReels==='function')freshReels()}

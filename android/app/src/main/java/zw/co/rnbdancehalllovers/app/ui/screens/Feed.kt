@@ -6,6 +6,15 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import zw.co.rnbdancehalllovers.app.ui.components.VideoBanner
+import zw.co.rnbdancehalllovers.app.data.shown
+import zw.co.rnbdancehalllovers.app.data.Media
+import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -118,11 +127,14 @@ fun FeedScreen(vm: AppViewModel, nav: NavController) {
     Column(Modifier.fillMaxSize().background(if (view == "reels") Color.Black else Color.White)) {
         Row(Modifier.statusBarsPadding().padding(16.dp, 10.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Logo(38.dp)
-            listOf("posts" to "Posts", "reels" to "Reels", "music" to "Music").forEach { (k, l) ->
-                Box(Modifier.clip(RoundedCornerShape(20.dp)).background(if (view == k) Rdl.Pink else Rdl.Soft).clickable { view = k }.padding(horizontal = 16.dp, vertical = 9.dp)) {
-                    Text(l, style = MaterialTheme.typography.labelLarge)
+            Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                listOf("posts" to "Posts", "reels" to "Reels", "music" to "Music").forEach { (k, l) ->
+                    Box(Modifier.clip(RoundedCornerShape(20.dp)).background(if (view == k) Rdl.Pink else Rdl.Soft).clickable { view = k }.padding(horizontal = 16.dp, vertical = 9.dp)) {
+                        Text(l, style = MaterialTheme.typography.labelLarge)
+                    }
                 }
             }
+            Box(Modifier.size(44.dp).clip(CircleShape).background(Rdl.Soft).clickable { if (!vm.needsLogin()) nav.navigate("newpost") }, contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Add, "New post") }
         }
         when (view) {
             "reels" -> Reels(vm, nav)
@@ -136,46 +148,54 @@ fun FeedScreen(vm: AppViewModel, nav: NavController) {
 private fun Posts(vm: AppViewModel, nav: NavController) {
     val c by vm.content.collectAsState()
     val prefs by vm.prefs.collectAsState()
+    val social by vm.social.state.collectAsState()
+    val posts = remember(c, social.posts, prefs?.hidden) { social.feed(c, prefs?.hidden.orEmpty()) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 120.dp)) {
-        items(c.posts, key = { it.id }) { p ->
-            PostCard(p, liked = prefs?.liked?.contains(p.id) == true, saved = prefs?.saved?.contains(p.id) == true,
-                following = prefs?.following == true,
-                onLike = { vm.toggleLiked(p.id) }, onSave = { vm.toggleSaved(p.id) }, onFollow = { vm.setFollowing(true) },
-                onProfile = { nav.navigate("official") }, onEvent = { id -> nav.navigate("event/$id") }, upcoming = c.upcoming.any { it.id == p.eventId })
-        }
+        items(posts, key = { it.id }) { p -> PostCard(p, vm, nav) }
     }
 }
 
 /* Instagram-style post: header, photos (swipe), plain icon row, caption, time. */
 @Composable
-fun PostCard(
-    p: Post, liked: Boolean, saved: Boolean, following: Boolean,
-    onLike: () -> Unit, onSave: () -> Unit, onFollow: () -> Unit, onProfile: () -> Unit, onEvent: (Int) -> Unit, upcoming: Boolean = false,
-) {
+fun PostCard(p: Post, vm: AppViewModel, nav: NavController) {
     val ctx = LocalContext.current
+    val c by vm.content.collectAsState()
+    val prefs by vm.prefs.collectAsState()
+    val social by vm.social.state.collectAsState()
+    val liked = p.id in social.liked
+    val likes = social.likes[p.id] ?: 0
+    val said = social.comments[p.id] ?: 0
+    val saved = prefs?.saved?.contains(p.id) == true
+    val upcoming = c.upcoming.any { it.id == p.eventId }
+    val name = p.author?.shown ?: "RnB Dancehall Lovers"
+    var sheet by remember { mutableStateOf("") }
+    if (sheet == "comments") CommentsSheet(vm, p.id, p.mine) { sheet = "" }
+    if (sheet == "options") PostOptions(vm, p) { sheet = "" }
     var open by remember { mutableStateOf(false) }
     val pager = rememberPagerState { p.photos.size }
     Column(Modifier.padding(16.dp, 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).clickable(onClick = onProfile), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(44.dp).clip(CircleShape).background(Rdl.Ink), contentAlignment = Alignment.Center) { Logo(30.dp) }
+            Row(Modifier.weight(1f).clickable(enabled = p.author == null) { nav.navigate("official") }, verticalAlignment = Alignment.CenterVertically) {
+                if (p.author != null) PersonPhoto(p.author, 44.dp)
+                else Box(Modifier.size(44.dp).clip(CircleShape).background(Rdl.Ink), contentAlignment = Alignment.Center) { Logo(30.dp) }
                 Spacer(Modifier.width(10.dp))
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("RnB Dancehall Lovers", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.width(4.dp)); Icon(Icons.Filled.Verified, "Official", tint = Rdl.Blue, modifier = Modifier.size(16.dp))
+                        Text(name, style = MaterialTheme.typography.titleMedium)
+                        if (p.author == null) { Spacer(Modifier.width(4.dp)); Icon(Icons.Filled.Verified, "Official", tint = Rdl.Blue, modifier = Modifier.size(16.dp)) }
                     }
-                    Text(p.place, style = MaterialTheme.typography.labelMedium, color = Rdl.Mute)
+                    if (p.place.isNotEmpty()) Text(p.place, style = MaterialTheme.typography.labelMedium, color = Rdl.Mute)
                 }
             }
-            if (!following) Box(Modifier.clip(RoundedCornerShape(18.dp)).background(Rdl.Blue).clickable(onClick = onFollow).padding(horizontal = 16.dp, vertical = 8.dp)) {
+            if (p.author != null) Icon(Icons.Outlined.MoreHoriz, "More options", Modifier.clickable { sheet = "options" }.padding(10.dp).size(24.dp))
+            else if (prefs?.following != true) Box(Modifier.clip(RoundedCornerShape(18.dp)).background(Rdl.Blue).clickable { vm.setFollowing(true) }.padding(horizontal = 16.dp, vertical = 8.dp)) {
                 Text("Follow", style = MaterialTheme.typography.labelLarge, color = Color.White)
             }
         }
         Spacer(Modifier.height(12.dp))
-        Box(Modifier.fillMaxWidth().aspectRatio(0.95f).clip(RoundedCornerShape(32.dp)).background(Rdl.Ink)) {
+        if (p.photos.isNotEmpty() || p.video != null) Box(Modifier.fillMaxWidth().aspectRatio(0.95f).clip(RoundedCornerShape(32.dp)).background(Rdl.Ink)) {
             // pages that are not on screen are not drawn, so a 15-photo post only keeps a couple in memory
-            HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { i -> Photo(p.photos[i], Modifier.fillMaxSize()) }
+            if (p.video != null && p.photos.isEmpty()) VideoBanner("${Media.ORIGIN}/media/${p.video}", Modifier.fillMaxSize()) else HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { i -> Photo(p.photos[i], Modifier.fillMaxSize()) }
             if (p.photos.size > 1) {
                 Box(Modifier.align(Alignment.TopEnd).padding(14.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xB30A0A0F)).padding(horizontal = 10.dp, vertical = 4.dp)) {
                     Text("${pager.currentPage + 1}/${p.photos.size}", color = Color.White, style = MaterialTheme.typography.labelMedium)
@@ -188,22 +208,27 @@ fun PostCard(
                 }
             }
         }
-        Row(Modifier.padding(top = 10.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+        Row(Modifier.padding(top = 10.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, if (liked) "Unlike" else "Like",
-                tint = if (liked) Rdl.Heart else Rdl.Ink, modifier = Modifier.size(28.dp).clickable(onClick = onLike))
+                tint = if (liked) Rdl.Heart else Rdl.Ink, modifier = Modifier.size(28.dp).clickable { vm.like(p.id) })
+            if (likes > 0) Text("$likes", style = MaterialTheme.typography.labelLarge)
+            if (!p.noComments) {
+                Icon(Icons.Outlined.ChatBubbleOutline, "Comments", modifier = Modifier.size(26.dp).clickable { sheet = "comments" })
+                if (said > 0) Text("$said", style = MaterialTheme.typography.labelLarge)
+            }
             Icon(Icons.AutoMirrored.Outlined.Send, "Share", modifier = Modifier.size(26.dp).clickable {
                 Links.share(ctx, p.caption.lineSequence().first() + " · https://rnbdancehalllovers.co.zw/gallery")
             })
-            if (p.eventId != null) Row(Modifier.clip(CircleShape).background(Rdl.Lime).clickable { onEvent(p.eventId) }.padding(horizontal = 13.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (p.eventId != null) Row(Modifier.clip(CircleShape).background(Rdl.Lime).clickable { nav.navigate("event/${p.eventId}") }.padding(horizontal = 13.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.ConfirmationNumber, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
                 Text(if (upcoming) "Get tickets" else "See event", style = MaterialTheme.typography.labelLarge)
             }
             Spacer(Modifier.weight(1f))
-            Icon(if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, if (saved) "Unsave" else "Save", modifier = Modifier.size(28.dp).clickable(onClick = onSave))
+            Icon(if (saved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, if (saved) "Unsave" else "Save", modifier = Modifier.size(28.dp).clickable { vm.toggleSaved(p.id) })
         }
         Text(
             buildAnnotatedString {
-                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("RnB Dancehall Lovers ") }
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("$name ") }
                 append(p.caption.replace('\n', ' '))
             },
             style = MaterialTheme.typography.bodyLarge, maxLines = if (open) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis,
@@ -217,14 +242,24 @@ fun PostCard(
 @Composable
 private fun Reels(vm: AppViewModel, nav: NavController) {
     val c by vm.content.collectAsState()
-    val own = c.reels.map { it.key to it.text }
-    val list = if (own.size < 5) own + REELS.map { "yt:${it.first}" to it.second } else own
+    val social by vm.social.state.collectAsState()
+    val prefs by vm.prefs.collectAsState()
+    val people = social.posts.filter { it.kind == "reel" && it.media.isNotEmpty() && it.key !in prefs?.hidden.orEmpty() && "by${it.author.id}" !in prefs?.hidden.orEmpty() }.map { it.shown(c) }
+    val own = people.map { it.id to "${it.author?.shown}  ${it.caption}" } + c.reels.map { it.key to it.text }
+    val list = if (c.reels.size < 5) own + REELS.map { "yt:${it.first}" to it.second } else own
+    var sheet by remember { mutableStateOf("") }
     val next = c.upcoming.firstOrNull { it.onSale && !it.soldOut }
     val pager = rememberPagerState { list.size }
     VerticalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 0) { i ->
         val (key, cap) = list.getOrNull(i) ?: return@VerticalPager
+        val member = people.firstOrNull { it.id == key }
+        val post = key.replaceFirst(':', '-')
+        val liked = post in social.liked
+        if (sheet == key) CommentsSheet(vm, post, member?.mine == true) { sheet = "" }
+        if (sheet == "o$key" && member != null) PostOptions(vm, member) { sheet = "" }
         Box(Modifier.fillMaxSize().background(Color.Black)) {
-            if (i == pager.currentPage) {
+            if (member != null) { if (i == pager.currentPage) VideoBanner("${Media.ORIGIN}/media/${member.video}", Modifier.fillMaxSize(), sound = true) }
+            else if (i == pager.currentPage) {
                 // only the reel on screen loads a player
                 androidx.compose.runtime.key(key) { AndroidView(factory = { ctx ->
                     WebView(ctx).apply {
@@ -247,6 +282,15 @@ private fun Reels(vm: AppViewModel, nav: NavController) {
             } else {
                 if (key.startsWith("yt:")) AsyncImage("https://i.ytimg.com/vi/${key.drop(3)}/hq2.jpg", null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
                 Icon(Icons.Outlined.PlayArrow, null, tint = Color.White, modifier = Modifier.align(Alignment.Center).size(64.dp))
+            }
+            Column(Modifier.align(Alignment.CenterEnd).padding(end = 14.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Icon(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, if (liked) "Unlike" else "Like", tint = if (liked) Rdl.Heart else Color.White, modifier = Modifier.clickable { vm.like(post) }.padding(8.dp).size(30.dp))
+                Text("${social.likes[post] ?: 0}", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                if (member?.noComments != true) {
+                    Icon(Icons.Outlined.ChatBubbleOutline, "Comments", tint = Color.White, modifier = Modifier.clickable { sheet = key }.padding(8.dp).size(28.dp))
+                    Text("${social.comments[post] ?: 0}", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                }
+                if (member != null) Icon(Icons.Outlined.MoreHoriz, "More options", tint = Color.White, modifier = Modifier.clickable { sheet = "o$key" }.padding(8.dp).size(28.dp))
             }
             Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(20.dp, 0.dp, 20.dp, 120.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(cap, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -319,12 +363,11 @@ fun OfficialScreen(vm: AppViewModel, nav: NavController) {
 @Composable
 fun PostScreen(vm: AppViewModel, nav: NavController, id: String) {
     val c by vm.content.collectAsState()
-    val prefs by vm.prefs.collectAsState()
-    val p = c.posts.firstOrNull { it.id == id } ?: return
-    Column(Modifier.fillMaxSize().background(Color.White).statusBarsPadding()) {
+    val social by vm.social.state.collectAsState()
+    val p = social.feed(c, emptySet()).firstOrNull { it.id == id } ?: return
+    Column(Modifier.fillMaxSize().background(Color.White).statusBarsPadding().verticalScroll(rememberScrollState())) {
         Row(Modifier.padding(16.dp)) { CircleButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", { nav.popBackStack() }) }
-        PostCard(p, prefs?.liked?.contains(p.id) == true, prefs?.saved?.contains(p.id) == true, prefs?.following == true,
-            { vm.toggleLiked(p.id) }, { vm.toggleSaved(p.id) }, { vm.setFollowing(true) }, {}, { e -> nav.navigate("event/$e") }, c.upcoming.any { it.id == p.eventId })
+        PostCard(p, vm, nav)
     }
 }
 

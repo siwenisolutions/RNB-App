@@ -8,7 +8,7 @@ const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==nul
 const S={
   screen:'',stack:[],ev:(EVENTS[0]||{}).id||0,tier:'ga',qty:1,genre:'all',exview:'list',exsel:null,msh:'min',mchip:'all',mq:'',
   tview:'buy',tcountry:'all',ttype:'all',country:RDLPay.detect(),
-  fview:'posts',posts:SAMPLE_POSTS.slice(),reels:SAMPLE_REELS.slice(),likes:{},comments:{},cmt:null,
+  fview:'posts',posts:SAMPLE_POSTS.slice(),reels:SAMPLE_REELS.slice(),cmt:null,
   cat:'all',cart:[],prod:0,size:'M',pq:1,tix:load('rdl_tix2',[]),
   prof:load('rdl_prof',{name:'You',handle:'you',bio:'R&B and dancehall.'}),ptab:'posts',myStories:[],pw:null,buy:null,sheet:null,seen:load('rdl_seen',{}),sliked:{},saved:{},pl:null,mf:'all',rmuted:true,scm:load('rdl_scmt',{})
 };
@@ -280,14 +280,14 @@ function myTickets(){
 /* ----- feed pieces ----- */
 var postHTML;
 function reelHTML(r){
-  const liked=!!S.likes[r.id];
+  const liked=isLiked(r.id);
   return `<section class="reel" data-rid="${r.id}" data-yt="${r.yt||''}"><div style="position:absolute;inset:0">${r.yt?`<div class="ph" style="background:${r.g}"></div><img class="phimg" src="https://i.ytimg.com/vi/${r.yt}/hq2.jpg" alt="" loading="lazy" decoding="async">`:bg(r.g,r.img,700)}</div>
   ${r.media?`<video src="${r.media}" loop muted playsinline data-reel style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${r.css||'none'}"></video>`:''}
   <div class="yt" data-keep style="position:absolute;inset:0;overflow:hidden"></div>
   <div class="rtap" data-a="reeltap" data-v="${r.id}" role="button" tabindex="0" aria-label="Toggle sound"></div>
   <div class="ovl" style="pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,0) 42%)"></div>
   ${r.yt&&S.rmuted?`<span class="badge blk" style="position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:2;pointer-events:none;height:30px;font-size:12px">Sound off · tap the speaker</span>`:''}
-  <div class="ract"><button data-a="like" data-v="${r.id}" aria-label="Like" aria-pressed="${liked}"><span class="heart ${liked?'on':''}" style="display:flex;color:${liked?'#ff5a5f':'#fff'}">${svg('heart',`style="fill:${liked?'currentColor':'none'}"`)}</span>${k(r.likes+(liked?1:0))}</button><button data-a="comments" data-v="${r.id}" aria-label="Comments">${svg('chat')}${(S.comments[r.id]||SAMPLE_COMMENTS).length}</button><button data-a="sharepost" aria-label="Share">${svg('share')}</button></div>
+  <div class="ract"><button data-a="like" data-v="${r.id}" aria-label="Like" aria-pressed="${liked}"><span class="heart ${liked?'on':''}" style="display:flex;color:${liked?'#ff5a5f':'#fff'}">${svg('heart',`style="fill:${liked?'currentColor':'none'}"`)}</span>${k(nLikes(r.id))}</button><button data-a="comments" data-v="${r.id}" aria-label="Comments">${svg('chat')}${k(nCmts(r.id))}</button><button data-a="sharepost" aria-label="Share">${svg('share')}</button></div>
   <div class="rinfo" style="position:absolute;left:16px;right:80px;bottom:112px"><div class="row" style="gap:8px"><b style="font-size:15px;color:#fff">${esc(r.u)}</b></div><div style="margin-top:8px;font-size:14px;line-height:1.35;color:#fff">${esc(r.cap)}</div>
   </div></section>`;
 }
@@ -465,7 +465,7 @@ let reelGen=0;
 /* The official account's own videos come first. */
 const reelMix=()=>[...shuf(SAMPLE_REELS.filter(r=>r.off)),...shuf(SAMPLE_REELS.filter(r=>!r.off))];
 const shuf=l=>{const x=l.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
-function freshReels(){reelGen++;const mine=S.reels.filter(r=>r.u==='You'&&!String(r.id).includes('~'));S.reels=mine.concat(reelMix().map(r=>({...r,id:r.id+'~'+reelGen})))}
+function freshReels(){reelGen++;S.reels=(S.mreels||[]).concat(reelMix().map(r=>({...r,id:r.id+'~'+reelGen})))}
 function moreReels(){reelGen++;const add=reelMix().map(r=>({...r,id:r.id+'~'+reelGen}));S.reels.push(...add);const root=$('#reels');if(!root)return;root.insertAdjacentHTML('beforeend',add.map(r=>reelHTML(r)).join(''));root.querySelectorAll('.reel').forEach(x=>reelIO&&reelIO.observe(x))}
 function observeReels(){
   const root=$('#reels');if(!root)return;
@@ -486,11 +486,6 @@ function sheetHTML(){
     const n=exploreList().length;
     return `<h2 class="sh-title">Filters</h2><div class="mute" style="font-size:13px;font-weight:700;margin-bottom:8px">GENRE</div><div class="row" style="gap:8px;flex-wrap:wrap">${[['all','All'],['rnb','R&B'],['dancehall','Dancehall']].map(([c,l])=>`<button class="chip ${S.genre===c?'on':''}" data-a="genre" data-v="${c}">${tg(c,l)}</button>`).join('')}</div>
     <div style="height:18px"></div><button class="btn" data-a="close">${svg('search','data-tg style="width:17px;height:17px;flex:none"')}Show ${n} event${n===1?'':'s'}</button>`;
-  }
-  if(s.type==='comments'){
-    const list=S.comments[S.cmt]||SAMPLE_COMMENTS;
-    return `<h2 class="sh-title">Comments</h2><div class="list" id="clist" style="max-height:280px;overflow:auto">${list.map(([n,t])=>`<div><span style="width:34px;height:34px;border-radius:17px;background:${G.b};flex:none"></span><div><b style="font-size:14px">${esc(n)}</b><div style="font-size:14px;color:var(--ink2)">${esc(t)}</div></div></div>`).join('')}</div>
-    <div class="row" style="gap:8px;margin-top:12px"><input id="cin" placeholder="Add a comment" aria-label="Add a comment" style="flex:1;height:46px;border-radius:23px;border:0;background:var(--fill);padding:0 16px;font:inherit;font-size:16px;outline:0"><button class="btn" data-a="send" style="width:auto;height:46px;padding:0 20px;font-size:15px">${svg('send','data-tg style="width:17px;height:17px;flex:none"')}Send</button></div>`;
   }
   if(s.type==='notif')return notifSheet();
   if(s.type==='share')return `<h2 class="sh-title">Share</h2><div style="display:grid;gap:8px">${[['Copy link','Link copied'],['Send to a friend','Link copied. Send it to your crew']].map(([l,m])=>`<button class="pay" data-a="shareopt" data-v="${m}">${l}</button>`).join('')}</div>`;
@@ -574,7 +569,7 @@ function openSheet(type,extra={}){
   S.sheet={type,...extra};
   const L=$('#layer'),w=document.createElement('div'),modal=type==='success';
   w.className='sheet-wrap';w.style.cssText='position:absolute;inset:0';
-  w.innerHTML=`<div class="scrim" data-a="${modal?'noop':'close'}"></div><div class="${modal?'modal':'sheet'}${type==='player'?' sq':''}" role="dialog" aria-modal="true" aria-label="${({evinfo:'Event details',product:'Product',cart:'Your cart',comments:'Comments',share:'Share',pmore:'Post options',plikes:'Likes',filters:'Filters',notif:'Notifications',pmenu:'Menu',editprofile:'Edit profile',dm:'Messages',umore:'Profile options',player:'Now playing',success:'Done',qrbig:'Ticket QR code',shareloc:'Share location',vibe:'Plan my night'})[type]||'Dialog'}">${modal?'':'<div class="grab" aria-hidden="true"></div>'}<div class="sbody">${sheetHTML()}</div></div>`;
+  w.innerHTML=`<div class="scrim" data-a="${modal?'noop':'close'}"></div><div class="${modal?'modal':'sheet'}${type==='player'?' sq':''}" role="dialog" aria-modal="true" aria-label="${({evinfo:'Event details',product:'Product',cart:'Your cart',comments:'Comments',share:'Share',pmore:'Post options',delacct:'Delete my account',filters:'Filters',notif:'Notifications',pmenu:'Menu',editprofile:'Edit profile',dm:'Messages',umore:'Profile options',player:'Now playing',success:'Done',qrbig:'Ticket QR code',shareloc:'Share location',vibe:'Plan my night'})[type]||'Dialog'}">${modal?'':'<div class="grab" aria-hidden="true"></div>'}<div class="sbody">${sheetHTML()}</div></div>`;
   L.appendChild(w);sheetEl=w;
   const sc=w.firstChild,box=w.lastChild;
   if(modal)box.style.transform='translate(-50%,-50%)';
@@ -928,8 +923,6 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
   },
   fview:v=>{if(v==='reels'){const again=S.fview==='reels';freshReels();if(again){const r=$('#reels');if(r)r.scrollTop=0;rerender();ok('New reels for you');return}}S.fview=v;rerender();const s=curEl;if(s)s.scrollTop=0},
   
-  
-  send:()=>{const i=$('#cin'),v=i&&i.value.trim();if(!v)return;S.comments[S.cmt].push(['You',v]);refreshSheet();rerender();const l=$('#clist');if(l)l.scrollTop=l.scrollHeight;const n=$('#cin');if(n)n.focus()},
   
   ptab:v=>{S.ptab=v;rerender()},
   editprof:()=>openSheet('editprofile'),

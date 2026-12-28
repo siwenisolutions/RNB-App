@@ -17,7 +17,7 @@ Both read the same live data as the web app: `https://rnbdancehalllovers.co.zw/a
 - **Tickets**: photo-slideshow banner, events by country, ticket tiers with sold-out state. "Get tickets" opens the real Megaticket page in an in-app browser. "My tickets" explains that Megaticket sends tickets by email and SMS (no fake tickets).
 - **Event page**: flyer, date and time, venue, tiers, about, photos, directions, share.
 - **Map**: every upcoming night (MapLibre + OpenFreeMap on Android, Apple Maps on iOS), "near me".
-- **Feed**: Instagram-style posts of every website photo (15 per post), YouTube Shorts reels (one player at a time), playlists.
+- **Feed**: people's posts and every website photo (15 per post) with likes, comments, report and block (one copy on the website, `/api/app/feed`), YouTube Shorts reels (one player at a time), playlists.
 - **Official account**: every photo in a three-column grid.
 - **Merch**: photo-slideshow banner, categories, product pages. Buying opens the website's real Paynow checkout in an in-app browser; WhatsApp enquiry.
 - **Profile**: your sound and city, saved posts, the official account, contact links, terms, privacy and refunds pages.
@@ -26,7 +26,7 @@ Both read the same live data as the web app: `https://rnbdancehalllovers.co.zw/a
 ## Security and privacy
 
 - HTTPS only (Android network security config, iOS App Transport Security defaults). No API keys or secrets in either app.
-- No sign-in, no tracking, no personal data collected. Likes, saves and onboarding answers stay on the phone. iOS privacy manifest (`PrivacyInfo.xcprivacy`) declares this.
+- The website's own account (email and password); the phone keeps only its token. No tracking. Saved posts and onboarding answers stay on the phone. Accounts can be deleted in Profile. iOS privacy manifest (`PrivacyInfo.xcprivacy`) declares what is collected.
 - Android: backups and device transfer are switched off; release builds are minified and obfuscated (R8).
 - Payments never happen inside the apps: Megaticket and the website's Paynow checkout run on their own secure pages.
 

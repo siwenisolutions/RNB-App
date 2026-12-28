@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /* Live data from the website, with the last good copy kept on the phone for offline use.
-   Everything is public; nothing personal is sent anywhere. */
+   Everything here is public. People's own posts, likes and comments are in Social.swift. */
 @MainActor
 @Observable
 final class AppModel {
@@ -14,13 +14,13 @@ final class AppModel {
     var reels: [ApiReel] = []
     var refreshing = false
     var offline = false
+    let social = Social()
 
     // choices kept on this phone only
     var onboarded: Bool { didSet { defaults.set(onboarded, forKey: "onboarded") } }
     var sound: String { didSet { defaults.set(sound, forKey: "sound") } }
     var city: String { didSet { defaults.set(city, forKey: "city") } }
     var saved: Set<String> { didSet { defaults.set(Array(saved), forKey: "saved") } }
-    var liked: Set<String> { didSet { defaults.set(Array(liked), forKey: "liked") } }
     var following: Bool { didSet { defaults.set(following, forKey: "following") } }
 
     var all: [Event] { upcoming + past }
@@ -42,7 +42,6 @@ final class AppModel {
         sound = defaults.string(forKey: "sound") ?? "all"
         city = defaults.string(forKey: "city") ?? ""
         saved = Set(defaults.stringArray(forKey: "saved") ?? [])
-        liked = Set(defaults.stringArray(forKey: "liked") ?? [])
         following = defaults.bool(forKey: "following")
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         if let d = try? Data(contentsOf: dir.appending(path: "feed.json")), let feed = try? decoder.decode(AppFeed.self, from: d) {
@@ -54,6 +53,12 @@ final class AppModel {
     func refresh() async {
         refreshing = true
         defer { refreshing = false }
+        async let people: Void = social.load()
+        await loadSite()
+        await people
+    }
+
+    private func loadSite() async {
         guard let (feedData, _) = try? await session.data(from: URL(string: "\(Media.origin)/api/app")!),
               let feed = try? decoder.decode(AppFeed.self, from: feedData) else { offline = true; return }
         offline = false
@@ -123,5 +128,4 @@ final class AppModel {
     }
 
     func toggleSaved(_ id: String) { if saved.contains(id) { saved.remove(id) } else { saved.insert(id) } }
-    func toggleLiked(_ id: String) { if liked.contains(id) { liked.remove(id) } else { liked.insert(id) } }
 }

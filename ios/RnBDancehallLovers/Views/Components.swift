@@ -53,9 +53,10 @@ struct Slideshow: View {
     }
 }
 
-/* The website's header video: muted and looping. */
+/* The website's header video and people's videos: looping, muted unless asked. */
 struct VideoBanner: UIViewRepresentable {
     let url: URL
+    var sound = false
     final class PlayerView: UIView {
         override class var layerClass: AnyClass { AVPlayerLayer.self }
         var looper: AVPlayerLooper?
@@ -66,7 +67,7 @@ struct VideoBanner: UIViewRepresentable {
         v.backgroundColor = UIColor(Rdl.ink)
         (v.layer as? AVPlayerLayer)?.videoGravity = .resizeAspectFill
         (v.layer as? AVPlayerLayer)?.player = v.player
-        v.player.isMuted = true
+        v.player.isMuted = !sound
         v.player.preventsDisplaySleepDuringVideoPlayback = false
         v.looper = AVPlayerLooper(player: v.player, templateItem: AVPlayerItem(url: url))
         try? AVAudioSession.sharedInstance().setCategory(.ambient)   // never interrupts the person's music

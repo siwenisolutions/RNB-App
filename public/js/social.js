@@ -1,0 +1,123 @@
+/* Likes, comments and people's posts. There is one copy, in the website's database, reached through /api/app,
+   so the web app, Android and iPhone all show the same ones. Nothing here is kept only on the phone. */
+S.likes={};S.comments={};S.count={likes:{},comments:{}};S.mposts=[];S.mreels=[];S.commented=0;
+['rdl_likes','rdl_cmts'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+/* The one name a post has in all three apps (the server's appfeed.js explains them). */
+const keyOf=id=>{id=String(id).replace(/~\d+$/,'');let m;
+  if(/^u\d{1,9}$/.test(id))return id;
+  if((m=/^rdl-([ftm])(\d+)$/.exec(id)))return m[1]+m[2];
+  if((m=/^rdl-p(\d+)(?:-(\d+))?$/.exec(id)))return 'p'+m[1]+'-'+(m[2]||0);
+  if((m=/^rdl-g(?:-(\d+))?$/.exec(id)))return 'g'+(m[1]||0);
+  if((m=/^sr-((?:tt|ig|yt)-[\w-]+)$/.exec(id)))return m[1];
+  const r=S.reels.find(x=>String(x.id).replace(/~\d+$/,'')===id);return r&&r.yt?'yt-'+r.yt:''};
+const isLiked=id=>!!S.likes[keyOf(id)],nLikes=id=>S.count.likes[keyOf(id)]||0,nCmts=id=>S.count.comments[keyOf(id)]||0;
+const memberPost=id=>/^u\d{1,9}$/.test(String(id));
+
+/* Asks for a login when there is none. True means "stop here". */
+const needAccount=()=>{if(RDLAuth.token())return false;if(S.sheet)closeSheet();gateLogin();return true};
+async function social(path,body,method){
+  const r=await RDLAuth.call(path,body,method);
+  if(r.status===401){RDLAuth.expired();gateLogin()}
+  else if(!r.ok)fail(r.offline?'You are offline. Please try again.':(r.json&&r.json.error)||'That did not work. Please try again.');
+  return r.ok?r.json||{}:null;
+}
+
+/* ---- people ---- */
+const nameOf=a=>{const raw=(a.name||'Member').trim(),s=slug(raw);
+  /* nobody can pass as the official account, and two people with one name stay two people */
+  let n=raw==='You'||(s.includes('dancehall')&&s.includes('lovers'))?'Member '+a.id:raw;
+  const q0=PEOPLE.find(q=>q[0]===n);if(q0&&q0[4]!==a.id)n+=' '+a.id;
+  let q=PEOPLE.find(x=>x[4]===a.id);
+  if(!q){q=[n,a.handle||slug(n),[G.a,G.b,G.c,G.d][a.id%4],'',a.id];PEOPLE.push(q)}
+  q[3]=a.photo?SITE_ORIGIN+a.photo:'';return q[0]};
+
+/* ---- the feed ---- */
+const mediaOf=m=>({url:SITE_ORIGIN+'/media/'+m.id+(m.mime.startsWith('image/')?'.webp':''),type:m.mime.startsWith('video/')?'video':'image',css:m.filter||''});
+function fromServer(p){
+  const ms=p.media.map(mediaOf),f=ms[0]||{},e=p.event_id?EVENTS.concat(PAST).find(x=>x.id===p.event_id):null,pr=p.product_id?PRODUCTS.find(x=>x.siteId===p.product_id):null;
+  return{id:p.key,kind:p.kind,u:p.mine?'You':nameOf(p.author),acct:'me',ts:Date.parse(p.at),loc:p.place,g:[G.a,G.b,G.c,G.d][p.id%4],cap:p.caption,track:p.track||undefined,
+    ev:e&&!e.past?e.id:undefined,prod:pr?pr.siteId:undefined,nocomment:p.no_comments||undefined,media:f.url,mtype:f.type,css:f.css,medias:ms.length>1?ms:null,img:f.url?'':(e||pr||{}).img||'',textOnly:false,feed:p.in_feed}
+}
+function placeFeed(raw){
+  const all=raw.map(fromServer);S.raw=raw;
+  S.mposts=all.filter(p=>p.feed);S.mreels=all.filter(p=>p.kind==='reel');
+  refreshPosts();S.reels=S.mreels.concat(S.reels.filter(r=>!memberPost(r.id)));
+}
+let feedBusy=false,feedSig='';
+async function loadSocial(){
+  if(feedBusy)return;feedBusy=true;const r=await RDLAuth.call('/feed');feedBusy=false;
+  const d=r.ok&&r.json;if(!d||!d.posts)return;
+  const sig=JSON.stringify(d);if(sig===feedSig)return;feedSig=sig;
+  S.likes=Object.fromEntries(d.liked.map(k=>[k,true]));S.count={likes:d.likes,comments:d.comments};S.commented=d.commented;if(d.me&&S.pset.private!==d.private){S.pset.private=d.private;store('rdl_pset',S.pset)}
+  placeFeed(d.posts);
+  if(['feed','profile'].includes(S.screen)&&S.fview!=='reels'&&!S.sheet&&!cr){rerender();repage()}
+}
+document.addEventListener('DOMContentLoaded',loadSocial);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadSocial()});
+
+/* ---- likes ---- */
+async function setLike(id,on){
+  const k=keyOf(id);if(!k||needAccount())return false;
+  const put=(v,n)=>{if(v)S.likes[k]=true;else delete S.likes[k];S.count.likes[k]=n};
+  const was=isLiked(id),n=nLikes(id);if(was===on)return true;
+  put(on,Math.max(0,n+(on?1:-1)));
+  social('/likes',{post:k,on}).then(r=>{if(r)S.count.likes[k]=r.likes;else{put(was,n);rerender();repage()}});
+  return true;
+}
+
+/* ---- comments ---- */
+async function loadComments(id){
+  const k=keyOf(id);if(!k)return;const r=await RDLAuth.call('/comments?post='+encodeURIComponent(k));
+  if(!r.ok||!r.json){if(!S.comments[k])S.comments[k]=[];return}
+  S.comments[k]=r.json.comments;S.count.comments[k]=r.json.comments.length;
+}
+
+/* ---- sharing a post ---- */
+/* The chosen look is painted into the photo itself, so it is the same on every phone. */
+const LOOK={
+  brightness:v=>[v,0,0,0,v,0,0,0,v,0],contrast:v=>[v,0,0,0,v,0,0,0,v,127.5*(1-v)],
+  saturate:v=>[.213+.787*v,.715-.715*v,.072-.072*v,.213-.213*v,.715+.285*v,.072-.072*v,.213-.213*v,.715-.715*v,.072+.928*v,0],
+  grayscale:v=>LOOK.saturate(1-Math.min(1,v)),
+  sepia:v=>{const s=1-Math.min(1,v);return[.393+.607*s,.769-.769*s,.189-.189*s,.349-.349*s,.686+.314*s,.168-.168*s,.272-.272*s,.534-.534*s,.131+.869*s,0]},
+  'hue-rotate':v=>{const a=v*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[.213+c*.787-s*.213,.715-c*.715-s*.715,.072-c*.072+s*.928,.213-c*.213+s*.143,.715+c*.285+s*.14,.072-c*.072-s*.283,.213-c*.213-s*.787,.715-c*.715+s*.715,.072+c*.928+s*.072,0]}
+};
+function paintLook(ctx,w,h,css){
+  const steps=[...String(css||'').matchAll(/([a-z-]+)\((-?[\d.]+)/g)].filter(m=>LOOK[m[1]]&&!(+m[2]===1&&/^(bri|con|sat)/.test(m[1]))).map(m=>LOOK[m[1]](+m[2]));
+  if(!steps.length)return;
+  const im=ctx.getImageData(0,0,w,h),d=im.data,lim=x=>x<0?0:x>255?255:x;
+  for(let i=0;i<d.length;i+=4){let r=d[i],g=d[i+1],b=d[i+2];
+    for(const m of steps){const x=lim(m[0]*r+m[1]*g+m[2]*b+m[9]),y=lim(m[3]*r+m[4]*g+m[5]*b+m[9]);b=lim(m[6]*r+m[7]*g+m[8]*b+m[9]);r=x;g=y}
+    d[i]=r;d[i+1]=g;d[i+2]=b}
+  ctx.putImageData(im,0,0);
+}
+async function photoFor(file,css,side){
+  const bmp=await createImageBitmap(file),s=Math.min(1,side/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);paintLook(x,c.width,c.height,css);
+  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('photo')),'image/jpeg',.85));
+}
+/* o: {kind, caption, place, ev, prod, track, nocomment, inFeed, items:[{type,file,css}]}. Gives back the post, or null when it was not shared. */
+async function publishPost(o){
+  const f=new FormData(),filters=[];
+  try{
+    for(const it of o.items){
+      if(it.type==='video'){f.append('files',it.file,'video.'+(/quicktime/.test(it.file.type)?'mov':/webm/.test(it.file.type)?'webm':'mp4'));f.append('files_thumb',new Blob([]),'none.jpg');filters.push(it.css||'')}
+      else{f.append('files',await photoFor(it.file,it.css,1600),'photo.jpg');f.append('files_thumb',await photoFor(it.file,it.css,480),'thumb.jpg');filters.push('')}
+    }
+  }catch(e){fail('That photo could not be read. Please choose another one.');return null}
+  const put=(k,v)=>{if(v!=null&&v!=='')f.append(k,String(v))};
+  put('kind',o.kind||'post');put('caption',o.caption);put('place',o.place);put('event_id',o.ev||'');put('product_id',o.prod);
+  put('track',o.track?JSON.stringify(o.track):'');put('no_comments',o.nocomment?1:'');put('in_feed',o.inFeed===false?0:'');put('filters',JSON.stringify(filters));
+  const r=await social('/posts',f);if(!r)return null;
+  feedSig='';placeFeed([r.post].concat(S.raw||[]));S.fresh=r.post.key;refreshPosts();
+  return r.post;
+}
+async function editPost(id,change){
+  const r=await social('/posts/'+String(id).slice(1),change,'PUT');if(!r)return false;
+  const p=(S.raw||[]).find(x=>x.key===id);if(p){if('caption' in change)p.caption=change.caption;if('no_comments' in change)p.no_comments=change.no_comments}
+  feedSig='';placeFeed(S.raw);return true;
+}
+async function removePost(id){
+  const r=await social('/posts/'+String(id).slice(1),null,'DELETE');if(!r)return false;
+  feedSig='';placeFeed(S.raw.filter(x=>x.key!==id));return true;
+}

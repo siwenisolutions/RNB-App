@@ -28,6 +28,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,7 +54,10 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController) {
     val c by vm.content.collectAsState()
     val prefs by vm.prefs.collectAsState()
     val ctx = LocalContext.current
-    val saved = c.posts.filter { prefs?.saved?.contains(it.id) == true }
+    val social by vm.social.state.collectAsState()
+    var deleting by remember { mutableStateOf(false) }
+    if (deleting) DeleteAccountSheet(vm) { deleting = false }
+    val saved = social.feed(c, emptySet()).filter { prefs?.saved?.contains(it.id) == true }
     val sound = when (prefs?.sound) { "rnb" -> "R&B"; "dancehall" -> "Dancehall"; else -> "R&B and dancehall" }
     LazyColumn(Modifier.fillMaxSize().background(Rdl.Soft), contentPadding = PaddingValues(bottom = 120.dp)) {
         item {
@@ -81,6 +87,20 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController) {
                 Spacer(Modifier.width(12.dp))
                 Text("Tickets and payments", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(18.dp), tint = Rdl.Mute)
+            }
+        }
+        item { SectionTitle("Account", Modifier.padding(top = 16.dp, bottom = 6.dp)) }
+        item {
+            val row = @Composable { t: String, sub: String, color: Color, f: () -> Unit ->
+                Column(Modifier.padding(20.dp, 4.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).clickable(onClick = f).padding(16.dp)) {
+                    Text(t, style = MaterialTheme.typography.bodyLarge, color = color)
+                    if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.labelMedium, color = Rdl.Mute)
+                }
+            }
+            if (!social.signedIn) row("Log in or create an account", "To like, comment and share posts", Rdl.Ink) { vm.askLogin.value = true }
+            else {
+                row("Log out", listOf(social.name, social.email).filter { it.isNotEmpty() }.joinToString(" · "), Rdl.Ink) { vm.social.forget(); vm.say("Logged out") }
+                row("Delete my account", "", Rdl.Heart) { deleting = true }
             }
         }
         item { SectionTitle("Saved", Modifier.padding(top = 16.dp, bottom = 10.dp)) }

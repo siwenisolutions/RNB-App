@@ -12,7 +12,7 @@ const speaker=()=>svg(S.rmuted?'volx':'vol','style="width:26px;height:26px"');
 const _reelHTML=reelHTML;
 reelHTML=function(r){
   let h=_reelHTML(r);
-  const me=r.u===S.prof.handle,fol=!!S.follow[r.u];
+  const me=r.u==='You',fol=!!S.follow[r.u];
   h=h.replace(/(<b style="font-size:15px;color:#fff">[^<]*<\/b>)/,`<span class="rav">${esc((r.u||'?')[0].toUpperCase())}</span>$1${me?'':`<button class="rfol ${fol?'on':''}" data-a="rfollow" data-v="${r.id}">${folL(fol)}</button>`}`);
   h=h.replace(/data-a="sharepost" aria-label="Share"/,`data-a="sharepost" data-v="${r.id}" aria-label="Share"`);
   h=h.replace(/(<button data-a="sharepost"[^>]*>[\s\S]*?<\/button>)(<\/div>)/,`$1<button data-a="pmore" data-v="${r.id}" aria-label="More options">${svg('dots3','style="width:26px;height:26px"')}</button>$2`);
@@ -38,7 +38,7 @@ A.reeltap=v=>{
   const sec=secOf(v),now=Date.now();
   if(rtLast.id===v&&now-rtLast.t<300){
     clearTimeout(rtTimer);rtLast={t:0,id:''};
-    if(!S.likes[v]){S.likes[v]=true;store('rdl_likes',S.likes);buzz(20)}
+    if(!isLiked(v)){if(!RDLAuth.token())return needAccount();setLike(v,true);buzz(20)}
     const b=document.createElement('div');b.className='bheart';b.style.top='46%';b.innerHTML=svg('heart','style="width:96px;height:96px;fill:#fff"');sec.appendChild(b);
     b.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.4)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.15)',offset:.35},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.6},{opacity:0,transform:'translate(-50%,-60%) scale(1)'}],{duration:800,easing:'ease-out'}).onfinish=()=>b.remove();
     setTimeout(()=>{const hb=sec.querySelector('.ract [data-a="like"]');if(hb){hb.setAttribute('aria-pressed','true');const hh=hb.querySelector('.heart');if(hh){hh.classList.add('on');hh.style.color='#ff5a5f';const s=hh.querySelector('svg');if(s)s.style.fill='currentColor'}}},0);

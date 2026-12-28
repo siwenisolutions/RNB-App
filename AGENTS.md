@@ -42,5 +42,6 @@ These are the **R&B Dancehall Lovers** apps: the web app in `public/`, Android i
 
 ### Things that must stay as they are
 
+- Likes, comments and people's posts have one copy, on the website (`/api/app/feed`, `likes`, `comments`, `posts`). Web: `social.js`. Android: `Social.kt`. iPhone: `Social.swift`. Never keep them on the phone, and never change how a post's key is made (`keyOf` in `social.js`).
 - Story rings are lime, mint and light blue (`--ig`), never pink, orange and yellow. Each tab in the bottom bar keeps its own colour.
 - Items without a price open WhatsApp. Items with a price open the checkout.
