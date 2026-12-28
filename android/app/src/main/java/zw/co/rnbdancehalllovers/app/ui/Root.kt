@@ -54,6 +54,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import zw.co.rnbdancehalllovers.app.AppViewModel
+import zw.co.rnbdancehalllovers.app.OpenedLink
 import zw.co.rnbdancehalllovers.app.ui.screens.EventScreen
 import zw.co.rnbdancehalllovers.app.ui.screens.FeedScreen
 import zw.co.rnbdancehalllovers.app.ui.screens.HomeScreen
@@ -80,7 +81,7 @@ private val TABS = listOf(
 )
 
 @Composable
-fun RdlRoot(vm: AppViewModel, link: String?) {
+fun RdlRoot(vm: AppViewModel, link: OpenedLink?) {
     val prefs by vm.prefs.collectAsState()
     var started by rememberSaveable { mutableStateOf(false) }
     val p = prefs ?: return
@@ -92,11 +93,11 @@ fun RdlRoot(vm: AppViewModel, link: String?) {
 }
 
 @Composable
-private fun Main(vm: AppViewModel, link: String?) {
+private fun Main(vm: AppViewModel, link: OpenedLink?) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: "home"
-    LaunchedEffect(link) { link?.let { openLink(nav, it) } }
+    LaunchedEffect(link) { link?.let { openLink(nav, it.url) } }
 
     Box(Modifier.fillMaxSize().background(Rdl.Soft)) {
         NavHost(nav, startDestination = "home", modifier = Modifier.fillMaxSize()) {
