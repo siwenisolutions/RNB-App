@@ -10,10 +10,9 @@ const JK='https://jklm.fun/';
 const GAMES=[
   {id:'codenames',im:'1768915072645-424539933f86',t:'Codenames',s:'Two spy teams, one-word clues',p:'4 or more',k:'word',u:'https://codenames.game/'},
   {id:'gartic',im:'1663780887553-f61fb5caa1b0',t:'Gartic Phone',s:'Draw it, pass it on, laugh',p:'Up to 30',k:'draw',u:'https://garticphone.com/'},
-  {id:'kahoot',im:'1531379410502-63bfe8cdaf6f',t:'Kahoot!',s:'Join a live quiz with the host’s PIN',p:'Join with a PIN',k:'quiz',u:'https://kahoot.it/'},
+  {id:'kahoot',im:'1531379410502-63bfe8cdaf6f',t:'Kahoot!',s:'Join a live quiz',p:'Join with a PIN',k:'quiz',u:'https://kahoot.it/'},
   {id:'bomb',im:'1593280527195-3f0d612d90dc',t:'BombParty',s:'Type a word before the bomb goes off',p:'2 to 16',k:'word',u:JK},
   {id:'skribbl',im:'1623689493617-0459d80c13dc',t:'Skribbl',s:'One draws, everyone guesses',p:'Up to 20',k:'draw',u:'https://skribbl.io/'},
-  {id:'stopots',im:'1518281361980-b26bfd556770',t:'StopotS',s:'One letter, fill every category',p:'2 or more',k:'word',u:'https://stopots.com/en/'},
   {id:'sauce',im:'1605712916345-6ef6bcc2e29c',t:'PopSauce',s:'Name what is in the picture',p:'2 to 100',k:'quiz',u:JK},
   {id:'jackbox',im:'1582298538104-fe2e74c27f59',t:'Jackbox',s:'Join a friend’s Jackbox game',p:'Join with a code',k:'quiz draw',u:'https://jackbox.tv/'},
   {id:'jam',im:'1549007953-2f2dc0b24019',t:'Letter Jam',s:'Work out your secret letters together',p:'2 to 6',k:'word',u:'https://letterjam.game/'}];
@@ -23,7 +22,7 @@ S.gk='all';
 const gamesPage=()=>({title:'Party games',html:`<p class="gmi">One person starts a room and shares the code. Everyone plays on their own phone.</p>
   <div class="htags">${[['all','All'],['word','Word games'],['draw','Drawing'],['quiz','Quizzes']].map(([k,l])=>`<button class="${S.gk===k?'on':''}" data-a="gkind" data-v="${k}" aria-pressed="${S.gk===k}">${l}</button>`).join('')}</div>
   <div class="gmg">${GAMES.filter(g=>S.gk==='all'||g.k.split(' ').includes(S.gk)).map(gameCard).join('')}</div>
-  <p class="spn">These games are made and run by others: Codenames and Letter Jam by Czech Games Edition, Gartic Phone and StopotS by Onrizon, BombParty and PopSauce by Sparklin Labs, Skribbl by ticedev, plus Kahoot! and Jackbox.</p>`});
+  <p class="spn">These games are made and run by others: Codenames and Letter Jam by Czech Games Edition, Gartic Phone by Onrizon, BombParty and PopSauce by Sparklin Labs, Skribbl by ticedev, plus Kahoot! and Jackbox.</p>`});
 function openGame(g){
   if(RDLMusic.playing)RDLMusic.toggle();
   const pg=openPage('pgame',()=>({title:g.t,right:`<button class="btn sm" data-a="gshare" data-v="${g.id}">Invite</button>`,html:`<iframe class="gmf" title="${esc(g.t)}" src="${g.u}" allow="autoplay; fullscreen; clipboard-write; web-share" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-pointer-lock" referrerpolicy="strict-origin-when-cross-origin"></iframe>`}),{still:true});
