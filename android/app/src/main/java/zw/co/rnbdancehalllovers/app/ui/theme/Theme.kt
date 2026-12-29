@@ -34,11 +34,6 @@ object Rdl {
     val Line = Color(0xFFE5E5E5)
     val Blank = Color(0xFFD9D9DE)
     val Six = listOf(Yellow, Color(0xFFFF7FA8), Color(0xFF5CC8FF), Color(0xFFFFA63D), Mint, Color(0xFFC4A1FF))
-    /* Only the small icon beside a heading carries one of these. */
-    val Hot = Color(0xFFFF3D77)
-    val Green = Color(0xFF12B866)
-    val Sky = Color(0xFF1E9BFF)
-    val Violet = Color(0xFF9B4DFF)
 }
 
 /* DM Sans, from Google Fonts, for the start screen and onboarding only (falls back to the phone's font offline).

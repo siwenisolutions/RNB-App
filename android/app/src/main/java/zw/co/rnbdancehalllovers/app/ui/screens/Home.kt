@@ -57,16 +57,16 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
         LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 130.dp)) {
             item {
                 val e = c.next
-                HeroTop(list, Hero.HOME, "Home", (e?.city?.let { "$it? " } ?: "") + "Say less.", e?.let { "${it.name}\n${it.start.dayLabel()} · ${it.venue}" } ?: "New dates are on the way.",
+                HeroTop(list, Hero.HOME, (e?.city?.let { "$it? " } ?: "") + "Say less.", e?.let { "${it.name}\n${it.start.dayLabel()} · ${it.venue}" } ?: "New dates are on the way.",
                     right = { CircleButton(Ic.User, "My profile", { nav.openTab("profile") }) }) {
                     HeroButton(Ic.Ticket, if (e != null) "Get tickets" else "See tickets", true, Modifier.weight(1f)) { if (e != null) nav.navigate("event/${e.id}") else nav.openTab("tickets") }
                     HeroButton(Ic.Camera, "See photos", false, Modifier.weight(1f)) { feed("posts") }
                     HeroGo(Ic.Pin, "Map") { nav.openTab("map") }
                 }
             }
-            item { SectionTitle("Search", Ic.Search, Rdl.Sky, sub = "Look up an event, a venue or a city") }
+            item { SectionTitle("Search", Ic.Search, sub = "Look up an event, a venue or a city") }
             item { SearchBar(q, "Search events and venues", { q = it }, Modifier.padding(horizontal = 16.dp)) }
-            item { SectionTitle("Find your night", Icons.Outlined.AutoAwesome, Rdl.Sky, sub = "Jump straight to a section") }
+            item { SectionTitle("Find your night", Icons.Outlined.AutoAwesome, sub = "Jump straight to a section") }
             item {
                 val shortcuts = listOf(
                     Triple("Tickets", Ic.Ticket) { nav.openTab("tickets") }, Triple("Reels", Ic.Reels) { feed("reels") }, Triple("Music", Ic.Music) { feed("music") },
@@ -81,7 +81,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                     }
                 }
             }
-            item { SectionTitle("Right now", Icons.Outlined.Bolt, Rdl.Hot, sub = "The latest from us, swipe for more") }
+            item { SectionTitle("Right now", Icons.Outlined.Bolt, sub = "The latest from us, swipe for more") }
             item {
                 val night = c.past.firstOrNull { it.photos.size >= 4 }
                 PictureBanners(listOfNotNull(
@@ -90,7 +90,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                     Pic(c.nightPic(4), Ic.Music, "Music", "Get in the mood", "R&B and dancehall playlists", "Press play") { feed("music") },
                 ))
             }
-            item { SectionTitle("What’s on", Ic.Ticket, Rdl.Hot, sub = "Nights you can get tickets for") { nav.openTab("tickets") } }
+            item { SectionTitle("What’s on", Ic.Ticket, sub = "Nights you can get tickets for") { nav.openTab("tickets") } }
             item {
                 when {
                     c.upcoming.isEmpty() -> Note("New dates are on the way. Follow us so you hear first.")
@@ -100,15 +100,15 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                 }
             }
             if (c.products.isNotEmpty()) {
-                item { SectionTitle("Official merch", Ic.Bag, Rdl.Sky, sub = "Jerseys, caps and more, made by us") { nav.openTab("merch") } }
+                item { SectionTitle("Official merch", Ic.Bag, sub = "Jerseys, caps and more, made by us") { nav.openTab("merch") } }
                 item { Rail { items(c.products, key = { "m${it.id}" }) { p -> Box { Small(p.photos.firstOrNull(), p.name, p.priceLine) { nav.navigate("product/${p.id}") }; ProductMarks(vm, p, c.isNew(p)) } } } }
             }
             val nights = c.past.filter { it.photos.size >= 4 }
             if (nights.isNotEmpty()) {
-                item { SectionTitle("Past nights", Ic.Camera, Rdl.Violet, sub = "Photos from the nights you missed") { nav.navigate("official") } }
+                item { SectionTitle("Past nights", Ic.Camera, sub = "Photos from the nights you missed") { nav.navigate("official") } }
                 item { Rail { items(nights, key = { "p${it.id}" }) { e -> NightCard(e) { nav.navigate("event/${e.id}") } } } }
             }
-            item { SectionTitle("Playlists", Ic.Music, Rdl.Green, sub = "R&B and dancehall to play at home") { feed("music") } }
+            item { SectionTitle("Playlists", Ic.Music, sub = "R&B and dancehall to play at home") { feed("music") } }
             item { Rail { items(PLAYLISTS, key = { it.id }) { p -> Small(p.photo, p.name, p.about) { Links.external(ctx, p.link) } } } }
         }
     }

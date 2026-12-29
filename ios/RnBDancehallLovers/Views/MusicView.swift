@@ -11,10 +11,10 @@ struct MusicView: View {
         let m = model.music
         LazyVStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) { tag("all", "All"); tag("rnb", "R&B"); tag("dancehall", "Dancehall") }.padding(.horizontal, 16).padding(.top, 14)
-            SectionTitle(title: "Made for our nights", icon: "sparkles", tint: Rdl.sky, sub: "Playlists that play in full on Spotify")
+            SectionTitle(title: "Made for our nights", icon: "sparkles", sub: "Playlists that play in full on Spotify")
             Rail { ForEach(playlists.filter { m.kind == "all" || (m.kind == "dancehall") == $0.dancehall }, id: \.id) { p in Button { openURL(p.link) } label: { FeaturedCard(list: p) } } }
             fresh
-            SectionTitle(title: "Hot today", icon: "bolt", tint: Rdl.hot, sub: "Big playlists, kept fresh by music editors")
+            SectionTitle(title: "Hot today", icon: "bolt", sub: "Big playlists, kept fresh by music editors")
             Rail { ForEach(Array(m.mine.dropFirst().prefix(5).enumerated()), id: \.element.id) { n, s in RoundCard(shelf: s, ring: Rdl.six[(n + 1) % 6]) } }
             people
             wall
@@ -46,7 +46,7 @@ struct MusicView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(18).background(RoundedRectangle(cornerRadius: 22).fill(.white)).padding(16)
             }
-            SectionTitle(title: first.name, icon: "music.note", tint: Rdl.green, sub: first.line + ", swipe the covers") { m.show(first) }
+            SectionTitle(title: first.name, icon: "music.note", sub: first.line + ", swipe the covers") { m.show(first) }
             CoverFan()
         }
     }
@@ -55,12 +55,12 @@ struct MusicView: View {
         let m = model.music
         let picks = m.picks.filter { m.kind == "all" || (m.kind == "dancehall") == $0.dancehall }.map(\.song)
         if !picks.isEmpty {
-            SectionTitle(title: "Our picks", icon: "heart", tint: Rdl.hot, sub: "The songs we never leave out")
+            SectionTitle(title: "Our picks", icon: "heart", sub: "The songs we never leave out")
             Rail { ForEach(Array(picks.enumerated()), id: \.element.id) { n, s in Button { m.play(s, from: picks) } label: { PickCard(song: s, number: n + 1) } } }
         }
         let artists = Array(m.artists.prefix(24))
         if !artists.isEmpty {
-            SectionTitle(title: "Popular artists", icon: "person", tint: Rdl.sky, sub: "Tap a face for all their songs")
+            SectionTitle(title: "Popular artists", icon: "person", sub: "Tap a face for all their songs")
             Rail {
                 ForEach(artists, id: \.artistID) { a in
                     Button { m.showArtist(a) } label: {
@@ -74,7 +74,7 @@ struct MusicView: View {
     @ViewBuilder private var wall: some View {
         let m = model.music, albums = Array(m.albums.prefix(9))
         if albums.count > 5 {
-            SectionTitle(title: "Albums", icon: "opticaldisc", tint: Rdl.violet, sub: "Tap a cover to hear what is on it") { path.append(Route.albums) }
+            SectionTitle(title: "Albums", icon: "opticaldisc", sub: "Tap a cover to hear what is on it") { path.append(Route.albums) }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 3), spacing: 5) {
                 ForEach(albums, id: \.albumID) { a in
                     Button { m.showAlbum(a) } label: { Color.clear.aspectRatio(1, contentMode: .fit).overlay { Art(url: a.art) }.clipShape(RoundedRectangle(cornerRadius: 6)) }.accessibilityLabel("\(a.album) by \(a.artist)")
@@ -230,7 +230,7 @@ private struct ShelfRow: View {
         let m = model.music, songs = m.lists[shelf.key] ?? []
         if !m.failed.contains(shelf.key) {
             VStack(alignment: .leading, spacing: 0) {
-                SectionTitle(title: shelf.name, icon: "music.note", tint: Rdl.green, sub: shelf.line) { m.show(shelf) }
+                SectionTitle(title: shelf.name, icon: "music.note", sub: shelf.line) { m.show(shelf) }
                 Rail {
                     ForEach(songs.prefix(14)) { s in
                         Button { m.play(s, from: songs) } label: {
@@ -341,7 +341,7 @@ struct AlbumsView: View {
                     Spacer()
                     toggle("square.grid.2x2", big ? "Smaller covers" : "Bigger covers with names", big) { big.toggle() }
                 }
-                SearchBar(text: $q, hint: "Search").frame(maxWidth: 280)
+                SearchBar(text: $q, hint: "Search albums and playlists")
                 Text("\(all.count) \(lists ? "playlists" : "albums")\(sorted ? ", A to Z" : "")").font(.rdl(13)).foregroundStyle(Rdl.mute)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: big ? 12 : 5, alignment: .top), count: big ? 2 : 3), spacing: big ? 14 : 5) {
                     ForEach(all) { c in

@@ -26,17 +26,17 @@ struct ProfileView: View {
                 }
                 .padding(.horizontal, 16)
                 if !model.social.signedIn { LimeButton(title: "Log in or create an account", icon: "person.badge.plus", full: true) { model.social.askLogin = true }.padding(.horizontal, 16).padding(.top, 16) }
-                SectionTitle(title: "Account", icon: "person", tint: Rdl.sky)
+                SectionTitle(title: "Account", icon: "person")
                 account
-                SectionTitle(title: "Saved", icon: "square.grid.2x2", tint: Rdl.violet)
+                SectionTitle(title: "Saved", icon: "square.grid.2x2")
                 if saved.isEmpty { Note(text: "Tap the bookmark on any post to keep it here.") }
                 else {
                     Rail { ForEach(saved) { p in Button { path.append(Route.post(p.id)) } label: { Photo(id: p.photos.first).frame(width: 110, height: 140).clipShape(RoundedRectangle(cornerRadius: 18)) }.accessibilityLabel("Saved post") } }
                 }
-                SectionTitle(title: "About us", icon: "music.note", tint: Rdl.green)
+                SectionTitle(title: "About us", icon: "music.note")
                 about
-                if !reach.isEmpty { SectionTitle(title: "Contact", icon: "mappin.circle", tint: Rdl.hot); linkRows(reach) }
-                SectionTitle(title: "Terms and privacy", icon: "lock", tint: Rdl.sky)
+                if !reach.isEmpty { SectionTitle(title: "Contact", icon: "mappin.circle"); linkRows(reach) }
+                SectionTitle(title: "Terms and privacy", icon: "lock")
                 linkRows([("Terms of use", "\(Media.origin)/terms"), ("Privacy and cookies", "\(Media.origin)/privacy"), ("Tickets, returns and refunds", "\(Media.origin)/returns")])
                 Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")" + (model.site.address.map { " · \($0)" } ?? ""))
                     .font(.rdl(13)).foregroundStyle(Rdl.mute).padding(.horizontal, 16).padding(.vertical, 20)

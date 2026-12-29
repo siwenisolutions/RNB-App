@@ -52,21 +52,21 @@ fun MerchScreen(vm: AppViewModel, nav: NavController) {
     val scroll = rememberLazyListState()
     LazyColumn(Modifier.fillMaxSize(), state = scroll, contentPadding = PaddingValues(bottom = 130.dp)) {
         item {
-            HeroTop(scroll, Hero.MERCH, "Merch", "Official merch", "Wear the night.\n${c.products.size} pieces from R&B Dancehall Lovers.",
+            HeroTop(scroll, Hero.MERCH, "Official merch", "Wear the night.\n${c.products.size} pieces from R&B Dancehall Lovers.",
                 right = { CircleButton(Ic.Bag, "Open the shop", { Links.open(ctx, "${Media.ORIGIN}/shop") }) }) {
                 LazyRow(Modifier.weight(1f).layout { m, c -> val more = 16.dp.roundToPx(); val p = m.measure(c.copy(minWidth = c.maxWidth + more, maxWidth = c.maxWidth + more)); layout(c.maxWidth, p.height) { p.place(0, 0) } }, contentPadding = PaddingValues(end = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(listOf("all") + kinds) { k -> HeroButton(if (k == "all") Ic.Grid else Ic.Bag, k.replaceFirstChar { it.uppercase() }, kind == k) { kind = k } }
                 }
             }
         }
-        if (c.products.isNotEmpty()) item { SectionTitle("Featured", Icons.Outlined.Bolt, Rdl.Hot, sub = "A closer look at the newest pieces") }
+        if (c.products.isNotEmpty()) item { SectionTitle("Featured", Icons.Outlined.Bolt, sub = "A closer look at the newest pieces") }
         item {
             PictureBanners(c.products.filter { it.photos.isNotEmpty() }.take(5).map { p ->
                 Pic(p.photos.first(), Ic.Bag, p.kind.replaceFirstChar { it.uppercase() }, p.name, p.priceLine, "Have a look") { nav.navigate("product/${p.id}") }
             })
         }
         if (c.products.isEmpty()) item { Note("Nothing here yet.") }
-        if (list.isNotEmpty()) item { SectionTitle(if (kind == "all") "All pieces" else kind.replaceFirstChar { it.uppercase() }, Ic.Bag, Rdl.Sky, sub = "Tap a piece for photos, sizes and price") }
+        if (list.isNotEmpty()) item { SectionTitle(if (kind == "all") "All pieces" else kind.replaceFirstChar { it.uppercase() }, Ic.Bag, sub = "Tap a piece for photos, sizes and price") }
         items(list.chunked(2), key = { it[0].id }) { two ->
             Row(Modifier.padding(16.dp, 0.dp, 16.dp, 12.dp).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 two.forEach { p -> ProductCard(vm, p, c.isNew(p), Modifier.weight(1f)) { nav.navigate("product/${p.id}") } }
@@ -82,10 +82,6 @@ private fun ProductCard(vm: AppViewModel, p: Product, isNew: Boolean, modifier: 
         Box { Photo(p.photos.firstOrNull(), Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(14.dp))); ProductMarks(vm, p, isNew) }
         Text(p.name, style = MaterialTheme.typography.titleMedium, fontSize = 15.sp, lineHeight = 19.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 9.dp))
         Text(p.priceLine, style = MaterialTheme.typography.bodyMedium, fontSize = 13.5.sp, color = if (p.priceCents != null && p.inStock) Rdl.Ink else Rdl.Mute, modifier = Modifier.padding(top = 3.dp, bottom = 8.dp))
-        Spacer(Modifier.weight(1f))
-        Box(Modifier.fillMaxWidth().height(44.dp).clip(CircleShape).background(if (p.inStock) Rdl.Lime else Rdl.Line), contentAlignment = Alignment.Center) {
-            Text(if (!p.inStock) "Sold out" else if (p.priceCents != null) "Buy" else "Enquire", style = MaterialTheme.typography.labelLarge, fontSize = 14.5.sp)
-        }
     }
 }
 

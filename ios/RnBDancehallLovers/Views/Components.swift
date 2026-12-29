@@ -9,8 +9,6 @@ enum Rdl {
     /* The web app's bright look: the page, hairlines, empty pictures, and the six round shortcuts in order. */
     static let page = Color(hex: 0xF2F2F2), line = Color(hex: 0xE5E5E5), blank = Color(hex: 0xD9D9DE)
     static let six = [yellow, Color(hex: 0xFF7FA8), Color(hex: 0x5CC8FF), Color(hex: 0xFFA63D), mint, Color(hex: 0xC4A1FF)]
-    /* Only the small icon beside a heading carries one of these. */
-    static let hot = Color(hex: 0xFF3D77), green = Color(hex: 0x12B866), sky = Color(hex: 0x1E9BFF), violet = Color(hex: 0x9B4DFF)
 }
 
 /* What shows where a photo is still loading. The start screen and onboarding keep their black. */
@@ -174,14 +172,13 @@ enum Hero { static let home = 55, feed = 36, music = 24, tickets = 48, merch = 4
 struct HeroTop<Trailing: View, Buttons: View>: View {
     @Environment(AppModel.self) private var model
     let photo: Int
-    let name, title, line: String
+    let title, line: String
     @ViewBuilder var trailing: Trailing
     @ViewBuilder var buttons: Buttons
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 Image("Logo").resizable().scaledToFit().frame(height: 46).accessibilityLabel("RnB Dancehall Lovers")
-                Text(name).font(.rdl(21, .heavy)).kerning(-0.4).padding(.bottom, 5).overlay(alignment: .bottom) { Rectangle().fill(Rdl.lime).frame(height: 3) }.padding(.leading, 4)
                 Spacer()
                 trailing
             }
@@ -234,17 +231,16 @@ struct HeroGo: View {
 /* The heading of a block, and sub, the line under it that says what the block is for. */
 struct SectionTitle: View {
     let title, icon: String
-    let tint: Color
     var sub: String?
     var onAll: (() -> Void)?
     var body: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
-                    Image(systemName: icon).font(.system(size: 17, weight: .semibold)).foregroundStyle(tint)
+                    Image(systemName: icon).font(.system(size: 17, weight: .semibold)).foregroundStyle(Rdl.ink)
                     Text(title).font(.rdl(22, .heavy)).kerning(-0.4).accessibilityAddTraits(.isHeader)
                 }
-                if let sub { Text(sub).font(.rdl(13.5)).foregroundStyle(Rdl.mute) }
+                if let sub { Text(sub).font(.rdl(13.5)).foregroundStyle(Rdl.ink) }
             }
             Spacer(minLength: 0)
             if let onAll {

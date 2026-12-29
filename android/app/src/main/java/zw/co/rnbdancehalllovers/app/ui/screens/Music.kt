@@ -94,7 +94,7 @@ internal fun MusicPage(vm: AppViewModel, nav: NavController) {
                     listOf("all" to "All", "rnb" to "R&B", "dancehall" to "Dancehall").forEach { (k, l) -> Tag(l, m.kind == k) { m.kind = k; m.fan = 0 } }
                 }
             }
-            item { SectionTitle("Made for our nights", Icons.Outlined.AutoAwesome, Rdl.Sky, sub = "Playlists that play in full on Spotify") }
+            item { SectionTitle("Made for our nights", Icons.Outlined.AutoAwesome, sub = "Playlists that play in full on Spotify") }
             item { Side(16.dp) { items(PLAYLISTS.filter { m.kind == "all" || (m.kind == "dancehall") == it.dancehall }, key = { it.id }) { p -> Featured(p) { Links.external(ctx, p.link) } } } }
             if (m.failed[fresh.key] == true) item {
                 Column(Modifier.padding(16.dp, 26.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).padding(18.dp)) {
@@ -103,18 +103,18 @@ internal fun MusicPage(vm: AppViewModel, nav: NavController) {
                     LimeButton("Try again", Ic.Music, { m.retry() })
                 }
             }
-            item { SectionTitle(fresh.name, Ic.Music, Rdl.Green, sub = fresh.line + ", swipe the covers") { m.open = fresh.list(m) } }
+            item { SectionTitle(fresh.name, Ic.Music, sub = fresh.line + ", swipe the covers") { m.open = fresh.list(m) } }
             item { Fan(m) }
-            item { SectionTitle("Hot today", Icons.Outlined.Bolt, Rdl.Hot, sub = "Big playlists, kept fresh by music editors") }
+            item { SectionTitle("Hot today", Icons.Outlined.Bolt, sub = "Big playlists, kept fresh by music editors") }
             item { Side { itemsIndexed(hot, key = { _, s -> s.key }) { i, s -> Round(m, s, Rdl.Six[(i + 1) % 6]) } } }
             val picks = m.picks.filter { m.kind == "all" || (m.kind == "dancehall") == it.second }.map { it.first }
             if (picks.isNotEmpty()) {
-                item { SectionTitle("Our picks", Icons.Outlined.FavoriteBorder, Rdl.Hot, sub = "The songs we never leave out") }
+                item { SectionTitle("Our picks", Icons.Outlined.FavoriteBorder, sub = "The songs we never leave out") }
                 item { Side { itemsIndexed(picks, key = { _, s -> s.id }) { i, s -> Pick(m, s, i + 1, picks) } } }
             }
             val artists = m.artists
             if (artists.isNotEmpty()) {
-                item { SectionTitle("Popular artists", Ic.User, Rdl.Sky, sub = "Tap a face for all their songs") }
+                item { SectionTitle("Popular artists", Ic.User, sub = "Tap a face for all their songs") }
                 item { Side { items(artists.take(24), key = { it.artistId }) { a ->
                     Column(Modifier.width(120.dp).clickable(onClickLabel = "Songs by ${a.artist}") { m.open = SongList("artist/${a.artistId}/top", a.artist, "Artist", a.face); m.load("artist/${a.artistId}/top") }, horizontalAlignment = Alignment.CenterHorizontally) {
                         Art(a.face, Modifier.size(120.dp).clip(CircleShape)); Name(a.artist, 14)
@@ -123,7 +123,7 @@ internal fun MusicPage(vm: AppViewModel, nav: NavController) {
             }
             val albums = m.albums
             if (albums.size > 5) {
-                item { SectionTitle("Albums", Icons.Outlined.Album, Rdl.Violet, sub = "Tap a cover to hear what is on it") { nav.navigate("albums") } }
+                item { SectionTitle("Albums", Icons.Outlined.Album, sub = "Tap a cover to hear what is on it") { nav.navigate("albums") } }
                 items(albums.take(9).chunked(3)) { three ->
                     Row(Modifier.padding(16.dp, 0.dp, 16.dp, 5.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         three.forEach { a -> Art(a.art, Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(6.dp)).clickable(onClickLabel = "${a.album} by ${a.artist}") { m.openAlbum(a) }) }
@@ -134,7 +134,7 @@ internal fun MusicPage(vm: AppViewModel, nav: NavController) {
                 LaunchedEffect(s.key) { m.load(s.key) }
                 val songs = m.lists[s.key]
                 if (m.failed[s.key] != true) Column {
-                    SectionTitle(s.name, Ic.Music, Rdl.Green, sub = s.line) { m.open = s.list(m) }
+                    SectionTitle(s.name, Ic.Music, sub = s.line) { m.open = s.list(m) }
                     if (songs == null) Box(Modifier.height(196.dp))
                     else Side { items(songs.take(14), key = { it.id }) { t ->
                         Column(Modifier.width(150.dp).clickable(onClickLabel = "Play ${t.title}") { m.play(t, songs) }) {
@@ -354,7 +354,7 @@ fun AlbumsScreen(vm: AppViewModel, nav: NavController) {
                         }
                         Toggle(Ic.Grid, if (big) "Smaller covers" else "Bigger covers with names", big) { big = !big }
                     }
-                    SearchBar(q, "Search", { q = it }, Modifier.padding(top = 14.dp).widthIn(max = 280.dp))
+                    SearchBar(q, "Search albums and playlists", { q = it }, Modifier.padding(top = 14.dp))
                     Text("${cells.size} ${if (lists) "playlists" else "albums"}${if (sorted) ", A to Z" else ""}", style = MaterialTheme.typography.bodyMedium, fontSize = 13.sp, color = Rdl.Mute, modifier = Modifier.padding(vertical = 10.dp))
                 }
             }

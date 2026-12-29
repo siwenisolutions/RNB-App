@@ -93,10 +93,10 @@ fun CircleButton(icon: ImageVector, label: String, onClick: () -> Unit, dark: Bo
 
 /* The top of every screen: the logo on the left, round buttons (or the page title) on the right. */
 @Composable
-fun TopBar(left: @Composable () -> Unit = {}, right: @Composable () -> Unit = {}) {
+fun TopBar(right: @Composable () -> Unit = {}) {
     Row(Modifier.statusBarsPadding().padding(16.dp, 12.dp).fillMaxWidth().height(46.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Logo(46.dp)
-        Box(Modifier.weight(1f)) { left() }
+        Spacer(Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { right() }
     }
 }
@@ -111,10 +111,10 @@ fun Clock(dark: Boolean) {
     LaunchedEffect(dark) { (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = dark } }
 }
 
-/* The picture header of Home, Feed, Tickets and Merch: a night's photo, the underlined name, white words
+/* The picture header of Home, Feed, Tickets and Merch: a night's photo, white words
    and a row of buttons, with the light page curving over its foot. It must be the first item of [list]. */
 @Composable
-fun HeroTop(list: LazyListState, photo: Int, name: String, title: String, line: String, right: @Composable () -> Unit, buttons: @Composable RowScope.() -> Unit) {
+fun HeroTop(list: LazyListState, photo: Int, title: String, line: String, right: @Composable () -> Unit, buttons: @Composable RowScope.() -> Unit) {
     val gone by remember(list) { derivedStateOf { list.firstVisibleItemIndex > 0 } }
     Clock(dark = gone)
     // what follows sits up on the light curve, so there is no gap under it
@@ -122,20 +122,12 @@ fun HeroTop(list: LazyListState, photo: Int, name: String, title: String, line: 
         Photo(photo, Modifier.matchParentSize(), small = false, tint = Rdl.Ink)
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Color(0x8C0A0A0F), .45f to Color(0x660A0A0F), 1f to Color(0xB30A0A0F))))
         Column {
-            TopBar(left = { Underlined(name) }, right = right)
+            TopBar(right)
             Text(title, color = Color.White, style = MaterialTheme.typography.displaySmall, lineHeight = 35.sp, modifier = Modifier.padding(16.dp, 8.dp, 16.dp, 0.dp))
             Text(line, color = Color.White, style = MaterialTheme.typography.bodyLarge, lineHeight = 21.sp, minLines = 2, modifier = Modifier.padding(16.dp, 8.dp, 16.dp, 0.dp))
             Row(Modifier.padding(top = 18.dp, bottom = 48.dp).fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), content = buttons)
         }
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(30.dp).clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)).background(Rdl.Page))
-    }
-}
-
-@Composable
-private fun Underlined(text: String) {
-    Column(Modifier.width(IntrinsicSize.Max)) {
-        Text(text, color = Color.White, style = MaterialTheme.typography.titleLarge, fontSize = 21.sp, maxLines = 1)
-        Box(Modifier.padding(top = 3.dp).fillMaxWidth().height(3.dp).background(Rdl.Lime))
     }
 }
 
@@ -157,14 +149,14 @@ fun HeroGo(icon: ImageVector, label: String, onClick: () -> Unit) {
 
 /* The heading of a block, and [sub], the line under it that says what the block is for. */
 @Composable
-fun SectionTitle(text: String, icon: ImageVector, tint: Color, modifier: Modifier = Modifier, sub: String? = null, onAll: (() -> Unit)? = null) {
+fun SectionTitle(text: String, icon: ImageVector, modifier: Modifier = Modifier, sub: String? = null, onAll: (() -> Unit)? = null) {
     Row(modifier.padding(top = 18.dp, bottom = if (sub != null) 10.dp else 6.dp).fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
+                Icon(icon, null, tint = Rdl.Ink, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
                 Text(text, style = MaterialTheme.typography.titleLarge)
             }
-            if (sub != null) Text(sub, style = MaterialTheme.typography.bodyMedium, fontSize = 13.5.sp, color = Rdl.Mute, modifier = Modifier.padding(top = 2.dp))
+            if (sub != null) Text(sub, style = MaterialTheme.typography.bodyMedium, fontSize = 13.5.sp, color = Rdl.Ink, modifier = Modifier.padding(top = 2.dp))
         }
         if (onAll != null) Text("View all", style = MaterialTheme.typography.labelLarge, fontSize = 14.sp, textDecoration = TextDecoration.Underline,
             modifier = Modifier.clickable(onClickLabel = "View all, $text", onClick = onAll).padding(start = 12.dp, top = 12.dp, bottom = 12.dp))

@@ -76,7 +76,7 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController) {
             }
         }
         if (!social.signedIn) item { Box(Modifier.padding(16.dp, 16.dp, 16.dp, 0.dp)) { LimeButton("Log in or create an account", Ic.UserPlus, { vm.askLogin.value = true }, Modifier.fillMaxWidth()) } }
-        item { SectionTitle("Account", Ic.User, Rdl.Sky) }
+        item { SectionTitle("Account", Ic.User) }
         item {
             Group {
                 Line("Tickets and payments", first = true, out = true) { Links.open(ctx, "${Media.ORIGIN}/account?view=payments") }
@@ -92,14 +92,14 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController) {
                 }
             }
         }
-        item { SectionTitle("Saved", Ic.Grid, Rdl.Violet) }
+        item { SectionTitle("Saved", Ic.Grid) }
         if (saved.isEmpty()) item { Note("Tap the bookmark on any post to keep it here.") }
         else item {
             LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(saved, key = { it.id }) { p -> Photo(p.photos.firstOrNull(), Modifier.size(110.dp, 140.dp).clip(RoundedCornerShape(18.dp)).clickable { nav.navigate("post/${p.id}") }) }
             }
         }
-        item { SectionTitle("About us", Ic.Music, Rdl.Green) }
+        item { SectionTitle("About us", Ic.Music) }
         item {
             Group {
                 Row(Modifier.fillMaxWidth().clickable { nav.navigate("official") }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -116,8 +116,8 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController) {
                 s.aboutText?.takeIf { it.isNotBlank() }?.let { Text(plain(it), style = MaterialTheme.typography.bodyMedium, color = Rdl.Mute, modifier = Modifier.padding(16.dp, 0.dp, 16.dp, 16.dp)) }
             }
         }
-        if (reach.isNotEmpty()) { item { SectionTitle("Contact", Ic.Pin, Rdl.Hot) }; item { links(reach) } }
-        item { SectionTitle("Terms and privacy", Ic.Lock, Rdl.Sky) }
+        if (reach.isNotEmpty()) { item { SectionTitle("Contact", Ic.Pin) }; item { links(reach) } }
+        item { SectionTitle("Terms and privacy", Ic.Lock) }
         item { links(pages) }
         item { Text("Version ${BuildConfig.VERSION_NAME}" + (s.address?.let { " · $it" } ?: ""), style = MaterialTheme.typography.labelMedium, color = Rdl.Mute, modifier = Modifier.padding(16.dp, 20.dp)) }
     }

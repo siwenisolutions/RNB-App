@@ -29,12 +29,13 @@ struct MapScreen: View {
                 if let e = events.first { camera = .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: e.lat, longitude: e.lng), span: MKCoordinateSpan(latitudeDelta: 0.5, longitudeDelta: 0.5))) }
             }
             VStack(alignment: .leading, spacing: 0) {
+                SectionTitle(title: "Find a night", icon: "map", sub: "Tap a pin, or search a venue or city")
                 SearchBar(text: $q, hint: "Where to?", fill: Rdl.page)
                 let found = events.filter { q.isEmpty || "\($0.name) \($0.venue) \($0.city)".localizedCaseInsensitiveContains(q) }
                 if found.isEmpty { Text("No event matches that. Try a city or a venue.").font(.rdl(14)).foregroundStyle(Rdl.mute).padding(.horizontal, 8).padding(.vertical, 14) }
                 ForEach(found.prefix(2)) { e in row(e) }
             }
-            .padding(12).background(RoundedRectangle(cornerRadius: 26).fill(.white)).padding(.horizontal, 16).padding(.bottom, 84)
+            .padding([.horizontal, .bottom], 12).background(RoundedRectangle(cornerRadius: 26).fill(.white)).padding(.horizontal, 16).padding(.bottom, 84)
         }
         .overlay(alignment: .top) {
             TopBar {

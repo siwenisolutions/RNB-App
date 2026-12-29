@@ -11,7 +11,7 @@ struct MerchView: View {
         let list = model.products.filter { kind == "all" || $0.kind == kind }
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HeroTop(photo: Hero.merch, name: "Merch", title: "Official merch", line: "Wear the night.\n\(model.products.count) pieces from R&B Dancehall Lovers.") {
+                HeroTop(photo: Hero.merch, title: "Official merch", line: "Wear the night.\n\(model.products.count) pieces from R&B Dancehall Lovers.") {
                     CircleButton(icon: "bag", label: "Open the shop") { web = WebLink(url: URL(string: "\(Media.origin)/shop")!) }
                 } buttons: {
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -22,9 +22,9 @@ struct MerchView: View {
                     }
                     .padding(.trailing, -16)
                 }
-                if !model.products.isEmpty { SectionTitle(title: "Featured", icon: "bolt", tint: Rdl.hot, sub: "A closer look at the newest pieces") }
+                if !model.products.isEmpty { SectionTitle(title: "Featured", icon: "bolt", sub: "A closer look at the newest pieces") }
                 PictureBanners(pics: banners)
-                if !list.isEmpty { SectionTitle(title: kind == "all" ? "All pieces" : kind.capitalized, icon: "bag", tint: Rdl.sky, sub: "Tap a piece for photos, sizes and price") }
+                if !list.isEmpty { SectionTitle(title: kind == "all" ? "All pieces" : kind.capitalized, icon: "bag", sub: "Tap a piece for photos, sizes and price") }
                 if model.products.isEmpty { Note(text: "Nothing here yet.") }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12, alignment: .top), GridItem(.flexible(), spacing: 12, alignment: .top)], spacing: 12) {
                     ForEach(list) { p in Button { path.append(Route.product(p.id)) } label: { ProductCard(product: p) }.accessibilityLabel(p.name).overlay(alignment: .top) { ProductMarks(product: p).padding(10) } }
@@ -53,8 +53,6 @@ struct ProductCard: View {
             Color.clear.aspectRatio(1, contentMode: .fit).overlay { Photo(id: p.photos.first) }.clipShape(RoundedRectangle(cornerRadius: 14)).padding(.bottom, 6)
             Text(p.name).font(.rdl(15, .bold)).lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
             Text(p.inStock ? p.priceText : "Sold out").font(.rdl(13.5)).foregroundStyle(p.priceCents != nil && p.inStock ? Rdl.ink : Rdl.mute)
-            Text(!p.inStock ? "Sold out" : p.priceCents != nil ? "Buy" : "Enquire").font(.rdl(14.5, .bold))
-                .frame(maxWidth: .infinity, minHeight: 44).background(Capsule().fill(p.inStock ? Rdl.lime : Rdl.line)).padding(.top, 6)
         }
         .foregroundStyle(Rdl.ink).padding(10).background(RoundedRectangle(cornerRadius: 22).fill(.white))
     }

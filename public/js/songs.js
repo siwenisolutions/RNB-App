@@ -42,7 +42,7 @@ const NAMES=['Usher','SZA','Beyoncé','Chris Brown','Mary J. Blige','Summer Walk
 S.msq='';S.msn=30;
 function musicHTML(){
   const M=RDLMusic,segs=[['all','All'],['rnb','R&B'],['dancehall','Dancehall']],mine=g=>S.mf==='all'||g===S.mf;
-  const head=`${secHead('search','Search','','','','Look up any R&amp;B or dancehall song or artist')}<label class="ask mus rise" style="--i:1">${svg('search')}<input id="musq" type="search" placeholder="Search songs and artists" aria-label="Search R&B and dancehall songs and artists" autocomplete="off" enterkeyhint="search" value="${esc(S.msq)}"></label>`;
+  const head=`${secHead('search','Search','','','','Look up any R&amp;B or dancehall song or artist')}${askBar('musq','Search songs and artists','Search R&B and dancehall songs and artists',S.msq,'enterkeyhint="search"')}`;
   if(S.msq.trim())return `<div class="spf">${head}<div id="musres">${findHTML()}</div></div>`;
   const lists=PLAYLISTS.filter(p=>mine(p.k)),T=M.top.map(songAt).filter(t=>mine(t.genre));
   const wait=(n,r)=>Array(n).fill(`<span class="skel scv ${r?'round':''}"><span class="sart"></span></span>`).join('');
@@ -110,7 +110,7 @@ function albumsHTML(){
   else{l=SHELVES.filter(s=>has(s[2],s[3]));if(alb.az)l=[...l].sort(by(s=>s[2]));
     h=l.map(s=>`<button data-shelf="${s[0]}" data-a="songs" data-v="${s[0]}" aria-label="${esc(s[2])}">${songArt({art:(RDLMusic.tracks[RDLMusic.shelf(s[0]).idx[0]]||{}).art})}<b>${esc(s[2])}</b>${alb.big?`<em>${esc(s[3])}</em>`:''}</button>`).join('')}
   return `<div class="abt"><button class="circ" data-a="albsort" aria-pressed="${alb.az}" aria-label="${alb.az?'Stop sorting A to Z':'Sort A to Z'}">${svg('sort')}</button><div class="abs">${[['albums','Albums'],['lists','Playlists']].map(([c,n])=>`<button class="${alb.tab===c?'on':''}" data-a="albtab" data-v="${c}" aria-pressed="${alb.tab===c}">${n}</button>`).join('')}</div><button class="circ" data-a="albbig" aria-pressed="${alb.big}" aria-label="${alb.big?'Smaller covers':'Bigger covers with names'}">${svg('grid')}</button></div>
-  <label class="ask abq">${svg('search')}<input id="albq" type="search" placeholder="Search" aria-label="Search albums and playlists" autocomplete="off" value="${esc(alb.q)}"></label>
+  ${askBar('albq','Search albums and playlists','Search albums and playlists',alb.q)}
   <p class="abn">${l.length} ${alb.tab==='albums'?'albums':'playlists'}${alb.az?', A to Z':''}</p>
   ${l.length?`<div class="alw ${alb.big?'big':''} ${alb.tab}">${h}</div>`:nothing('disc','Nothing found','Try another name.')}`;
 }

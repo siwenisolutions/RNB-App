@@ -47,7 +47,7 @@ function exploreFresh(){if(exp&&pages.includes(exp.pg))exPaint()}
 function exploreMusic(){if(exp&&(exp.k==='music'||exp.q))exploreFresh()}
 function openExplore(){
   exp={q:'',k:'all',n:45,found:[]};
-  exp.pg=openPage('pexp',()=>({title:'Explore',html:`<label class="ask xask">${svg('search')}<input id="xq" type="search" placeholder="Search people, posts, reels, events" aria-label="Search everything" autocomplete="off" autocapitalize="off" enterkeyhint="search"></label>
+  exp.pg=openPage('pexp',()=>({title:'Explore',html:`<div style="padding:0 16px">${askBar('xq','Search people, posts, reels','Search everything','','autocapitalize="off" enterkeyhint="search"')}</div>
    <div class="htags xk">${EXK.map(([k,l])=>`<button data-a="xkind" data-v="${k}" class="${k==='all'?'on':''}" aria-pressed="${k==='all'}">${l}</button>`).join('')}</div><div id="xres"></div>`}),{still:true});
   const w=exp.pg.w,b=w.querySelector('.pbody');let t;exPaint();if(RDLMusic.state==='idle')RDLMusic.load();
   w.querySelector('#xq').oninput=e=>{exp.q=e.target.value.trim().toLowerCase().replace(/^@/,'');exp.n=45;exp.found=[];exPaint();clearTimeout(t);

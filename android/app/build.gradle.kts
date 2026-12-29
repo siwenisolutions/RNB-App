@@ -25,8 +25,8 @@ android {
         applicationId = "zw.co.rnbdancehalllovers.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "1.9.0"
+        versionCode = 14
+        versionName = "1.10.0"
         buildConfigField("String", "FIREBASE_KEY", "\"$firebaseKey\"")
         buildConfigField("String", "SITE_ORIGIN", "\"https://rnbdancehalllovers.co.zw\"")
     }

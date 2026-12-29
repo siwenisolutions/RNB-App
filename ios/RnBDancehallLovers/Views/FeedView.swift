@@ -44,11 +44,11 @@ struct FeedView: View {
                 VStack(spacing: 0) {
                     top(music: false)
                     LazyVStack(spacing: 0) {
-                        SectionTitle(title: "Stories", icon: "camera", tint: Rdl.violet, sub: "Tap a circle to watch, or add your own")
+                        SectionTitle(title: "Stories", icon: "camera", sub: "Tap a circle to watch, or add your own")
                         StoryRow(path: $path)
-                        SectionTitle(title: "Highlights", icon: "bolt", tint: Rdl.hot, sub: "What to do next, swipe for more")
+                        SectionTitle(title: "Highlights", icon: "bolt", sub: "What to do next, swipe for more")
                         PictureBanners(pics: banners)
-                        SectionTitle(title: "Latest posts", icon: "square.grid.2x2", tint: Rdl.sky, sub: "Photos and videos from our nights")
+                        SectionTitle(title: "Latest posts", icon: "square.grid.2x2", sub: "Photos and videos from our nights")
                         ForEach(model.feed) { p in PostCard(post: p, path: $path) }
                     }
                 }
@@ -60,7 +60,7 @@ struct FeedView: View {
     }
 
     private func top(music: Bool) -> some View {
-        HeroTop(photo: music ? Hero.music : Hero.feed, name: "Feed", title: music ? "Get in the mood" : "Relive the night",
+        HeroTop(photo: music ? Hero.music : Hero.feed, title: music ? "Get in the mood" : "Relive the night",
                 line: music ? "R&B, dancehall and old school,\nall in one place." : "Photos, reels and stories\nfrom our nights.") {
             CircleButton(icon: "plus", label: "New post") { newPost() }
         } buttons: {

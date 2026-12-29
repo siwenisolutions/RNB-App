@@ -51,7 +51,7 @@ fun TicketsScreen(vm: AppViewModel, nav: NavController) {
     LazyColumn(Modifier.fillMaxSize(), state = scroll, contentPadding = PaddingValues(bottom = 130.dp)) {
         item {
             val e = c.next
-            HeroTop(scroll, Hero.TICKETS, "Tickets", if (mine) "Your tickets" else "Your next night out",
+            HeroTop(scroll, Hero.TICKETS, if (mine) "Your tickets" else "Your next night out",
                 if (mine) "Your QR code is sent to you\nafter checkout." else e?.let { "${it.name}\n${it.start.dayLabel()} · ${it.venue}" } ?: "New dates are on the way.",
                 right = { CircleButton(Ic.User, "My profile", { nav.openTab("profile") }) }) {
                 HeroButton(Ic.Ticket, "What’s on", !mine, Modifier.weight(1f)) { mine = false }
@@ -59,7 +59,7 @@ fun TicketsScreen(vm: AppViewModel, nav: NavController) {
                 HeroGo(Ic.Pin, "Map") { nav.openTab("map") }
             }
         }
-        if (!mine && list.isNotEmpty()) item { SectionTitle("On sale now", Ic.Ticket, Rdl.Hot, sub = "Tap a night for the details and prices") }
+        if (!mine && list.isNotEmpty()) item { SectionTitle("On sale now", Ic.Ticket, sub = "Tap a night for the details and prices") }
         when {
             mine -> item { Empty(Ic.Ticket, "No tickets here yet", "Tickets are sold on our website, which opens inside the app. Your ticket and QR code are sent to you after checkout.", Modifier.padding(top = 20.dp)) }
             list.isEmpty() -> item { Note("No tickets are on sale right now.") }

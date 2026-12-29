@@ -144,7 +144,7 @@ private fun RowScope.Parts(vm: AppViewModel, view: String) {
 @Composable
 internal fun FeedTop(vm: AppViewModel, nav: NavController, list: LazyListState, view: String) {
     val music = view == "music"
-    HeroTop(list, if (music) Hero.MUSIC else Hero.FEED, "Feed", if (music) "Get in the mood" else "Relive the night",
+    HeroTop(list, if (music) Hero.MUSIC else Hero.FEED, if (music) "Get in the mood" else "Relive the night",
         if (music) "R&B, dancehall and old school,\nall in one place." else "Photos, reels and stories\nfrom our nights.",
         right = { CircleButton(Ic.Plus, "New post", { if (!vm.needsLogin()) nav.navigate("newpost") }); CircleButton(Ic.User, "My profile", { nav.openTab("profile") }) }) {
         Parts(vm, view)
@@ -161,16 +161,16 @@ private fun Posts(vm: AppViewModel, nav: NavController) {
     val list = rememberLazyListState()
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 130.dp)) {
         item(key = "top") { FeedTop(vm, nav, list, "posts") }
-        item(key = "h1") { SectionTitle("Stories", Ic.Camera, Rdl.Violet, sub = "Tap a circle to watch, or add your own") }
+        item(key = "h1") { SectionTitle("Stories", Ic.Camera, sub = "Tap a circle to watch, or add your own") }
         item(key = "stories") { StoryRow(vm, nav) }
-        item(key = "h2") { SectionTitle("Highlights", Icons.Outlined.Bolt, Rdl.Hot, sub = "What to do next, swipe for more") }
+        item(key = "h2") { SectionTitle("Highlights", Icons.Outlined.Bolt, sub = "What to do next, swipe for more") }
         item(key = "banners") {
             PictureBanners(listOfNotNull(
                 Pic(c.nightPic(3), Ic.Camera, "Were you there?", "Share your photos and reels", "Everyone in the feed can see them", "Post yours") { if (!vm.needsLogin()) nav.navigate("newpost") },
                 c.next?.let { e -> Pic(c.nightPic(5), Ic.Ticket, "Next night", e.name, "${e.start.dayLabel()} · ${e.venue}", "Get tickets") { nav.navigate("event/${e.id}") } },
             ))
         }
-        item(key = "h3") { SectionTitle("Latest posts", Ic.Grid, Rdl.Sky, sub = "Photos and videos from our nights") }
+        item(key = "h3") { SectionTitle("Latest posts", Ic.Grid, sub = "Photos and videos from our nights") }
         items(posts, key = { it.id }) { p -> PostCard(p, vm, nav) }
     }
 }

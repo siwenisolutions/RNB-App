@@ -49,7 +49,7 @@ SCREENS.borders=function(){
   if(S.as)return `${topBar(pageTitle('ticket','Orders'))}${crmCard('Open orders in the CRM')}`;
   const by=s=>S.orders.filter(o=>o.state===s),q=S.bq.toLowerCase(),l=by(S.border).filter(o=>!q||(o.ref+' '+o.customer+' '+o.lines.map(x=>x.name).join(' ')).toLowerCase().includes(q));
   return `${topBar(pageTitle('ticket','Orders'))}<div class="htags rise" style="--i:1">${[['waiting','Waiting'],['paid','Paid'],['cancelled','Cancelled']].map(([k,t])=>`<button class="${S.border===k?'on':''}" data-a="border" data-v="${k}" aria-pressed="${S.border===k}">${t} ${by(k).length}</button>`).join('')}</div>
-  <label class="ask rise" style="--i:1">${svg('search')}<input id="boq" type="search" placeholder="Search order, name or item" aria-label="Search orders" autocomplete="off" value="${esc(S.bq)}"></label>
+  ${askBar('boq','Search order, name or item','Search orders',S.bq)}
   <div id="bolist">${l.length?l.map(orderRow).join(''):nothing('ticket',q?'No orders match':'No orders here','New orders for your events and merch appear here.')}</div>`;
 };
 SCREENS.bhub=function(){
@@ -70,7 +70,7 @@ SCREENS.bhub=function(){
     ${secHead('ticket','Orders at a glance')}<div class="rail">${kpi('Orders',now.length,d(x=>x.length))}${kpi('Items sold',unitsOf(now),d(unitsOf))}${kpi('Average order',inUsd(now.length?Math.round(moneyOf(now)/now.length):0),d(x=>x.length?moneyOf(x)/x.length:0))}</div>`}
   else if(T==='items'){
     const q=S.bq.toLowerCase();let l=items.filter(i=>!q||i.title.toLowerCase().includes(q));if(S.bpf==='top')l=l.filter(i=>i.sold).sort((x,y)=>y.sold-x.sold);if(S.bpf==='event'||S.bpf==='merch')l=l.filter(i=>i.kind===S.bpf);
-    b=`<div class="row" style="gap:8px"><label class="ask" style="flex:1;margin:0">${svg('search')}<input id="biq" type="search" placeholder="Search your events and merch" aria-label="Search your events and merch" autocomplete="off" value="${esc(S.bq)}"></label>${roundBtn('plus','bnew','Add an event or merch')}</div><div class="btb">${[['all','All'],['event','Events'],['merch','Merch'],...(S.as?[]:[['top','Top selling']])].map(([k,t])=>`<button class="${S.bpf===k?'on':''}" data-a="bpf" data-v="${k}">${t}</button>`).join('')}</div><div id="bilist">${l.length?`<div class="bpg">${l.map(itemCard).join('')}</div>`:nothing('bag','Nothing to show',S.bpf==='top'?'Your best sellers appear here after your first sale.':'Things you send in appear here.')}</div>`}
+    b=`<div class="row" style="gap:8px">${askBar('biq','Search your events and merch','Search your events and merch',S.bq)}${roundBtn('plus','bnew','Add an event or merch')}</div><div class="btb">${[['all','All'],['event','Events'],['merch','Merch'],...(S.as?[]:[['top','Top selling']])].map(([k,t])=>`<button class="${S.bpf===k?'on':''}" data-a="bpf" data-v="${k}">${t}</button>`).join('')}</div><div id="bilist">${l.length?`<div class="bpg">${l.map(itemCard).join('')}</div>`:nothing('bag','Nothing to show',S.bpf==='top'?'Your best sellers appear here after your first sale.':'Things you send in appear here.')}</div>`}
   else if(T==='money'){
     if(S.as)b=crmCard('Open payments in the CRM');else{
     const kinds=[...new Set(paid.map(methodOf))],C=['#1a73e0','#d45500','#0f8a45','#a21caf','#e0245e','#000'],w=[6,5,4,3,2,1,0];

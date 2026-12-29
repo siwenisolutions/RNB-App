@@ -11,20 +11,20 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 let e = model.next
-                HeroTop(photo: Hero.home, name: "Home", title: (e.map { "\($0.city)? " } ?? "") + "Say less.", line: e.map { "\($0.name)\n\(Fmt.day($0.start)) · \($0.venue)" } ?? "New dates are on the way.") {
+                HeroTop(photo: Hero.home, title: (e.map { "\($0.city)? " } ?? "") + "Say less.", line: e.map { "\($0.name)\n\(Fmt.day($0.start)) · \($0.venue)" } ?? "New dates are on the way.") {
                     CircleButton(icon: "person", label: "My profile") { tab = .profile }
                 } buttons: {
                     HeroButton(icon: "ticket", label: e == nil ? "See tickets" : "Get tickets", on: true) { if let e { path.append(Route.event(e.id)) } else { tab = .tickets } }
                     HeroButton(icon: "camera", label: "See photos", on: false) { feed("posts") }
                     HeroGo(icon: "map", label: "Map") { tab = .map }
                 }
-                SectionTitle(title: "Search", icon: "magnifyingglass", tint: Rdl.sky, sub: "Look up an event, a venue or a city")
+                SectionTitle(title: "Search", icon: "magnifyingglass", sub: "Look up an event, a venue or a city")
                 SearchBar(text: $q, hint: "Search events and venues").padding(.horizontal, 16)
-                SectionTitle(title: "Find your night", icon: "sparkles", tint: Rdl.sky, sub: "Jump straight to a section")
+                SectionTitle(title: "Find your night", icon: "sparkles", sub: "Jump straight to a section")
                 shortcuts
-                SectionTitle(title: "Right now", icon: "bolt", tint: Rdl.hot, sub: "The latest from us, swipe for more")
+                SectionTitle(title: "Right now", icon: "bolt", sub: "The latest from us, swipe for more")
                 PictureBanners(pics: banners)
-                SectionTitle(title: "What’s on", icon: "ticket", tint: Rdl.hot, sub: "Nights you can get tickets for") { tab = .tickets }
+                SectionTitle(title: "What’s on", icon: "ticket", sub: "Nights you can get tickets for") { tab = .tickets }
                 events
                 more
             }
@@ -82,15 +82,15 @@ struct HomeView: View {
 
     @ViewBuilder private var more: some View {
         if !model.products.isEmpty {
-            SectionTitle(title: "Official merch", icon: "bag", tint: Rdl.sky, sub: "Jerseys, caps and more, made by us") { tab = .merch }
+            SectionTitle(title: "Official merch", icon: "bag", sub: "Jerseys, caps and more, made by us") { tab = .merch }
             Rail { ForEach(model.products) { p in Button { path.append(Route.product(p.id)) } label: { SmallCard(photo: p.photos.first, name: p.name, line: p.inStock ? p.priceText : "Sold out") }.overlay(alignment: .top) { ProductMarks(product: p) } } }
         }
         let nights = model.past.filter { $0.photos.count >= 4 }
         if !nights.isEmpty {
-            SectionTitle(title: "Past nights", icon: "camera", tint: Rdl.violet, sub: "Photos from the nights you missed") { path.append(Route.official) }
+            SectionTitle(title: "Past nights", icon: "camera", sub: "Photos from the nights you missed") { path.append(Route.official) }
             Rail { ForEach(nights) { e in Button { path.append(Route.event(e.id)) } label: { NightCard(event: e) } } }
         }
-        SectionTitle(title: "Playlists", icon: "music.note", tint: Rdl.green, sub: "R&B and dancehall to play at home") { feed("music") }
+        SectionTitle(title: "Playlists", icon: "music.note", sub: "R&B and dancehall to play at home") { feed("music") }
         Rail { ForEach(playlists, id: \.id) { p in Button { openURL(p.link) } label: { SmallCard(photo: p.photo, name: p.name, line: p.about) } } }
     }
 }

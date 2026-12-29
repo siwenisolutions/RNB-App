@@ -11,7 +11,7 @@ struct TicketsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 let e = model.next
-                HeroTop(photo: Hero.tickets, name: "Tickets", title: mine ? "Your tickets" : "Your next night out",
+                HeroTop(photo: Hero.tickets, title: mine ? "Your tickets" : "Your next night out",
                         line: mine ? "Your QR code is sent to you\nafter checkout." : e.map { "\($0.name)\n\(Fmt.day($0.start)) · \($0.venue)" } ?? "New dates are on the way.") {
                     CircleButton(icon: "person", label: "My profile") { tab = .profile }
                 } buttons: {
@@ -19,7 +19,7 @@ struct TicketsView: View {
                     HeroButton(icon: "person", label: "My tickets", on: mine) { mine = true }
                     HeroGo(icon: "map", label: "Map") { tab = .map }
                 }
-                if !mine, !list.isEmpty { SectionTitle(title: "On sale now", icon: "ticket", tint: Rdl.hot, sub: "Tap a night for the details and prices") }
+                if !mine, !list.isEmpty { SectionTitle(title: "On sale now", icon: "ticket", sub: "Tap a night for the details and prices") }
                 if mine {
                     VStack(spacing: 10) {
                         Image(systemName: "ticket").font(.system(size: 26)).frame(width: 72, height: 72).background(Circle().fill(.white))
