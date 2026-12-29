@@ -52,7 +52,7 @@ fun TicketsScreen(vm: AppViewModel, nav: NavController) {
         item {
             val e = c.next
             HeroTop(scroll, Hero.TICKETS, "Tickets", if (mine) "Your tickets" else "Your next night out",
-                if (mine) "Show the QR code at the door." else e?.let { "${it.name}\n${it.start.dayLabel()} · ${it.venue}" } ?: "New dates are on the way.",
+                if (mine) "Your QR code is sent to you\nafter checkout." else e?.let { "${it.name}\n${it.start.dayLabel()} · ${it.venue}" } ?: "New dates are on the way.",
                 right = { CircleButton(Ic.User, "My profile", { nav.openTab("profile") }) }) {
                 HeroButton(Ic.Ticket, "What’s on", !mine, Modifier.weight(1f)) { mine = false }
                 HeroButton(Ic.User, "My tickets", mine, Modifier.weight(1f)) { mine = true }

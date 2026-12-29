@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -52,7 +53,7 @@ fun MerchScreen(vm: AppViewModel, nav: NavController) {
         item {
             HeroTop(scroll, Hero.MERCH, "Merch", "Official merch", "Wear the night.\n${c.products.size} pieces from R&B Dancehall Lovers.",
                 right = { CircleButton(Ic.Bag, "Open the shop", { Links.open(ctx, "${Media.ORIGIN}/shop") }) }) {
-                LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyRow(Modifier.weight(1f).layout { m, c -> val more = 16.dp.roundToPx(); val p = m.measure(c.copy(minWidth = c.maxWidth + more, maxWidth = c.maxWidth + more)); layout(c.maxWidth, p.height) { p.place(0, 0) } }, contentPadding = PaddingValues(end = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(listOf("all") + kinds) { k -> HeroButton(if (k == "all") Ic.Grid else Ic.Bag, k.replaceFirstChar { it.uppercase() }, kind == k) { kind = k } }
                 }
             }

@@ -12,7 +12,7 @@ struct TicketsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 let e = model.next
                 HeroTop(photo: Hero.tickets, name: "Tickets", title: mine ? "Your tickets" : "Your next night out",
-                        line: mine ? "Show the QR code at the door." : e.map { "\($0.name)\n\(Fmt.day($0.start)) · \($0.venue)" } ?? "New dates are on the way.") {
+                        line: mine ? "Your QR code is sent to you\nafter checkout." : e.map { "\($0.name)\n\(Fmt.day($0.start)) · \($0.venue)" } ?? "New dates are on the way.") {
                     CircleButton(icon: "person", label: "My profile") { tab = .profile }
                 } buttons: {
                     HeroButton(icon: "ticket", label: "What’s on", on: !mine) { mine = false }
