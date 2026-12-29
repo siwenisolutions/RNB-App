@@ -5,7 +5,7 @@ import SafariServices
 enum Rdl {
     static let ink = Color(hex: 0x0A0A0F), soft = Color(hex: 0xF4F4F8), lime = Color(hex: 0xB6F54B), pink = Color(hex: 0xFF5C7E)
     static let yellow = Color(hex: 0xFFE95F), mint = Color(hex: 0x5FE3C0), blue = Color(hex: 0x4FA8FF), purple = Color(hex: 0xC11FD6)
-    static let mute = Color(hex: 0x737373), heart = Color(hex: 0xFF3040)
+    static let mute = Color(hex: 0x737373), heart = Color(hex: 0xFF3040), green = Color(hex: 0x12B866)
     /* The web app's bright look: the page, hairlines, empty pictures, and the six round shortcuts in order. */
     static let page = Color(hex: 0xF2F2F2), line = Color(hex: 0xE5E5E5), blank = Color(hex: 0xD9D9DE)
     static let six = [yellow, Color(hex: 0xFF7FA8), Color(hex: 0x5CC8FF), Color(hex: 0xFFA63D), mint, Color(hex: 0xC4A1FF)]
