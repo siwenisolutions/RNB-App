@@ -89,6 +89,11 @@ const HUE={ticket:1,bolt:2,music:3,play:3,bag:4,userplus:4,user:4,grid:4,cam2:5,
 const hIc=n=>I[n]?svg(n,`data-hi style="width:20px;height:20px;flex:none;color:var(--w${HUE[n]||4})"`):'';
 /* The parts every screen is built from: the bar with the logo, a page title, and a section heading. */
 const topBar=(right,left='')=>`<div class="row between tbar rise" style="--i:0"><div class="row" style="gap:12px;min-width:0">${logo(LOGO_H)}${left}</div><div class="row" style="gap:8px;flex:none">${right}</div></div>`;
+/* The picture header of Home, Feed, Tickets and Merch: a night's photo, the underlined name, white words and round-ended buttons, with the light page curving over its foot. */
+const heroTop=(o)=>`<header class="hero rise" style="--i:0"><div class="hbg">${bg(G.b,o.img,900)}</div>${topBar(o.right,`<b class="hname">${o.name}</b>`)}<h1>${o.t}</h1><p>${o.s}</p><div class="hbtns">${o.btns}</div></header>`;
+/* on: pink, the main button or the chosen part. Icon only when there is no word; the label is read out. */
+const heroBtn=(ic,l,a,v,on,o={})=>`<button class="hbtn ${on?'on':''} ${o.word===false?'ico':''}" data-a="${a}" ${v!=null?`data-v="${esc(String(v))}"`:''} ${o.pick?`aria-pressed="${!!on}"`:''} aria-label="${l}">${svg(ic)}${o.word===false?'':l}${o.n?`<u>${o.n}</u>`:''}</button>`;
+const heroGo=(ic,l,a,v)=>`<button class="hgo" data-a="${a}" ${v?`data-v="${v}"`:''} aria-label="${l}">${svg(ic)}</button>`;
 const pageTitle=(ic,t)=>`<h1 class="ptitle">${hIc(ic)}${(t)}</h1>`;
 const secHead=(ic,t,a,v,l='View all')=>`<div class="sech rise" style="--i:2"><h2>${hIc(ic)}${t}</h2>${a?`<button class="va" data-a="${a}" ${v?`data-v="${v}"`:''}>${l}</button>`:''}</div>`;
 const roundBtn=(ic,a,label,v,n)=>`<button class="circ" data-a="${a}" ${v?`data-v="${v}"`:''} aria-label="${label}">${svg(ic)}${n?`<i class="nb">${n>9?'9+':n}</i>`:''}</button>`;
@@ -125,14 +130,17 @@ const nightCard=x=>`<button class="gcol" data-a="openpost" data-v="rdl-p${x.id}"
 function bell(){return `<button class="circ" data-a="notif" aria-label="Notifications">${svg('bell')}${unread()?`<i class="nb">${unread()>9?'9+':unread()}</i>`:''}</button>`}
 
 /* ---------- screens ---------- */
+/* which of the nights' photos sits behind each header (nightPic in banner.js) */
+const HERO={home:6,feed:7,music:12,tickets:9,shop:10};
+const FPARTS=[['posts','grid','Posts'],['reels','reels','Reels'],['music','music','Music']];
 const SCREENS={
 home(){
   const list=exploreList(),e=EVENTS.find(myCity)||EVENTS[0],nights=PAST.filter(x=>x.photos.length>=4).slice(0,8),
    cats=[['all','grid','All'],['rnb','music','R&amp;B'],['dancehall','wave','Dancehall']],
    quick=[['ticket','Tickets','tab','tickets'],['reels','Reels','goreels',''],['disc','Music','gomusic',''],['bag','Merch','tab','shop'],['game','Games','games',''],['sparkle','Plan my night','vibe','']];
   const wants=x=>S.prefs.want.includes(x[3]||x[2].replace('go',''))?0:1;quick.sort((a,b)=>wants(a)-wants(b));
-  return `${topBar(roundBtn('pin','tab','Map','map')+bell()+meBtn())}
-  <h1 class="hey rise" style="--i:1">${(e?esc(e.city)+'? Say less.':'Say less.')}</h1>
+  return `${heroTop({name:'Home',img:nightPic(HERO.home),right:bell()+meBtn(),t:e?esc(e.city)+'? Say less.':'Say less.',s:e?esc(e.name)+'<br>'+fmtDate(e.iso)+' · '+esc(e.venue):'New dates are on the way.',
+    btns:(e?heroBtn('ticket','Get tickets','evinfo',e.id,true):heroBtn('ticket','See tickets','tab','tickets',true))+heroBtn('cam2','See photos','gofeed','')+heroGo('pin','Map','tab','map')})}
   <label class="ask rise" style="--i:1">${svg('search')}<input id="exq" type="search" placeholder="Search events and venues" value="${esc(S.q||'')}" aria-label="Search events" autocomplete="off"><span class="go">${svg('go')}</span></label>
   <div class="cats rise" style="--i:2">${cats.map(([c,i,l])=>`<button class="cat ${S.genre===c?'on':''}" data-a="genre" data-v="${c}" aria-pressed="${S.genre===c}"><i>${svg(i)}</i>${l}</button>`).join('')}${quick.map(([i,l,a,v])=>`<button class="cat" data-a="${a}" ${v?`data-v="${v}"`:''}><i>${svg(i)}</i>${l}</button>`).join('')}</div>
   ${gamesRow()}
@@ -177,20 +185,22 @@ event(){
 },
 tickets(){
   const mine=S.tview==='mine',mineN=activeTix(),tags=[['buy','What’s on',0],['mine','My tickets',mineN]];
-  const head=`${topBar(pageTitle('ticket','Tickets'))}<div class="htags rise" style="--i:1">${tags.map(([v,l,n])=>`<button data-a="tview" data-v="${v}" class="${(v==='mine')===mine?'on':''}" aria-pressed="${(v==='mine')===mine}">${l}${n?` <u>${n}</u>`:''}</button>`).join('')}</div>`;
+  const nx=EVENTS[0],head=heroTop({name:'Tickets',img:nightPic(HERO.tickets),right:bell()+meBtn(),t:mine?'Your tickets':'Your next night out',s:mine?'Show the QR code at the door.':nx?esc(nx.name)+'<br>'+fmtDate(nx.iso)+' · '+esc(nx.venue):'New dates are on the way.',
+    btns:tags.map(([v,l,n])=>heroBtn(v==='mine'?'user':'ticket',l,'tview',v,(v==='mine')===mine,{pick:1,n})).join('')+heroGo('pin','Map','tab','map')});
   if(mine)return head+myTickets();
   const evs=EVENTS.filter(e=>e.tiers.length);
   return head+`${evs.length===1?`<div class="rise" style="--i:3">${eventCard(evs[0],true)}</div>`:evs.length?`<div class="evg rise" style="--i:3">${evs.map(e=>eventCard(e)).join('')}</div>`:'<div class="empty">No tickets are on sale right now.</div>'}`;
 },
 feed(){
   const v=S.fview,dark=v==='reels';
-  const tabs=`<div class="ftxt">${[['posts','grid','Posts'],['reels','reels','Reels'],['music','music','Music']].map(([c,i,l])=>`<button data-a="fview" data-v="${c}" class="${v===c?'on':''}" aria-pressed="${v===c}" aria-label="${l}">${svg(i)}</button>`).join('')}</div>`;
+  const tabs=`<div class="ftxt">${FPARTS.map(([c,i,l])=>`<button data-a="fview" data-v="${c}" class="${v===c?'on':''}" aria-pressed="${v===c}" aria-label="${l}">${svg(i)}</button>`).join('')}</div>`;
   const acts=roundBtn('plus','compose','New post or reel')+bell();
   if(v==='reels'){
     return `<div class="rtop">${topBar(acts,tabs)}</div>
     <div class="reels" id="reels">${pageReels().map(r=>reelHTML(r)).join('')||'<p class="rnone">New videos from our nights appear here.</p>'}</div>`;
   }
-  const head=topBar(acts,tabs);
+  const mus=v==='music',head=heroTop({name:'Feed',img:nightPic(mus?HERO.music:HERO.feed),right:acts,t:mus?'Get in the mood':'Relive the night',s:mus?'R&amp;B, dancehall and old school,<br>all in one place.':'Photos, reels and stories<br>from our nights.',
+    btns:FPARTS.map(([c,i,l])=>heroBtn(i,l,'fview',c,v===c,{pick:1,word:false})).join('')+heroGo('userplus','Find people','pfind')});
   if(v==='music')return head+musicHTML();
   return head+`<div class="stries rise" style="--i:1;margin-top:16px">${STORIES.map(([n,g,im],i)=>`<button class="stry ${i===0&&!S.myStories.length?'me':''} ${storySeen(i)?'seen':''}" data-a="story" data-v="${i}" aria-label="${i===0?'Your story':'Story by '+esc(n)}"><span class="ringo"><span class="ringi">${bg(g,i===0&&S.myStories.length?storyPic(S.myStories[0]):im,200)}</span>${i===0?`<span class="plus" data-a="newstory" aria-label="Add to your story">${svg('plus','style="width:11px;height:11px;stroke-width:3.4"')}</span>`:''}</span><b>${esc(n)}</b></button>`).join('')}</div>
   <button class="ask xbar rise" data-a="explore" style="--i:1">${svg('search')}<span>Search people, posts, reels, events</span></button>
@@ -203,9 +213,8 @@ feed(){
 },
 shop(){
   const list=PRODUCTS.map((p,i)=>({...p,i})).filter(p=>S.cat==='all'||p.k===S.cat);
-  return `${topBar(roundBtn('bag','cart','Cart, '+cartCount()+' items','',cartCount()),'')}
-  <h1 class="hey rise" style="--i:1">Official merch</h1>
-  <div class="htags rise" style="--i:1">${[['all','All'],['jerseys','Jerseys'],['caps','Caps'],['accessories','Accessories']].map(([c,l])=>`<button class="${S.cat===c?'on':''}" data-a="cat" data-v="${c}" aria-pressed="${S.cat===c}">${l}</button>`).join('')}</div>
+  return `${heroTop({name:'Merch',img:nightPic(HERO.shop),right:bell()+roundBtn('bag','cart','Cart, '+cartCount()+' items','',cartCount()),t:'Official merch',s:'Wear the night.<br>'+PRODUCTS.length+' pieces from R&amp;B Dancehall Lovers.',
+    btns:[['all','grid','All'],['jerseys','shirt','Jerseys'],['caps','capi','Caps'],['accessories','bag','Accessories']].map(([c,i,l])=>heroBtn(i,l,'cat',c,S.cat===c,{pick:1})).join('')})}
   ${banners('merch')}
   ${list.length?`<div class="prg rise" style="--i:2">${list.map(p=>`<div class="pr"><button class="pim" data-a="prod" data-v="${p.i}" aria-label="${esc(p.n)}">${bg(p.g,p.img,600)}</button><b>${esc(p.n)}</b><span class="${p.p?'prp':'mute'}">${p.p?'$'+p.p:'Ask for the price'}</span><button class="btn" data-a="prod" data-v="${p.i}">${p.inStock?p.p?'Add':'Enquire':'Sold out'}</button></div>`).join('')}</div>`:'<div class="empty">Nothing here yet.</div>'}`;
 }
