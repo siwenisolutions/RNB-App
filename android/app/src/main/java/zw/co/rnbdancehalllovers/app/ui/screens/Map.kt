@@ -8,10 +8,12 @@ import android.location.LocationManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MyLocation
@@ -23,6 +25,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -34,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -42,7 +46,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavController
 import org.maplibre.android.MapLibre
-import org.maplibre.android.annotations.MarkerOptions
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -63,6 +66,7 @@ fun MapScreen(vm: AppViewModel, nav: NavController) {
     val c by vm.content.collectAsState()
     val ctx = LocalContext.current
     val owner = LocalLifecycleOwner.current
+    var moved by remember { mutableIntStateOf(0) }
     var q by rememberSaveable { mutableStateOf("") }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     val view = remember { MapLibre.getInstance(ctx); MapView(ctx).apply { onCreate(null) } }
@@ -82,14 +86,19 @@ fun MapScreen(vm: AppViewModel, nav: NavController) {
     val events = c.upcoming.ifEmpty { c.past.take(5) }
     LaunchedEffect(map, events) {
         val m = map ?: return@LaunchedEffect
-        m.clear()
-        events.forEach { e -> m.addMarker(MarkerOptions().position(LatLng(e.lat, e.lng)).title(e.name).snippet("${e.start.dayLabel()} · ${e.venue}")) }
         events.firstOrNull()?.let { m.moveCamera(CameraUpdateFactory.newCameraPosition(CameraPosition.Builder().target(LatLng(it.lat, it.lng)).zoom(5.5).build())) }
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) myLocation(ctx)?.let { map?.animateCamera(CameraUpdateFactory.newLatLngZoom(it, 10.0)) } }
 
     Box(Modifier.fillMaxSize()) {
-        AndroidView(factory = { view.apply { getMapAsync { m -> m.setStyle(STYLE) { map = m } } } }, modifier = Modifier.fillMaxSize())
+        AndroidView(factory = { view.apply { getMapAsync { m -> m.setStyle(STYLE); m.addOnCameraMoveListener { moved++ }; m.addOnCameraIdleListener { moved++ }; map = m } } }, modifier = Modifier.fillMaxSize())
+        // each night is a round photo that stays on its place while the map moves
+        map?.let { m ->
+            events.forEach { e ->
+                Photo(e.cover, Modifier.offset { moved; val at = m.projection.toScreenLocation(LatLng(e.lat, e.lng)); IntOffset(at.x.toInt() - 23.dp.roundToPx(), at.y.toInt() - 23.dp.roundToPx()) }.size(46.dp).border(3.dp, Color.White, CircleShape).clip(CircleShape)
+                    .clickable(onClickLabel = e.name) { nav.navigate("event/${e.id}") })
+            }
+        }
         TopBar {
             CircleButton(Icons.Outlined.MyLocation, "Near me", {
                 if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED)
