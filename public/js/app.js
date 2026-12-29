@@ -184,7 +184,7 @@ tickets(){
 },
 feed(){
   const v=S.fview,dark=v==='reels';
-  const tabs=`<div class="ftxt">${[['posts','Posts'],['reels','Reels'],['music','Music']].map(([c,l])=>`<button data-a="fview" data-v="${c}" class="${v===c?'on':''}" aria-pressed="${v===c}">${l}</button>`).join('')}</div>`;
+  const tabs=`<div class="ftxt">${[['posts','grid','Posts'],['reels','reels','Reels'],['music','music','Music']].map(([c,i,l])=>`<button data-a="fview" data-v="${c}" class="${v===c?'on':''}" aria-pressed="${v===c}" aria-label="${l}">${svg(i)}</button>`).join('')}</div>`;
   const acts=roundBtn('plus','compose','New post or reel')+bell();
   if(v==='reels'){
     return `<div class="rtop">${topBar(acts,tabs)}</div>
