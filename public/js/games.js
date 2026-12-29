@@ -25,7 +25,7 @@ const GAMES=[
   {id:'g2048',im:'1558403565-783711d410e3',t:'2048',s:'Join the tiles, reach 2048',p:'Just you',k:'solo',u:'/games/2048/'},
   {id:'hextris',im:'1632923880506-3cb16de6f61a',t:'Hextris',s:'Spin and match colours',p:'Just you',k:'solo',u:'/games/hextris/'}];
 const gameCard=g=>`<button class="gmc" data-a="game" data-v="${g.id}"><img src="https://images.unsplash.com/photo-${g.im}?auto=format&fit=crop${g.z||''}&w=300&h=420&q=70" alt="" loading="lazy" decoding="async"><b>${g.t}</b><small>${g.s}</small><em>${svg('user')}${g.p}</em></button>`;
-const gamesRow=()=>`${secHead('game','Party games','games','')}<div class="rail gmr rise" style="--i:2">${GAMES.map(gameCard).join('')}</div>`;
+const gamesRow=()=>`${secHead('game','Party games','games','',undefined,'Play with your friends tonight')}<div class="rail gmr rise" style="--i:2">${GAMES.map(gameCard).join('')}</div>`;
 S.gk='all';
 const gamesPage=()=>({title:'Party games',html:`<p class="gmi">One person starts a room and shares the code. Everyone plays on their own phone. Solo games are just for you.</p>
   <div class="htags">${[['all','All'],['word','Word games'],['draw','Drawing'],['quiz','Quizzes'],['music','Music'],['solo','Solo']].map(([k,l])=>`<button class="${S.gk===k?'on':''}" data-a="gkind" data-v="${k}" aria-pressed="${S.gk===k}">${l}</button>`).join('')}</div>

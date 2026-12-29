@@ -25,7 +25,7 @@ const RDLMusic=(function(){
   }
   const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
   const fromItunes0=r=>r&&r.previewUrl?{id:'i'+r.trackId,title:r.trackName,artist:r.artistName,art:(r.artworkUrl100||'').replace('100x100','300x300'),url:r.previewUrl,link:r.trackViewUrl,explicit:r.trackExplicitness==='explicit',album:r.collectionName,year:String(r.releaseDate||'').slice(0,4),kind:r.primaryGenreName}:null;
-  const fromDeezer0=r=>r&&r.preview?{id:'d'+r.id,title:r.title_short||r.title,artist:r.artist&&r.artist.name,art:r.album&&(r.album.cover_medium||r.album.cover),url:r.preview,link:r.link,explicit:!!r.explicit_lyrics,album:r.album&&r.album.title,year:'',kind:'',aid:r.artist&&+r.artist.id||0,apic:r.artist&&r.artist.picture_medium||''}:null;
+  const fromDeezer0=r=>r&&r.preview?{id:'d'+r.id,title:r.title_short||r.title,artist:r.artist&&r.artist.name,art:r.album&&(r.album.cover_medium||r.album.cover),url:r.preview,link:r.link,explicit:!!r.explicit_lyrics,album:r.album&&r.album.title,year:'',kind:'',aid:r.artist&&+r.artist.id||0,alb:r.album&&+r.album.id||0,apic:r.artist&&r.artist.picture_medium||''}:null;
   /* Never trust third-party API data: plain-text titles and https links on known music hosts only. */
   const H=RDLSec.MEDIA_HOSTS,safe=t=>t&&(t.url=RDLSec.safeUrl(t.url,H))?Object.assign(t,{id:RDLSec.clean(t.id,40),title:RDLSec.clean(t.title,80),artist:RDLSec.clean(t.artist,60),art:RDLSec.safeUrl(t.art,H),link:RDLSec.safeUrl(t.link,H),album:RDLSec.clean(t.album||'',80),year:RDLSec.clean(t.year||'',4),kind:RDLSec.clean(t.kind||'',30),apic:RDLSec.safeUrl(t.apic||'',H)||''}):null;
   const fromItunes=r=>safe(fromItunes0(r)),fromDeezer=r=>safe(fromDeezer0(r));
@@ -41,7 +41,7 @@ const RDLMusic=(function(){
   }
   const seenAt=new Map();
   M.add=list=>list.filter(Boolean).map(t=>{let i=seenAt.get(t.id);if(i===undefined){i=M.tracks.push(t)-1;seenAt.set(t.id,i)}return i});
-  /* A shelf is a list of songs that grows as someone scrolls. key: p<Deezer playlist>, a<Deezer artist> or q<search>. */
+  /* A shelf is a list of songs that grows as someone scrolls. key: p<Deezer playlist>, a<Deezer artist>, b<Deezer album> or q<search>. */
   M.shelves={};
   M.shelf=key=>M.shelves[key]||(M.shelves[key]={key,idx:[],at:0,state:'idle',end:false});
   M.more=async function(key,genre,n=50){
@@ -50,8 +50,9 @@ const RDLMusic=(function(){
       let got;
       if(key[0]==='q'){got=(await search(id)).map(t=>({...t,genre:genre||(/reggae|dancehall|dub|ska/i.test(t.kind)?'dancehall':'rnb')}));s.end=true}
       /* some songs have no preview, so pages are read until there is a handful to show */
-      else{got=[];for(let k=0;k<4&&got.length<12&&!s.end;k++){const r=await jsonp('https://api.deezer.com/'+(key[0]==='p'?'playlist/'+id+'/tracks':'artist/'+id+'/top')+'?output=jsonp&limit='+n+'&index='+s.at);
-        if(!r||!r.data)throw new Error('empty');s.at+=n;s.end=!r.next;got.push(...r.data.map(fromDeezer).filter(Boolean).map(t=>({...t,genre})))}}
+      else{got=[];for(let k=0;k<4&&got.length<12&&!s.end;k++){const r=await jsonp('https://api.deezer.com/'+(key[0]==='p'?'playlist/'+id+'/tracks':key[0]==='b'?'album/'+id+'/tracks':'artist/'+id+'/top')+'?output=jsonp&limit='+n+'&index='+s.at);
+        if(!r||!r.data)throw new Error('empty');s.at+=n;s.end=!r.next;/* an album's songs come without its name and cover, so they are taken from the song it was found through */
+        const al=key[0]==='b'&&M.tracks.find(t=>t.alb===+id);got.push(...r.data.map(x=>al?{...x,album:{id:al.alb,title:al.album,cover_medium:al.art}}:x).map(fromDeezer).filter(Boolean).map(t=>({...t,genre})))}}
       M.add(got).forEach(i=>{if(!s.idx.includes(i))s.idx.push(i)});s.state='ok';
     }catch(e){s.state=s.idx.length?'ok':'err'}
     M.onchange();return s;

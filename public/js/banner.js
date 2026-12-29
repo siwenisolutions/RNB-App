@@ -1,4 +1,4 @@
-/* Floating picture banners: a row of the night's own photos on Home, Posts, Music and Merch.
+/* Floating picture banners: a row of the night's own photos on Home, Posts and Merch.
    They move on by themselves, stop while someone is touching them, and every one opens what it shows. */
 /* A night's first few pictures are often its posters, so the crowd photos after them are used. */
 const crowd=e=>e.photos.length>8?e.photos.slice(5):e.photos;
@@ -14,7 +14,6 @@ const BANNERS={
     {img:nightPic(2),ic:'cam2',tag:'Your night',t:'Were you there?',s:'Share your photos and reels',a:'compose',b:'Post yours'},
     {img:nightPic(5),ic:'userplus',tag:'People',t:'Find your people',s:'Follow fans, DJs and hosts',a:'explore',b:'Explore'},
     e&&{img:nightPic(8),ic:'ticket',tag:fmtDate(e.iso),t:e.name,s:e.venue+', '+e.city,a:'evinfo',v:e.id,b:'Get tickets'}]},
-  music(){return PLAYLISTS.map((p,i)=>({img:nightPic(3+i),ic:'music',tag:'Playlist',t:p.n,s:p.d,a:'plopen',v:p.id,b:'Open'}))},
   merch(){return PRODUCTS.map((p,i)=>({...p,i})).filter(p=>p.img).slice(0,5).map(p=>({img:p.img,ic:'bag',tag:p.lbl,t:p.n,s:p.p?'$'+p.p:'Ask for the price',a:'prod',v:p.i,b:'Have a look'}))}
 };
 function banners(k){
