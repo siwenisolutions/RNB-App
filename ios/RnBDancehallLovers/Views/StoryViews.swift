@@ -22,8 +22,8 @@ struct StoryRow: View {
                     ZStack(alignment: .bottomTrailing) {
                         Button { if let mine { open = mine } else { add() } } label: { ring(mine) }.accessibilityLabel("Your story")
                         Button { add() } label: {
-                            Image(systemName: "plus").font(.system(size: 12, weight: .bold)).foregroundStyle(.white).frame(width: 26, height: 26)
-                                .background(Circle().fill(Rdl.purple)).overlay(Circle().stroke(.white, lineWidth: 2))
+                            Image(systemName: "plus").font(.system(size: 12, weight: .bold)).foregroundStyle(Rdl.ink).frame(width: 26, height: 26)
+                                .background(Circle().fill(Rdl.lime)).overlay(Circle().stroke(.white, lineWidth: 2))
                         }
                         .accessibilityLabel("Add to your story")
                     }
@@ -41,12 +41,12 @@ struct StoryRow: View {
     private func add() { if !model.social.needsLogin() { path.append(Route.newStory) } }
     private func ring(_ g: StoryGroup?) -> some View {
         let f = g?.frames.last
-        return Circle().fill(look(f?.look)).overlay {
+        return Circle().fill(f == nil ? AnyShapeStyle(Color.white) : AnyShapeStyle(look(f?.look))).overlay {
             if let id = f?.photo { Photo(id: id) } else if f?.video != nil { Image(systemName: "play.fill").foregroundStyle(.white) }
-            else if f == nil { Image("Logo").resizable().scaledToFit().padding(12) }
+            else if f == nil { Image("Logo").resizable().scaledToFill() }
         }
         .clipShape(Circle()).padding(6)
-        .overlay(Circle().strokeBorder(f == nil || model.social.seenStories.contains(f!.key) ? AnyShapeStyle(Color(hex: 0xD5D3DC)) : AnyShapeStyle(AngularGradient(colors: [Rdl.lime, Rdl.mint, Rdl.blue, Rdl.lime], center: .center)), lineWidth: 3))
+        .overlay(Circle().strokeBorder(f == nil || model.social.seenStories.contains(f!.key) ? AnyShapeStyle(Rdl.blank) : AnyShapeStyle(AngularGradient(colors: [1, 3, 0, 4, 2, 5, 1].map { Rdl.six[$0] }, center: .center)), lineWidth: 3))
         .frame(width: 68, height: 68)
     }
 }
@@ -187,7 +187,7 @@ struct NewStoryView: View {
                     PhotosPicker(selection: $item, matching: .any(of: [.images, .videos])) { Text(file == nil ? "Add a photo or video" : "Choose again").frame(minHeight: 44) }
                     if file != nil { Button { file = nil; item = nil } label: { Text("Only words").frame(minHeight: 44) } }
                 }
-                .font(.rdl(15, .bold)).foregroundStyle(Rdl.purple)
+                .font(.rdl(15, .bold)).underline().foregroundStyle(Rdl.ink)
                 if file == nil {
                     HStack(spacing: 12) {
                         ForEach(looks.indices, id: \.self) { n in
@@ -198,7 +198,7 @@ struct NewStoryView: View {
                 TextField("Type something", text: $text, axis: .vertical).lineLimit(2...4).modifier(Box(radius: 22))
                     .onChange(of: text) { _, t in if t.count > 120 { text = String(t.prefix(120)) } }
                 Text("Everyone can see it for 24 hours.").font(.rdl(14)).foregroundStyle(Rdl.mute)
-                BigButton(title: busy ? "Sharing..." : "Share to your story", color: Rdl.lime) {
+                BigButton(title: busy ? "Sharing..." : "Share to your story") {
                     if busy { return }
                     if file == nil && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { model.social.say("Add a photo, or type something first."); return }
                     busy = true

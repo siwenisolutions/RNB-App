@@ -8,7 +8,7 @@ struct PersonPhoto: View {
     let author: Author
     var size: CGFloat = 44
     var body: some View {
-        Circle().fill([Rdl.pink, Rdl.blue, Rdl.mint, Rdl.yellow][author.id % 4]).frame(width: size, height: size)
+        Circle().fill(Rdl.six[author.id % 6]).frame(width: size, height: size)
             .overlay { Text(author.shown.prefix(1).uppercased()).font(.rdl(size / 2.6, .bold)).foregroundStyle(Rdl.ink) }
             .overlay {
                 if let p = author.photo, !p.isEmpty { AsyncImage(url: URL(string: Media.origin + p)) { $0.resizable().scaledToFill() } placeholder: { Color.clear }.frame(width: size, height: size).clipShape(Circle()) }
@@ -23,7 +23,7 @@ struct Box: ViewModifier {
 
 struct BigButton: View {
     let title: String
-    var color = Rdl.ink
+    var color = Rdl.lime
     let action: () -> Void
     var body: some View {
         Button(action: action) { Text(title).font(.rdl(16, .bold)).foregroundStyle(color == Rdl.lime ? Rdl.ink : .white).frame(maxWidth: .infinity, minHeight: 52).background(Capsule().fill(color)) }
@@ -56,7 +56,7 @@ struct LoginSheet: View {
                     link("Email me a code instead") { go(sendCode: true) }
                 }
                 if new {
-                    Toggle(isOn: $oldEnough) { Text("I am 16 or older. If you are under 16, make your account on our website so a parent can agree.").font(.rdl(14)) }.tint(Rdl.purple)
+                    Toggle(isOn: $oldEnough) { Text("I am 16 or older. If you are under 16, make your account on our website so a parent can agree.").font(.rdl(14)) }.tint(Rdl.green)
                 }
                 BigButton(title: busy ? "Please wait..." : new ? "Create account" : "Log in") { go() }
                 if !new { link("Forgot password?") { web = URL(string: Media.origin + "/account?forgot=1").map { WebLink(url: $0) } } }
@@ -68,7 +68,7 @@ struct LoginSheet: View {
         .sheet(item: $web) { SafariView(url: $0.url).ignoresSafeArea() }
     }
     private func link(_ title: String, _ act: @escaping () -> Void) -> some View {
-        Button(title, action: act).font(.rdl(15, .bold)).foregroundStyle(Rdl.purple).frame(minHeight: 44)
+        Button(title, action: act).font(.rdl(15, .bold)).underline().foregroundStyle(Rdl.ink).frame(minHeight: 44)
     }
     private func go(sendCode: Bool = false) {
         if busy { return }
@@ -232,8 +232,8 @@ struct NewPostView: View {
                             Text("Choose photos or videos").font(.rdl(17, .bold))
                             Text("Up to 10, from your library").font(.rdl(14)).foregroundStyle(Rdl.mute)
                         }
-                        .foregroundStyle(Rdl.ink).frame(maxWidth: .infinity, minHeight: 260).background(RoundedRectangle(cornerRadius: 32).fill(Rdl.soft))
-                    } else { Text("Choose again").font(.rdl(15, .bold)).foregroundStyle(Rdl.purple).frame(minHeight: 44) }
+                        .foregroundStyle(Rdl.ink).frame(maxWidth: .infinity, minHeight: 260).background(RoundedRectangle(cornerRadius: 26).fill(Rdl.soft))
+                    } else { Text("Choose again").font(.rdl(15, .bold)).underline().foregroundStyle(Rdl.ink).frame(minHeight: 44) }
                 }
                 if !files.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -249,7 +249,7 @@ struct NewPostView: View {
                 }
                 TextField("Write a caption...", text: $caption, axis: .vertical).lineLimit(4...10).modifier(Box(radius: 22))
                 TextField("Add location", text: $place).modifier(Box())
-                BigButton(title: busy ? "Sharing..." : "Share", color: Rdl.lime) {
+                BigButton(title: busy ? "Sharing..." : "Share") {
                     if busy { return }
                     if files.isEmpty { model.social.say("Choose a photo or video first."); return }
                     busy = true

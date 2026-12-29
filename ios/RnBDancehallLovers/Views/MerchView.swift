@@ -8,50 +8,48 @@ struct MerchView: View {
 
     var body: some View {
         let kinds = Array(Set(model.products.map(\.kind))).sorted()
-        let priced = model.products.compactMap(\.priceCents)
         let list = model.products.filter { kind == "all" || $0.kind == kind }
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Banner(section: "Merch", title: "Official\nmerch",
-                       detail: "\(model.products.count) pieces in the official collection\n" + kinds.joined(separator: ", ").capitalized + " · " + (priced.min().map { "From $\($0 / 100)" } ?? "Ask us for prices"),
-                       action: "Shop now", icon: "bag", onAction: { web = WebLink(url: URL(string: "\(Media.origin)/shop")!) }) {
-                    Slideshow(ids: [463, 24, 36, 485, 55])
-                }
+                TopBar { CircleButton(icon: "bag", label: "Open the shop") { web = WebLink(url: URL(string: "\(Media.origin)/shop")!) } }
+                BigTitle(title: "Official merch")
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(["all"] + kinds, id: \.self) { k in ChipView(title: k.capitalized, on: kind == k, color: Rdl.purple) { kind = k } }
-                    }
-                    .padding(.horizontal, 20).padding(.bottom, 14)
+                    HStack(spacing: 8) { ForEach(["all"] + kinds, id: \.self) { k in Tag(title: k.capitalized, on: kind == k) { kind = k } } }.padding(.horizontal, 16)
                 }
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                    ForEach(list) { p in
-                        Button { path.append(Route.product(p.id)) } label: {
-                            Color.clear.aspectRatio(0.72, contentMode: .fit).overlay { Photo(id: p.photos.first) }
-                                .overlay { LinearGradient(colors: [.clear, Rdl.ink.opacity(0.9)], startPoint: .center, endPoint: .bottom) }
-                                .overlay(alignment: .topLeading) { Text(p.kind.capitalized).font(.rdl(13, .semibold)).foregroundStyle(Rdl.ink).padding(.horizontal, 11).padding(.vertical, 5).background(Capsule().fill(Rdl.lime)).padding(12) }
-                                .overlay(alignment: .bottom) {
-                                    HStack(alignment: .bottom, spacing: 8) {
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text(p.name).font(.rdl(16, .bold)).lineLimit(3).multilineTextAlignment(.leading)
-                                            Text(p.inStock ? p.priceText : "Sold out").font(.rdl(13, .semibold)).multilineTextAlignment(.leading).opacity(0.85)
-                                        }
-                                        .foregroundStyle(.white)
-                                        Spacer(minLength: 0)
-                                        Image(systemName: "plus").font(.system(size: 15, weight: .bold)).foregroundStyle(Rdl.ink).frame(width: 38, height: 38).background(Circle().fill(.white))
-                                    }
-                                    .padding(14)
-                                }
-                                .clipShape(RoundedRectangle(cornerRadius: 26))
-                        }
-                        .accessibilityLabel(p.name)
-                    }
+                .padding(.bottom, 10)
+                PictureBanners(pics: banners)
+                if model.products.isEmpty { Note(text: "Nothing here yet.") }
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12, alignment: .top), GridItem(.flexible(), spacing: 12, alignment: .top)], spacing: 12) {
+                    ForEach(list) { p in Button { path.append(Route.product(p.id)) } label: { ProductCard(product: p) }.accessibilityLabel(p.name) }
                 }
                 .padding(.horizontal, 16)
             }
-            .padding(.bottom, 120)
+            .padding(.bottom, 130)
         }
-        .background(Rdl.soft)
+        .background(Rdl.page)
+        .refreshable { await model.refresh() }
         .sheet(item: $web) { SafariView(url: $0.url).ignoresSafeArea() }
+    }
+
+    private var banners: [Pic] {
+        model.products.filter { !$0.photos.isEmpty }.prefix(5).map { p in
+            Pic(photo: p.photos.first, icon: "bag", tag: p.kind.capitalized, title: p.name, line: p.inStock ? p.priceText : "Sold out", button: "Have a look") { path.append(Route.product(p.id)) }
+        }
+    }
+}
+
+struct ProductCard: View {
+    let product: Product
+    var body: some View {
+        let p = product
+        VStack(alignment: .leading, spacing: 3) {
+            Color.clear.aspectRatio(1, contentMode: .fit).overlay { Photo(id: p.photos.first) }.clipShape(RoundedRectangle(cornerRadius: 14)).padding(.bottom, 6)
+            Text(p.name).font(.rdl(15, .bold)).lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
+            Text(p.inStock ? p.priceText : "Sold out").font(.rdl(13.5)).foregroundStyle(p.priceCents != nil && p.inStock ? Rdl.ink : Rdl.mute)
+            Text(!p.inStock ? "Sold out" : p.priceCents != nil ? "Buy" : "Enquire").font(.rdl(14.5, .bold))
+                .frame(maxWidth: .infinity, minHeight: 44).background(Capsule().fill(p.inStock ? Rdl.lime : Rdl.line)).padding(.top, 6)
+        }
+        .foregroundStyle(Rdl.ink).padding(10).background(RoundedRectangle(cornerRadius: 22).fill(.white))
     }
 }
 
@@ -82,15 +80,14 @@ struct ProductView: View {
                 Text(p.name).font(.rdl(25, .heavy)).padding(.top, 16)
                 if !p.description.isEmpty { Text(plain(p.description)).font(.rdl(15)).foregroundStyle(Rdl.mute).padding(.top, 8) }
                 Facts(items: [("checkmark", "Official merch"), ("mappin", "Delivered in 14 days"), ("arrow.clockwise", "7-day returns"), ("lock", "Safe card payment")])
-                Text(p.priceText).font(.rdl(28, .heavy))
-                if !p.inStock { Text("Sold out").font(.rdl(14, .bold)).foregroundStyle(Rdl.pink) }
+                Text(p.inStock ? p.priceText : "Sold out").font(.rdl(28, .heavy))
                 if !p.sizes.isEmpty {
                     Text("Size").font(.rdl(16, .bold)).padding(.top, 14).padding(.bottom, 8)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(p.sizes, id: \.self) { s in
                                 Button(s) { size = s }.font(.rdl(15, .bold)).foregroundStyle(Rdl.ink).padding(.horizontal, 18).padding(.vertical, 11)
-                                    .background(Capsule().fill((size ?? p.sizes.first) == s ? Rdl.lime : Rdl.soft))
+                                    .background(Capsule().fill((size ?? p.sizes.first) == s ? Rdl.yellow : Rdl.soft))
                             }
                         }
                     }

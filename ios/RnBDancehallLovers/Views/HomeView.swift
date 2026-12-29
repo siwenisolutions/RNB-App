@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HomeView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
     @Binding var path: NavigationPath
     @Binding var tab: Tab
     @State private var q = ""
@@ -9,82 +10,127 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                let next = model.next
-                Banner(section: "Home", title: "Old is the\nnew vibe",
-                       detail: next.map { "Up next: \($0.name)\n\(Fmt.day($0.start)) · \($0.venue)" } ?? "90s and 00s R&B, dancehall and old school classics.",
-                       action: next == nil ? "See events" : "Get tickets", icon: "ticket",
-                       onAction: { if let next { path.append(Route.event(next.id)) } else { tab = .tickets } }, colours: true) {
-                    VideoBanner(url: Media.headerVideo)
+                TopBar {
+                    CircleButton(icon: "mappin.and.ellipse", label: "Map") { tab = .map }
+                    CircleButton(icon: "person", label: "My profile") { tab = .profile }
                 }
-                HStack {
-                    Text("Explore events").font(.rdl(20, .bold))
-                    Spacer()
-                    Button { tab = .map } label: { Label("Map", systemImage: "mappin").font(.rdl(15, .semibold)).foregroundStyle(Rdl.mute) }
-                }
-                .padding(.horizontal, 20).padding(.top, 6)
-                HStack(spacing: 10) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(Rdl.mute)
-                    TextField("Search events", text: $q).font(.rdl(16)).autocorrectionDisabled()
-                }
-                .padding(.horizontal, 16).frame(height: 50).background(Capsule().fill(.white)).padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 6)
-                let found = model.upcoming.filter { q.isEmpty || "\($0.name) \($0.venue) \($0.city)".localizedCaseInsensitiveContains(q) }
-                if !model.upcoming.isEmpty && found.isEmpty { Text("No event matches that. Try a city or a venue.").font(.rdl(14)).foregroundStyle(Rdl.mute).padding(20) }
-                if model.upcoming.isEmpty {
-                    Text("New dates are on the way. Follow us so you hear first.").font(.rdl(14)).foregroundStyle(Rdl.mute).padding(20)
-                }
-                ForEach(found) { e in EventCard(event: e).onTapGesture { path.append(Route.event(e.id)) } }
-                if !model.past.isEmpty {
-                    SectionTitle(title: "Recent nights").padding(.top, 22).padding(.bottom, 12)
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        LazyHStack(spacing: 12) {
-                            ForEach(model.past) { e in
-                                ZStack(alignment: .bottomLeading) {
-                                    Photo(id: e.photos.first ?? e.cover)
-                                    LinearGradient(colors: [.clear, Rdl.ink.opacity(0.8)], startPoint: .center, endPoint: .bottom)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(e.name).font(.rdl(16, .bold)).lineLimit(2)
-                                        Text("\(Fmt.day(e.start)) · \(e.photoCount) photos").font(.rdl(13, .semibold)).opacity(0.85)
-                                    }
-                                    .foregroundStyle(.white).padding(16)
-                                }
-                                .frame(width: 220, height: 270).clipShape(RoundedRectangle(cornerRadius: 26))
-                                .onTapGesture { path.append(Route.event(e.id)) }
-                            }
-                        }
-                        .padding(.horizontal, 20)
-                    }
-                }
-                if let about = model.site.aboutText, !about.isEmpty {
-                    SectionTitle(title: "About us").padding(.top, 22)
-                    Text(about.trimmingCharacters(in: .whitespacesAndNewlines)).font(.rdl(14)).padding(.horizontal, 20).padding(.vertical, 8)
-                }
+                BigTitle(title: (model.next.map { "\($0.city)? " } ?? "") + "Say less.")
+                SearchBar(text: $q, hint: "Search events and venues").padding(.horizontal, 16)
+                shortcuts
+                PictureBanners(pics: banners)
+                SectionTitle(title: "What’s on", icon: "ticket", tint: Rdl.hot) { tab = .tickets }
+                events
+                more
             }
-            .padding(.bottom, 120)
+            .padding(.bottom, 130)
         }
-        .background(Rdl.soft)
+        .background(Rdl.page)
         .refreshable { await model.refresh() }
+    }
+
+    private func feed(_ view: String) { model.feedView = view; tab = .feed }
+
+    private var shortcuts: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 0) {
+                shortcut(0, "Tickets", "ticket") { tab = .tickets }
+                shortcut(1, "Reels", "play.circle") { feed("reels") }
+                shortcut(2, "Music", "music.note") { feed("music") }
+                shortcut(3, "Merch", "bag") { tab = .merch }
+                shortcut(4, "Photos", "camera") { path.append(Route.official) }
+                shortcut(5, "Map", "map") { tab = .map }
+            }
+            .padding(.horizontal, 10)
+        }
+        .padding(.top, 18).padding(.bottom, 8)
+    }
+    private func shortcut(_ n: Int, _ title: String, _ icon: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                Image(systemName: icon).font(.system(size: 20, weight: .medium)).frame(width: 56, height: 56).background(Circle().fill(Rdl.six[n]))
+                Text(title).font(.rdl(12, .semibold))
+            }
+            .foregroundStyle(Rdl.ink).frame(width: 80)
+        }
+    }
+
+    private var banners: [Pic] {
+        var out: [Pic] = []
+        if let e = model.next {
+            out.append(Pic(photo: model.nightPic(1), icon: "ticket", tag: "Next night", title: e.name, line: "\(Fmt.day(e.start)) · \(e.venue)", button: "Get tickets") { path.append(Route.event(e.id)) })
+        }
+        if let e = model.past.first(where: { $0.photos.count >= 4 }) {
+            out.append(Pic(photo: e.crowd.dropFirst(2).first ?? e.cover, icon: "camera", tag: "Photos are up", title: e.name, line: "\(e.photoCount) photos from the night", button: "See photos") { path.append(Route.event(e.id)) })
+        }
+        out.append(Pic(photo: model.nightPic(4), icon: "music.note", tag: "Music", title: "Get in the mood", line: "R&B and dancehall playlists", button: "Press play") { feed("music") })
+        return out
+    }
+
+    @ViewBuilder private var events: some View {
+        let found = model.upcoming.filter { q.isEmpty || "\($0.name) \($0.venue) \($0.city)".localizedCaseInsensitiveContains(q) }
+        if model.upcoming.isEmpty { Note(text: "New dates are on the way. Follow us so you hear first.") }
+        else if found.isEmpty { Note(text: "No event matches that. Try a city or a venue.") }
+        else if found.count == 1 { EventCard(event: found[0], big: true) { path.append(Route.event(found[0].id)) }.padding(.horizontal, 16) }
+        else { Rail { ForEach(found) { e in EventCard(event: e) { path.append(Route.event(e.id)) }.frame(width: 228) } } }
+    }
+
+    @ViewBuilder private var more: some View {
+        if !model.products.isEmpty {
+            SectionTitle(title: "Official merch", icon: "bag", tint: Rdl.sky) { tab = .merch }
+            Rail { ForEach(model.products) { p in Button { path.append(Route.product(p.id)) } label: { SmallCard(photo: p.photos.first, name: p.name, line: p.inStock ? p.priceText : "Sold out") } } }
+        }
+        let nights = model.past.filter { $0.photos.count >= 4 }
+        if !nights.isEmpty {
+            SectionTitle(title: "Past nights", icon: "camera", tint: Rdl.violet) { path.append(Route.official) }
+            Rail { ForEach(nights) { e in Button { path.append(Route.event(e.id)) } label: { NightCard(event: e) } } }
+        }
+        SectionTitle(title: "Playlists", icon: "music.note", tint: Rdl.green) { feed("music") }
+        Rail { ForEach(playlists, id: \.id) { p in Button { openURL(p.link) } label: { SmallCard(photo: p.photo, name: p.name, line: p.about) } } }
     }
 }
 
-struct EventCard: View {
+/* Four photos from one night in a white frame. */
+struct NightCard: View {
     let event: Event
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            Photo(id: event.cover)
-            LinearGradient(colors: [.clear, Rdl.ink.opacity(0.85)], startPoint: .center, endPoint: .bottom)
-            VStack(alignment: .leading, spacing: 4) {
-                Label("\(event.country) · \(event.city)", systemImage: "mappin").font(.rdl(13, .semibold)).foregroundStyle(Rdl.ink)
-                    .padding(.horizontal, 10).padding(.vertical, 5).background(Capsule().fill(.white))
-                Spacer()
-                Text(event.name).font(.rdl(20, .bold)).lineLimit(2)
-                Text("\(Fmt.day(event.start)) · \(Fmt.time(event.start)) · \(event.venue)" + (event.soldOut ? " · Sold out" : ""))
-                    .font(.rdl(13, .semibold)).opacity(0.85).lineLimit(1)
+        let four = Array(event.crowd.prefix(4))
+        VStack(alignment: .leading, spacing: 8) {
+            Grid(horizontalSpacing: 3, verticalSpacing: 3) {
+                ForEach([0, 2], id: \.self) { row in
+                    GridRow { ForEach([row, row + 1], id: \.self) { n in Photo(id: four.indices.contains(n) ? four[n] : nil).clipShape(RoundedRectangle(cornerRadius: 13)) } }
+                }
             }
-            .foregroundStyle(.white).padding(16)
+            .padding(5).frame(width: 150, height: 150).background(RoundedRectangle(cornerRadius: 20).fill(.white))
+            Text(event.name).font(.rdl(14, .bold)).foregroundStyle(Rdl.ink).lineLimit(1)
         }
-        .frame(height: 230).clipShape(RoundedRectangle(cornerRadius: 30))
-        .padding(.horizontal, 20).padding(.vertical, 8)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
+        .frame(width: 150)
+    }
+}
+
+/* A night as a tall poster: when at the top, name, place and price at the bottom. */
+struct EventCard: View {
+    let event: Event
+    var big = false
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Color.clear.aspectRatio(big ? 0.82 : 0.68, contentMode: .fit)
+                .overlay { Photo(id: event.flyers.first ?? event.cover, small: !big) }
+                .overlay { LinearGradient(stops: [.init(color: .clear, location: 0.3), .init(color: .black.opacity(0.72), location: 0.7), .init(color: .black.opacity(0.9), location: 1)], startPoint: .top, endPoint: .bottom) }
+                .overlay(alignment: .topLeading) {
+                    Text("\(Fmt.day(event.start)) · \(Fmt.time(event.start))").font(.rdl(12, .semibold)).foregroundStyle(Rdl.ink)
+                        .padding(.horizontal, 12).padding(.vertical, 6).background(Capsule().fill(.white)).padding(12)
+                }
+                .overlay(alignment: .bottomLeading) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(event.name).font(.rdl(big ? 28 : 20, .heavy)).kerning(-0.4).lineLimit(3)
+                        Text("\(event.venue), \(event.city)").font(.rdl(13)).lineLimit(1)
+                        Text(event.priceLine).font(.rdl(14, .bold))
+                    }
+                    .multilineTextAlignment(.leading).foregroundStyle(.white).padding(16)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 26))
+        }
+        .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
     }
 }

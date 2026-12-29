@@ -137,7 +137,7 @@ struct Product: Identifiable, Hashable {
     let sizes: [String]
     let photos: [Int]
     var priceText: String {
-        guard let p = priceCents else { return "Price on request" }
+        guard let p = priceCents else { return "Ask for the price" }
         let v = Double(p) / 100
         return v == v.rounded() ? "$\(Int(v))" : String(format: "$%.2f", v)
     }
@@ -147,5 +147,4 @@ enum Media {
     static let origin = "https://rnbdancehalllovers.co.zw"
     /* the website keeps a 1600 px copy and a 640 px copy of every photo; lists use the small one */
     static func photo(_ id: Int, small: Bool = true) -> URL { URL(string: "\(origin)/media/\(id).webp" + (small ? "?size=thumb" : ""))! }
-    static let headerVideo = URL(string: "\(origin)/media/501")!
 }

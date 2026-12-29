@@ -9,29 +9,30 @@ private let reels: [(String, String)] = [
     ("-MpTSrN6F-0", "He took over the dance floor"), ("0m7gj1H4-v4", "Take a Bow, everybody singing"),
     ("Spy0a0A7D4U", "Alkaline lights up the place"),
 ]
-private let playlists: [(id: String, name: String, about: String, photo: Int)] = [
-    ("37i9dQZF1DX4SBhb3fqCJd", "RNB X", "Where R&B lives", 24), ("37i9dQZF1DX2UgsUIg75Vg", "Chilled R&B", "Slow, smooth R&B", 463),
-    ("37i9dQZF1DXan38dNVDdl4", "Dancehall Official", "Dancehall and bashment", 485), ("37i9dQZF1DX7GUbRHVEX42", "Irie", "Reggae and island vibes", 36),
+struct Playlist {
+    let id, name, about: String
+    let photo: Int
+    var link: URL { URL(string: "https://open.spotify.com/playlist/\(id)")! }
+}
+let playlists = [
+    Playlist(id: "37i9dQZF1DX4SBhb3fqCJd", name: "RNB X", about: "Where R&B lives", photo: 24), Playlist(id: "37i9dQZF1DX2UgsUIg75Vg", name: "Chilled R&B", about: "Slow, smooth R&B", photo: 463),
+    Playlist(id: "37i9dQZF1DXan38dNVDdl4", name: "Dancehall Official", about: "Dancehall and bashment", photo: 485), Playlist(id: "37i9dQZF1DX7GUbRHVEX42", name: "Irie", about: "Reggae and island vibes", photo: 36),
 ]
 
 struct FeedView: View {
     @Environment(AppModel.self) private var model
     @Binding var path: NavigationPath
-    @State private var view = "posts"
 
     var body: some View {
+        let view = model.feedView, dark = view == "reels"
         VStack(spacing: 0) {
-            HStack(spacing: 10) {
-                Image("Logo").resizable().scaledToFit().frame(height: 38)
-                ForEach([("posts", "Posts"), ("reels", "Reels"), ("music", "Music")], id: \.0) { item in
-                    Button(item.1) { view = item.0 }.font(.rdl(15, .bold)).foregroundStyle(Rdl.ink)
-                        .lineLimit(1).fixedSize().padding(.horizontal, 14).padding(.vertical, 9).background(Capsule().fill(view == item.0 ? Rdl.pink : Rdl.soft))
-                }
-                Spacer(minLength: 0)
-                Button { if !model.social.needsLogin() { path.append(Route.newPost) } } label: { Image(systemName: "plus").font(.system(size: 18, weight: .semibold)).foregroundStyle(Rdl.ink).frame(width: 44, height: 44).background(Circle().fill(Rdl.soft)) }
-                    .accessibilityLabel("New post")
+            TopBar { CircleButton(icon: "plus", label: "New post", dark: dark) { newPost() } }
+            HStack(spacing: 0) {
+                part("posts", "Posts", "square.grid.2x2", dark)
+                part("reels", "Reels", "play.circle", dark)
+                part("music", "Music", "music.note", dark)
             }
-            .padding(.horizontal, 16).padding(.top, 60).padding(.bottom, 10)
+            .padding(.horizontal, 16)
             switch view {
             case "reels": ReelsView(path: $path)
             case "music": MusicView()
@@ -39,14 +40,37 @@ struct FeedView: View {
                 ScrollView {
                     LazyVStack(spacing: 0) {
                         StoryRow(path: $path)
+                        PictureBanners(pics: banners)
                         ForEach(model.feed) { p in PostCard(post: p, path: $path) }
                     }
-                    .padding(.bottom, 120)
+                    .padding(.top, 10).padding(.bottom, 130)
                 }
                 .refreshable { await model.refresh() }
             }
         }
-        .background(view == "reels" ? Color.black : Color.white)
+        .background(dark ? Color.black : Rdl.page)
+    }
+
+    private func newPost() { if !model.social.needsLogin() { path.append(Route.newPost) } }
+
+    private func part(_ key: String, _ title: String, _ icon: String, _ dark: Bool) -> some View {
+        let on = model.feedView == key, color: Color = dark ? .white : Rdl.ink
+        return Button { model.feedView = key } label: {
+            VStack(spacing: 0) {
+                Image(systemName: icon).font(.system(size: 20, weight: .medium)).foregroundStyle(color.opacity(on ? 1 : 0.5)).frame(maxWidth: .infinity, maxHeight: .infinity)
+                Rectangle().fill(on ? color : .clear).frame(height: 3)
+            }
+            .frame(height: 46).contentShape(Rectangle())
+        }
+        .accessibilityLabel(title).accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private var banners: [Pic] {
+        var out = [Pic(photo: model.nightPic(3), icon: "camera", tag: "Were you there?", title: "Share your photos and reels", line: "Everyone in the feed can see them", button: "Post yours") { newPost() }]
+        if let e = model.next {
+            out.append(Pic(photo: model.nightPic(5), icon: "ticket", tag: "Next night", title: e.name, line: "\(Fmt.day(e.start)) · \(e.venue)", button: "Get tickets") { path.append(Route.event(e.id)) })
+        }
+        return out
     }
 }
 
@@ -67,7 +91,7 @@ struct PostCard: View {
                 Button { if post.author == nil { path.append(Route.official) } } label: {
                     HStack(spacing: 10) {
                         if let a = post.author { PersonPhoto(author: a) }
-                        else { Image("Logo").resizable().scaledToFit().padding(7).frame(width: 44, height: 44).background(Circle().fill(Rdl.ink)) }
+                        else { Image("Logo").resizable().scaledToFit().frame(width: 44, height: 44) }
                         VStack(alignment: .leading, spacing: 1) {
                             HStack(spacing: 4) { Text(name).font(.rdl(16, .bold)); if post.author == nil { Image(systemName: "checkmark.seal.fill").foregroundStyle(Rdl.blue).font(.system(size: 13)) } }
                             if !post.place.isEmpty { Text(post.place).font(.rdl(13)).foregroundStyle(Rdl.mute) }
@@ -78,12 +102,12 @@ struct PostCard: View {
                 Spacer()
                 if post.author != nil { PostOptions(post: post) }
                 else if !model.following {
-                    Button("Follow") { model.following = true }.font(.rdl(15, .bold)).foregroundStyle(.white)
-                        .padding(.horizontal, 16).padding(.vertical, 8).background(Capsule().fill(Rdl.blue))
+                    Button("Follow") { model.following = true }.font(.rdl(14, .bold)).foregroundStyle(Rdl.ink)
+                        .padding(.horizontal, 18).frame(height: 44).background(Capsule().fill(Rdl.lime))
                 }
             }
             if let v = post.video, post.photos.isEmpty {
-                VideoBanner(url: URL(string: "\(Media.origin)/media/\(v)")!).aspectRatio(0.95, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 32))
+                VideoBanner(url: URL(string: "\(Media.origin)/media/\(v)")!).aspectRatio(0.95, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 26))
             } else if !post.photos.isEmpty { ZStack(alignment: .topTrailing) {
                 TabView(selection: $page) {
                     ForEach(Array(post.photos.enumerated()), id: \.offset) { n, id in Photo(id: id).tag(n) }
@@ -95,7 +119,7 @@ struct PostCard: View {
                 }
             }
             .aspectRatio(0.95, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: 32)) }
+            .clipShape(RoundedRectangle(cornerRadius: 26)) }
             HStack(spacing: 14) {
                 Button { model.social.like(post.id) } label: {
                     HStack(spacing: 6) { Image(systemName: liked ? "heart.fill" : "heart").font(.system(size: 24)); if likes > 0 { Text("\(likes)").font(.rdl(14, .bold)) } }
@@ -257,21 +281,22 @@ struct MusicView: View {
     @Environment(\.openURL) private var openURL
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 16) {
                 ForEach(playlists, id: \.id) { pl in
-                    Button { openURL(URL(string: "https://open.spotify.com/playlist/\(pl.id)")!) } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Photo(id: pl.photo).aspectRatio(1, contentMode: .fit)
-                                .overlay(alignment: .bottomTrailing) { Image(systemName: "music.note").foregroundStyle(.white).padding(10) }
-                            Text(pl.name).font(.rdl(16, .bold)).padding(.horizontal, 12).padding(.top, 8)
-                            Text(pl.about).font(.rdl(13)).foregroundStyle(Rdl.mute).padding(.horizontal, 12).padding(.bottom, 12)
+                    Button { openURL(pl.link) } label: {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Color.clear.aspectRatio(1, contentMode: .fit).overlay { Photo(id: pl.photo, small: false) }
+                                .overlay(alignment: .bottomTrailing) { Image(systemName: "play.fill").font(.system(size: 16)).frame(width: 44, height: 44).background(Circle().fill(Rdl.lime)).padding(10) }
+                                .clipShape(RoundedRectangle(cornerRadius: 20)).padding(.bottom, 7)
+                            Text(pl.name).font(.rdl(15, .bold)).lineLimit(1)
+                            Text(pl.about).font(.rdl(13)).foregroundStyle(Rdl.mute).lineLimit(1)
                         }
                         .foregroundStyle(Rdl.ink)
-                        .background(Rdl.soft).clipShape(RoundedRectangle(cornerRadius: 24))
                     }
+                    .accessibilityHint("Plays on Spotify")
                 }
             }
-            .padding(16).padding(.bottom, 120)
+            .padding(.horizontal, 16).padding(.top, 18).padding(.bottom, 130)
         }
     }
 }
@@ -288,7 +313,7 @@ struct OfficialView: View {
             VStack(alignment: .leading, spacing: 10) {
                 CircleButton(icon: "chevron.left", label: "Back") { dismiss() }
                 HStack {
-                    Image("Logo").resizable().scaledToFit().padding(14).frame(width: 86, height: 86).background(Circle().fill(Rdl.ink))
+                    Image("Logo").resizable().scaledToFit().frame(width: 86, height: 86)
                     Spacer()
                     stat("\(model.posts.count)", "posts"); Spacer(); stat("\(photos.count)", "photos"); Spacer(); stat("\(model.all.count)", "events")
                     Spacer()
@@ -297,8 +322,8 @@ struct OfficialView: View {
                 Text("Music · Live events").font(.rdl(13)).foregroundStyle(Rdl.mute)
                 Text((model.site.heroText ?? "Old is the new vibe.").replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)).font(.rdl(14))
                 Button { model.following.toggle() } label: {
-                    Text(model.following ? "Following" : "Follow").font(.rdl(15, .bold)).foregroundStyle(model.following ? Rdl.ink : .white)
-                        .frame(maxWidth: .infinity, minHeight: 44).background(RoundedRectangle(cornerRadius: 14).fill(model.following ? Rdl.soft : Rdl.purple))
+                    Text(model.following ? "Following" : "Follow").font(.rdl(15, .bold)).foregroundStyle(Rdl.ink)
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Capsule().fill(model.following ? .white : Rdl.lime))
                 }
             }
             .padding(16).padding(.top, 50)
@@ -311,7 +336,7 @@ struct OfficialView: View {
             .padding(.bottom, 40)
         }
         .ignoresSafeArea(edges: .top)
-        .background(.white)
+        .background(Rdl.page)
     }
 
     private func stat(_ n: String, _ l: String) -> some View {
@@ -332,6 +357,6 @@ struct PostView: View {
             }
         }
         .ignoresSafeArea(edges: .top)
-        .background(.white)
+        .background(Rdl.page)
     }
 }

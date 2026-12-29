@@ -30,8 +30,8 @@ struct RnBApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                if !started { StartView { withAnimation(.easeOut(duration: 0.45)) { started = true } } }
-                else if !model.onboarded { OnboardingView() }
+                if !started { StartView { withAnimation(.easeOut(duration: 0.45)) { started = true } }.environment(\.blank, Rdl.ink) }
+                else if !model.onboarded { OnboardingView().environment(\.blank, Rdl.ink) }
                 else { MainTabs(link: $link) }
             }
             .overlay { SeasonLayer(mode: model.site.season ?? "auto") }
@@ -75,13 +75,13 @@ struct MainTabs: View {
                     switch tab {
                     case .home: HomeView(path: $path, tab: $tab)
                     case .tickets: TicketsView(path: $path)
-                    case .map: MapScreen(path: $path)
+                    case .map: MapScreen(path: $path, tab: $tab)
                     case .feed: FeedView(path: $path)
                     case .merch: MerchView(path: $path)
                     case .profile: ProfileView(path: $path)
                     }
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity).foregroundStyle(Rdl.ink)
                 TabBar(tab: $tab)
             }
             .ignoresSafeArea(edges: .top)
@@ -126,33 +126,28 @@ struct MainTabs: View {
     }
 }
 
+/* The web app's bar: a white pill of icons with one lime circle that slides to the screen you are on. */
 struct TabBar: View {
     @Binding var tab: Tab
-    private let items: [(Tab, String, String, Color)] = [
-        (.home, "Home", "house", Rdl.pink), (.tickets, "Tickets", "ticket", Rdl.yellow), (.map, "Map", "map", Rdl.blue),
-        (.feed, "Feed", "doc.text.image", Rdl.lime), (.merch, "Merch", "bag", Rdl.mint), (.profile, "Profile", "person", Color(hex: 0xFFA24C)),
+    @Namespace private var slide
+    private let items: [(Tab, String, String)] = [
+        (.home, "Home", "house"), (.map, "Map", "map"), (.feed, "Feed", "play.circle"),
+        (.tickets, "Tickets", "ticket"), (.merch, "Merch", "bag"), (.profile, "Profile", "person"),
     ]
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 6) {
             ForEach(items, id: \.0) { item in
-                let (t, label, icon, color) = item
-                Button { tab = t } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: icon).font(.system(size: 19, weight: .medium))
-                        Text(label).font(.rdl(10, .semibold))
-                    }
-                    .foregroundStyle(Rdl.ink)
-                    .frame(width: 56, height: 56)
-                    .background(Circle().fill(tab == t ? color : .clear))
+                Button { withAnimation(.spring(duration: 0.35)) { tab = item.0 } } label: {
+                    Image(systemName: item.2).font(.system(size: 20, weight: .medium)).foregroundStyle(Rdl.ink).frame(width: 46, height: 46)
+                        .background { if tab == item.0 { Circle().fill(Rdl.lime).matchedGeometryEffect(id: "on", in: slide) } }
+                        .contentShape(Circle())
                 }
-                .frame(maxWidth: .infinity)
-                .accessibilityLabel(label)
-                .accessibilityAddTraits(tab == t ? .isSelected : [])
+                .accessibilityLabel(item.1)
+                .accessibilityAddTraits(tab == item.0 ? .isSelected : [])
             }
         }
-        .padding(.vertical, 8)
-        .background(Capsule().fill(.white).shadow(color: .black.opacity(0.12), radius: 18, y: 6))
-        .padding(.horizontal, 14)
+        .padding(7)
+        .background(Capsule().fill(.white).shadow(color: .black.opacity(0.14), radius: 16, y: 6))
         .padding(.bottom, 6)
     }
 }

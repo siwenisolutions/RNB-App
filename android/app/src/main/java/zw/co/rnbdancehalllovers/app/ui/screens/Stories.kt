@@ -147,7 +147,7 @@ fun StoryScreen(vm: AppViewModel, nav: NavController, start: String) {
 private fun Ring(name: String, frames: List<StoryFrame>, seen: Boolean, onClick: () -> Unit) {
     val f = frames.lastOrNull()
     val edge = if (f == null || seen) SolidColor(Rdl.Blank) else Brush.sweepGradient(listOf(1, 3, 0, 4, 2, 5, 1).map { Rdl.Six[it] })
-    Box(Modifier.size(68.dp).border(3.dp, edge, CircleShape).padding(6.dp).clip(CircleShape).background(look(f?.look ?: 0)).semantics { contentDescription = "$name, story" }.clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(68.dp).border(3.dp, edge, CircleShape).padding(6.dp).clip(CircleShape).background(if (f == null) SolidColor(Color.White) else look(f.look ?: 0)).semantics { contentDescription = "$name, story" }.clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         if (f?.photo != null) Photo(f.photo, Modifier.fillMaxSize()) else if (f?.video != null) Icon(Icons.Outlined.PlayArrow, null, tint = Color.White) else if (f == null) Logo(56.dp)
     }
 }

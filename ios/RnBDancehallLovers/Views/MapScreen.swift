@@ -5,6 +5,8 @@ import MapKit
 struct MapScreen: View {
     @Environment(AppModel.self) private var model
     @Binding var path: NavigationPath
+    @Binding var tab: Tab
+    @State private var q = ""
     @State private var camera: MapCameraPosition = .automatic
     @State private var location = CLLocationManager()
 
@@ -20,30 +22,39 @@ struct MapScreen: View {
                     }
                 }
             }
-            .mapControls { MapUserLocationButton(); MapCompass() }
+            .mapControls { MapCompass() }
             .onAppear { location.requestWhenInUseAuthorization() }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
-                    ForEach(events) { e in
-                        Button {
-                            withAnimation { camera = .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: e.lat, longitude: e.lng), span: MKCoordinateSpan(latitudeDelta: 0.15, longitudeDelta: 0.15))) }
-                            path.append(Route.event(e.id))
-                        } label: {
-                            HStack(spacing: 12) {
-                                Photo(id: e.cover).frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 16))
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(e.name).font(.rdl(16, .bold)).lineLimit(1)
-                                    Text("\(Fmt.day(e.start)) · \(e.venue), \(e.city)").font(.rdl(13)).foregroundStyle(Rdl.mute).lineLimit(1)
-                                }
-                            }
-                            .foregroundStyle(Rdl.ink).padding(12).frame(width: 290, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 24).fill(.white))
-                        }
-                    }
-                }
-                .padding(.horizontal, 12)
+            VStack(alignment: .leading, spacing: 0) {
+                SearchBar(text: $q, hint: "Where to?", fill: Rdl.page)
+                let found = events.filter { q.isEmpty || "\($0.name) \($0.venue) \($0.city)".localizedCaseInsensitiveContains(q) }
+                if found.isEmpty { Text("No event matches that. Try a city or a venue.").font(.rdl(14)).foregroundStyle(Rdl.mute).padding(.horizontal, 8).padding(.vertical, 14) }
+                ForEach(found.prefix(2)) { e in row(e) }
             }
-            .padding(.bottom, 100)
+            .padding(12).background(RoundedRectangle(cornerRadius: 26).fill(.white)).padding(.horizontal, 16).padding(.bottom, 84)
+        }
+        .overlay(alignment: .top) {
+            TopBar {
+                CircleButton(icon: "location", label: "Near me") { withAnimation { camera = .userLocation(fallback: .automatic) } }
+                CircleButton(icon: "ticket", label: "All tickets") { tab = .tickets }
+            }
+        }
+    }
+
+    private func row(_ e: Event) -> some View {
+        Button {
+            withAnimation { camera = .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: e.lat, longitude: e.lng), span: MKCoordinateSpan(latitudeDelta: 0.15, longitudeDelta: 0.15))) }
+            path.append(Route.event(e.id))
+        } label: {
+            HStack(spacing: 12) {
+                Photo(id: e.flyers.first ?? e.cover).frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 14))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(e.name).font(.rdl(16, .bold)).lineLimit(1)
+                    Text("\(Fmt.day(e.start)) · \(e.venue), \(e.city)").font(.rdl(13)).foregroundStyle(Rdl.mute).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.right").font(.system(size: 15, weight: .semibold))
+            }
+            .foregroundStyle(Rdl.ink).padding(.top, 12)
         }
     }
 }

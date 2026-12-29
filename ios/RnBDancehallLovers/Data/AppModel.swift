@@ -14,6 +14,8 @@ final class AppModel {
     var reels: [ApiReel] = []
     var refreshing = false
     var offline = false
+    /* which part of the feed is open: posts, reels or music */
+    var feedView = "posts"
     let social = Social()
 
     // choices kept on this phone only
