@@ -347,6 +347,7 @@ fun OfficialScreen(vm: AppViewModel, nav: NavController) {
                 }
                 Text("Music · Live events", style = MaterialTheme.typography.labelMedium, color = Rdl.Mute)
                 Text((c.site.heroText ?: "Old is the new vibe.").replace(Regex("\\s+"), " ").trim(), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+                SocialRow(c.site, Modifier.padding(top = 12.dp))
                 Spacer(Modifier.height(12.dp))
                 val following = prefs?.following == true
                 Box(Modifier.fillMaxWidth().height(48.dp).clip(CircleShape).background(if (following) Color.White else Rdl.Lime).clickable { vm.setFollowing(!following) }, contentAlignment = Alignment.Center) {

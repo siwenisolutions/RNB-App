@@ -313,6 +313,7 @@ struct OfficialView: View {
                 HStack(spacing: 4) { Text("RnB Dancehall Lovers").font(.rdl(16, .bold)); Image(systemName: "checkmark.seal.fill").foregroundStyle(Rdl.blue) }
                 Text("Music · Live events").font(.rdl(13)).foregroundStyle(Rdl.mute)
                 Text((model.site.heroText ?? "Old is the new vibe.").replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)).font(.rdl(14))
+                SocialRow(site: model.site)
                 Button { model.following.toggle() } label: {
                     Text(model.following ? "Following" : "Follow").font(.rdl(15, .bold)).foregroundStyle(Rdl.ink)
                         .frame(maxWidth: .infinity, minHeight: 48).background(Capsule().fill(model.following ? .white : Rdl.lime))

@@ -416,3 +416,24 @@ extension View {
         #endif
     }
 }
+
+/* Our social accounts, each with the company's own logo. The addresses are set in the CRM. */
+struct SocialRow: View {
+    @Environment(\.openURL) private var openURL
+    let site: SiteInfo
+    var body: some View {
+        let all: [(String, UInt32, String?)] = [("Instagram", 0xE4405F, site.instagramUrl), ("TikTok", 0x000000, site.tiktokUrl), ("WhatsApp", 0x25D366, site.whatsappUrl), ("Facebook", 0x0866FF, site.facebookUrl)]
+        let list = all.filter { $0.2?.hasPrefix("https://") == true }
+        if !list.isEmpty {
+            HStack(spacing: 8) {
+                ForEach(list, id: \.0) { name, color, link in
+                    Button { if let u = link.flatMap({ URL(string: $0) }) { openURL(u) } } label: {
+                        Image("Brand\(name)").renderingMode(.template).resizable().scaledToFit().frame(width: 21, height: 21).foregroundStyle(Color(hex: color)).frame(width: 46, height: 46).background(Circle().fill(.white))
+                    }
+                    .accessibilityLabel(name)
+                }
+            }
+            .padding(.top, 2)
+        }
+    }
+}

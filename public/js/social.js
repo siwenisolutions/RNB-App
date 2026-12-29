@@ -107,7 +107,7 @@ function placeStories(){
 const storyPic=f=>f&&f.type==='image'?'m:'+/\/media\/(\d+)/.exec(f.url)[1]:'';
 const storySeen=i=>{const fr=i===0?S.myStories:STORY_FR[i]||[],l=fr[fr.length-1];return !!(l&&S.seen[l.id])};
 async function removeStory(id){const r=await social('/posts/'+String(id).slice(1),null,'DELETE');if(!r)return false;S.stories=S.stories.filter(p=>p.key!==id);feedSig='';placeStories();return true}
-const takeProfile=p=>{S.who={id:p.id,official:p.official,followers:p.followers,following:p.following,tags:p.tags};S.prof={name:p.name,handle:p.handle,bio:p.bio,cat:p.category,link:p.link,photo:p.photo?SITE_ORIGIN+p.photo:''};store('rdl_prof',S.prof)};
+const takeProfile=p=>{S.who={id:p.id,official:p.official,followers:p.followers,following:p.following,tags:p.tags,links:p.links};S.prof={name:p.name,handle:p.handle,bio:p.bio,cat:p.category,link:p.link,links:p.links||{},photo:p.photo?SITE_ORIGIN+p.photo:''};store('rdl_prof',S.prof)};
 let feedBusy=false,feedSig='';
 async function loadSocial(){
   if(feedBusy)return;feedBusy=true;if(window.loadOrg)loadOrg();const as=actingAs(),r=await RDLAuth.call('/feed');feedBusy=false;

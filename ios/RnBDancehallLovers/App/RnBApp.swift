@@ -114,6 +114,7 @@ struct MainTabs: View {
             if s == "newstory" { tab = .feed; path.append(Route.newStory); return }
             if s == "newpost" { tab = .feed; path.append(Route.newPost); return }
             while model.upcoming.isEmpty { try? await Task.sleep(for: .seconds(1)) }
+            if s == "official" { path.append(Route.official) }
             if s == "event", let e = model.next { path.append(Route.event(e.id)) }
             if s == "product", let p = model.products.first { path.append(Route.product(p.id)) }
         }

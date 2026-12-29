@@ -108,7 +108,7 @@ fun MapScreen(vm: AppViewModel, nav: NavController) {
             CircleButton(Ic.Ticket, "All tickets", { nav.openTab("tickets") })
         }
         Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp, 0.dp, 16.dp, 90.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Color.White).padding(12.dp, 0.dp, 12.dp, 12.dp)) {
-            SectionTitle("Find a night", Ic.Map, sub = "Tap a pin, or search a venue or city")
+            SectionTitle("Find a party", Ic.Map, sub = "Tap a pin, or search a venue or city")
             SearchBar(q, "Where to?", { q = it }, fill = Rdl.Page)
             val found = events.filter { q.isBlank() || "${it.name} ${it.venue} ${it.city}".contains(q.trim(), ignoreCase = true) }
             if (found.isEmpty()) Text("No event matches that. Try a city or a venue.", style = MaterialTheme.typography.bodyMedium, color = Rdl.Mute, modifier = Modifier.padding(8.dp, 14.dp))

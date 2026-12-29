@@ -6,8 +6,8 @@ const personOf=n=>PEOPLE.find(q=>q[0]===n||q[1]===n)||[n,slug(n),[G.a,G.b,G.c,G.
 /* what they shared: the server's list for that profile, with the website's posts for the R&B account */
 const userPosts=n=>{const own=S.posts.filter(p=>p.u===n&&!p.ad),c=S.pcache[n];if(!c)return own;const got=c.posts.filter(p=>p.kind!=='reel');return got.concat(own.filter(p=>!memberPost(p.id))).sort((a,b)=>b.ts-a.ts)};
 const uinfo=q=>{const n=q[0],c=S.pcache[n],p=c?c.person:{},i=S.pinfo[n]||{},fol=p.followers??i.followers??0,ing=p.following||0;
-  if(isOfficial(n))return{cat:p.category||'Music · Live events',bio:p.bio||(SITE.hero_text||'').replace(/\s+/g,' ').replace(/^OLD IS THE NEW VIBE\.\s*/,'').trim().slice(0,150)+'\n'+(SITE.address||'Zimbabwe'),fol,ing,link:p.link||SITE_ORIGIN};
-  return{cat:p.category||i.cat||'',bio:p.bio||'',fol,ing,link:p.link||''}};
+  if(isOfficial(n))return{cat:p.category||'Music · Live events',bio:p.bio||(SITE.hero_text||'').replace(/\s+/g,' ').replace(/^OLD IS THE NEW VIBE\.\s*/,'').trim().slice(0,150)+'\n'+(SITE.address||'Zimbabwe'),fol,ing,link:p.link||SITE_ORIGIN,links:socialsOf(p.links,true)};
+  return{cat:p.category||i.cat||'',bio:p.bio||'',fol,ing,link:p.link||'',links:p.links||{}}};
 /* A profile as the server has it: who they are, what they shared and where they are tagged. */
 S.pcache={};
 async function loadPerson(ref){
@@ -28,7 +28,7 @@ const userPage=name=>()=>{
   const st=(v,l,a)=>`<button class="pst" ${a?`data-a="ulist" data-v="${a}:${esc(n)}"`:''}><b>${fmtN(v)}</b><span>${l}</span></button>`;
   return{title:esc(q[1]),right:off?'':`<button class="circ" data-a="umore" data-v="${esc(n)}" aria-label="More options">${svg('menu')}</button>`,html:`<div class="pgp">
   <div class="pfh"><button data-a="ustory" data-v="${esc(n)}" aria-label="View story" class="uring">${pAv(q[2],n,82)}</button><div style="flex:1;min-width:0"><b class="pfn">${esc(n)}${tick(n)}</b><div class="pfs">${st(posts.length+(c?c.posts.filter(p=>p.kind==='reel').length:0),'posts')}${st(I.fol,'followers','followers')}${st(I.ing,'following','following')}</div></div></div>
-  <div class="pfb"><div>@${esc(q[1])}</div>${I.cat?`<div class="mute">${esc(I.cat)}</div>`:''}${I.bio?`<div style="white-space:pre-line">${rich(I.bio)}</div>`:''}${I.link?linkOf(I.link):''}</div>
+  <div class="pfb"><div>@${esc(q[1])}</div>${I.cat?`<div class="mute">${esc(I.cat)}</div>`:''}${I.bio?`<div style="white-space:pre-line">${rich(I.bio)}</div>`:''}${I.link?linkOf(I.link):''}</div>${socialRow(I.links)}
   <div class="row" style="gap:8px;margin-top:14px">${S.blocked[n]?`<button class="pbtn" data-a="unblock" data-v="${esc(n)}">Unblock</button>`:canFollow(n)||!S.who?`<button class="pbtn ${fl?'':'dk'}" data-a="pfbtn" data-v="${esc(n)}">${fl?'Following':c&&c.person.follows_you?'Follow back':'Follow'}</button>`:''}<button class="pbtn" data-a="ushare" data-v="${esc(n)}">Share profile</button><button class="pbtn sq1" data-a="pfind" aria-label="Find people">${svg('userplus')}</button></div>
   <div class="ptabs" role="tablist">${[['posts','grid','Posts'],['reels','reels','Reels'],['tagged','tag','Tagged']].map(([c,ic,l])=>`<button class="${tab===c?'on':''}" data-a="utab" data-v="${c}" role="tab" aria-selected="${tab===c}" aria-label="${l}">${svg(ic,'style="width:24px;height:24px"')}</button>`).join('')}</div>${body}</div>`}};
 Object.assign(A,{

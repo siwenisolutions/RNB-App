@@ -11,8 +11,8 @@ packages:
     exactVersion: 9.38.0
 settings:
   base:
-    MARKETING_VERSION: "1.11.0"
-    CURRENT_PROJECT_VERSION: "15"
+    MARKETING_VERSION: "1.12.0"
+    CURRENT_PROJECT_VERSION: "16"
     SWIFT_VERSION: "5.0"
     SWIFT_STRICT_CONCURRENCY: minimal
     DEVELOPMENT_TEAM: ""            # set your Apple Developer Team ID

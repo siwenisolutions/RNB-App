@@ -86,7 +86,7 @@ jobs:
           xcrun simctl boot $D || true; xcrun simctl bootstatus $D -b
           xcrun simctl install $D "$A"; xcrun simctl privacy $D grant location $P; xcrun simctl location $D set -17.829,31.052
           xcrun simctl launch $D $P; sleep 12; xcrun simctl io $D screenshot shots/00-start.png; sleep 25; xcrun simctl io $D screenshot shots/01-onboarding.png
-          for s in home tickets map feed music albums merch profile event product login newpost newstory; do
+          for s in home tickets map feed music albums merch profile official event product login newpost newstory; do
             xcrun simctl launch --terminate-running-process $D $P -onboarded YES -screen $s; sleep $([ $s = home ] && echo 60 || echo 20)
             xcrun simctl io $D screenshot shots/$s.png
           done
