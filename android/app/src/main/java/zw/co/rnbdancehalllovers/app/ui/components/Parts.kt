@@ -147,13 +147,19 @@ fun HeroGo(icon: ImageVector, label: String, onClick: () -> Unit) {
     Box(Modifier.size(46.dp).clip(CircleShape).background(Rdl.Lime).clickable(onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) { Icon(icon, label, Modifier.size(20.dp)) }
 }
 
+/* The heading of a block, and [sub], the line under it that says what the block is for. */
 @Composable
-fun SectionTitle(text: String, icon: ImageVector, tint: Color, modifier: Modifier = Modifier, onAll: (() -> Unit)? = null) {
-    Row(modifier.padding(top = 18.dp, bottom = 6.dp).fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
-        Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+fun SectionTitle(text: String, icon: ImageVector, tint: Color, modifier: Modifier = Modifier, sub: String? = null, onAll: (() -> Unit)? = null) {
+    Row(modifier.padding(top = 18.dp, bottom = if (sub != null) 10.dp else 6.dp).fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
+                Text(text, style = MaterialTheme.typography.titleLarge)
+            }
+            if (sub != null) Text(sub, style = MaterialTheme.typography.bodyMedium, fontSize = 13.5.sp, color = Rdl.Mute, modifier = Modifier.padding(top = 2.dp))
+        }
         if (onAll != null) Text("View all", style = MaterialTheme.typography.labelLarge, fontSize = 14.sp, textDecoration = TextDecoration.Underline,
-            modifier = Modifier.clickable(onClickLabel = "View all, $text", onClick = onAll).padding(vertical = 12.dp))
+            modifier = Modifier.clickable(onClickLabel = "View all, $text", onClick = onAll).padding(start = 12.dp, top = 12.dp, bottom = 12.dp))
     }
 }
 

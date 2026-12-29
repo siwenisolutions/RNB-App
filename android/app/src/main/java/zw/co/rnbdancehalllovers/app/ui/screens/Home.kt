@@ -9,6 +9,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -62,12 +65,13 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                 }
             }
             item { SearchBar(q, "Search events and venues", { q = it }, Modifier.padding(horizontal = 16.dp)) }
+            item { SectionTitle("Find your night", Icons.Outlined.AutoAwesome, Rdl.Sky, sub = "Jump straight to a section") }
             item {
                 val shortcuts = listOf(
                     Triple("Tickets", Ic.Ticket) { nav.openTab("tickets") }, Triple("Reels", Ic.Reels) { feed("reels") }, Triple("Music", Ic.Music) { feed("music") },
                     Triple("Merch", Ic.Bag) { nav.openTab("merch") }, Triple("Photos", Ic.Camera) { nav.navigate("official") }, Triple("Map", Ic.Map) { nav.openTab("map") },
                 )
-                LazyRow(Modifier.padding(top = 18.dp, bottom = 8.dp), contentPadding = PaddingValues(horizontal = 10.dp)) {
+                LazyRow(Modifier.padding(bottom = 8.dp), contentPadding = PaddingValues(horizontal = 10.dp)) {
                     itemsIndexed(shortcuts) { i, (label, icon, go) ->
                         Column(Modifier.width(80.dp).clickable(onClickLabel = label, onClick = go), horizontalAlignment = Alignment.CenterHorizontally) {
                             Box(Modifier.size(56.dp).clip(CircleShape).background(Rdl.Six[i]), contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(22.dp)) }
@@ -76,6 +80,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                     }
                 }
             }
+            item { SectionTitle("Right now", Icons.Outlined.Bolt, Rdl.Hot, sub = "The latest from us, swipe for more") }
             item {
                 val night = c.past.firstOrNull { it.photos.size >= 4 }
                 PictureBanners(listOfNotNull(
@@ -84,7 +89,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                     Pic(c.nightPic(4), Ic.Music, "Music", "Get in the mood", "R&B and dancehall playlists", "Press play") { feed("music") },
                 ))
             }
-            item { SectionTitle("What’s on", Ic.Ticket, Rdl.Hot) { nav.openTab("tickets") } }
+            item { SectionTitle("What’s on", Ic.Ticket, Rdl.Hot, sub = "Nights you can get tickets for") { nav.openTab("tickets") } }
             item {
                 when {
                     c.upcoming.isEmpty() -> Note("New dates are on the way. Follow us so you hear first.")
@@ -94,15 +99,15 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                 }
             }
             if (c.products.isNotEmpty()) {
-                item { SectionTitle("Official merch", Ic.Bag, Rdl.Sky) { nav.openTab("merch") } }
+                item { SectionTitle("Official merch", Ic.Bag, Rdl.Sky, sub = "Jerseys, caps and more, made by us") { nav.openTab("merch") } }
                 item { Rail { items(c.products, key = { "m${it.id}" }) { p -> Small(p.photos.firstOrNull(), p.name, p.priceLine) { nav.navigate("product/${p.id}") } } } }
             }
             val nights = c.past.filter { it.photos.size >= 4 }
             if (nights.isNotEmpty()) {
-                item { SectionTitle("Past nights", Ic.Camera, Rdl.Violet) { nav.navigate("official") } }
+                item { SectionTitle("Past nights", Ic.Camera, Rdl.Violet, sub = "Photos from the nights you missed") { nav.navigate("official") } }
                 item { Rail { items(nights, key = { "p${it.id}" }) { e -> NightCard(e) { nav.navigate("event/${e.id}") } } } }
             }
-            item { SectionTitle("Playlists", Ic.Music, Rdl.Green) { feed("music") } }
+            item { SectionTitle("Playlists", Ic.Music, Rdl.Green, sub = "R&B and dancehall to play at home") { feed("music") } }
             item { Rail { items(PLAYLISTS, key = { it.id }) { p -> Small(p.photo, p.name, p.about) { Links.external(ctx, p.link) } } } }
         }
     }

@@ -12,11 +12,12 @@ private let reels: [(String, String)] = [
 struct Playlist {
     let id, name, about: String
     let photo: Int
+    var dancehall = false
     var link: URL { URL(string: "https://open.spotify.com/playlist/\(id)")! }
 }
 let playlists = [
     Playlist(id: "37i9dQZF1DX4SBhb3fqCJd", name: "RNB X", about: "Where R&B lives", photo: 24), Playlist(id: "37i9dQZF1DX2UgsUIg75Vg", name: "Chilled R&B", about: "Slow, smooth R&B", photo: 463),
-    Playlist(id: "37i9dQZF1DXan38dNVDdl4", name: "Dancehall Official", about: "Dancehall and bashment", photo: 485), Playlist(id: "37i9dQZF1DX7GUbRHVEX42", name: "Irie", about: "Reggae and island vibes", photo: 36),
+    Playlist(id: "37i9dQZF1DXan38dNVDdl4", name: "Dancehall Official", about: "Dancehall and bashment", photo: 485, dancehall: true), Playlist(id: "37i9dQZF1DX7GUbRHVEX42", name: "Irie", about: "Reggae and island vibes", photo: 36, dancehall: true),
 ]
 
 struct FeedView: View {
@@ -34,14 +35,20 @@ struct FeedView: View {
             .background(.black)
             .onAppear { model.pictureUp = true }
         case "music":
-            ScrollView { VStack(spacing: 0) { top(music: true); MusicView() }.padding(.bottom, 130) }.background(Rdl.page)
+            @Bindable var m = model.music
+            ScrollView { VStack(spacing: 0) { top(music: true); MusicView(path: $path) }.padding(.bottom, 130) }.background(Rdl.page)
+                .overlay(alignment: .bottom) { NowPlaying().padding(.bottom, 84) }
+                .sheet(item: $m.open) { SongSheet(list: $0).environment(model) }
         default:
             ScrollView {
                 VStack(spacing: 0) {
                     top(music: false)
                     LazyVStack(spacing: 0) {
+                        SectionTitle(title: "Stories", icon: "camera", tint: Rdl.violet, sub: "Tap a circle to watch, or add your own")
                         StoryRow(path: $path)
+                        SectionTitle(title: "Highlights", icon: "bolt", tint: Rdl.hot, sub: "What to do next, swipe for more")
                         PictureBanners(pics: banners)
+                        SectionTitle(title: "Latest posts", icon: "square.grid.2x2", tint: Rdl.sky, sub: "Photos and videos from our nights")
                         ForEach(model.feed) { p in PostCard(post: p, path: $path) }
                     }
                 }
@@ -284,28 +291,6 @@ struct ReelPlayer: UIViewRepresentable {
     }
     func updateUIView(_ w: WKWebView, context: Context) {}
     static func dismantleUIView(_ w: WKWebView, coordinator: Links) { w.loadHTMLString("", baseURL: nil) }
-}
-
-struct MusicView: View {
-    @Environment(\.openURL) private var openURL
-    var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 16) {
-            ForEach(playlists, id: \.id) { pl in
-                Button { openURL(pl.link) } label: {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Color.clear.aspectRatio(1, contentMode: .fit).overlay { Photo(id: pl.photo, small: false) }
-                            .overlay(alignment: .bottomTrailing) { Image(systemName: "play.fill").font(.system(size: 16)).frame(width: 44, height: 44).background(Circle().fill(Rdl.lime)).padding(10) }
-                            .clipShape(RoundedRectangle(cornerRadius: 20)).padding(.bottom, 7)
-                        Text(pl.name).font(.rdl(15, .bold)).lineLimit(1)
-                        Text(pl.about).font(.rdl(13)).foregroundStyle(Rdl.mute).lineLimit(1)
-                    }
-                    .foregroundStyle(Rdl.ink)
-                }
-                .accessibilityHint("Plays on Spotify")
-            }
-        }
-        .padding(.horizontal, 16)
-    }
 }
 
 /* The official account: every photo the website has, in a three-column grid. */

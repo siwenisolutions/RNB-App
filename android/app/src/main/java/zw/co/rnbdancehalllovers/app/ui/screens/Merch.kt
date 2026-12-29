@@ -14,6 +14,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -58,12 +59,14 @@ fun MerchScreen(vm: AppViewModel, nav: NavController) {
                 }
             }
         }
+        if (c.products.isNotEmpty()) item { SectionTitle("Featured", Icons.Outlined.Bolt, Rdl.Hot, sub = "A closer look at the newest pieces") }
         item {
             PictureBanners(c.products.filter { it.photos.isNotEmpty() }.take(5).map { p ->
                 Pic(p.photos.first(), Ic.Bag, p.kind.replaceFirstChar { it.uppercase() }, p.name, p.priceLine, "Have a look") { nav.navigate("product/${p.id}") }
             })
         }
         if (c.products.isEmpty()) item { Note("Nothing here yet.") }
+        if (list.isNotEmpty()) item { SectionTitle(if (kind == "all") "All pieces" else kind.replaceFirstChar { it.uppercase() }, Ic.Bag, Rdl.Sky, sub = "Tap a piece for photos, sizes and price") }
         items(list.chunked(2), key = { it[0].id }) { two ->
             Row(Modifier.padding(16.dp, 0.dp, 16.dp, 12.dp).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 two.forEach { p -> ProductCard(p, Modifier.weight(1f)) { nav.navigate("product/${p.id}") } }

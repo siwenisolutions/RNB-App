@@ -48,6 +48,7 @@ import androidx.compose.material.icons.outlined.ConfirmationNumber
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -109,12 +110,12 @@ internal fun reelPage(key: String): String {
     return "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'></head><body style='margin:0;background:#000;overflow:hidden'>$body</body></html>"
 }
 
-internal class Playlist(val id: String, val name: String, val about: String, val photo: Int) { val link get() = "https://open.spotify.com/playlist/$id" }
+internal class Playlist(val id: String, val name: String, val about: String, val photo: Int, val dancehall: Boolean = false) { val link get() = "https://open.spotify.com/playlist/$id" }
 internal val PLAYLISTS = listOf(
     Playlist("37i9dQZF1DX4SBhb3fqCJd", "RNB X", "Where R&B lives", 24),
     Playlist("37i9dQZF1DX2UgsUIg75Vg", "Chilled R&B", "Slow, smooth R&B", 463),
-    Playlist("37i9dQZF1DXan38dNVDdl4", "Dancehall Official", "Dancehall and bashment", 485),
-    Playlist("37i9dQZF1DX7GUbRHVEX42", "Irie", "Reggae and island vibes", 36),
+    Playlist("37i9dQZF1DXan38dNVDdl4", "Dancehall Official", "Dancehall and bashment", 485, true),
+    Playlist("37i9dQZF1DX7GUbRHVEX42", "Irie", "Reggae and island vibes", 36, true),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -129,7 +130,7 @@ fun FeedScreen(vm: AppViewModel, nav: NavController) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Parts(vm, view) }
             Reels(vm, nav)
         }
-    } else PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }) { if (view == "music") Music(vm, nav) else Posts(vm, nav) }
+    } else PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }) { if (view == "music") MusicPage(vm, nav) else Posts(vm, nav) }
 }
 
 /* Posts, reels and music as icons; the one you are in is pink. */
@@ -141,7 +142,7 @@ private fun RowScope.Parts(vm: AppViewModel, view: String) {
 }
 
 @Composable
-private fun FeedTop(vm: AppViewModel, nav: NavController, list: LazyListState, view: String) {
+internal fun FeedTop(vm: AppViewModel, nav: NavController, list: LazyListState, view: String) {
     val music = view == "music"
     HeroTop(list, if (music) Hero.MUSIC else Hero.FEED, "Feed", if (music) "Get in the mood" else "Relive the night",
         if (music) "R&B, dancehall and old school,\nall in one place." else "Photos, reels and stories\nfrom our nights.",
@@ -160,13 +161,16 @@ private fun Posts(vm: AppViewModel, nav: NavController) {
     val list = rememberLazyListState()
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 130.dp)) {
         item(key = "top") { FeedTop(vm, nav, list, "posts") }
+        item(key = "h1") { SectionTitle("Stories", Ic.Camera, Rdl.Violet, sub = "Tap a circle to watch, or add your own") }
         item(key = "stories") { StoryRow(vm, nav) }
+        item(key = "h2") { SectionTitle("Highlights", Icons.Outlined.Bolt, Rdl.Hot, sub = "What to do next, swipe for more") }
         item(key = "banners") {
             PictureBanners(listOfNotNull(
                 Pic(c.nightPic(3), Ic.Camera, "Were you there?", "Share your photos and reels", "Everyone in the feed can see them", "Post yours") { if (!vm.needsLogin()) nav.navigate("newpost") },
                 c.next?.let { e -> Pic(c.nightPic(5), Ic.Ticket, "Next night", e.name, "${e.start.dayLabel()} · ${e.venue}", "Get tickets") { nav.navigate("event/${e.id}") } },
             ))
         }
+        item(key = "h3") { SectionTitle("Latest posts", Ic.Grid, Rdl.Sky, sub = "Photos and videos from our nights") }
         items(posts, key = { it.id }) { p -> PostCard(p, vm, nav) }
     }
 }
@@ -312,29 +316,6 @@ private fun Reels(vm: AppViewModel, nav: NavController) {
                 Text(cap, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 if (next != null) Row(Modifier.clip(CircleShape).background(Rdl.Lime).clickable { nav.navigate("event/${next.id}") }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.ConfirmationNumber, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("Tickets", style = MaterialTheme.typography.labelLarge)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Music(vm: AppViewModel, nav: NavController) {
-    val ctx = LocalContext.current
-    val list = rememberLazyListState()
-    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 130.dp)) {
-        item { FeedTop(vm, nav, list, "music") }
-        items(PLAYLISTS.chunked(2)) { two ->
-            Row(Modifier.padding(16.dp, 0.dp, 16.dp, 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                two.forEach { pl ->
-                    Column(Modifier.weight(1f).clickable(onClickLabel = "Play on Spotify") { Links.external(ctx, pl.link) }) {
-                        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp))) {
-                            Photo(pl.photo, Modifier.fillMaxSize(), small = false)
-                            Box(Modifier.align(Alignment.BottomEnd).padding(10.dp).size(44.dp).clip(CircleShape).background(Rdl.Lime), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.PlayArrow, null) }
-                        }
-                        Text(pl.name, style = MaterialTheme.typography.titleMedium, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
-                        Text(pl.about, style = MaterialTheme.typography.bodyMedium, fontSize = 13.sp, color = Rdl.Mute)
-                    }
                 }
             }
         }

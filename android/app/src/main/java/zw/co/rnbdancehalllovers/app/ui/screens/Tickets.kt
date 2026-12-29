@@ -59,6 +59,7 @@ fun TicketsScreen(vm: AppViewModel, nav: NavController) {
                 HeroGo(Ic.Pin, "Map") { nav.openTab("map") }
             }
         }
+        if (!mine && list.isNotEmpty()) item { SectionTitle("On sale now", Ic.Ticket, Rdl.Hot, sub = "Tap a night for the details and prices") }
         when {
             mine -> item { Empty(Ic.Ticket, "No tickets here yet", "Tickets are sold on our website, which opens inside the app. Your ticket and QR code are sent to you after checkout.", Modifier.padding(top = 20.dp)) }
             list.isEmpty() -> item { Note("No tickets are on sale right now.") }

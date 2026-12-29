@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import zw.co.rnbdancehalllovers.app.data.Content
+import zw.co.rnbdancehalllovers.app.data.Music
 import zw.co.rnbdancehalllovers.app.data.Social
 import zw.co.rnbdancehalllovers.app.data.UserPrefs
 import zw.co.rnbdancehalllovers.app.util.Push
@@ -27,6 +28,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /* which part of the feed is open: posts, reels or music */
     val feedView = MutableStateFlow("posts")
     val message = MutableStateFlow<String?>(null)
+    val music = Music(app, viewModelScope) { say(it) }
+    override fun onCleared() = music.release()
 
     init {
         viewModelScope.launch {

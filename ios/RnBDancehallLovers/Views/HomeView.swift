@@ -19,9 +19,11 @@ struct HomeView: View {
                     HeroGo(icon: "map", label: "Map") { tab = .map }
                 }
                 SearchBar(text: $q, hint: "Search events and venues").padding(.horizontal, 16)
+                SectionTitle(title: "Find your night", icon: "sparkles", tint: Rdl.sky, sub: "Jump straight to a section")
                 shortcuts
+                SectionTitle(title: "Right now", icon: "bolt", tint: Rdl.hot, sub: "The latest from us, swipe for more")
                 PictureBanners(pics: banners)
-                SectionTitle(title: "What’s on", icon: "ticket", tint: Rdl.hot) { tab = .tickets }
+                SectionTitle(title: "What’s on", icon: "ticket", tint: Rdl.hot, sub: "Nights you can get tickets for") { tab = .tickets }
                 events
                 more
             }
@@ -45,7 +47,7 @@ struct HomeView: View {
             }
             .padding(.horizontal, 10)
         }
-        .padding(.top, 18).padding(.bottom, 8)
+        .padding(.bottom, 8)
     }
     private func shortcut(_ n: Int, _ title: String, _ icon: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -79,15 +81,15 @@ struct HomeView: View {
 
     @ViewBuilder private var more: some View {
         if !model.products.isEmpty {
-            SectionTitle(title: "Official merch", icon: "bag", tint: Rdl.sky) { tab = .merch }
+            SectionTitle(title: "Official merch", icon: "bag", tint: Rdl.sky, sub: "Jerseys, caps and more, made by us") { tab = .merch }
             Rail { ForEach(model.products) { p in Button { path.append(Route.product(p.id)) } label: { SmallCard(photo: p.photos.first, name: p.name, line: p.inStock ? p.priceText : "Sold out") } } }
         }
         let nights = model.past.filter { $0.photos.count >= 4 }
         if !nights.isEmpty {
-            SectionTitle(title: "Past nights", icon: "camera", tint: Rdl.violet) { path.append(Route.official) }
+            SectionTitle(title: "Past nights", icon: "camera", tint: Rdl.violet, sub: "Photos from the nights you missed") { path.append(Route.official) }
             Rail { ForEach(nights) { e in Button { path.append(Route.event(e.id)) } label: { NightCard(event: e) } } }
         }
-        SectionTitle(title: "Playlists", icon: "music.note", tint: Rdl.green) { feed("music") }
+        SectionTitle(title: "Playlists", icon: "music.note", tint: Rdl.green, sub: "R&B and dancehall to play at home") { feed("music") }
         Rail { ForEach(playlists, id: \.id) { p in Button { openURL(p.link) } label: { SmallCard(photo: p.photo, name: p.name, line: p.about) } } }
     }
 }

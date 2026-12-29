@@ -20,6 +20,7 @@ final class AppModel {
     var pictureUp = false
     var pictureScreen = false
     let social = Social()
+    let music = Music()
 
     // choices kept on this phone only
     var onboarded: Bool { didSet { defaults.set(onboarded, forKey: "onboarded") } }

@@ -230,21 +230,28 @@ struct HeroGo: View {
     }
 }
 
+/* The heading of a block, and sub, the line under it that says what the block is for. */
 struct SectionTitle: View {
     let title, icon: String
     let tint: Color
+    var sub: String?
     var onAll: (() -> Void)?
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: icon).font(.system(size: 17, weight: .semibold)).foregroundStyle(tint)
-            Text(title).font(.rdl(22, .heavy)).kerning(-0.4).accessibilityAddTraits(.isHeader)
-            Spacer()
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 8) {
+                    Image(systemName: icon).font(.system(size: 17, weight: .semibold)).foregroundStyle(tint)
+                    Text(title).font(.rdl(22, .heavy)).kerning(-0.4).accessibilityAddTraits(.isHeader)
+                }
+                if let sub { Text(sub).font(.rdl(13.5)).foregroundStyle(Rdl.mute) }
+            }
+            Spacer(minLength: 0)
             if let onAll {
-                Button(action: onAll) { Text("View all").font(.rdl(14, .bold)).underline().foregroundStyle(Rdl.ink).frame(minHeight: 44) }
+                Button(action: onAll) { Text("View all").font(.rdl(14, .bold)).underline().foregroundStyle(Rdl.ink).fixedSize().frame(minHeight: 44) }
                     .accessibilityLabel("View all, \(title)")
             }
         }
-        .frame(minHeight: 44).padding(.horizontal, 16).padding(.top, 18).padding(.bottom, 6)
+        .frame(minHeight: 44).padding(.horizontal, 16).padding(.top, 18).padding(.bottom, sub == nil ? 6 : 10)
     }
 }
 

@@ -19,6 +19,7 @@ struct TicketsView: View {
                     HeroButton(icon: "person", label: "My tickets", on: mine) { mine = true }
                     HeroGo(icon: "map", label: "Map") { tab = .map }
                 }
+                if !mine, !list.isEmpty { SectionTitle(title: "On sale now", icon: "ticket", tint: Rdl.hot, sub: "Tap a night for the details and prices") }
                 if mine {
                     VStack(spacing: 10) {
                         Image(systemName: "ticket").font(.system(size: 26)).frame(width: 72, height: 72).background(Circle().fill(.white))

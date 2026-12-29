@@ -51,6 +51,7 @@ import zw.co.rnbdancehalllovers.app.OpenedLink
 import zw.co.rnbdancehalllovers.app.ui.components.Clock
 import zw.co.rnbdancehalllovers.app.ui.components.Ic
 import zw.co.rnbdancehalllovers.app.ui.components.SeasonLayer
+import zw.co.rnbdancehalllovers.app.ui.screens.AlbumsScreen
 import zw.co.rnbdancehalllovers.app.ui.screens.EventScreen
 import zw.co.rnbdancehalllovers.app.ui.screens.FeedScreen
 import zw.co.rnbdancehalllovers.app.ui.screens.HomeScreen
@@ -125,6 +126,7 @@ private fun Main(vm: AppViewModel, link: OpenedLink?) {
             composable("newpost") { NewPostScreen(vm, nav) }
             composable("newstory") { NewStoryScreen(vm, nav) }
             composable("story/{id}") { StoryScreen(vm, nav, it.arguments?.getString("id").orEmpty()) }
+            composable("albums") { AlbumsScreen(vm, nav) }
             composable("official") { OfficialScreen(vm, nav) }
             composable("event/{id}", listOf(navArgument("id") { type = NavType.IntType })) { EventScreen(vm, nav, it.arguments?.getInt("id") ?: 0) }
             composable("product/{id}", listOf(navArgument("id") { type = NavType.IntType })) { ProductScreen(vm, nav, it.arguments?.getInt("id") ?: 0) }
