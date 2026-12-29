@@ -10,11 +10,14 @@ struct HomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                TopBar {
-                    CircleButton(icon: "mappin.circle", label: "Map") { tab = .map }
+                let e = model.next
+                HeroTop(photo: Hero.home, name: "Home", title: (e.map { "\($0.city)? " } ?? "") + "Say less.", line: e.map { "\($0.name)\n\(Fmt.day($0.start)) · \($0.venue)" } ?? "New dates are on the way.") {
                     CircleButton(icon: "person", label: "My profile") { tab = .profile }
+                } buttons: {
+                    HeroButton(icon: "ticket", label: e == nil ? "See tickets" : "Get tickets", on: true) { if let e { path.append(Route.event(e.id)) } else { tab = .tickets } }
+                    HeroButton(icon: "camera", label: "See photos", on: false) { feed("posts") }
+                    HeroGo(icon: "map", label: "Map") { tab = .map }
                 }
-                BigTitle(title: (model.next.map { "\($0.city)? " } ?? "") + "Say less.")
                 SearchBar(text: $q, hint: "Search events and venues").padding(.horizontal, 16)
                 shortcuts
                 PictureBanners(pics: banners)

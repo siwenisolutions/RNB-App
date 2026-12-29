@@ -11,12 +11,17 @@ struct MerchView: View {
         let list = model.products.filter { kind == "all" || $0.kind == kind }
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                TopBar { CircleButton(icon: "bag", label: "Open the shop") { web = WebLink(url: URL(string: "\(Media.origin)/shop")!) } }
-                BigTitle(title: "Official merch")
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) { ForEach(["all"] + kinds, id: \.self) { k in Tag(title: k.capitalized, on: kind == k) { kind = k } } }.padding(.horizontal, 16)
+                HeroTop(photo: Hero.merch, name: "Merch", title: "Official merch", line: "Wear the night.\n\(model.products.count) pieces from R&B Dancehall Lovers.") {
+                    CircleButton(icon: "bag", label: "Open the shop") { web = WebLink(url: URL(string: "\(Media.origin)/shop")!) }
+                } buttons: {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(["all"] + kinds, id: \.self) { k in HeroButton(icon: k == "all" ? "square.grid.2x2" : "bag", label: k.capitalized, on: kind == k, wide: false) { kind = k } }
+                        }
+                        .padding(.trailing, 16)
+                    }
+                    .padding(.trailing, -16)
                 }
-                .padding(.bottom, 10)
                 PictureBanners(pics: banners)
                 if model.products.isEmpty { Note(text: "Nothing here yet.") }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12, alignment: .top), GridItem(.flexible(), spacing: 12, alignment: .top)], spacing: 12) {

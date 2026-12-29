@@ -3,21 +3,22 @@ import SwiftUI
 struct TicketsView: View {
     @Environment(AppModel.self) private var model
     @Binding var path: NavigationPath
+    @Binding var tab: Tab
     @State private var mine = false
 
     var body: some View {
         let list = model.upcoming
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                TopBar {
-                    Image(systemName: "ticket").font(.system(size: 21, weight: .semibold)).foregroundStyle(Rdl.hot)
-                    Text("Tickets").font(.rdl(30, .heavy)).kerning(-0.8)
+                let e = model.next
+                HeroTop(photo: Hero.tickets, name: "Tickets", title: mine ? "Your tickets" : "Your next night out",
+                        line: mine ? "Show the QR code at the door." : e.map { "\($0.name)\n\(Fmt.day($0.start)) · \($0.venue)" } ?? "New dates are on the way.") {
+                    CircleButton(icon: "person", label: "My profile") { tab = .profile }
+                } buttons: {
+                    HeroButton(icon: "ticket", label: "What’s on", on: !mine) { mine = false }
+                    HeroButton(icon: "person", label: "My tickets", on: mine) { mine = true }
+                    HeroGo(icon: "map", label: "Map") { tab = .map }
                 }
-                HStack(spacing: 8) {
-                    Tag(title: "What’s on", on: !mine) { mine = false }
-                    Tag(title: "My tickets", on: mine) { mine = true }
-                }
-                .padding(.horizontal, 16).padding(.bottom, 14)
                 if mine {
                     VStack(spacing: 10) {
                         Image(systemName: "ticket").font(.system(size: 26)).frame(width: 72, height: 72).background(Circle().fill(.white))

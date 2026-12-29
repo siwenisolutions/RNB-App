@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,11 +31,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -67,7 +69,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -78,6 +79,7 @@ import zw.co.rnbdancehalllovers.app.data.Post
 import zw.co.rnbdancehalllovers.app.data.agoLabel
 import zw.co.rnbdancehalllovers.app.data.dayLabel
 import zw.co.rnbdancehalllovers.app.ui.components.*
+import zw.co.rnbdancehalllovers.app.ui.openTab
 import zw.co.rnbdancehalllovers.app.ui.theme.Rdl
 import zw.co.rnbdancehalllovers.app.util.Links
 
@@ -120,23 +122,32 @@ internal val PLAYLISTS = listOf(
 fun FeedScreen(vm: AppViewModel, nav: NavController) {
     val view by vm.feedView.collectAsState()
     val refreshing by vm.refreshing.collectAsState()
-    val dark = view == "reels"
-    Column(Modifier.fillMaxSize().background(if (dark) Color.Black else Rdl.Page)) {
-        TopBar { CircleButton(Ic.Plus, "New post", { if (!vm.needsLogin()) nav.navigate("newpost") }, dark = dark) }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-            listOf(Triple("posts", "Posts", Ic.Grid), Triple("reels", "Reels", Ic.Reels), Triple("music", "Music", Ic.Music)).forEach { (k, l, icon) ->
-                val on = view == k
-                Column(Modifier.weight(1f).height(46.dp).selectable(on, role = Role.Tab) { vm.feedView.value = k }, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Icon(icon, l, Modifier.size(22.dp), tint = (if (dark) Color.White else Rdl.Ink).copy(alpha = if (on) 1f else .5f)) }
-                    Box(Modifier.fillMaxWidth().height(3.dp).background(if (!on) Color.Transparent else if (dark) Color.White else Rdl.Ink))
-                }
-            }
+    if (view == "reels") {
+        Clock(dark = false)
+        Column(Modifier.fillMaxSize().background(Color.Black)) {
+            TopBar { CircleButton(Ic.Plus, "New post", { if (!vm.needsLogin()) nav.navigate("newpost") }, dark = true) }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Parts(vm, view) }
+            Reels(vm, nav)
         }
-        when (view) {
-            "reels" -> Reels(vm, nav)
-            "music" -> Music()
-            else -> PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }) { Posts(vm, nav) }
-        }
+    } else PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }) { if (view == "music") Music(vm, nav) else Posts(vm, nav) }
+}
+
+/* Posts, reels and music as icons; the one you are in is pink. */
+@Composable
+private fun RowScope.Parts(vm: AppViewModel, view: String) {
+    listOf(Triple("posts", "Posts", Ic.Grid), Triple("reels", "Reels", Ic.Reels), Triple("music", "Music", Ic.Music)).forEach { (k, l, icon) ->
+        HeroButton(icon, l, view == k, Modifier.weight(1f), word = false) { vm.feedView.value = k }
+    }
+}
+
+@Composable
+private fun FeedTop(vm: AppViewModel, nav: NavController, list: LazyListState, view: String) {
+    val music = view == "music"
+    HeroTop(list, if (music) Hero.MUSIC else Hero.FEED, "Feed", if (music) "Get in the mood" else "Relive the night",
+        if (music) "R&B, dancehall and old school,\nall in one place." else "Photos, reels and stories\nfrom our nights.",
+        right = { CircleButton(Ic.Plus, "New post", { if (!vm.needsLogin()) nav.navigate("newpost") }); CircleButton(Ic.User, "My profile", { nav.openTab("profile") }) }) {
+        Parts(vm, view)
+        HeroGo(Ic.Camera, "All photos") { nav.navigate("official") }
     }
 }
 
@@ -146,7 +157,9 @@ private fun Posts(vm: AppViewModel, nav: NavController) {
     val prefs by vm.prefs.collectAsState()
     val social by vm.social.state.collectAsState()
     val posts = remember(c, social.posts, prefs?.hidden) { social.feed(c, prefs?.hidden.orEmpty()) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 10.dp, bottom = 130.dp)) {
+    val list = rememberLazyListState()
+    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 130.dp)) {
+        item(key = "top") { FeedTop(vm, nav, list, "posts") }
         item(key = "stories") { StoryRow(vm, nav) }
         item(key = "banners") {
             PictureBanners(listOfNotNull(
@@ -306,18 +319,23 @@ private fun Reels(vm: AppViewModel, nav: NavController) {
 }
 
 @Composable
-private fun Music() {
+private fun Music(vm: AppViewModel, nav: NavController) {
     val ctx = LocalContext.current
-    LazyVerticalGrid(GridCells.Fixed(2), Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 18.dp, 16.dp, 130.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        items(PLAYLISTS) { pl ->
-            Column(Modifier.clickable(onClickLabel = "Play on Spotify") { Links.external(ctx, pl.link) }) {
-                Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp))) {
-                    Photo(pl.photo, Modifier.fillMaxSize(), small = false)
-                    Box(Modifier.align(Alignment.BottomEnd).padding(10.dp).size(44.dp).clip(CircleShape).background(Rdl.Lime), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.PlayArrow, null) }
+    val list = rememberLazyListState()
+    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 130.dp)) {
+        item { FeedTop(vm, nav, list, "music") }
+        items(PLAYLISTS.chunked(2)) { two ->
+            Row(Modifier.padding(16.dp, 0.dp, 16.dp, 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                two.forEach { pl ->
+                    Column(Modifier.weight(1f).clickable(onClickLabel = "Play on Spotify") { Links.external(ctx, pl.link) }) {
+                        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp))) {
+                            Photo(pl.photo, Modifier.fillMaxSize(), small = false)
+                            Box(Modifier.align(Alignment.BottomEnd).padding(10.dp).size(44.dp).clip(CircleShape).background(Rdl.Lime), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.PlayArrow, null) }
+                        }
+                        Text(pl.name, style = MaterialTheme.typography.titleMedium, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
+                        Text(pl.about, style = MaterialTheme.typography.bodyMedium, fontSize = 13.sp, color = Rdl.Mute)
+                    }
                 }
-                Text(pl.name, style = MaterialTheme.typography.titleMedium, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
-                Text(pl.about, style = MaterialTheme.typography.bodyMedium, fontSize = 13.sp, color = Rdl.Mute)
             }
         }
     }

@@ -24,46 +24,55 @@ struct FeedView: View {
     @Binding var path: NavigationPath
 
     var body: some View {
-        let view = model.feedView, dark = view == "reels"
-        VStack(spacing: 0) {
-            TopBar { CircleButton(icon: "plus", label: "New post", dark: dark) { newPost() } }
-            HStack(spacing: 0) {
-                part("posts", "Posts", "square.grid.2x2", dark)
-                part("reels", "Reels", "play.circle", dark)
-                part("music", "Music", "music.note", dark)
+        switch model.feedView {
+        case "reels":
+            VStack(spacing: 0) {
+                TopBar { CircleButton(icon: "plus", label: "New post", dark: true) { newPost() } }
+                HStack(spacing: 8) { parts }.padding(.horizontal, 16).padding(.bottom, 10)
+                ReelsView(path: $path)
             }
-            .padding(.horizontal, 16)
-            switch view {
-            case "reels": ReelsView(path: $path)
-            case "music": MusicView()
-            default:
-                ScrollView {
+            .background(.black)
+            .onAppear { model.pictureUp = true }
+        case "music":
+            ScrollView { VStack(spacing: 0) { top(music: true); MusicView() }.padding(.bottom, 130) }.background(Rdl.page)
+        default:
+            ScrollView {
+                VStack(spacing: 0) {
+                    top(music: false)
                     LazyVStack(spacing: 0) {
                         StoryRow(path: $path)
                         PictureBanners(pics: banners)
                         ForEach(model.feed) { p in PostCard(post: p, path: $path) }
                     }
-                    .padding(.top, 10).padding(.bottom, 130)
                 }
-                .refreshable { await model.refresh() }
+                .padding(.bottom, 130)
             }
+            .background(Rdl.page)
+            .refreshable { await model.refresh() }
         }
-        .background(dark ? Color.black : Rdl.page)
+    }
+
+    private func top(music: Bool) -> some View {
+        HeroTop(photo: music ? Hero.music : Hero.feed, name: "Feed", title: music ? "Get in the mood" : "Relive the night",
+                line: music ? "R&B, dancehall and old school,\nall in one place." : "Photos, reels and stories\nfrom our nights.") {
+            CircleButton(icon: "plus", label: "New post") { newPost() }
+        } buttons: {
+            parts
+            HeroGo(icon: "camera", label: "All photos") { path.append(Route.official) }
+        }
+    }
+
+    /* posts, reels and music as icons; the one you are in is pink */
+    @ViewBuilder private var parts: some View {
+        part("posts", "Posts", "square.grid.2x2")
+        part("reels", "Reels", "play.circle")
+        part("music", "Music", "music.note")
+    }
+    private func part(_ key: String, _ title: String, _ icon: String) -> some View {
+        HeroButton(icon: icon, label: title, on: model.feedView == key, word: false) { model.feedView = key }
     }
 
     private func newPost() { if !model.social.needsLogin() { path.append(Route.newPost) } }
-
-    private func part(_ key: String, _ title: String, _ icon: String, _ dark: Bool) -> some View {
-        let on = model.feedView == key, color: Color = dark ? .white : Rdl.ink
-        return Button { model.feedView = key } label: {
-            VStack(spacing: 0) {
-                Image(systemName: icon).font(.system(size: 20, weight: .medium)).foregroundStyle(color.opacity(on ? 1 : 0.5)).frame(maxWidth: .infinity, maxHeight: .infinity)
-                Rectangle().fill(on ? color : .clear).frame(height: 3)
-            }
-            .frame(height: 46).contentShape(Rectangle())
-        }
-        .accessibilityLabel(title).accessibilityAddTraits(on ? .isSelected : [])
-    }
 
     private var banners: [Pic] {
         var out = [Pic(photo: model.nightPic(3), icon: "camera", tag: "Were you there?", title: "Share your photos and reels", line: "Everyone in the feed can see them", button: "Post yours") { newPost() }]
@@ -154,7 +163,7 @@ struct PostCard: View {
             Text(Fmt.ago(post.time)).font(.rdl(13)).foregroundStyle(Rdl.mute).padding(.horizontal, 4)
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
-        .sheet(isPresented: $talking) { CommentsSheet(post: post.id, mine: post.mine).environment(model) }
+        .sheet(isPresented: $talking) { CommentsSheet(post: post.id, mine: post.mine).environment(model).lightSheet() }
     }
 }
 
@@ -208,7 +217,7 @@ struct ReelsView: View {
         .scrollTargetBehavior(.paging)
         .scrollPosition(id: $current)
         .background(.black)
-        .sheet(item: $talking) { k in CommentsSheet(post: k.id, mine: model.peoplesReels.first { $0.id == k.id }?.mine ?? false).environment(model) }
+        .sheet(item: $talking) { k in CommentsSheet(post: k.id, mine: model.peoplesReels.first { $0.id == k.id }?.mine ?? false).environment(model).lightSheet() }
     }
 }
 struct ReelKey: Identifiable { let id: String }
@@ -280,24 +289,22 @@ struct ReelPlayer: UIViewRepresentable {
 struct MusicView: View {
     @Environment(\.openURL) private var openURL
     var body: some View {
-        ScrollView {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 16) {
-                ForEach(playlists, id: \.id) { pl in
-                    Button { openURL(pl.link) } label: {
-                        VStack(alignment: .leading, spacing: 1) {
-                            Color.clear.aspectRatio(1, contentMode: .fit).overlay { Photo(id: pl.photo, small: false) }
-                                .overlay(alignment: .bottomTrailing) { Image(systemName: "play.fill").font(.system(size: 16)).frame(width: 44, height: 44).background(Circle().fill(Rdl.lime)).padding(10) }
-                                .clipShape(RoundedRectangle(cornerRadius: 20)).padding(.bottom, 7)
-                            Text(pl.name).font(.rdl(15, .bold)).lineLimit(1)
-                            Text(pl.about).font(.rdl(13)).foregroundStyle(Rdl.mute).lineLimit(1)
-                        }
-                        .foregroundStyle(Rdl.ink)
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 16) {
+            ForEach(playlists, id: \.id) { pl in
+                Button { openURL(pl.link) } label: {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Color.clear.aspectRatio(1, contentMode: .fit).overlay { Photo(id: pl.photo, small: false) }
+                            .overlay(alignment: .bottomTrailing) { Image(systemName: "play.fill").font(.system(size: 16)).frame(width: 44, height: 44).background(Circle().fill(Rdl.lime)).padding(10) }
+                            .clipShape(RoundedRectangle(cornerRadius: 20)).padding(.bottom, 7)
+                        Text(pl.name).font(.rdl(15, .bold)).lineLimit(1)
+                        Text(pl.about).font(.rdl(13)).foregroundStyle(Rdl.mute).lineLimit(1)
                     }
-                    .accessibilityHint("Plays on Spotify")
+                    .foregroundStyle(Rdl.ink)
                 }
+                .accessibilityHint("Plays on Spotify")
             }
-            .padding(.horizontal, 16).padding(.top, 18).padding(.bottom, 130)
         }
+        .padding(.horizontal, 16)
     }
 }
 

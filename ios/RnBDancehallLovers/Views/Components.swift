@@ -166,22 +166,67 @@ struct TopBar<Trailing: View>: View {
     }
 }
 
-struct BigTitle: View {
-    let title: String
-    var body: some View { Text(title).font(.rdl(32, .heavy)).kerning(-0.9).padding(.horizontal, 16).padding(.bottom, 14) }
+/* The photo of our nights behind each picture header, the same ones as in the web app. */
+enum Hero { static let home = 55, feed = 36, music = 24, tickets = 48, merch = 463 }
+
+/* The picture header of Home, Feed, Tickets and Merch: a night's photo, the underlined name, white words
+   and a row of buttons, with the light page curving over its foot. */
+struct HeroTop<Trailing: View, Buttons: View>: View {
+    @Environment(AppModel.self) private var model
+    let photo: Int
+    let name, title, line: String
+    @ViewBuilder var trailing: Trailing
+    @ViewBuilder var buttons: Buttons
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Image("Logo").resizable().scaledToFit().frame(height: 46).accessibilityLabel("RnB Dancehall Lovers")
+                Text(name).font(.rdl(21, .heavy)).kerning(-0.4).padding(.bottom, 5).overlay(alignment: .bottom) { Rectangle().fill(Rdl.lime).frame(height: 3) }.padding(.leading, 4)
+                Spacer()
+                trailing
+            }
+            .frame(height: 46).padding(.top, 72).padding(.horizontal, 16)
+            Text(title).font(.rdl(32, .heavy)).kerning(-0.9).padding(.top, 20).padding(.horizontal, 16).accessibilityAddTraits(.isHeader)
+            Text(line).font(.rdl(15, .medium)).lineSpacing(2).lineLimit(2, reservesSpace: true).padding(.top, 8).padding(.horizontal, 16)
+            HStack(spacing: 8) { buttons }.padding(.horizontal, 16).padding(.top, 18).padding(.bottom, 48)
+        }
+        .foregroundStyle(.white).frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            Photo(id: photo, small: false).environment(\.blank, Rdl.ink)
+                .overlay { LinearGradient(stops: [.init(color: Rdl.ink.opacity(0.55), location: 0), .init(color: Rdl.ink.opacity(0.4), location: 0.45), .init(color: Rdl.ink.opacity(0.7), location: 1)], startPoint: .top, endPoint: .bottom) }
+        }
+        .overlay(alignment: .bottom) { UnevenRoundedRectangle(topLeadingRadius: 30, topTrailingRadius: 30).fill(Rdl.page).frame(height: 30) }
+        .clipped()
+        // the phone's clock is white while the picture is behind it
+        .background { GeometryReader { g in Color.clear.onChange(of: g.frame(in: .global).maxY > 90, initial: true) { _, up in model.pictureUp = up } } }
+    }
 }
 
-/* A tag in a row of tags. The chosen one is yellow with a black edge. */
-struct Tag: View {
-    let title: String
+/* A button in a picture header: pink when it is the main one or the chosen one, white otherwise. */
+struct HeroButton: View {
+    let icon, label: String
     let on: Bool
+    var word = true
+    var wide = true
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(title).font(.rdl(14, .bold)).foregroundStyle(Rdl.ink).lineLimit(1).padding(.horizontal, 16).frame(height: 44)
-                .background(Capsule().fill(on ? Rdl.yellow : .white)).overlay(Capsule().strokeBorder(on ? Color.black : Rdl.line, lineWidth: 1))
+            HStack(spacing: 8) {
+                Image(systemName: icon).font(.system(size: word ? 15 : 19, weight: .semibold))
+                if word { Text(label).font(.rdl(15, .bold)).lineLimit(1).minimumScaleFactor(0.85) }
+            }
+            .foregroundStyle(Rdl.ink).padding(.horizontal, 14).frame(maxWidth: wide ? .infinity : nil).frame(height: 46).background(Capsule().fill(on ? Rdl.six[1] : .white))
         }
-        .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityLabel(label)
+    }
+}
+
+/* The one lime circle at the end of the row. */
+struct HeroGo: View {
+    let icon, label: String
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) { Image(systemName: icon).font(.system(size: 17, weight: .semibold)).foregroundStyle(Rdl.ink).frame(width: 46, height: 46).background(Circle().fill(Rdl.lime)) }.accessibilityLabel(label)
     }
 }
 
@@ -324,4 +369,9 @@ extension AppModel {
         let all = past.filter { $0.photos.count > 8 }.flatMap { Array($0.crowd.prefix(14)) }
         return all.isEmpty ? next?.cover : all[n * 11 % all.count]
     }
+}
+
+extension View {
+    /* a pop-up stays light even while the clock behind it is white */
+    func lightSheet() -> some View { environment(\.colorScheme, .light).presentationBackground(.white) }
 }

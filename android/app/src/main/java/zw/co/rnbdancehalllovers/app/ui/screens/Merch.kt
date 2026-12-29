@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -46,12 +47,14 @@ fun MerchScreen(vm: AppViewModel, nav: NavController) {
     var kind by rememberSaveable { mutableStateOf("all") }
     val kinds = c.products.map { it.kind }.distinct()
     val list = c.products.filter { kind == "all" || it.kind == kind }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 130.dp)) {
-        item { TopBar { CircleButton(Ic.Bag, "Open the shop", { Links.open(ctx, "${Media.ORIGIN}/shop") }) } }
-        item { BigTitle("Official merch") }
+    val scroll = rememberLazyListState()
+    LazyColumn(Modifier.fillMaxSize(), state = scroll, contentPadding = PaddingValues(bottom = 130.dp)) {
         item {
-            LazyRow(Modifier.padding(bottom = 10.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(listOf("all") + kinds) { k -> Tag(k.replaceFirstChar { it.uppercase() }, kind == k) { kind = k } }
+            HeroTop(scroll, Hero.MERCH, "Merch", "Official merch", "Wear the night.\n${c.products.size} pieces from R&B Dancehall Lovers.",
+                right = { CircleButton(Ic.Bag, "Open the shop", { Links.open(ctx, "${Media.ORIGIN}/shop") }) }) {
+                LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(listOf("all") + kinds) { k -> HeroButton(if (k == "all") Ic.Grid else Ic.Bag, k.replaceFirstChar { it.uppercase() }, kind == k) { kind = k } }
+                }
             }
         }
         item {

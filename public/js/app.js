@@ -130,8 +130,8 @@ const nightCard=x=>`<button class="gcol" data-a="openpost" data-v="rdl-p${x.id}"
 function bell(){return `<button class="circ" data-a="notif" aria-label="Notifications">${svg('bell')}${unread()?`<i class="nb">${unread()>9?'9+':unread()}</i>`:''}</button>`}
 
 /* ---------- screens ---------- */
-/* which of the nights' photos sits behind each header (nightPic in banner.js) */
-const HERO={home:6,feed:7,music:12,tickets:9,shop:10};
+/* the photo of our nights behind each header */
+const HERO={home:'m:55',feed:'m:36',music:'m:24',tickets:'m:48',shop:'m:463'};
 const FPARTS=[['posts','grid','Posts'],['reels','reels','Reels'],['music','music','Music']];
 const SCREENS={
 home(){
@@ -139,7 +139,7 @@ home(){
    cats=[['all','grid','All'],['rnb','music','R&amp;B'],['dancehall','wave','Dancehall']],
    quick=[['ticket','Tickets','tab','tickets'],['reels','Reels','goreels',''],['disc','Music','gomusic',''],['bag','Merch','tab','shop'],['game','Games','games',''],['sparkle','Plan my night','vibe','']];
   const wants=x=>S.prefs.want.includes(x[3]||x[2].replace('go',''))?0:1;quick.sort((a,b)=>wants(a)-wants(b));
-  return `${heroTop({name:'Home',img:nightPic(HERO.home),right:bell()+meBtn(),t:e?esc(e.city)+'? Say less.':'Say less.',s:e?esc(e.name)+'<br>'+fmtDate(e.iso)+' · '+esc(e.venue):'New dates are on the way.',
+  return `${heroTop({name:'Home',img:HERO.home,right:bell()+meBtn(),t:e?esc(e.city)+'? Say less.':'Say less.',s:e?esc(e.name)+'<br>'+fmtDate(e.iso)+' · '+esc(e.venue):'New dates are on the way.',
     btns:(e?heroBtn('ticket','Get tickets','evinfo',e.id,true):heroBtn('ticket','See tickets','tab','tickets',true))+heroBtn('cam2','See photos','gofeed','')+heroGo('pin','Map','tab','map')})}
   <label class="ask rise" style="--i:1">${svg('search')}<input id="exq" type="search" placeholder="Search events and venues" value="${esc(S.q||'')}" aria-label="Search events" autocomplete="off"><span class="go">${svg('go')}</span></label>
   <div class="cats rise" style="--i:2">${cats.map(([c,i,l])=>`<button class="cat ${S.genre===c?'on':''}" data-a="genre" data-v="${c}" aria-pressed="${S.genre===c}"><i>${svg(i)}</i>${l}</button>`).join('')}${quick.map(([i,l,a,v])=>`<button class="cat" data-a="${a}" ${v?`data-v="${v}"`:''}><i>${svg(i)}</i>${l}</button>`).join('')}</div>
@@ -185,7 +185,7 @@ event(){
 },
 tickets(){
   const mine=S.tview==='mine',mineN=activeTix(),tags=[['buy','What’s on',0],['mine','My tickets',mineN]];
-  const nx=EVENTS[0],head=heroTop({name:'Tickets',img:nightPic(HERO.tickets),right:bell()+meBtn(),t:mine?'Your tickets':'Your next night out',s:mine?'Show the QR code at the door.':nx?esc(nx.name)+'<br>'+fmtDate(nx.iso)+' · '+esc(nx.venue):'New dates are on the way.',
+  const nx=EVENTS[0],head=heroTop({name:'Tickets',img:HERO.tickets,right:bell()+meBtn(),t:mine?'Your tickets':'Your next night out',s:mine?'Show the QR code at the door.':nx?esc(nx.name)+'<br>'+fmtDate(nx.iso)+' · '+esc(nx.venue):'New dates are on the way.',
     btns:tags.map(([v,l,n])=>heroBtn(v==='mine'?'user':'ticket',l,'tview',v,(v==='mine')===mine,{pick:1,n})).join('')+heroGo('pin','Map','tab','map')});
   if(mine)return head+myTickets();
   const evs=EVENTS.filter(e=>e.tiers.length);
@@ -199,7 +199,7 @@ feed(){
     return `<div class="rtop">${topBar(acts,tabs)}</div>
     <div class="reels" id="reels">${pageReels().map(r=>reelHTML(r)).join('')||'<p class="rnone">New videos from our nights appear here.</p>'}</div>`;
   }
-  const mus=v==='music',head=heroTop({name:'Feed',img:nightPic(mus?HERO.music:HERO.feed),right:acts,t:mus?'Get in the mood':'Relive the night',s:mus?'R&amp;B, dancehall and old school,<br>all in one place.':'Photos, reels and stories<br>from our nights.',
+  const mus=v==='music',head=heroTop({name:'Feed',img:mus?HERO.music:HERO.feed,right:acts,t:mus?'Get in the mood':'Relive the night',s:mus?'R&amp;B, dancehall and old school,<br>all in one place.':'Photos, reels and stories<br>from our nights.',
     btns:FPARTS.map(([c,i,l])=>heroBtn(i,l,'fview',c,v===c,{pick:1,word:false})).join('')+heroGo('userplus','Find people','pfind')});
   if(v==='music')return head+musicHTML();
   return head+`<div class="stries rise" style="--i:1;margin-top:16px">${STORIES.map(([n,g,im],i)=>`<button class="stry ${i===0&&!S.myStories.length?'me':''} ${storySeen(i)?'seen':''}" data-a="story" data-v="${i}" aria-label="${i===0?'Your story':'Story by '+esc(n)}"><span class="ringo"><span class="ringi">${bg(g,i===0&&S.myStories.length?storyPic(S.myStories[0]):im,200)}</span>${i===0?`<span class="plus" data-a="newstory" aria-label="Add to your story">${svg('plus','style="width:11px;height:11px;stroke-width:3.4"')}</span>`:''}</span><b>${esc(n)}</b></button>`).join('')}</div>
@@ -213,7 +213,7 @@ feed(){
 },
 shop(){
   const list=PRODUCTS.map((p,i)=>({...p,i})).filter(p=>S.cat==='all'||p.k===S.cat);
-  return `${heroTop({name:'Merch',img:nightPic(HERO.shop),right:bell()+roundBtn('bag','cart','Cart, '+cartCount()+' items','',cartCount()),t:'Official merch',s:'Wear the night.<br>'+PRODUCTS.length+' pieces from R&amp;B Dancehall Lovers.',
+  return `${heroTop({name:'Merch',img:HERO.shop,right:bell()+roundBtn('bag','cart','Cart, '+cartCount()+' items','',cartCount()),t:'Official merch',s:'Wear the night.<br>'+PRODUCTS.length+' pieces from R&amp;B Dancehall Lovers.',
     btns:[['all','grid','All'],['jerseys','shirt','Jerseys'],['caps','capi','Caps'],['accessories','bag','Accessories']].map(([c,i,l])=>heroBtn(i,l,'cat',c,S.cat===c,{pick:1})).join('')})}
   ${banners('merch')}
   ${list.length?`<div class="prg rise" style="--i:2">${list.map(p=>`<div class="pr"><button class="pim" data-a="prod" data-v="${p.i}" aria-label="${esc(p.n)}">${bg(p.g,p.img,600)}</button><b>${esc(p.n)}</b><span class="${p.p?'prp':'mute'}">${p.p?'$'+p.p:'Ask for the price'}</span><button class="btn" data-a="prod" data-v="${p.i}">${p.inStock?p.p?'Add':'Enquire':'Sold out'}</button></div>`).join('')}</div>`:'<div class="empty">Nothing here yet.</div>'}`;

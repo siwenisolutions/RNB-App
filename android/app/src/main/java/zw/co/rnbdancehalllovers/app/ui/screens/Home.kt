@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,11 +48,19 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
     val ctx = LocalContext.current
     var q by rememberSaveable { mutableStateOf("") }
     val found = c.upcoming.filter { q.isBlank() || "${it.name} ${it.venue} ${it.city}".contains(q.trim(), ignoreCase = true) }
+    val list = rememberLazyListState()
     val feed = { view: String -> vm.feedView.value = view; nav.openTab("feed") }
     PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 130.dp)) {
-            item { TopBar { CircleButton(Ic.Pin, "Map", { nav.openTab("map") }); CircleButton(Ic.User, "My profile", { nav.openTab("profile") }) } }
-            item { BigTitle((c.next?.city?.let { "$it? " } ?: "") + "Say less.") }
+        LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 130.dp)) {
+            item {
+                val e = c.next
+                HeroTop(list, Hero.HOME, "Home", (e?.city?.let { "$it? " } ?: "") + "Say less.", e?.let { "${it.name}\n${it.start.dayLabel()} · ${it.venue}" } ?: "New dates are on the way.",
+                    right = { CircleButton(Ic.User, "My profile", { nav.openTab("profile") }) }) {
+                    HeroButton(Ic.Ticket, if (e != null) "Get tickets" else "See tickets", true, Modifier.weight(1f)) { if (e != null) nav.navigate("event/${e.id}") else nav.openTab("tickets") }
+                    HeroButton(Ic.Camera, "See photos", false, Modifier.weight(1f)) { feed("posts") }
+                    HeroGo(Ic.Pin, "Map") { nav.openTab("map") }
+                }
+            }
             item { SearchBar(q, "Search events and venues", { q = it }, Modifier.padding(horizontal = 16.dp)) }
             item {
                 val shortcuts = listOf(

@@ -1,6 +1,5 @@
 package zw.co.rnbdancehalllovers.app.ui
 
-import android.app.Activity
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
@@ -37,10 +36,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -51,6 +48,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import zw.co.rnbdancehalllovers.app.AppViewModel
 import zw.co.rnbdancehalllovers.app.OpenedLink
+import zw.co.rnbdancehalllovers.app.ui.components.Clock
 import zw.co.rnbdancehalllovers.app.ui.components.Ic
 import zw.co.rnbdancehalllovers.app.ui.components.SeasonLayer
 import zw.co.rnbdancehalllovers.app.ui.screens.EventScreen
@@ -90,7 +88,7 @@ fun RdlRoot(vm: AppViewModel, link: OpenedLink?) {
     val askLogin by vm.askLogin.collectAsState()
     val message by vm.message.collectAsState()
     val p = prefs ?: return
-    if (!started || !p.onboarded) StatusBar(darkIcons = false)
+    if (!started || !p.onboarded) Clock(dark = false)
     Box(Modifier.fillMaxSize()) {
         when {
             !started -> Welcome { StartScreen { started = true } }
@@ -108,19 +106,12 @@ fun RdlRoot(vm: AppViewModel, link: OpenedLink?) {
 }
 
 @Composable
-private fun StatusBar(darkIcons: Boolean) {
-    val view = LocalView.current
-    LaunchedEffect(darkIcons) { (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = darkIcons } }
-}
-
-@Composable
 private fun Main(vm: AppViewModel, link: OpenedLink?) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: "home"
-    val part by vm.feedView.collectAsState()
-    // the clock is black on the light screens, white over pictures and reels
-    StatusBar(darkIcons = !(route.startsWith("event/") || route.startsWith("product/") || route.startsWith("story/") || (route == "feed" && part == "reels")))
+    // Home, Feed, Tickets and Merch set the clock themselves, from their picture header
+    if (route !in listOf("home", "feed", "tickets", "merch")) Clock(dark = !(route.startsWith("event/") || route.startsWith("product/") || route.startsWith("story/")))
     LaunchedEffect(link) { link?.let { openLink(nav, it.url) } }
 
     Box(Modifier.fillMaxSize().background(Rdl.Page)) {

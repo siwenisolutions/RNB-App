@@ -151,7 +151,7 @@ struct StoryViewer: View {
         }
         .onAppear { model.social.sawStory(f.key) }
         .onChange(of: f.key) { _, k in model.social.sawStory(k) }
-        .sheet(isPresented: $talking) { CommentsSheet(post: f.key, mine: f.mine) }
+        .sheet(isPresented: $talking) { CommentsSheet(post: f.key, mine: f.mine).lightSheet() }
         .confirmationDialog("Delete this story?", isPresented: $deleting, titleVisibility: .visible) {
             Button("Delete", role: .destructive) { Task { model.social.say(await model.social.deletePost(f.key) ?? "Story deleted"); dismiss() } }
         }

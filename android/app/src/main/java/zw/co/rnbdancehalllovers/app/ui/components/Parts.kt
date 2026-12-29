@@ -1,7 +1,9 @@
 package zw.co.rnbdancehalllovers.app.ui.components
 
+import android.app.Activity
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -16,6 +18,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -34,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import kotlinx.coroutines.delay
 import zw.co.rnbdancehalllovers.app.R
 import zw.co.rnbdancehalllovers.app.data.Content
@@ -87,19 +94,57 @@ fun TopBar(left: @Composable () -> Unit = {}, right: @Composable () -> Unit = {}
     }
 }
 
+/* The photo of our nights behind each picture header, the same ones as in the web app. */
+object Hero { const val HOME = 55; const val FEED = 36; const val MUSIC = 24; const val TICKETS = 48; const val MERCH = 463 }
+
+/* The clock at the top of the phone: black on light screens, white over pictures. */
 @Composable
-fun BigTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(16.dp, 0.dp, 16.dp, 14.dp))
+fun Clock(dark: Boolean) {
+    val view = LocalView.current
+    LaunchedEffect(dark) { (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = dark } }
 }
 
-/* A tag in a row of tags. The chosen one is yellow with a black edge. */
+/* The picture header of Home, Feed, Tickets and Merch: a night's photo, the underlined name, white words
+   and a row of buttons, with the light page curving over its foot. It must be the first item of [list]. */
 @Composable
-fun Tag(text: String, on: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier.height(44.dp).clip(CircleShape).background(if (on) Rdl.Yellow else Color.White)
-            .border(1.dp, if (on) Color.Black else Rdl.Line, CircleShape).clickable(onClick = onClick).padding(horizontal = 16.dp),
-        contentAlignment = Alignment.Center,
-    ) { Text(text, style = MaterialTheme.typography.labelLarge, fontSize = 14.sp) }
+fun HeroTop(list: LazyListState, photo: Int, name: String, title: String, line: String, right: @Composable () -> Unit, buttons: @Composable RowScope.() -> Unit) {
+    val gone by remember(list) { derivedStateOf { list.firstVisibleItemIndex > 0 } }
+    Clock(dark = gone)
+    Box(Modifier.fillMaxWidth().background(Rdl.Ink)) {
+        Photo(photo, Modifier.matchParentSize(), small = false, tint = Rdl.Ink)
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Color(0x8C0A0A0F), .45f to Color(0x660A0A0F), 1f to Color(0xB30A0A0F))))
+        Column {
+            TopBar(left = { Underlined(name) }, right = right)
+            Text(title, color = Color.White, style = MaterialTheme.typography.displaySmall, lineHeight = 35.sp, modifier = Modifier.padding(16.dp, 8.dp, 16.dp, 0.dp))
+            Text(line, color = Color.White, style = MaterialTheme.typography.bodyLarge, lineHeight = 21.sp, minLines = 2, modifier = Modifier.padding(16.dp, 8.dp, 16.dp, 0.dp))
+            Row(Modifier.padding(top = 18.dp, bottom = 48.dp).fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), content = buttons)
+        }
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(30.dp).clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)).background(Rdl.Page))
+    }
+}
+
+@Composable
+private fun Underlined(text: String) {
+    Column(Modifier.width(IntrinsicSize.Max)) {
+        Text(text, color = Color.White, style = MaterialTheme.typography.titleLarge, fontSize = 21.sp, maxLines = 1)
+        Box(Modifier.padding(top = 3.dp).fillMaxWidth().height(3.dp).background(Rdl.Lime))
+    }
+}
+
+/* A button in a picture header: pink when it is the main one or the chosen one, white otherwise. Without [word] only the icon shows. */
+@Composable
+fun HeroButton(icon: ImageVector, label: String, on: Boolean, modifier: Modifier = Modifier, word: Boolean = true, onClick: () -> Unit) {
+    Row(modifier.height(46.dp).clip(CircleShape).background(if (on) Rdl.Six[1] else Color.White).clickable(onClickLabel = label, onClick = onClick).padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+        Icon(icon, if (word) null else label, Modifier.size(if (word) 18.dp else 22.dp))
+        if (word) { Spacer(Modifier.width(8.dp)); Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
+    }
+}
+
+/* The one lime circle at the end of the row. */
+@Composable
+fun HeroGo(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Box(Modifier.size(46.dp).clip(CircleShape).background(Rdl.Lime).clickable(onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) { Icon(icon, label, Modifier.size(20.dp)) }
 }
 
 @Composable

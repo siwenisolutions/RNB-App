@@ -43,7 +43,7 @@ struct RnBApp: App {
                 }
             }
             .animation(.spring(duration: 0.4), value: model.social.message)
-            .sheet(isPresented: Binding(get: { model.social.askLogin }, set: { model.social.askLogin = $0 })) { LoginSheet().environment(model) }
+            .sheet(isPresented: Binding(get: { model.social.askLogin }, set: { model.social.askLogin = $0 })) { LoginSheet().environment(model).lightSheet() }
             .environment(model)
             .task {
                 #if DEBUG
@@ -53,7 +53,9 @@ struct RnBApp: App {
                 await model.refresh()
             }
             .onOpenURL { link = $0 }
-            .preferredColorScheme(.light)
+            // everything is drawn light; dark only turns the phone's clock white over a picture
+            .environment(\.colorScheme, .light)
+            .preferredColorScheme(model.pictureScreen && model.pictureUp && !model.social.askLogin ? .dark : .light)
         }
     }
 }
@@ -74,7 +76,7 @@ struct MainTabs: View {
                 Group {
                     switch tab {
                     case .home: HomeView(path: $path, tab: $tab)
-                    case .tickets: TicketsView(path: $path)
+                    case .tickets: TicketsView(path: $path, tab: $tab)
                     case .map: MapScreen(path: $path, tab: $tab)
                     case .feed: FeedView(path: $path)
                     case .merch: MerchView(path: $path)
@@ -113,6 +115,7 @@ struct MainTabs: View {
             if s == "product", let p = model.products.first { path.append(Route.product(p.id)) }
         }
         #endif
+        .onChange(of: path.isEmpty && (tab == .home || tab == .feed || tab == .tickets || tab == .merch), initial: true) { _, on in model.pictureScreen = on }
         .onChange(of: link) { _, url in
             guard let url else { return }
             let parts = url.pathComponents.filter { $0 != "/" }

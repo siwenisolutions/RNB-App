@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -31,13 +32,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import zw.co.rnbdancehalllovers.app.AppViewModel
 import zw.co.rnbdancehalllovers.app.data.dayLabel
 import zw.co.rnbdancehalllovers.app.data.money
 import zw.co.rnbdancehalllovers.app.data.timeLabel
 import zw.co.rnbdancehalllovers.app.ui.components.*
+import zw.co.rnbdancehalllovers.app.ui.openTab
 import zw.co.rnbdancehalllovers.app.ui.theme.Rdl
 import zw.co.rnbdancehalllovers.app.util.Links
 
@@ -46,17 +47,16 @@ fun TicketsScreen(vm: AppViewModel, nav: NavController) {
     val c by vm.content.collectAsState()
     var mine by rememberSaveable { mutableStateOf(false) }
     val list = c.upcoming
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 130.dp)) {
+    val scroll = rememberLazyListState()
+    LazyColumn(Modifier.fillMaxSize(), state = scroll, contentPadding = PaddingValues(bottom = 130.dp)) {
         item {
-            TopBar {
-                Icon(Ic.Ticket, null, Modifier.size(24.dp), tint = Rdl.Hot)
-                Text("Tickets", style = MaterialTheme.typography.displaySmall, fontSize = 30.sp)
-            }
-        }
-        item {
-            Row(Modifier.padding(16.dp, 0.dp, 16.dp, 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Tag("What’s on", !mine) { mine = false }
-                Tag("My tickets", mine) { mine = true }
+            val e = c.next
+            HeroTop(scroll, Hero.TICKETS, "Tickets", if (mine) "Your tickets" else "Your next night out",
+                if (mine) "Show the QR code at the door." else e?.let { "${it.name}\n${it.start.dayLabel()} · ${it.venue}" } ?: "New dates are on the way.",
+                right = { CircleButton(Ic.User, "My profile", { nav.openTab("profile") }) }) {
+                HeroButton(Ic.Ticket, "What’s on", !mine, Modifier.weight(1f)) { mine = false }
+                HeroButton(Ic.User, "My tickets", mine, Modifier.weight(1f)) { mine = true }
+                HeroGo(Ic.Pin, "Map") { nav.openTab("map") }
             }
         }
         when {

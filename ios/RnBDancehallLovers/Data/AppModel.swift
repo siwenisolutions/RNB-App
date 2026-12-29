@@ -16,6 +16,9 @@ final class AppModel {
     var offline = false
     /* which part of the feed is open: posts, reels or music */
     var feedView = "posts"
+    /* a picture header is behind the phone's clock, and the screen it belongs to is showing */
+    var pictureUp = false
+    var pictureScreen = false
     let social = Social()
 
     // choices kept on this phone only
