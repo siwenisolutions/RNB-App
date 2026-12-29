@@ -111,6 +111,7 @@ fun EventScreen(vm: AppViewModel, nav: NavController, id: Int) {
                         Text(t.name, style = MaterialTheme.typography.titleMedium)
                         t.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = Rdl.Mute) }
                     }
+                    Spacer(Modifier.width(12.dp))
                     Text(if (t.soldOut) "Sold out" else money(t), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = if (t.soldOut) Rdl.Mute else Rdl.Ink)
                 }
             }

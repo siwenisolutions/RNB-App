@@ -89,7 +89,7 @@ fun MapScreen(vm: AppViewModel, nav: NavController) {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) myLocation(ctx)?.let { map?.animateCamera(CameraUpdateFactory.newLatLngZoom(it, 10.0)) } }
 
     Box(Modifier.fillMaxSize()) {
-        AndroidView(factory = { view.apply { getMapAsync { m -> m.setStyle(STYLE); map = m } } }, modifier = Modifier.fillMaxSize())
+        AndroidView(factory = { view.apply { getMapAsync { m -> m.setStyle(STYLE) { map = m } } } }, modifier = Modifier.fillMaxSize())
         TopBar {
             CircleButton(Icons.Outlined.MyLocation, "Near me", {
                 if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED)
