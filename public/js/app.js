@@ -163,7 +163,7 @@ map(){
   const sel=EVENTS.find(x=>x.id===S.exsel),max=S.msh==='max',rows=mapRows(),chips=[['all','All'],['rnb','R&B'],['dancehall','Dancehall']];
   const price=e=>{const l=lowest(e);return l===null?(allSold(e)?'Sold out':'On sale'):l?money(e.cc,l):'On sale'};
   const body=sel?`<div class="row" style="gap:12px"><span style="position:relative;width:60px;height:60px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 3px #fff,0 0 0 5px #000">${bg(sel.g,sel.img,200)}</span><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:18px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sel.name)}</div><div class="mute" style="font-size:13px;margin-top:2px">${sel.venue}, ${sel.city}</div></div><button class="circ" data-a="mclear" aria-label="Close" style="width:38px;height:38px;box-shadow:none;background:var(--fill)">${svg('x','style="width:16px;height:16px"')}</button></div>
-   <div class="mstats"><div><b id="mmeta">${fmtMin(evMins(evMeters(sel)))}</b><span id="mdist">${fmtDist(evMeters(sel))} drive</span></div><div><b>${fmtDate(sel.iso)}</b><span>${fmtTime(sel.iso)}</span></div><div><b>${price(sel)}</b><span>Tickets from</span></div></div>
+   <div class="mstats">${S.me?`<div><b id="mmeta">${fmtMin(evMins(evMeters(sel)))}</b><span id="mdist">${fmtDist(evMeters(sel))} drive</span></div>`:''}<div><b>${fmtDate(sel.iso)}</b><span>${fmtTime(sel.iso)}</span></div><div><b>${price(sel)}</b><span>Tickets from</span></div></div>
    <div class="row" style="gap:12px"><button class="btn" data-a="mdir" data-v="${sel.id}" style="flex:1;height:52px;background:var(--lime);color:#000">${svg('nav','style="width:18px;height:18px"')}Directions</button><button class="btn" data-a="mgo" data-v="${sel.id}" style="flex:1;height:52px">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}Pay</button><button class="circ" data-a="shareloc" data-v="${sel.id}" aria-label="Share location" style="width:52px;height:52px;box-shadow:none;background:var(--fill);flex:none">${svg('share','style="width:20px;height:20px"')}</button></div>`
   :`${secHead('map','Find a night','','','','Tap a pin, or search a venue or city')}${askBar('mq','Where to?','Search events by name, venue or city',S.mq||'')}
    <div class="hs" style="margin-top:10px;gap:8px">${chips.map(([c,l])=>`<button class="chip ${S.mchip===c?'on':''}" data-a="mchip" data-v="${c}">${tg(c,l)}</button>`).join('')}</div>
@@ -231,6 +231,7 @@ shop(){
 };
 function exploreList(){const q=(S.q||'').trim().toLowerCase();return EVENTS.filter(e=>(S.genre==='all'||e.genre===S.genre||e.genre==='both')&&(!q||(e.name+' '+e.venue+' '+e.city+' '+COUNTRIES[e.cc].n).toLowerCase().includes(q))).sort((a,b)=>myCity(b)-myCity(a))}
 const exCards=l=>l.map(x=>eventCard(x,l.length===1)).join('')||'<div class="mute" style="padding:20px 0">No events match. Try another search.</div>';
+/* times and distances only show once we know where the person is */
 const evPos=()=>S.me||[EVENTS[0].lng,EVENTS[0].lat];
 const evMeters=e=>RDLMap.dist(evPos(),[e.lng,e.lat]);
 const fmtMin=n=>n>=60?Math.floor(n/60)+' h '+(n%60?(n%60)+' min':''):n+' min';
@@ -238,7 +239,7 @@ const evMins=m=>Math.max(1,Math.round(m/(m<25000?7:18)/60));
 
 function exploreMapList(){const q=(S.mq||'').trim().toLowerCase(),c=S.mchip||'all';return EVENTS.filter(e=>(c==='all'||(c==='free'?lowest(e)===0:e.genre===c||e.genre==='both'))&&(!q||(e.name+' '+e.venue+' '+e.city).toLowerCase().includes(q)))}
 const mapRows=()=>exploreMapList().slice().sort((x,y)=>evMeters(x)-evMeters(y));
-function mapRowsHTML(rows){return rows.length?rows.map(e=>`<button class="mrow" data-a="mpick" data-v="${e.id}"><span style="position:relative;width:52px;height:52px;border-radius:15px;overflow:hidden;flex:none">${bg(e.g,e.img,160)}</span><span style="flex:1;min-width:0;text-align:left"><b>${esc(e.name)}</b><i>${e.venue}, ${e.city}</i></span><span class="mre"><b>${fmtMin(evMins(evMeters(e)))}</b><i>${fmtDist(evMeters(e))}</i></span></button>`).join(''):'<div class="mute" style="padding:18px 4px;text-align:center;font-size:14px">No events match.</div>'}
+function mapRowsHTML(rows){return rows.length?rows.map(e=>`<button class="mrow" data-a="mpick" data-v="${e.id}"><span style="position:relative;width:52px;height:52px;border-radius:15px;overflow:hidden;flex:none">${bg(e.g,e.img,160)}</span><span style="flex:1;min-width:0;text-align:left"><b>${esc(e.name)}</b><i>${e.venue}, ${e.city}</i></span><span class="mre">${S.me?`<b>${fmtMin(evMins(evMeters(e)))}</b><i>${fmtDist(evMeters(e))}</i>`:`<b>${fmtDate(e.iso)}</b><i>${fmtTime(e.iso)}</i>`}</span></button>`).join(''):'<div class="mute" style="padding:18px 4px;text-align:center;font-size:14px">No events match.</div>'}
 function clearRoute(map){try{if(map.getSource('route')){map.removeLayer('route-line');map.removeLayer('route-casing');map.removeSource('route')}}catch(e){}}
 async function routeTo(map,e){
   const tk=map._rt=(map._rt||0)+1;
