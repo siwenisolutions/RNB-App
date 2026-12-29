@@ -1,7 +1,8 @@
 /* Party games to play together, each on their own phone. The games belong to the services that run them; we list the good
    ones and open them inside the app. One person starts a room and shares its code, and everyone else types the code in.
    Only games from established makers that open inside another app and need no account to play are here (all checked on
-   29 December 2026). Kahoot and Jackbox are for joining: the host starts the game on their own Kahoot account or Jackbox pack.
+   29 December 2026). BombParty and PopSauce open and make
+   a room, but the test browser could not load their game screen, not even on jklm.fun itself: check on a phone. Kahoot and Jackbox are for joining: the host starts the game on their own Kahoot account or Jackbox pack.
    im: a photo from Unsplash (free to use, no credit needed) that shows what the game is like, t: name, s: what you do, p: how many, k: kinds, u: address */
 Object.assign(I,{
   game:'<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.320 5H6.680a4 4 0 0 0-3.978 3.590C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.500-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.702-7.410A4 4 0 0 0 17.320 5z"/>'
