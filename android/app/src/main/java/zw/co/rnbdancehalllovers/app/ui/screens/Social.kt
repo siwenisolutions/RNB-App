@@ -29,7 +29,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
@@ -76,6 +75,7 @@ import zw.co.rnbdancehalllovers.app.data.Post
 import zw.co.rnbdancehalllovers.app.data.agoLabel
 import zw.co.rnbdancehalllovers.app.data.parseTime
 import zw.co.rnbdancehalllovers.app.ui.components.CircleButton
+import zw.co.rnbdancehalllovers.app.ui.components.Ic
 import zw.co.rnbdancehalllovers.app.ui.theme.Rdl
 import zw.co.rnbdancehalllovers.app.util.Links
 
@@ -83,7 +83,7 @@ import zw.co.rnbdancehalllovers.app.util.Links
 
 @Composable
 fun PersonPhoto(a: ApiAuthor, size: Dp) {
-    val tint = listOf(Rdl.Pink, Rdl.Blue, Rdl.Mint, Rdl.Yellow)[a.id % 4]
+    val tint = Rdl.Six[a.id % 6]
     Box(Modifier.size(size).clip(CircleShape).background(tint), contentAlignment = Alignment.Center) {
         Text(a.shown.take(1).uppercase(), style = MaterialTheme.typography.titleMedium)
         if (a.photo.isNotEmpty()) AsyncImage(Media.ORIGIN + a.photo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -98,7 +98,7 @@ internal fun Field(value: String, label: String, onChange: (String) -> Unit, mod
 }
 
 @Composable
-internal fun BigButton(text: String, color: Color = Rdl.Ink, onClick: () -> Unit) {
+internal fun BigButton(text: String, color: Color = Rdl.Lime, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(27.dp)).background(color).clickable(onClick = onClick).padding(17.dp), contentAlignment = Alignment.Center) {
         Text(text, color = if (color == Rdl.Lime) Rdl.Ink else Color.White, style = MaterialTheme.typography.labelLarge)
     }
@@ -140,7 +140,6 @@ fun LoginSheet(vm: AppViewModel) {
             if (wrong == null) { vm.askLogin.value = false; vm.say("You are logged in") }
         }
     }
-    @Composable fun link(text: String, act: () -> Unit) = Text(text, color = Rdl.Purple, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable(onClick = act).padding(vertical = 14.dp))
     Sheet(if (new) "Create your account" else "Log in", { vm.askLogin.value = false }) {
         wrong?.let { Text(it, color = Rdl.Heart, style = MaterialTheme.typography.bodyMedium) }
         if (new) Field(name, "Your name", { name = it.take(40) })
@@ -148,15 +147,15 @@ fun LoginSheet(vm: AppViewModel) {
         Field(pass, "Password", { pass = it }, secret = true, type = KeyboardType.Password)
         if (!new && wantsCode) {
             Field(code, "Code from your authenticator app", { code = it.take(12) })
-            link("Email me a code instead") { go(sendCode = true) }
+            LinkText("Email me a code instead") { go(sendCode = true) }
         }
         if (new) Row(Modifier.clickable { oldEnough = !oldEnough }, verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(oldEnough, { oldEnough = it }, colors = CheckboxDefaults.colors(checkedColor = Rdl.Purple))
+            Checkbox(oldEnough, { oldEnough = it }, colors = CheckboxDefaults.colors(checkedColor = Rdl.Lime, checkmarkColor = Rdl.Ink))
             Text("I am 16 or older. If you are under 16, make your account on our website so a parent can agree.", style = MaterialTheme.typography.bodyMedium)
         }
         BigButton(if (busy) "Please wait..." else if (new) "Create account" else "Log in") { go() }
-        if (!new) link("Forgot password?") { Links.open(context, "${Media.ORIGIN}/account?forgot=1") }
-        link(if (new) "I already have an account" else "Create an account") { new = !new; wrong = null; wantsCode = false }
+        if (!new) LinkText("Forgot password?") { Links.open(context, "${Media.ORIGIN}/account?forgot=1") }
+        LinkText(if (new) "I already have an account" else "Create an account") { new = !new; wrong = null; wantsCode = false }
     }
 }
 
@@ -263,10 +262,10 @@ fun NewPostScreen(vm: AppViewModel, nav: NavController) {
     val choose = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) }
     Column(Modifier.fillMaxSize().background(Color.White).statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            CircleButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", { nav.popBackStack() })
+            CircleButton(Ic.Back, "Back", { nav.popBackStack() })
             Spacer(Modifier.width(8.dp)); Text("New post", style = MaterialTheme.typography.titleLarge)
         }
-        if (files.isEmpty()) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(Rdl.Soft).clickable(onClick = choose).padding(vertical = 90.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (files.isEmpty()) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Rdl.Soft).clickable(onClick = choose).padding(vertical = 90.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Outlined.AddPhotoAlternate, null, Modifier.size(34.dp))
             Text("Choose photos or videos", style = MaterialTheme.typography.titleMedium)
             Text("Up to 10, from your library", style = MaterialTheme.typography.bodyMedium, color = Rdl.Mute)
@@ -279,11 +278,11 @@ fun NewPostScreen(vm: AppViewModel, nav: NavController) {
                     }
                 }
             }
-            Text("Choose again", color = Rdl.Purple, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable(onClick = choose).padding(vertical = 8.dp))
+            LinkText("Choose again", choose)
         }
         Field(caption, "Write a caption...", { caption = it.take(2200) }, lines = 4)
         Field(place, "Add location", { place = it.take(60) })
-        BigButton(if (busy) "Sharing..." else "Share", Rdl.Lime) {
+        BigButton(if (busy) "Sharing..." else "Share") {
             if (busy || vm.needsLogin()) return@BigButton
             if (files.isEmpty()) { vm.say("Choose a photo or video first."); return@BigButton }
             busy = true

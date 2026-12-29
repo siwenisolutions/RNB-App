@@ -19,7 +19,7 @@ PY
 adb shell am start -W -n $P/zw.co.rnbdancehalllovers.app.MainActivity; sleep 10; shot 00-start
 for i in 1 2 3 4 5 6 7 8 9 10; do
   tap "Both|Harare|All ages|Friends|With friends|Any|Everything|Get started|Start|Continue|Next|Skip|Done|Let.s go|Finish|Enter"; sleep 3; shot "0$i-onboarding"
-  adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml u.xml; grep -q 'text="Feed"' u.xml && break
+  adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull -q /sdcard/u.xml u.xml; grep -q 'content-desc="Feed"' u.xml && break
 done
 sleep 20; shot home
 for s in Tickets Map Feed Merch Profile; do tap $s; sleep 14; shot $(echo $s | tr A-Z a-z); done

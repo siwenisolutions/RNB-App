@@ -21,8 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,7 +50,7 @@ fun ProductSheet(behind: Int?, onBack: () -> Unit, corner: @Composable () -> Uni
         Box(Modifier.fillMaxWidth().height(220.dp).background(Color(0x990A0A0F)))
         Column(Modifier.statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(16.dp, 8.dp, 16.dp, 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                CircleButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", onBack); corner()
+                CircleButton(Ic.Back, "Back", onBack); corner()
             }
             Column(Modifier.fillMaxSize().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Color.White).verticalScroll(rememberScrollState()).padding(20.dp, 10.dp, 20.dp, 130.dp)) {
                 Box(Modifier.align(Alignment.CenterHorizontally).size(38.dp, 5.dp).clip(CircleShape).background(Color(0xFFD5D5DB)))

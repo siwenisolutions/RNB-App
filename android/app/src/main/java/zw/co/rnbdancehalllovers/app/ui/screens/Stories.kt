@@ -31,7 +31,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
@@ -68,6 +67,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -81,6 +81,7 @@ import zw.co.rnbdancehalllovers.app.data.StoryFrame
 import zw.co.rnbdancehalllovers.app.data.StoryGroup
 import zw.co.rnbdancehalllovers.app.data.agoLabel
 import zw.co.rnbdancehalllovers.app.ui.components.CircleButton
+import zw.co.rnbdancehalllovers.app.ui.components.Ic
 import zw.co.rnbdancehalllovers.app.ui.components.Logo
 import zw.co.rnbdancehalllovers.app.ui.components.Photo
 import zw.co.rnbdancehalllovers.app.ui.components.VideoBanner
@@ -112,8 +113,8 @@ fun StoryRow(vm: AppViewModel, nav: NavController) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(72.dp)) {
                 Box {
                     Ring("Your story", mine?.frames.orEmpty(), seen = mine?.frames?.lastOrNull()?.key in prefs?.stories.orEmpty()) { if (mine != null) open(mine.id) else add() }
-                    Box(Modifier.align(Alignment.BottomEnd).size(26.dp).clip(CircleShape).background(Rdl.Purple).border(2.dp, Color.White, CircleShape).clickable { add() }, contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.Add, "Add to your story", tint = Color.White, modifier = Modifier.size(16.dp))
+                    Box(Modifier.align(Alignment.BottomEnd).size(26.dp).clip(CircleShape).background(Rdl.Lime).border(2.dp, Color.White, CircleShape).clickable { add() }, contentAlignment = Alignment.Center) {
+                        Icon(Ic.Plus, "Add to your story", modifier = Modifier.size(16.dp))
                     }
                 }
                 Text("Your story", style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(top = 6.dp))
@@ -145,9 +146,9 @@ fun StoryScreen(vm: AppViewModel, nav: NavController, start: String) {
 @Composable
 private fun Ring(name: String, frames: List<StoryFrame>, seen: Boolean, onClick: () -> Unit) {
     val f = frames.lastOrNull()
-    val edge = if (f == null || seen) SolidColor(Color(0xFFD5D3DC)) else Brush.sweepGradient(listOf(Rdl.Lime, Rdl.Mint, Rdl.Blue, Rdl.Lime))
+    val edge = if (f == null || seen) SolidColor(Rdl.Blank) else Brush.sweepGradient(listOf(1, 3, 0, 4, 2, 5, 1).map { Rdl.Six[it] })
     Box(Modifier.size(68.dp).border(3.dp, edge, CircleShape).padding(6.dp).clip(CircleShape).background(look(f?.look ?: 0)).semantics { contentDescription = "$name, story" }.clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        if (f?.photo != null) Photo(f.photo, Modifier.fillMaxSize()) else if (f?.video != null) Icon(Icons.Outlined.PlayArrow, null, tint = Color.White) else if (f == null) Logo(30.dp)
+        if (f?.photo != null) Photo(f.photo, Modifier.fillMaxSize()) else if (f?.video != null) Icon(Icons.Outlined.PlayArrow, null, tint = Color.White) else if (f == null) Logo(56.dp)
     }
 }
 
@@ -239,7 +240,7 @@ fun NewStoryScreen(vm: AppViewModel, nav: NavController) {
     val choose = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) }
     Column(Modifier.fillMaxSize().background(Color.White).statusBarsPadding().imePadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            CircleButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", { nav.popBackStack() })
+            CircleButton(Ic.Back, "Back", { nav.popBackStack() })
             Spacer(Modifier.width(8.dp)); Text("New story", style = MaterialTheme.typography.titleLarge)
         }
         Box(Modifier.fillMaxWidth().height(380.dp).clip(RoundedCornerShape(32.dp)).background(look(colour)), contentAlignment = Alignment.Center) {
@@ -270,4 +271,4 @@ fun NewStoryScreen(vm: AppViewModel, nav: NavController) {
 }
 
 @Composable
-private fun LinkText(text: String, onClick: () -> Unit) = Text(text, color = Rdl.Purple, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable(onClick = onClick).padding(vertical = 14.dp))
+internal fun LinkText(text: String, onClick: () -> Unit) = Text(text, textDecoration = TextDecoration.Underline, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable(onClick = onClick).padding(vertical = 14.dp))

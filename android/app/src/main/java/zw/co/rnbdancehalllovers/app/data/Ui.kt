@@ -57,11 +57,18 @@ data class Product(
     val photos: List<Int>,
 )
 
+fun money(t: ApiTier): String = t.amount?.let { (if ((t.currency ?: "USD") == "USD") "$" else "${t.currency} ") + "%.2f".format(Locale.UK, it).removeSuffix(".00") } ?: ""
+/* The line under a night: from its cheapest ticket, sold out, or on sale. */
+val Event.priceLine: String get() = when {
+    soldOut -> "Sold out"
+    else -> tiers.filter { !it.soldOut && (it.amount ?: 0.0) > 0 }.minByOrNull { it.amount!! }?.let { "from ${money(it)}" } ?: if (onSale) "On sale" else "Details"
+}
+val Product.priceLine: String get() = if (!inStock) "Sold out" else priceCents?.let { "$" + "%.2f".format(Locale.UK, it / 100.0).removeSuffix(".00") } ?: "Ask for the price"
+
 object Media {
     const val ORIGIN = "https://rnbdancehalllovers.co.zw"
     /* the website keeps a 1600 px copy and a 640 px copy of every photo; lists use the small one */
     fun photo(id: Int, small: Boolean = true) = "$ORIGIN/media/$id.webp" + if (small) "?size=thumb" else ""
-    const val HEADER_VIDEO = "$ORIGIN/media/501"
 }
 
 private val HARARE: ZoneId = ZoneId.of("Africa/Harare")

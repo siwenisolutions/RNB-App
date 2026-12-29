@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -31,11 +30,11 @@ import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
 import zw.co.rnbdancehalllovers.app.data.Media
-import zw.co.rnbdancehalllovers.app.ui.theme.Rdl
+import zw.co.rnbdancehalllovers.app.ui.theme.LocalBlank
 
 /* A website photo, cropped to fill. Small (640 px) copies everywhere except full-screen views. */
 @Composable
-fun Photo(id: Int?, modifier: Modifier = Modifier, small: Boolean = true, tint: Color = Rdl.Ink) {
+fun Photo(id: Int?, modifier: Modifier = Modifier, small: Boolean = true, tint: Color = LocalBlank.current) {
     Box(modifier.background(tint)) {
         if (id != null) AsyncImage(
             model = Media.photo(id, small), contentDescription = null,
@@ -89,5 +88,3 @@ fun VideoBanner(url: String, modifier: Modifier = Modifier, sound: Boolean = fal
         }, modifier = Modifier.fillMaxSize())
     }
 }
-
-val Shade = Brush.verticalGradient(listOf(Color(0x660A0A0F), Color(0x8C0A0A0F)))

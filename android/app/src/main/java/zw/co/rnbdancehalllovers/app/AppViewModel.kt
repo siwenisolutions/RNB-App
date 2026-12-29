@@ -24,6 +24,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val social: Social = rdl.social
     /* the login sheet, and the short message at the top of the screen */
     val askLogin = MutableStateFlow(false)
+    /* which part of the feed is open: posts, reels or music */
+    val feedView = MutableStateFlow("posts")
     val message = MutableStateFlow<String?>(null)
 
     init {

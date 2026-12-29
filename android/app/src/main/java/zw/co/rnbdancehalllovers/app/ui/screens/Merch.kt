@@ -1,34 +1,18 @@
 package zw.co.rnbdancehalllovers.app.ui.screens
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Chat
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,23 +29,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import zw.co.rnbdancehalllovers.app.AppViewModel
 import zw.co.rnbdancehalllovers.app.data.Media
 import zw.co.rnbdancehalllovers.app.data.Product
-import zw.co.rnbdancehalllovers.app.ui.components.Banner
-import zw.co.rnbdancehalllovers.app.ui.components.Chip
-import zw.co.rnbdancehalllovers.app.ui.components.Facts
-import zw.co.rnbdancehalllovers.app.ui.components.LimeButton
-import zw.co.rnbdancehalllovers.app.ui.components.ProductSheet
-import zw.co.rnbdancehalllovers.app.ui.components.SidePhotos
-import zw.co.rnbdancehalllovers.app.ui.components.plain
-import zw.co.rnbdancehalllovers.app.ui.components.Photo
-import zw.co.rnbdancehalllovers.app.ui.components.Slideshow
+import zw.co.rnbdancehalllovers.app.data.priceLine
+import zw.co.rnbdancehalllovers.app.ui.components.*
 import zw.co.rnbdancehalllovers.app.ui.theme.Rdl
 import zw.co.rnbdancehalllovers.app.util.Links
-
-private fun price(p: Product) = p.priceCents?.let { "$" + "%.2f".format(it / 100.0).removeSuffix(".00") } ?: "Price on request"
 
 @Composable
 fun MerchScreen(vm: AppViewModel, nav: NavController) {
@@ -69,39 +45,39 @@ fun MerchScreen(vm: AppViewModel, nav: NavController) {
     val ctx = LocalContext.current
     var kind by rememberSaveable { mutableStateOf("all") }
     val kinds = c.products.map { it.kind }.distinct()
-    val priced = c.products.mapNotNull { it.priceCents }
     val list = c.products.filter { kind == "all" || it.kind == kind }
-    LazyVerticalGrid(GridCells.Fixed(2), Modifier.fillMaxSize().background(Rdl.Soft), contentPadding = PaddingValues(bottom = 120.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item(span = { GridItemSpan(2) }) {
-            Banner(
-                section = "Merch",
-                title = "Official\nmerch",
-                detail = "${c.products.size} pieces in the official collection\n" +
-                    kinds.joinToString(", ").replaceFirstChar { it.uppercase() } + " · " + (priced.minOrNull()?.let { "From $" + it / 100 } ?: "Ask us for prices"),
-                action = "Shop now", actionIcon = Icons.Outlined.ShoppingBag,
-                onAction = { Links.open(ctx, "${Media.ORIGIN}/shop") },
-                background = { Slideshow(listOf(463, 24, 36, 485, 55), Modifier.fillMaxSize()) },
-            )
-        }
-        item(span = { GridItemSpan(2) }) {
-            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(listOf("all") + kinds) { k -> Chip(k.replaceFirstChar { it.uppercase() }, kind == k, Rdl.Purple) { kind = k } }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 130.dp)) {
+        item { TopBar { CircleButton(Ic.Bag, "Open the shop", { Links.open(ctx, "${Media.ORIGIN}/shop") }) } }
+        item { BigTitle("Official merch") }
+        item {
+            LazyRow(Modifier.padding(bottom = 10.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(listOf("all") + kinds) { k -> Tag(k.replaceFirstChar { it.uppercase() }, kind == k) { kind = k } }
             }
         }
-        items(list, key = { it.id }) { p ->
-            Box(Modifier.padding(horizontal = 6.dp).aspectRatio(0.72f).clip(RoundedCornerShape(26.dp)).clickable { nav.navigate("product/${p.id}") }) {
-                Photo(p.photos.firstOrNull(), Modifier.fillMaxSize())
-                Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color(0xE60A0A0F))))
-                Box(Modifier.padding(12.dp).clip(RoundedCornerShape(14.dp)).background(Rdl.Lime).padding(horizontal = 11.dp, vertical = 5.dp)) { Text(p.kind.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.labelMedium) }
-                Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.Bottom) {
-                    Column(Modifier.weight(1f)) {
-                        Text(p.name, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                        Text(if (p.inStock) price(p) else "Sold out", color = Color.White.copy(alpha = .85f), style = MaterialTheme.typography.labelMedium)
-                    }
-                    Box(Modifier.size(38.dp).clip(RoundedCornerShape(19.dp)).background(Color.White), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Add, "Open ${p.name}", Modifier.size(20.dp)) }
-                }
+        item {
+            PictureBanners(c.products.filter { it.photos.isNotEmpty() }.take(5).map { p ->
+                Pic(p.photos.first(), Ic.Bag, p.kind.replaceFirstChar { it.uppercase() }, p.name, p.priceLine, "Have a look") { nav.navigate("product/${p.id}") }
+            })
+        }
+        if (c.products.isEmpty()) item { Note("Nothing here yet.") }
+        items(list.chunked(2), key = { it[0].id }) { two ->
+            Row(Modifier.padding(16.dp, 0.dp, 16.dp, 12.dp).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                two.forEach { p -> ProductCard(p, Modifier.weight(1f)) { nav.navigate("product/${p.id}") } }
+                if (two.size == 1) Spacer(Modifier.weight(1f))
             }
+        }
+    }
+}
+
+@Composable
+private fun ProductCard(p: Product, modifier: Modifier, onClick: () -> Unit) {
+    Column(modifier.fillMaxHeight().clip(RoundedCornerShape(22.dp)).background(Color.White).clickable(onClickLabel = "Open ${p.name}", onClick = onClick).padding(10.dp)) {
+        Photo(p.photos.firstOrNull(), Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(14.dp)))
+        Text(p.name, style = MaterialTheme.typography.titleMedium, fontSize = 15.sp, lineHeight = 19.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 9.dp))
+        Text(p.priceLine, style = MaterialTheme.typography.bodyMedium, fontSize = 13.5.sp, color = if (p.priceCents != null && p.inStock) Rdl.Ink else Rdl.Mute, modifier = Modifier.padding(top = 3.dp, bottom = 8.dp))
+        Spacer(Modifier.weight(1f))
+        Box(Modifier.fillMaxWidth().height(44.dp).clip(CircleShape).background(if (p.inStock) Rdl.Lime else Rdl.Line), contentAlignment = Alignment.Center) {
+            Text(if (!p.inStock) "Sold out" else if (p.priceCents != null) "Buy" else "Enquire", style = MaterialTheme.typography.labelLarge, fontSize = 14.5.sp)
         }
     }
 }
@@ -118,7 +94,7 @@ fun ProductScreen(vm: AppViewModel, nav: NavController, id: Int) {
             val ask = { Links.whatsapp(ctx, "Hi! I would like the ${p.name}" + (size?.let { " in size $it" } ?: "") + ".") }
             if (canBuy) {
                 Box(Modifier.size(52.dp).clip(RoundedCornerShape(26.dp)).background(Rdl.Soft).clickable(onClickLabel = "Ask on WhatsApp") { ask() }, contentAlignment = Alignment.Center) { Icon(Icons.Outlined.Chat, "Ask on WhatsApp") }
-                LimeButton("Checkout · ${price(p)}", Icons.Outlined.Lock, { Links.open(ctx, "${Media.ORIGIN}/shop?item=${p.id}") }, Modifier.weight(1f).height(52.dp))
+                LimeButton("Checkout · ${p.priceLine}", Icons.Outlined.Lock, { Links.open(ctx, "${Media.ORIGIN}/shop?item=${p.id}") }, Modifier.weight(1f).height(52.dp))
             } else LimeButton("Ask on WhatsApp", Icons.Outlined.Chat, { ask() }, Modifier.weight(1f).height(52.dp))
         }
     }) {
@@ -126,12 +102,11 @@ fun ProductScreen(vm: AppViewModel, nav: NavController, id: Int) {
         Text(p.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 16.dp))
         if (p.description.isNotBlank()) Text(plain(p.description), style = MaterialTheme.typography.bodyLarge, color = Rdl.Mute, modifier = Modifier.padding(top = 8.dp))
         Facts(listOf(Icons.Outlined.Check to "Official merch", Icons.Outlined.Place to "Delivered in 14 days", Icons.Outlined.Refresh to "7-day returns", Icons.Outlined.Lock to "Safe card payment"))
-        Text(price(p), style = MaterialTheme.typography.headlineSmall)
-        if (!p.inStock) Text("Sold out", style = MaterialTheme.typography.labelLarge, color = Rdl.Pink)
+        Text(p.priceLine, style = MaterialTheme.typography.headlineSmall)
         if (p.sizes.isNotEmpty()) {
             Text("Size", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(p.sizes) { s -> Box(Modifier.clip(RoundedCornerShape(22.dp)).background(if (size == s) Rdl.Lime else Rdl.Soft).clickable { size = s }.padding(horizontal = 18.dp, vertical = 11.dp)) { Text(s, style = MaterialTheme.typography.labelLarge) } }
+                items(p.sizes) { s -> Box(Modifier.clip(RoundedCornerShape(22.dp)).background(if (size == s) Rdl.Yellow else Rdl.Soft).clickable { size = s }.padding(horizontal = 18.dp, vertical = 11.dp)) { Text(s, style = MaterialTheme.typography.labelLarge) } }
             }
         }
     }

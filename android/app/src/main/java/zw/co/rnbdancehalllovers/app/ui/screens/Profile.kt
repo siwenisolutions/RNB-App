@@ -5,17 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -23,8 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,15 +29,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import zw.co.rnbdancehalllovers.app.AppViewModel
 import zw.co.rnbdancehalllovers.app.BuildConfig
 import zw.co.rnbdancehalllovers.app.data.Media
-import zw.co.rnbdancehalllovers.app.ui.components.Banner
-import zw.co.rnbdancehalllovers.app.ui.components.Logo
-import zw.co.rnbdancehalllovers.app.ui.components.Photo
-import zw.co.rnbdancehalllovers.app.ui.components.SectionTitle
-import zw.co.rnbdancehalllovers.app.ui.components.Slideshow
+import zw.co.rnbdancehalllovers.app.ui.components.*
 import zw.co.rnbdancehalllovers.app.ui.theme.Rdl
 import zw.co.rnbdancehalllovers.app.util.Links
 import zw.co.rnbdancehalllovers.app.util.Push
@@ -64,82 +50,91 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController) {
     if (deleting) DeleteAccountSheet(vm) { deleting = false }
     val saved = social.feed(c, emptySet()).filter { prefs?.saved?.contains(it.id) == true }
     val sound = when (prefs?.sound) { "rnb" -> "R&B"; "dancehall" -> "Dancehall"; else -> "R&B and dancehall" }
-    LazyColumn(Modifier.fillMaxSize().background(Rdl.Soft), contentPadding = PaddingValues(bottom = 120.dp)) {
+    val s = c.site
+    val pages = listOf("Terms of use" to "${Media.ORIGIN}/terms", "Privacy and cookies" to "${Media.ORIGIN}/privacy", "Tickets, returns and refunds" to "${Media.ORIGIN}/returns")
+    val reach = listOfNotNull(
+        s.instagramUrl?.let { "Instagram" to it }, s.tiktokUrl?.let { "TikTok" to it }, s.facebookUrl?.let { "Facebook" to it },
+        s.whatsappUrl?.let { "WhatsApp channel" to it }, (s.email ?: s.contactEmail)?.let { "Email $it" to "mailto:$it" },
+        s.phone?.let { "Call $it" to "tel:" + it.replace(" ", "") },
+    )
+    val links = @Composable { list: List<Pair<String, String>> ->
+        Group { list.forEachIndexed { i, (label, url) -> Line(label, first = i == 0, out = true) { if (url.startsWith("https")) Links.open(ctx, url) else Links.external(ctx, url) } } }
+    }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 130.dp)) {
+        item { TopBar { CircleButton(Ic.Plus, "New post", { if (!vm.needsLogin()) nav.navigate("newpost") }) } }
         item {
-            Banner(
-                section = "Profile", title = "Your\nprofile",
-                detail = "$sound" + (prefs?.city?.takeIf { it.isNotBlank() && it != "Other" }?.let { " · $it" } ?: "") + "\n${saved.size} saved post${if (saved.size == 1) "" else "s"}",
-                action = "See all photos", actionIcon = Icons.Outlined.PhotoLibrary, onAction = { nav.navigate("official") },
-                background = { Slideshow(listOf(36, 463, 485, 24, 496), Modifier.fillMaxSize()) },
-            )
-        }
-        item {
-            Row(Modifier.padding(20.dp, 4.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Color.White).clickable { nav.navigate("official") }.padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(56.dp).clip(CircleShape).background(Rdl.Ink), contentAlignment = Alignment.Center) { Logo(40.dp) }
-                Spacer(Modifier.width(12.dp))
+            Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(84.dp).clip(CircleShape).background(Rdl.Yellow), contentAlignment = Alignment.Center) {
+                    if (social.signedIn) Text(social.name.take(1).uppercase(), style = MaterialTheme.typography.displaySmall) else Icon(Ic.User, null, Modifier.size(34.dp))
+                }
+                Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("RnB Dancehall Lovers", style = MaterialTheme.typography.titleMedium)
-                    Text("${c.allPhotos.size} photos · ${c.all.size} events", style = MaterialTheme.typography.labelMedium, color = Rdl.Mute)
+                    Text(if (social.signedIn) social.name else "Your profile", style = MaterialTheme.typography.titleLarge, fontSize = 24.sp, lineHeight = 28.sp)
+                    Text(sound + (prefs?.city?.takeIf { it.isNotBlank() && it != "Other" }?.let { " · $it" } ?: ""), style = MaterialTheme.typography.bodyMedium, color = Rdl.Mute)
+                    Text("${saved.size} saved post${if (saved.size == 1) "" else "s"}", style = MaterialTheme.typography.bodyMedium, color = Rdl.Mute)
                 }
-                Text(if (prefs?.following == true) "Following" else "Follow", style = MaterialTheme.typography.labelLarge, color = Rdl.Purple)
             }
         }
+        if (!social.signedIn) item { Box(Modifier.padding(16.dp, 16.dp, 16.dp, 0.dp)) { LimeButton("Log in or create an account", Ic.UserPlus, { vm.askLogin.value = true }, Modifier.fillMaxWidth()) } }
+        item { SectionTitle("Account", Ic.User, Rdl.Sky) }
         item {
-            Row(Modifier.padding(20.dp, 4.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White)
-                .clickable { Links.open(ctx, "${Media.ORIGIN}/account?view=payments") }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.AccountBalanceWallet, null, Modifier.size(20.dp), tint = Rdl.Ink)
-                Spacer(Modifier.width(12.dp))
-                Text("Tickets and payments", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(18.dp), tint = Rdl.Mute)
-            }
-        }
-        item { SectionTitle("Account", Modifier.padding(top = 16.dp, bottom = 6.dp)) }
-        item {
-            val row = @Composable { t: String, sub: String, color: Color, f: () -> Unit ->
-                Column(Modifier.padding(20.dp, 4.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).clickable(onClick = f).padding(16.dp)) {
-                    Text(t, style = MaterialTheme.typography.bodyLarge, color = color)
-                    if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.labelMedium, color = Rdl.Mute)
+            Group {
+                Line("Tickets and payments", first = true, out = true) { Links.open(ctx, "${Media.ORIGIN}/account?view=payments") }
+                if (Push.on) {
+                    val on = prefs?.news == true && Push.allowed(ctx)
+                    Line("Event news on this phone", if (on) "On. Tap to switch off" else "Off. Tap to hear about new events first") {
+                        if (on) vm.setNews(false) else if (Push.allowed(ctx)) vm.setNews(true) else ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
+                if (social.signedIn) {
+                    Line("Log out", social.email) { vm.social.forget(); vm.say("Logged out") }
+                    Line("Delete my account", red = true) { deleting = true }
                 }
             }
-            if (Push.on) {
-                val on = prefs?.news == true && Push.allowed(ctx)
-                row("Event news on this phone", if (on) "On. Tap to switch off" else "Off. Tap to hear about new events first", Rdl.Ink) {
-                    if (on) vm.setNews(false) else if (Push.allowed(ctx)) vm.setNews(true) else ask.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
-            }
-            if (!social.signedIn) row("Log in or create an account", "To like, comment and share posts", Rdl.Ink) { vm.askLogin.value = true }
-            else {
-                row("Log out", listOf(social.name, social.email).filter { it.isNotEmpty() }.joinToString(" · "), Rdl.Ink) { vm.social.forget(); vm.say("Logged out") }
-                row("Delete my account", "", Rdl.Heart) { deleting = true }
-            }
         }
-        item { SectionTitle("Saved", Modifier.padding(top = 16.dp, bottom = 10.dp)) }
-        if (saved.isEmpty()) item {
-            Text("Tap the bookmark on any post to keep it here.", style = MaterialTheme.typography.bodyMedium, color = Rdl.Mute, modifier = Modifier.padding(horizontal = 20.dp))
-        } else item {
-            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { SectionTitle("Saved", Ic.Grid, Rdl.Violet) }
+        if (saved.isEmpty()) item { Note("Tap the bookmark on any post to keep it here.") }
+        else item {
+            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(saved, key = { it.id }) { p -> Photo(p.photos.firstOrNull(), Modifier.size(110.dp, 140.dp).clip(RoundedCornerShape(18.dp)).clickable { nav.navigate("post/${p.id}") }) }
             }
         }
-        item { SectionTitle("Contact", Modifier.padding(top = 22.dp, bottom = 6.dp)) }
-        val s = c.site
-        val rows = listOfNotNull(
-            s.instagramUrl?.let { "Instagram" to it }, s.tiktokUrl?.let { "TikTok" to it }, s.facebookUrl?.let { "Facebook" to it },
-            s.whatsappUrl?.let { "WhatsApp channel" to it }, (s.email ?: s.contactEmail)?.let { "Email $it" to "mailto:$it" },
-            s.phone?.let { "Call $it" to "tel:" + it.replace(" ", "") },
-            "Terms of use" to "${Media.ORIGIN}/terms", "Privacy and cookies" to "${Media.ORIGIN}/privacy", "Tickets, returns and refunds" to "${Media.ORIGIN}/returns",
-        )
-        items(rows) { (label, url) ->
-            Row(Modifier.padding(20.dp, 4.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White)
-                .clickable { if (url.startsWith("https")) Links.open(ctx, url) else Links.external(ctx, url) }.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(18.dp), tint = Rdl.Mute)
+        item { SectionTitle("About us", Ic.Music, Rdl.Green) }
+        item {
+            Group {
+                Row(Modifier.fillMaxWidth().clickable { nav.navigate("official") }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Logo(56.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("RnB Dancehall Lovers", style = MaterialTheme.typography.titleMedium)
+                        Text("${c.allPhotos.size} photos · ${c.all.size} events", style = MaterialTheme.typography.bodyMedium, color = Rdl.Mute)
+                    }
+                    Box(Modifier.height(44.dp).clip(CircleShape).background(if (prefs?.following == true) Rdl.Page else Rdl.Lime).clickable { vm.setFollowing(prefs?.following != true) }.padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+                        Text(if (prefs?.following == true) "Following" else "Follow", style = MaterialTheme.typography.labelLarge, fontSize = 14.sp)
+                    }
+                }
+                s.aboutText?.takeIf { it.isNotBlank() }?.let { Text(plain(it), style = MaterialTheme.typography.bodyMedium, color = Rdl.Mute, modifier = Modifier.padding(16.dp, 0.dp, 16.dp, 16.dp)) }
             }
         }
-        item {
-            Text("Version ${BuildConfig.VERSION_NAME}" + (s.address?.let { " · $it" } ?: ""), style = MaterialTheme.typography.labelMedium, color = Rdl.Mute, modifier = Modifier.padding(20.dp))
+        if (reach.isNotEmpty()) { item { SectionTitle("Contact", Ic.Pin, Rdl.Hot) }; item { links(reach) } }
+        item { SectionTitle("Terms and privacy", Ic.Lock, Rdl.Sky) }
+        item { links(pages) }
+        item { Text("Version ${BuildConfig.VERSION_NAME}" + (s.address?.let { " · $it" } ?: ""), style = MaterialTheme.typography.labelMedium, color = Rdl.Mute, modifier = Modifier.padding(16.dp, 20.dp)) }
+    }
+}
+
+/* Rows of one kind in one white box, with a hairline between them. */
+@Composable
+private fun Group(rows: @Composable ColumnScope.() -> Unit) = Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White), content = rows)
+
+@Composable
+private fun Line(text: String, sub: String = "", first: Boolean = false, out: Boolean = false, red: Boolean = false, onClick: () -> Unit) {
+    if (!first) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = Rdl.Line)
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 54.dp).padding(16.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(text, style = MaterialTheme.typography.bodyLarge, fontSize = 16.sp, color = if (red) Rdl.Heart else Rdl.Ink)
+            if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodyMedium, fontSize = 13.sp, color = Rdl.Mute)
         }
+        if (out) Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(18.dp), tint = Rdl.Mute)
     }
 }

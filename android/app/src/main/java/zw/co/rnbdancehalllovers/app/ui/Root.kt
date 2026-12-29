@@ -7,30 +7,18 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ConfirmationNumber
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.Article
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,8 +36,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -59,6 +48,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import zw.co.rnbdancehalllovers.app.AppViewModel
 import zw.co.rnbdancehalllovers.app.OpenedLink
+import zw.co.rnbdancehalllovers.app.ui.components.Ic
 import zw.co.rnbdancehalllovers.app.ui.components.SeasonLayer
 import zw.co.rnbdancehalllovers.app.ui.screens.EventScreen
 import zw.co.rnbdancehalllovers.app.ui.screens.FeedScreen
@@ -77,17 +67,17 @@ import zw.co.rnbdancehalllovers.app.ui.screens.StartScreen
 import zw.co.rnbdancehalllovers.app.ui.screens.StoryScreen
 import zw.co.rnbdancehalllovers.app.ui.screens.TicketsScreen
 import zw.co.rnbdancehalllovers.app.ui.theme.Rdl
+import zw.co.rnbdancehalllovers.app.ui.theme.Welcome
 
-private data class Tab(val route: String, val label: String, val icon: ImageVector, val color: Color)
+private class Tab(val route: String, val label: String, val icon: ImageVector)
 
 private val TABS = listOf(
-    Tab("home", "Home", Icons.Outlined.Home, Rdl.Pink),
-    Tab("tickets", "Tickets", Icons.Outlined.ConfirmationNumber, Rdl.Yellow),
-    Tab("map", "Map", Icons.Outlined.Map, Rdl.Blue),
-    Tab("feed", "Feed", Icons.Outlined.Article, Rdl.Lime),
-    Tab("merch", "Merch", Icons.Outlined.ShoppingBag, Rdl.Mint),
-    Tab("profile", "Profile", Icons.Outlined.Person, Color(0xFFFFA24C)),
+    Tab("home", "Home", Ic.Home), Tab("map", "Map", Ic.Map), Tab("feed", "Feed", Ic.Reels),
+    Tab("tickets", "Tickets", Ic.Ticket), Tab("merch", "Merch", Ic.Bag), Tab("profile", "Profile", Ic.User),
 )
+
+/* Opens one of the six main screens, keeping where each was left. */
+fun NavController.openTab(route: String) = navigate(route) { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true }
 
 @Composable
 fun RdlRoot(vm: AppViewModel, link: OpenedLink?) {
@@ -99,8 +89,8 @@ fun RdlRoot(vm: AppViewModel, link: OpenedLink?) {
     val p = prefs ?: return
     Box(Modifier.fillMaxSize()) {
         when {
-            !started -> StartScreen { started = true }
-            !p.onboarded -> Onboarding { s, c, w -> vm.finishOnboarding(s, c, w) }
+            !started -> Welcome { StartScreen { started = true } }
+            !p.onboarded -> Welcome { Onboarding { s, c, w -> vm.finishOnboarding(s, c, w) } }
             else -> Main(vm, link)
         }
         SeasonLayer(content.site.season)
@@ -120,7 +110,7 @@ private fun Main(vm: AppViewModel, link: OpenedLink?) {
     val route = entry?.destination?.route ?: "home"
     LaunchedEffect(link) { link?.let { openLink(nav, it.url) } }
 
-    Box(Modifier.fillMaxSize().background(Rdl.Soft)) {
+    Box(Modifier.fillMaxSize().background(Rdl.Page)) {
         NavHost(nav, startDestination = "home", modifier = Modifier.fillMaxSize()) {
             composable("home") { HomeScreen(vm, nav) }
             composable("tickets") { TicketsScreen(vm, nav) }
@@ -137,7 +127,7 @@ private fun Main(vm: AppViewModel, link: OpenedLink?) {
             composable("post/{id}") { PostScreen(vm, nav, it.arguments?.getString("id").orEmpty()) }
         }
         if (TABS.any { it.route == route }) BottomBar(route) { r ->
-            if (r != route) nav.navigate(r) { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true }
+            if (r != route) nav.openTab(r)
         }
     }
 }
@@ -151,34 +141,21 @@ private fun openLink(nav: NavHostController, url: String) {
     }
 }
 
+/* The web app's bar: a white pill of icons with one lime circle that slides to the screen you are on. */
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.BottomBar(route: String, onTab: (String) -> Unit) {
-    /* Same bar as the web app: six even slots on a white pill, with one colour block that
-       slides to the tab you are on. Widths are flexible so nothing is cut off on small phones. */
     val index = TABS.indexOfFirst { it.route == route }.coerceAtLeast(0)
     val slide = remember { Animatable(index.toFloat()) }
     LaunchedEffect(index) { slide.animateTo(index.toFloat(), spring(dampingRatio = 0.85f, stiffness = 350f)) }
-    val off = Color(0xFF8E8E93)
-    Row(
-        Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp)
-            .fillMaxWidth().height(68.dp).shadow(18.dp, RoundedCornerShape(34.dp)).clip(RoundedCornerShape(34.dp)).background(Color.White).padding(6.dp),
+    Box(
+        Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp)
+            .shadow(14.dp, CircleShape).clip(CircleShape).background(Color.White).padding(7.dp),
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val item = maxWidth / TABS.size
-            Box(
-                Modifier.align(Alignment.CenterStart).offset(x = item * slide.value + (item - 56.dp) / 2).size(56.dp)
-                    .clip(CircleShape).background(TABS[index].color),
-            )
-            Row(Modifier.fillMaxSize()) {
-                TABS.forEach { t ->
-                    val on = t.route == route
-                    Column(
-                        Modifier.weight(1f).fillMaxHeight().clickable(onClickLabel = t.label) { onTab(t.route) },
-                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-                    ) {
-                        Icon(t.icon, t.label, tint = if (on) Rdl.Ink else off, modifier = Modifier.size(22.dp))
-                        Text(t.label, fontSize = 10.sp, style = MaterialTheme.typography.labelMedium, color = if (on) Rdl.Ink else off)
-                    }
+        Box(Modifier.offset(x = 52.dp * slide.value).size(46.dp).clip(CircleShape).background(Rdl.Lime))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            TABS.forEach { t ->
+                Box(Modifier.size(46.dp).clip(CircleShape).selectable(t.route == route, role = Role.Tab) { onTab(t.route) }, contentAlignment = Alignment.Center) {
+                    Icon(t.icon, t.label, tint = Rdl.Ink, modifier = Modifier.size(22.dp))
                 }
             }
         }
