@@ -13,6 +13,10 @@ const S={
   prof:load('rdl_prof',{name:'You',handle:'you',bio:''}),ptab:'posts',myStories:[],oldStories:[],pw:null,buy:null,sheet:null,seen:load('rdl_seen',{}),saved:{},mf:'all',rmuted:true
 };
 if(!Array.isArray(S.tix))S.tix=[];
+/* What someone answered on the first pages (onboarding.js). */
+S.prefs=(p=>({sound:['rnb','dancehall'].includes(p.sound)?p.sound:'all',city:['Harare','Bulawayo','Johannesburg'].includes(p.city)?p.city:'',want:Array.isArray(p.want)?p.want.filter(x=>['tickets','music','reels','games','shop'].includes(x)):[]}))(load('rdl_prefs',{})||{});
+S.genre=S.mf=S.prefs.sound;
+const myCity=e=>!!S.prefs.city&&(e.city+' '+e.venue).includes(S.prefs.city);
 /* Only tickets from the real ticket system are kept. Tickets made by the old test checkout are removed,
    and a cancelled ticket stays on screen for 60 seconds, then goes. */
 const TIX_LINGER=60000;
@@ -123,9 +127,10 @@ function bell(){return `<button class="circ" data-a="notif" aria-label="Notifica
 /* ---------- screens ---------- */
 const SCREENS={
 home(){
-  const list=exploreList(),e=EVENTS[0],nights=PAST.filter(x=>x.photos.length>=4).slice(0,8),
+  const list=exploreList(),e=EVENTS.find(myCity)||EVENTS[0],nights=PAST.filter(x=>x.photos.length>=4).slice(0,8),
    cats=[['all','grid','All'],['rnb','music','R&amp;B'],['dancehall','wave','Dancehall']],
    quick=[['ticket','Tickets','tab','tickets'],['reels','Reels','goreels',''],['disc','Music','gomusic',''],['bag','Merch','tab','shop'],['game','Games','games',''],['sparkle','Plan my night','vibe','']];
+  const wants=x=>S.prefs.want.includes(x[3]||x[2].replace('go',''))?0:1;quick.sort((a,b)=>wants(a)-wants(b));
   return `${topBar(roundBtn('pin','tab','Map','map')+bell()+meBtn())}
   <h1 class="hey rise" style="--i:1">${(e?esc(e.city)+'? Say less.':'Say less.')}</h1>
   <label class="ask rise" style="--i:1">${svg('search')}<input id="exq" type="search" placeholder="Search events and venues" value="${esc(S.q||'')}" aria-label="Search events" autocomplete="off"><span class="go">${svg('go')}</span></label>
@@ -205,7 +210,7 @@ shop(){
   ${list.length?`<div class="prg rise" style="--i:2">${list.map(p=>`<div class="pr"><button class="pim" data-a="prod" data-v="${p.i}" aria-label="${esc(p.n)}">${bg(p.g,p.img,600)}</button><b>${esc(p.n)}</b><span class="${p.p?'prp':'mute'}">${p.p?'$'+p.p:'Ask for the price'}</span><button class="btn" data-a="prod" data-v="${p.i}">${p.inStock?p.p?'Add':'Enquire':'Sold out'}</button></div>`).join('')}</div>`:'<div class="empty">Nothing here yet.</div>'}`;
 }
 };
-function exploreList(){const q=(S.q||'').trim().toLowerCase();return EVENTS.filter(e=>(S.genre==='all'||e.genre===S.genre||e.genre==='both')&&(!q||(e.name+' '+e.venue+' '+e.city+' '+COUNTRIES[e.cc].n).toLowerCase().includes(q)))}
+function exploreList(){const q=(S.q||'').trim().toLowerCase();return EVENTS.filter(e=>(S.genre==='all'||e.genre===S.genre||e.genre==='both')&&(!q||(e.name+' '+e.venue+' '+e.city+' '+COUNTRIES[e.cc].n).toLowerCase().includes(q))).sort((a,b)=>myCity(b)-myCity(a))}
 const exCards=l=>l.map(x=>eventCard(x,l.length===1)).join('')||'<div class="mute" style="padding:20px 0">No events match. Try another search.</div>';
 const evPos=()=>S.me||[EVENTS[0].lng,EVENTS[0].lat];
 const evMeters=e=>RDLMap.dist(evPos(),[e.lng,e.lat]);
@@ -742,7 +747,7 @@ function renderPlayer(){
   const pc=Math.min(100,(M.time/(M.dur||30))*100);
   patch(el,`<div class="mini" style="${songVars(t)}" data-a="player" role="button" tabindex="0" aria-label="Open player">${songArt(t)}<div class="amtx"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div><button data-a="ptoggle" class="amb" aria-label="${M.playing?'Pause':'Play'}">${svg(M.playing?'pause':'play')}</button><button data-a="pnext" class="amb" aria-label="Next song">${svg('next')}</button><button data-a="pstop" class="amb" aria-label="Close player">${svg('x')}</button><i class="pg"><b class="pg-fill" style="width:${pc}%"></b></i></div>`);
 }
-RDLMusic.onchange=()=>{renderPlayer();if(S.screen==='feed'&&S.fview==='music')rerender();exploreMusic();songsFresh();if(nowSheet()){roomSync();refreshSheet()}};
+RDLMusic.onchange=()=>{obSong();renderPlayer();if(S.screen==='feed'&&S.fview==='music')rerender();exploreMusic();songsFresh();if(nowSheet()){roomSync();refreshSheet()}};
 RDLMusic.ontick=(t,d)=>{
   document.querySelectorAll('.pg-fill').forEach(el=>{el.style.width=Math.min(100,t/d*100)+'%'});
   const n=$('#ptime');if(n)n.textContent=mmss(t);const r=$('#prem');if(r)r.textContent='-'+mmss(Math.max(0,d-t));
@@ -917,43 +922,13 @@ appEl.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='cin')A.send();
 });
 
-/* ---------- onboarding ---------- */
-/* First pages: a welcome, then what the app does. */
-const SLIDES=[['ticket','Your next night out','Find it, get your ticket, walk in with a QR code.',[['cal','Every R&amp;B and dancehall night'],['ticket','Tickets and tables'],['scan','A QR code at the door']]],
- ['map','Find your way','Every venue on one map.',[['nav','Directions on foot or by car'],['clk','How long it takes'],['share','Share where you are']]],
- ['reels','Watch and share','Post the nights you were at.',[['heart','Reels, photos and stories'],['userplus','Follow people and DJs'],['chat','Say what you thought']]],
- ['music','Press play','R&amp;B and dancehall, all night.',[['music','Playlists'],['mic','Artists'],['bag','Official merch']]]];
-function showOnboarding(){
-  const L=$('#layer'),w=document.createElement('div');w.className='onb gw';w.tabIndex=-1;
-  let n=-1;
-  const draw=()=>{const s=SLIDES[n];w.innerHTML=n<0
-    ?`<div class="row between">${logo(64)}<button class="va" data-o="skip">Log in</button></div><div class="gmid"><h1>Welcome to R&amp;B Dancehall Lovers</h1><p class="mute">Events, tickets, music and your people.</p></div><button class="btn" data-o="next">Get started</button>`
-    :`<div class="row between">${logo(56)}<button class="va" data-o="skip">Skip</button></div><div class="gmid"><span class="gic" style="background:var(--${['yel','sky','pink','mint'][n]})">${svg(s[0])}</span><h1>${(s[1])}</h1><p class="mute">${s[2]}</p><div class="gbul">${s[3].map(([i,l])=>`<span>${svg(i)}${l}</span>`).join('')}</div></div><div class="dots">${SLIDES.map((_,j)=>`<i class="${j===n?'on':''}"></i>`).join('')}</div><button class="btn" data-o="next">${n<SLIDES.length-1?'Next':'Get started'}</button>`;
-    if(!REDUCED){const m=$('.gmid',w);m&&m.animate([{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}],{duration:320,easing:SP})}};
-  const finish=up=>{
-    try{localStorage.setItem('rdl_onboarded','1')}catch(e){}
-    if(S.screen==='home')rerender();
-    if(!RDLAuth.token())setTimeout(()=>RDLAuth.show(up?{mode:'up'}:{}),120);
-    if(REDUCED)w.remove();else w.animate([{opacity:1},{opacity:0}],{duration:320,easing:SP,fill:'both'}).onfinish=()=>w.remove();
-  };
-  const go=d=>{if(n+d>=SLIDES.length)return finish(1);n=Math.max(-1,n+d);draw()};
-  w.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const a=b.dataset.o;if(a==='skip')finish();else go(1)});
-  let x0=0,y0=0;
-  w.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
-  w.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x0;if(n>=0&&Math.abs(dx)>60&&Math.abs(t.clientY-y0)<50)go(dx<0?1:-1)},{passive:true});
-  draw();L.appendChild(w);
-}
-const onboarded=()=>{try{return !!localStorage.getItem('rdl_onboarded')}catch(e){return false}};
-function maybeOnboard(){if(/[?&]noonb/.test(location.search)){if(typeof gateLogin==='function'&&!/[?&]nologin/.test(location.search))gateLogin();return}if(!openLinked()&&!RDLAuth.token())showOnboarding()}
-
-
-/* ---------- boot with splash ---------- */
+/* ---------- boot: the start screen's photos show while everything loads ---------- */
 RDLPay.locate().then(cc=>{S.country=cc});
 (function boot(){
   const first=()=>{tab('home');if(S.biz&&RDLAuth.token()&&(S.org||S.as))openBusiness()};
   const sp=$('#splash'),fav=$('link[rel=icon]');
-  sp.innerHTML=logo(150);
-  const enter=()=>{try{first();maybeOnboard()}catch(e){if(window.RDLMend&&RDLMend())return;sp.remove();throw e}if(REDUCED){sp.remove();return}sp.style.pointerEvents='none';sp.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.06)'}],{duration:520,easing:SP,fill:'both'}).onfinish=()=>sp.remove()};
+  sp.innerHTML=startCols();
+  const enter=()=>{try{first();if(!openLinked()&&!RDLAuth.token())return startScreen(sp)}catch(e){if(window.RDLMend&&RDLMend())return;sp.remove();throw e}if(REDUCED){sp.remove();return}sp.style.pointerEvents='none';sp.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.06)'}],{duration:520,easing:SP,fill:'both'}).onfinish=()=>sp.remove()};
   /* never before every file has arrived: on a slow phone some are still downloading when the time is up */
   let done=false;const go=()=>{if(done)return;done=true;clearTimeout(t);document.readyState==='loading'?document.addEventListener('DOMContentLoaded',enter,{once:true}):enter()};
   const t=setTimeout(go,REDUCED?900:2000);sp.addEventListener('click',go);
