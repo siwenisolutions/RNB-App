@@ -162,7 +162,7 @@ struct TopBar<Trailing: View>: View {
             Spacer()
             trailing
         }
-        .frame(height: 46).padding(.horizontal, 16).padding(.top, 58).padding(.bottom, 12)
+        .frame(height: 46).padding(.horizontal, 16).padding(.top, 72).padding(.bottom, 12)
     }
 }
 

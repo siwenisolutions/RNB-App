@@ -11,7 +11,7 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 TopBar {
-                    CircleButton(icon: "mappin.and.ellipse", label: "Map") { tab = .map }
+                    CircleButton(icon: "mappin.circle", label: "Map") { tab = .map }
                     CircleButton(icon: "person", label: "My profile") { tab = .profile }
                 }
                 BigTitle(title: (model.next.map { "\($0.city)? " } ?? "") + "Say less.")

@@ -35,7 +35,7 @@ struct ProfileView: View {
                 }
                 SectionTitle(title: "About us", icon: "music.note", tint: Rdl.green)
                 about
-                if !reach.isEmpty { SectionTitle(title: "Contact", icon: "mappin.and.ellipse", tint: Rdl.hot); linkRows(reach) }
+                if !reach.isEmpty { SectionTitle(title: "Contact", icon: "mappin.circle", tint: Rdl.hot); linkRows(reach) }
                 SectionTitle(title: "Terms and privacy", icon: "lock", tint: Rdl.sky)
                 linkRows([("Terms of use", "\(Media.origin)/terms"), ("Privacy and cookies", "\(Media.origin)/privacy"), ("Tickets, returns and refunds", "\(Media.origin)/returns")])
                 Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")" + (model.site.address.map { " · \($0)" } ?? ""))

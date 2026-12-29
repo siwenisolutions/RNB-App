@@ -23,7 +23,11 @@ struct MapScreen: View {
                 }
             }
             .mapControls { MapCompass() }
-            .onAppear { location.requestWhenInUseAuthorization() }
+            .onAppear {
+                location.requestWhenInUseAuthorization()
+                // one night alone would open right down at street level
+                if let e = events.first { camera = .region(MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: e.lat, longitude: e.lng), span: MKCoordinateSpan(latitudeDelta: 0.5, longitudeDelta: 0.5))) }
+            }
             VStack(alignment: .leading, spacing: 0) {
                 SearchBar(text: $q, hint: "Where to?", fill: Rdl.page)
                 let found = events.filter { q.isEmpty || "\($0.name) \($0.venue) \($0.city)".localizedCaseInsensitiveContains(q) }

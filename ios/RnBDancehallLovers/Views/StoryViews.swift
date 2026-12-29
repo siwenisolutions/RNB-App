@@ -205,7 +205,7 @@ struct NewStoryView: View {
                     Task { let e = await model.social.share([file].compactMap { $0 }, caption: text, place: "", kind: "story", look: file == nil ? colour : nil); busy = false; model.social.say(e ?? "Added to your story"); if e == nil { dismiss() } }
                 }
             }
-            .padding(16).padding(.top, 50)
+            .padding(16).padding(.top, 72)
         }
         .foregroundStyle(Rdl.ink).background(.white).ignoresSafeArea(edges: .top)
         .onChange(of: item) { _, i in Task { if let i, let f = await Picked.from(i) { file = f } } }

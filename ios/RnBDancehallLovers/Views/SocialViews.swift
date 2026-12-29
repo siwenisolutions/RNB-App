@@ -256,7 +256,7 @@ struct NewPostView: View {
                     Task { let e = await model.social.share(files, caption: String(caption.prefix(2200)), place: String(place.prefix(60))); busy = false; model.social.say(e ?? "Post shared"); if e == nil { dismiss() } }
                 }
             }
-            .padding(16).padding(.top, 50)
+            .padding(16).padding(.top, 72)
         }
         .foregroundStyle(Rdl.ink).background(.white).ignoresSafeArea(edges: .top)
         .onChange(of: picked) { _, items in

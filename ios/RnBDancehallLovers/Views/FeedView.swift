@@ -326,7 +326,7 @@ struct OfficialView: View {
                         .frame(maxWidth: .infinity, minHeight: 48).background(Capsule().fill(model.following ? .white : Rdl.lime))
                 }
             }
-            .padding(16).padding(.top, 50)
+            .padding(16).padding(.top, 56)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 3), spacing: 2) {
                 ForEach(Array(photos.enumerated()), id: \.offset) { _, item in
                     Photo(id: item.id).aspectRatio(1, contentMode: .fill).frame(minWidth: 0).clipped()
@@ -352,7 +352,7 @@ struct PostView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading) {
-                CircleButton(icon: "chevron.left", label: "Back") { dismiss() }.padding(.horizontal, 16).padding(.top, 60)
+                CircleButton(icon: "chevron.left", label: "Back") { dismiss() }.padding(.horizontal, 16).padding(.top, 72)
                 if let p = model.feed.first(where: { $0.id == id }) { PostCard(post: p, path: $path) }
             }
         }
