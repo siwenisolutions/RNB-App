@@ -2,7 +2,7 @@
    Post:    Pick (square or 4:5, one or many) > Edit (filters, adjust) > New post (caption, tags) > Share
    Story:   Camera (shutter, gallery, Create text) > Story editor (text, ticket sticker, filters) > Your story 
    Reel:    Camera (length, speed, gallery, record) > Edit (filters, speed) > New reel (cover, caption, tags) > Share
-   Merch / Tickets: pick a real product or event > photo and caption > Share (with its shop / ticket tag)
+   Merch / Tickets (only as R&B Dancehall Lovers): pick a real product or event > photo and caption > Share (with its shop / ticket tag)
    Music: pick a song, then use it on a post, story or reel */
 const FILTERS=[['Normal','none'],['Clarendon','contrast(1.2) saturate(1.35)'],['Gingham','brightness(1.05) hue-rotate(-10deg)'],['Moon','grayscale(1) contrast(1.1) brightness(1.1)'],['Lark','contrast(.9) brightness(1.1) saturate(1.2)'],['Reyes','sepia(.22) brightness(1.1) contrast(.85) saturate(.75)'],['Juno','sepia(.2) contrast(1.15) brightness(1.1) saturate(1.4)'],['Slumber','saturate(.66) brightness(1.05) sepia(.2)'],['Crema','sepia(.25) contrast(.9) brightness(1.05)'],['Ludwig','contrast(1.05) saturate(.9) brightness(1.05)']];
 const CR_ICON={cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',layers:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/>',
@@ -19,13 +19,15 @@ const crMedia=(it,style,extra)=>it.type==='text'?`<div style="${style}background
 const crFill='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;';
 const crTitle=()=>({story:'New story',reel:'New reel',tix:'Share tickets',mer:'Share merch',music:'Add music'})[cr.mode]||'New post';
 const crCur=()=>cr.items[cr.sel];
+/* Merch and tickets are posted by R&B Dancehall Lovers only; the website refuses them from any other account. */
+const canPromo=()=>S.as===true;
 const MODES=[['post','POST'],['story','STORY'],['reel','REEL'],['mer','MERCH'],['tix','TICKETS'],['music','MUSIC']];
 const firstStep=m=>m==='post'||m==='tix'||m==='mer'?'pick':m==='music'?'song':'cam';
 
 function openCreate(mode){
   if(cr)return;
   const L=$('#layer'),w=document.createElement('div');w.className='create';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Create');
-  const m=mode||'post';
+  const m=canPromo()||mode!=='mer'&&mode!=='tix'?mode||'post':'post';
   cr={w,mode:m,step:firstStep(m),items:[],sel:0,etab:'filter',caption:'',loc:'',tags:[],tagq:'',tagl:null,ev:0,prod:null,open:'',alsoStory:false,alsoFeed:true,nocomment:false,
     text:'',track:null,mq:'',pcap:'',pimg:null,pfile:null,textOn:false,multi:false,ratio:'1:1',len:30,speed:1,sticker:0,showFilters:false};
   L.appendChild(w);crRender();
@@ -44,7 +46,7 @@ const crBack=()=>`<button class="crb" data-a="crback" aria-label="Back">${svg('b
 const crNext=(on,label)=>`<button class="crb crnext" data-a="crnext" ${on?'':'disabled'}>${label||'Next'}</button>`;
 /* the POST · STORY · REEL · MERCH · TICKETS · MUSIC switcher, only on the first screen of each type */
 function crModes(){
-  return `<div class="crmode ig" role="tablist">${MODES.map(([m,l])=>`<button class="m-${m} ${cr.mode===m?'on':''}" data-a="crmode" data-v="${m}" role="tab" aria-selected="${cr.mode===m}">${l}</button>`).join('')}</div>`;
+  return `<div class="crmode ig" role="tablist">${MODES.filter(([m])=>canPromo()||m!=='mer'&&m!=='tix').map(([m,l])=>`<button class="m-${m} ${cr.mode===m?'on':''}" data-a="crmode" data-v="${m}" role="tab" aria-selected="${cr.mode===m}">${l}</button>`).join('')}</div>`;
 }
 function crRender(){
   if(!cr)return;const w=cr.w,m=cr.mode,st=cr.step;let h='';
@@ -121,7 +123,7 @@ function crDetails(){
   <div class="crbody">
     ${reel?`<div class="crcover"><span class="crth cov">${thumb}</span><span class="crcovl">Cover</span></div><textarea id="crcap" placeholder="Describe your reel..." maxlength="2200" aria-label="Caption"></textarea>`
       :`<div class="crcap"><span class="crth sm" style="pointer-events:none">${thumb}${cr.items.length>1?`<i class="crn">${cr.items.length}</i>`:''}</span><textarea id="crcap" placeholder="Write a caption..." maxlength="2200" aria-label="Caption"></textarea></div>`}
-    <div class="crlist">${crRow('tag','user','Tag people',cr.tags.length>1?cr.tags.length+' people':cr.tags[0]?'@'+cr.tags[0]:'')}${crRow('loc','pin','Add location',cr.loc)}${crRow('ev','ticket','Tag tickets',ev?ev.name:'')}${crRow('prod','bag','Tag merch',cr.prod!=null?((PRODUCTS.find(p=>p.siteId===cr.prod)||{}).n||''):'')}${crRow('mus','music','Add music',cr.track?cr.track.title:'')}${exp}</div>
+    <div class="crlist">${crRow('tag','user','Tag people',cr.tags.length>1?cr.tags.length+' people':cr.tags[0]?'@'+cr.tags[0]:'')}${crRow('loc','pin','Add location',cr.loc)}${canPromo()?crRow('ev','ticket','Tag tickets',ev?ev.name:'')+crRow('prod','bag','Tag merch',cr.prod!=null?((PRODUCTS.find(p=>p.siteId===cr.prod)||{}).n||''):''):''}${crRow('mus','music','Add music',cr.track?cr.track.title:'')}${exp}</div>
     <div class="crlist">${reel?`<div class="crrow"><span>Also share to feed</span>${sw(cr.alsoFeed,'cralsofeed','Also share to feed')}</div>`:''}<div class="crrow"><span>Also share to story</span>${sw(cr.alsoStory,'cralso','Also share to story')}</div><div class="crrow"><span>Turn off commenting</span>${sw(cr.nocomment,'crnocom','Turn off commenting')}</div></div>
   </div>
   <div class="crfoot"><button class="crshare" data-a="crshare">Share</button></div>`;
@@ -157,7 +159,7 @@ function crStory(){
   <div class="crtop">${crBack()}<div class="crtr">
     ${it.type==='text'?'':`<button class="crb lt crAa" data-a="crtext" aria-label="Add text">Aa</button>`}
     <button class="crb lt" data-a="cropen" data-v="mus" aria-label="Add music">${svg('music','style="width:22px;height:22px"')}</button>
-    <button class="crb lt" data-a="cropen" data-v="stk" aria-label="Ticket sticker">${svg('sticker','style="width:24px;height:24px"')}</button>
+    ${canPromo()?`<button class="crb lt" data-a="cropen" data-v="stk" aria-label="Ticket sticker">${svg('sticker','style="width:24px;height:24px"')}</button>`:''}
     ${it.type==='text'?`<button class="crb lt" data-a="crbg" aria-label="Change background">${svg('img','style="width:22px;height:22px"')}</button>`:`<button class="crb lt" data-a="crfiltt" aria-label="Filters">${svg('sparkle','style="width:22px;height:22px"')}</button>`}
   </div></div>
   ${stickers}${cr.open==='mus'?`<div class="crstk">${crTrackPick()}</div>`:''}

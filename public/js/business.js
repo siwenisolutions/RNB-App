@@ -16,7 +16,7 @@ const soldOf=i=>S.orders.filter(o=>o.state==='paid').reduce((n,o)=>n+o.lines.red
 const bizItems=()=>S.as?EVENTS.map(e=>({id:'e'+e.id,kind:'event',title:e.name,photo:e.img,status:'live',sub:fmtDate(e.iso)+' · '+e.venue,price:offerPrice(e),a:'evinfo',v:e.id})).concat(PRODUCTS.map((p,i)=>({id:'p'+i,kind:'merch',title:p.n,photo:p.img,status:p.inStock?'live':'removed',sub:p.t,price:p.p?'$'+p.p:'No price yet',a:'prod',v:i})))
   :S.orgItems.map(i=>({id:i.id,kind:i.kind,title:i.title,photo:i.photo?'m:'+/\d+/.exec(i.photo)[0]:'',status:i.status,sub:i.kind==='event'?new Date(i.starts_at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · '+i.venue:'Merch',price:i.kind==='event'?'from '+inUsd(Math.min(...i.tiers.map(t=>t.price_cents))):inUsd(i.price_cents),sold:Math.max(i.sold||0,soldOf(i)),a:'orgitem',v:i.id}));
 const bizTop=()=>topBar(roundBtn('pin','tab','Map','map')+bell()+meBtn());
-const bizState=()=>!S.as&&S.org&&S.org.status==='waiting'?`<div class="hc"><span class="hci dk">${svg('clk')}</span><span><b>Our team is checking your business</b><small>You will get an email. After that you can post and send in events and merch. You can set up your profile now.</small></span></div>`:'';
+const bizState=()=>!S.as&&S.org&&S.org.status==='waiting'?`<div class="hc"><span class="hci dk">${svg('clk')}</span><span><b>Our team is checking your business</b><small>You will get an email. After that you can post, share reels and add stories. You can set up your profile now.</small></span></div>`:'';
 /* A small line chart, drawn here so it needs no library. */
 function lineChart(sets,h,labels,fmt=n=>n){
   const max=Math.max(1,...sets.flatMap(s=>s[1])),n=sets[0][1].length,x=i=>n<2?0:i/(n-1)*100,y=v=>(h-10)-(v/max)*(h-20);
@@ -28,13 +28,11 @@ const orderRow=o=>{const [t,k]=O_ST[o.state];return `<div class="hc bor"><span c
 const crmCard=t=>`<button class="hc" data-a="bizcrm"><span class="hci dk">${svg('card')}</span><span style="flex:1"><b>${t}</b><small>The R&amp;B team’s orders and money are kept in the CRM</small></span>${svg('arrow')}</button>`;
 const nothing=(ic,t,s,a,l)=>`<div class="pempty"><div class="pcirc">${svg(ic,'style="width:26px;height:26px"')}</div><b>${t}</b><span>${s}</span>${a?`<button class="plink" data-a="${a}">${l}</button>`:''}</div>`;
 const canSend=()=>S.as||!!S.org&&S.org.status==='yes';
-/* DJs start with their music, everyone else with an event */
 const isDj=()=>!!S.org&&/DJ|Artist/.test(S.org.category);
 
 SCREENS.bhome=function(){
   const items=bizItems(),open=S.orders.filter(o=>o.state==='waiting').length,mine=S.posts.concat(S.mreels).some(p=>p.u==='You');
   const steps=S.as?[]:[['clk','Get approved',S.org.status==='yes'?'You are in':'Our team is on it',S.org.status==='yes','bhtab','more'],
-    ...(isDj()?[]:[['ticket','Send in your first event','Flyer, date, venue and tickets',items.some(i=>i.kind==='event'),'orgevent'],['bag','Add something to sell','Caps, jerseys, anything of yours',items.some(i=>i.kind==='merch'),'orgmerch']]),
     ['user','Add a profile photo','So fans know it is you',!!S.prof.photo,'editprof'],['reels',isDj()?'Share your first set':'Share a reel or photo',isDj()?'A clip of you playing':'Show people your last night',mine,'compose']];
   const done=steps.filter(s=>s[3]).length,all=EVENTS.map(e=>['evinfo',e.id,e.img,e.name,offerPrice(e),fmtDate(e.iso)]).concat(PRODUCTS.map((p,i)=>['prod',i,p.img,p.n,p.p?'$'+p.p:'Ask for the price',p.t]));
   return `${bizTop()}<h1 class="hey rise" style="--i:1">${(esc(bizName()))}</h1>
@@ -43,7 +41,7 @@ SCREENS.bhome=function(){
   ${steps.length&&done<steps.length&&!S.bset.hide?`<div class="row between bhd rise" style="--i:1"><b>Get your business ready</b><span><small>${done} of ${steps.length} done</small> <button class="va" data-a="bhide">Hide</button></span></div><div class="rail rise" style="--i:1">${steps.map(([ic,t,s,ok,a,v])=>`<button class="bst ${ok?'done':''}" data-a="${a}" ${v?`data-v="${v}"`:''}><span class="hci dk">${svg(ok?'check':ic)}</span><b>${t}</b><small>${s}</small></button>`).join('')}</div>`:''}
   <button class="hc bnx rise" style="--i:2" data-a="tab" data-v="borders"><span style="flex:1"><small>Up next</small><b>${S.as?'Orders and sales':open+' open order'+(open===1?'':'s')}</b></span>${svg('arrow')}</button>
   ${all.length?secHead('bolt','On sale in the app')+`<div class="rail">${all.map(([a,v,im,n,p,t])=>`<button class="evc bmk" data-a="${a}" data-v="${v}">${bg(G.b,im,500)}<i class="evw">${esc(t)}</i><span class="evt"><b>${esc(n)}</b><em>${esc(p)}</em></span></button>`).join('')}</div>`:''}
-  ${secHead('grid',S.as?'Events and merch':'My events and merch')}${items.length?`<div class="bpg">${items.map(itemCard).join('')}</div>`:nothing(isDj()?'music':'ticket','Nothing here yet',canSend()?'Send in an event or something to sell. Our team checks it, then it goes live.':'You can add things here once your business is approved.',canSend()?'bnew':'',canSend()?'Add something':'')}`;
+  ${items.length?secHead('grid',S.as?'Events and merch':'My events and merch')+`<div class="bpg">${items.map(itemCard).join('')}</div>`:''}`;
 };
 SCREENS.borders=function(){
   if(S.as)return `${topBar(pageTitle('ticket','Orders'))}${crmCard('Open orders in the CRM')}`;
@@ -56,7 +54,7 @@ SCREENS.bhub=function(){
   const T=S.btab,L=S.orders,paid=L.filter(o=>o.state==='paid'),wait=L.filter(o=>o.state==='waiting'),N=S.bper,in7=(l,n,from=0)=>l.filter(o=>{const t=Date.parse(o.at),a=midnight()-(n-1+from)*DAYMS;return t>=a&&t<a+n*DAYMS}),days=[...Array(N)].map((_,i)=>N-1-i);
   const labels=days.map(i=>dayName(i,{day:'numeric',month:'short'})),items=bizItems(),posts=S.posts.concat(S.mreels).filter(p=>(p.u==='You'||S.as&&isOfficial(p.u))&&!p.ad);
   const delta=(a,b)=>b?chipB((a>=b?'Up ':'Down ')+Math.round(Math.abs(a-b)/b*100)+'%',a>=b?'ok':'bad'):'',per=`<span class="bseg">${[7,30].map(n=>`<button class="${N===n?'on':''}" data-a="bper" data-v="${n}">${n} days</button>`).join('')}</span>`;
-  const acts=S.as?[['compose','Post now'],['newstory','Add a story'],['bizcrm','Open CRM']]:isDj()?[['compose','Share a set'],['orgevent','New event'],['orgmerch','New merch']]:[['orgevent','New event'],['orgmerch','New merch'],['bhtab','Payments','money']];
+  const acts=S.as?[['compose','Post now'],['newstory','Add a story'],['bizcrm','Open CRM']]:[['compose',isDj()?'Share a set':'Post now'],['newstory','Add a story'],['bhtab','Payments','money']];
   const btns=`<div class="row bac">${acts.map(([a,t,v])=>`<button class="btn inv" data-a="${a}" ${v?`data-v="${v}"`:''}>${t}</button>`).join('')}</div>`,reach=f=>posts.reduce((n,p)=>n+f(p.id),0);
   let b='';
   if(T==='over'&&S.as)b=`<div class="hubc"><span>Followers</span><strong>${fmtN(S.who?S.who.followers:0)}</strong><div class="two"><div><span>Likes</span><b>${fmtN(reach(nLikes))}</b></div><div><span>Comments</span><b>${fmtN(reach(nCmts))}</b></div></div>${btns}</div>${secHead('store','Tickets, merch and sales')}${crmCard('Open the CRM')}`;
@@ -70,7 +68,7 @@ SCREENS.bhub=function(){
     ${secHead('ticket','Orders at a glance')}<div class="rail">${kpi('Orders',now.length,d(x=>x.length))}${kpi('Items sold',unitsOf(now),d(unitsOf))}${kpi('Average order',inUsd(now.length?Math.round(moneyOf(now)/now.length):0),d(x=>x.length?moneyOf(x)/x.length:0))}</div>`}
   else if(T==='items'){
     const q=S.bq.toLowerCase();let l=items.filter(i=>!q||i.title.toLowerCase().includes(q));if(S.bpf==='top')l=l.filter(i=>i.sold).sort((x,y)=>y.sold-x.sold);if(S.bpf==='event'||S.bpf==='merch')l=l.filter(i=>i.kind===S.bpf);
-    b=`<div class="row" style="gap:8px">${askBar('biq','Search your events and merch','Search your events and merch',S.bq)}${roundBtn('plus','bnew','Add an event or merch')}</div><div class="btb">${[['all','All'],['event','Events'],['merch','Merch'],...(S.as?[]:[['top','Top selling']])].map(([k,t])=>`<button class="${S.bpf===k?'on':''}" data-a="bpf" data-v="${k}">${t}</button>`).join('')}</div><div id="bilist">${l.length?`<div class="bpg">${l.map(itemCard).join('')}</div>`:nothing('bag','Nothing to show',S.bpf==='top'?'Your best sellers appear here after your first sale.':'Things you send in appear here.')}</div>`}
+    b=`<div class="row" style="gap:8px">${askBar('biq','Search your events and merch','Search your events and merch',S.bq)}${S.as?roundBtn('plus','bnew','Add an event or merch'):''}</div><div class="btb">${[['all','All'],['event','Events'],['merch','Merch'],...(S.as?[]:[['top','Top selling']])].map(([k,t])=>`<button class="${S.bpf===k?'on':''}" data-a="bpf" data-v="${k}">${t}</button>`).join('')}</div><div id="bilist">${l.length?`<div class="bpg">${l.map(itemCard).join('')}</div>`:nothing('bag','Nothing to show',S.bpf==='top'?'Your best sellers appear here after your first sale.':'Your events and merch appear here.')}</div>`}
   else if(T==='money'){
     if(S.as)b=crmCard('Open payments in the CRM');else{
     const kinds=[...new Set(paid.map(methodOf))],C=['#1a73e0','#d45500','#0f8a45','#a21caf','#e0245e','#000'],w=[6,5,4,3,2,1,0];
@@ -115,7 +113,7 @@ Object.assign(A,{
 const _shB=sheetHTML;sheetHTML=function(){
   if(!S.sheet||S.sheet.type!=='bnew')return _shB.apply(this,arguments);
   const r=(ic,t,s,a)=>`<button class="hc" data-a="bgo" data-v="${a}"><span class="hci dk">${svg(ic)}</span><span style="flex:1"><b>${t}</b><small>${s}</small></span>${svg('arrow')}</button>`;
-  return `<h2 class="sh-title">Add something</h2>${S.as?r('card','Event or merch','Made in the CRM, then shown here','bizcrm'):r('ticket','New event','Flyer, date, venue and tickets','orgevent')+r('bag','New merch','Photo, price and sizes','orgmerch')}${r('reels','Post or reel','Shown in the feed','compose')}${r('plus','Story','Gone after 24 hours','newstory')}`;
+  return `<h2 class="sh-title">Add something</h2>${S.as?r('card','Event or merch','Made in the CRM, then shown here','bizcrm'):''}${r('reels','Post or reel','Shown in the feed','compose')}${r('plus','Story','Gone after 24 hours','newstory')}`;
 };
 A.bgo=v=>{closeSheet();setTimeout(()=>A[v](),260)};
 document.addEventListener('input',e=>{const id=e.target.id;if(id!=='boq'&&id!=='biq')return;S.bq=e.target.value;const t=document.createElement('template');t.innerHTML=SCREENS[S.screen]();const l=id==='boq'?'#bolist':'#bilist',n=t.content.querySelector(l),o=curEl.querySelector(l);if(n&&o)o.innerHTML=n.innerHTML});
