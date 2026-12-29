@@ -405,3 +405,14 @@ extension AppModel {
     /* the last three pieces added to the shop */
     func isNew(_ p: Product) -> Bool { products.map(\.id).sorted(by: >).prefix(3).contains(p.id) }
 }
+
+extension View {
+    /* The test machine opens a page at its foot to take its picture. Not in the released app. */
+    @ViewBuilder func startsAtFootInTests() -> some View {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "foot") { defaultScrollAnchor(.bottom) } else { self }
+        #else
+        self
+        #endif
+    }
+}

@@ -15,4 +15,9 @@ final class PlacesTests: XCTestCase {
         XCTAssertEqual(e.buyUrl, "https://rnbdancehalllovers.co.zw/events/6"); XCTAssertEqual(e.allTiers.first?.amount, 15)
         XCTAssertEqual(try d.decode(ApiEvent.self, from: Data(#"{"id":7,"own_tiers":[]}"#.utf8)).buyUrl, "")
     }
+    func testVendorsAreRead() throws {
+        let d = JSONDecoder(); d.keyDecodingStrategy = .convertFromSnakeCase
+        let f = try d.decode(AppFeed.self, from: Data(#"{"vendors":[{"key":"v4","name":"Stall","kind":"Food","city":"Harare","event_ids":[6],"items":[{"name":"Plate","price_cents":750}],"tickets":true}],"events":[{"id":6,"stall_from_cents":5000}]}"#.utf8))
+        XCTAssertEqual(f.vendors?.first?.line, "Food · Harare"); XCTAssertEqual(cash(750), "$7.50"); XCTAssertEqual(f.events?.first?.stallFromCents, 5000)
+    }
 }

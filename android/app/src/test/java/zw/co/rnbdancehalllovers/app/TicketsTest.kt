@@ -23,4 +23,11 @@ class TicketsTest {
         assertTrue(ok("tt:7722913257337572628") && ok("ig:DhSnu_nsajr") && ok("yt:AW4gc954eG4"))
         assertTrue(!ok("tt:1'><script>") && !ok("https://evil.co") && !ok(""))
     }
+    @Test fun vendorsAreRead() {
+        val f = json.decodeFromString<zw.co.rnbdancehalllovers.app.data.AppFeed>("""{"vendors":[{"key":"v4","name":"Stall","kind":"Food","city":"Harare","event_ids":[6],"items":[{"name":"Plate","price_cents":750}],"tickets":true}],"events":[{"id":6,"stall_from_cents":5000}]}""")
+        assertEquals("Food · Harare", f.vendors[0].line)
+        assertEquals("$7.50", f.vendors[0].items[0].price)
+        assertEquals(5000, f.events[0].stallFromCents)
+        assertTrue(f.vendors[0].tickets && !f.vendors[0].merch)
+    }
 }

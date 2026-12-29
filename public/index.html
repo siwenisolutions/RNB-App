@@ -733,7 +733,7 @@ html,body,button,a,[data-a],[role=button]{touch-action:manipulation}
 /* cards in lists, and the Business Hub */
 .hc{display:flex;align-items:center;gap:14px;width:100%;padding:14px;margin-bottom:10px;border-radius:22px;background:#fff;text-align:left;color:#000}.hc b{display:block;font-size:15.5px;font-weight:700}.hc small{display:block;font-size:13.5px;line-height:1.4;color:var(--mute);margin-top:2px}
 .hci{width:46px;height:46px;border-radius:14px;background:#efeff1;display:flex;align-items:center;justify-content:center;flex:none}
-.pgp{padding:4px 16px 20px}.hubc{background:var(--yel);color:#000;border-radius:26px;padding:18px}.hubc>span,.two span{font-size:14px;color:#2b2b2f}.hubc strong{display:block;font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.15}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.two div{background:#1f1f22;border-radius:14px;padding:11px 13px}.two b{display:block;font-size:19px}
+.pgp{padding:4px 16px 20px}.hubc{background:var(--yel);color:#000;border-radius:26px;padding:18px}.hubc>span,.two span{font-size:14px;color:#2b2b2f}.hubc strong{display:block;font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.15}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.two div{background:#fff;border-radius:14px;padding:11px 13px}.two b{display:block;font-size:19px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:#fff;border-radius:22px;padding:15px}.tile span{font-size:14px;color:var(--mute)}.tile b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em}
 /* whole-page lists */
 .sheet{position:absolute;left:0;right:0;bottom:0;background:#f4f4f8;border-radius:32px 32px 0 0;padding:10px 16px max(26px,env(safe-area-inset-bottom));max-height:90%;overflow-y:auto;box-shadow:0 -12px 44px #0a0a0f2b;scrollbar-width:none;touch-action:pan-y}.sheet::-webkit-scrollbar{display:none}
@@ -743,6 +743,7 @@ html,body,button,a,[data-a],[role=button]{touch-action:manipulation}
 .mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:8px 16px;background:#fff;font-size:16px;font-weight:600;text-align:left;border-bottom:1px solid #eee;color:#000}.sbody>.mrow:first-of-type{border-radius:22px 22px 0 0}.sbody>.mrow:last-of-type{border-radius:0 0 22px 22px;border-bottom:0}.sbody>.mrow:first-of-type:last-of-type{border-radius:22px}.mrow.dng{color:#d70015}
 .mlist .mrow{background:none;padding:9px 0;min-height:0;gap:12px;border-color:var(--line)}.mrow span b{display:block;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow i{display:block;font-style:normal;font-size:13px;font-weight:500;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nic{width:44px;height:44px;border-radius:14px;background:var(--lime);color:#000;display:flex;align-items:center;justify-content:center;flex:none}
+.vapp{display:flex;align-items:center;gap:12px;background:#fff;border-radius:22px;padding:14px}.vapp b{display:block;font-size:15px}.vapp span span{display:block;font-size:13.5px;color:var(--mute);line-height:1.4;margin-top:2px}.vit{display:flex;justify-content:space-between;gap:12px;padding:12px 0;font-size:15px}.vit+.vit{border-top:1px solid var(--fill)}
 .acrow{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:12px 14px;border-radius:22px;margin-bottom:10px;background:#fff;text-align:left;border:2px solid transparent}.acrow.on{border-color:#000}.acrow b{display:block;font-size:15px}.acrow .mute{display:block;font-size:13px}
 /* messages */
 .toast{position:absolute;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 56px);width:max-content;max-width:min(92%,420px);z-index:80;display:flex;align-items:center;gap:11px;background:#fff;color:#000;padding:11px 16px 11px 11px;border-radius:18px;font-size:14.5px;font-weight:600;line-height:1.35;box-shadow:0 10px 34px #0003,0 0 0 1px #0000000d}
@@ -888,37 +889,38 @@ html,body,button,a,[data-a],[role=button]{touch-action:manipulation}
   <div id="layer"></div>
   <div id="splash" role="img" aria-label="RNB Dancehall Lovers"></div>
 </div>
-<script src="js/errors.js?v=20261229v"></script>
-<script src="js/season.js?v=20261229v"></script>
-<script src="js/security.js?v=20261229v"></script>
-<script src="vendor/qrcode.js?v=20261229v"></script>
-<script src="js/data.js?v=20261229v"></script>
-<script src="js/snapshot.js?v=20261229v"></script>
-<script src="js/site.js?v=20261229v"></script>
-<script src="js/qr.js?v=20261229v"></script>
-<script src="js/receipt.js?v=20261229v"></script>
-<script src="js/pay.js?v=20261229v"></script>
-<script src="js/music.js?v=20261229v"></script>
-<script src="js/map.js?v=20261229v"></script>
-<script src="js/onboarding.js?v=20261229v"></script>
-<script src="js/app.js?v=20261229v"></script>
-<script src="js/songs.js?v=20261229v"></script>
-<script src="js/games.js?v=20261229v"></script>
-<script src="js/banner.js?v=20261229v"></script>
-<script src="js/site-ui.js?v=20261229v"></script>
-<script src="js/create.js?v=20261229v"></script>
-<script src="js/notify.js?v=20261229v"></script>
-<script src="js/profile.js?v=20261229v"></script>
-<script src="js/social.js?v=20261229v"></script>
-<script src="js/posts.js?v=20261229v"></script>
-<script src="js/reels.js?v=20261229v"></script>
-<script src="js/users.js?v=20261229v"></script>
-<script src="js/player.js?v=20261229v"></script>
-<script src="js/business.js?v=20261229v"></script>
-<script src="js/organiser.js?v=20261229v"></script>
-<script src="js/auth.js?v=20261229v"></script>
-<script src="js/explore.js?v=20261229v"></script>
-<script src="js/popup.js?v=20261229v"></script>
-<script src="js/guard.js?v=20261229v"></script>
+<script src="js/errors.js?v=20261229w"></script>
+<script src="js/season.js?v=20261229w"></script>
+<script src="js/security.js?v=20261229w"></script>
+<script src="vendor/qrcode.js?v=20261229w"></script>
+<script src="js/data.js?v=20261229w"></script>
+<script src="js/snapshot.js?v=20261229w"></script>
+<script src="js/site.js?v=20261229w"></script>
+<script src="js/qr.js?v=20261229w"></script>
+<script src="js/receipt.js?v=20261229w"></script>
+<script src="js/pay.js?v=20261229w"></script>
+<script src="js/music.js?v=20261229w"></script>
+<script src="js/map.js?v=20261229w"></script>
+<script src="js/onboarding.js?v=20261229w"></script>
+<script src="js/app.js?v=20261229w"></script>
+<script src="js/songs.js?v=20261229w"></script>
+<script src="js/games.js?v=20261229w"></script>
+<script src="js/banner.js?v=20261229w"></script>
+<script src="js/site-ui.js?v=20261229w"></script>
+<script src="js/create.js?v=20261229w"></script>
+<script src="js/notify.js?v=20261229w"></script>
+<script src="js/profile.js?v=20261229w"></script>
+<script src="js/social.js?v=20261229w"></script>
+<script src="js/posts.js?v=20261229w"></script>
+<script src="js/reels.js?v=20261229w"></script>
+<script src="js/users.js?v=20261229w"></script>
+<script src="js/player.js?v=20261229w"></script>
+<script src="js/business.js?v=20261229w"></script>
+<script src="js/organiser.js?v=20261229w"></script>
+<script src="js/vendors.js?v=20261229w"></script>
+<script src="js/auth.js?v=20261229w"></script>
+<script src="js/explore.js?v=20261229w"></script>
+<script src="js/popup.js?v=20261229w"></script>
+<script src="js/guard.js?v=20261229w"></script>
 </body>
 </html>

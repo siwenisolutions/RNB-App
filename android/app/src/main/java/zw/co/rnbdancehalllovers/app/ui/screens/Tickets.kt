@@ -71,6 +71,7 @@ fun TicketsScreen(vm: AppViewModel, nav: NavController) {
                 }
             }
         }
+        if (!mine) item { VendorsSection(c, nav, tickets = true) }
     }
 }
 

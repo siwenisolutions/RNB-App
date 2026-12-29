@@ -15,6 +15,7 @@ data class AppFeed(
     val products: List<ApiProduct> = emptyList(),
     /* TikTok, Instagram and YouTube links the client adds in the CRM: tt:id, ig:id or yt:id */
     val reels: List<ApiReel> = emptyList(),
+    val vendors: List<ApiVendor> = emptyList(),
     @SerialName("generated_at") val generatedAt: String? = null,
 )
 
@@ -56,6 +57,8 @@ data class ApiEvent(
     /* tickets sold on our own website; "tiers" is the older shape */
     @SerialName("own_tiers") val ownTiers: List<ApiTier> = emptyList(),
     val reserve: Boolean = false,
+    /* the cheapest vendor package on sale for this night */
+    @SerialName("stall_from_cents") val stallFromCents: Int? = null,
 ) {
     val onOurSite: Boolean get() = ownTiers.isNotEmpty()
     val allTiers: List<ApiTier> get() = ownTiers.ifEmpty { tiers }
@@ -79,6 +82,25 @@ data class ApiTier(
 data class ApiReel(val key: String = "", val text: String = "") {
     val ok: Boolean get() = Regex("(tt:\\d{8,}|ig:[\\w-]{5,}|yt:[\\w-]{11})").matches(key)
 }
+
+/* A stall or business account our team approved. The website says which pages it belongs on. */
+@Serializable
+data class ApiVendor(
+    val key: String = "", val name: String = "", val kind: String = "", val city: String = "", val about: String = "", val photo: String = "",
+    @SerialName("event_ids") val eventIds: List<Int> = emptyList(),
+    @SerialName("product_ids") val productIds: List<Int> = emptyList(),
+    val items: List<ApiVendorItem> = emptyList(),
+    val merch: Boolean = false, val tickets: Boolean = false,
+) {
+    val line: String get() = listOf(kind, city).filter { it.isNotBlank() }.joinToString(" · ")
+}
+
+@Serializable
+data class ApiVendorItem(val name: String = "", @SerialName("price_cents") val priceCents: Int = 0) {
+    val price: String get() = if (priceCents > 0) cash(priceCents) else ""
+}
+
+fun cash(cents: Int): String = "$" + "%.2f".format(java.util.Locale.UK, cents / 100.0).removeSuffix(".00")
 
 @Serializable
 data class GalleryItem(val id: Int, val at: String? = null)

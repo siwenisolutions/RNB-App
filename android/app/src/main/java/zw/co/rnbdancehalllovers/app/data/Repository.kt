@@ -24,6 +24,7 @@ data class Content(
     val past: List<Event> = emptyList(),
     val posts: List<Post> = emptyList(),
     val products: List<Product> = emptyList(),
+    val vendors: List<ApiVendor> = emptyList(),
     val loadedFromNetwork: Boolean = false,
 ) {
     val all: List<Event> get() = upcoming + past
@@ -84,7 +85,7 @@ class Repository(private val context: Context) {
                 start = start, past = end?.isBefore(now) ?: false, about = e.description.orEmpty(),
                 ticketUrl = e.buyUrl, tablesUrl = e.tablesUrl.orEmpty(),
                 flyers = e.flyerIds, photos = if (all != null && all.size >= e.photoIds.size) all else e.photoIds.filterNot { it in flyers },
-                photoCount = e.photoCount, tiers = e.allTiers, lat = place.lat, lng = place.lng, reserve = e.reserve,
+                photoCount = e.photoCount, tiers = e.allTiers, lat = place.lat, lng = place.lng, reserve = e.reserve, stallFromCents = e.stallFromCents,
             )
         }.sortedBy { it.start }
         val upcoming = events.filter { !it.past }
@@ -92,6 +93,7 @@ class Repository(private val context: Context) {
         return Content(
             site = feed.site,
             reels = feed.reels.filter { it.ok },
+            vendors = feed.vendors.filter { it.key.isNotEmpty() && it.name.isNotEmpty() },
             upcoming = upcoming,
             past = past,
             posts = buildPosts(events, photos.gallery.ifEmpty { feed.gallery.map { it.id } }, feed.events),

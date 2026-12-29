@@ -25,6 +25,7 @@ data class Event(
     val lat: Double,
     val lng: Double,
     val reserve: Boolean = false,
+    val stallFromCents: Int? = null,
 ) {
     /* banners and cards use a real photo first and fall back to the flyer */
     val cover: Int? get() = photos.firstOrNull() ?: flyers.firstOrNull()

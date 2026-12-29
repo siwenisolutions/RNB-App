@@ -36,9 +36,11 @@ struct TicketsView: View {
                     }
                     .padding(.horizontal, 16)
                 }
+                if !mine { VendorsSection(path: $path, tickets: true) }
             }
             .padding(.bottom, 130)
         }
+        .startsAtFootInTests()
         .background(Rdl.page)
         .refreshable { await model.refresh() }
     }

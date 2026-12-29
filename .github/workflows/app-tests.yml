@@ -90,6 +90,10 @@ jobs:
             xcrun simctl launch --terminate-running-process $D $P -onboarded YES -screen $s; sleep $([ $s = home ] && echo 60 || echo 20)
             xcrun simctl io $D screenshot shots/$s.png
           done
+          for s in merch tickets; do
+            xcrun simctl launch --terminate-running-process $D $P -onboarded YES -screen $s -foot YES; sleep 20
+            xcrun simctl io $D screenshot shots/vendors-$s.png
+          done
           ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i rnb > shots/crash.txt || true
       - if: always()
         env: { GH_TOKEN: '${{ github.token }}' }

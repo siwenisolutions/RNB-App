@@ -73,6 +73,7 @@ fun MerchScreen(vm: AppViewModel, nav: NavController) {
                 if (two.size == 1) Spacer(Modifier.weight(1f))
             }
         }
+        item { VendorsSection(c, nav, tickets = false) }
     }
 }
 

@@ -197,7 +197,7 @@ tickets(){
     btns:tags.map(([v,l,n])=>heroBtn(v==='mine'?'user':'ticket',l,'tview',v,(v==='mine')===mine,{pick:1,n})).join('')+heroGo('pin','Map','tab','map')});
   if(mine)return head+myTickets();
   const evs=EVENTS.filter(e=>e.tiers.length);
-  return head+secHead('ticket','On sale now','','','','Tap a night for the details and prices')+`${evs.length===1?`<div class="rise" style="--i:3">${eventCard(evs[0],true)}</div>`:evs.length?`<div class="evg rise" style="--i:3">${evs.map(e=>eventCard(e)).join('')}</div>`:'<div class="empty">No tickets are on sale right now.</div>'}`;
+  return head+secHead('ticket','On sale now','','','','Tap a night for the details and prices')+`${evs.length===1?`<div class="rise" style="--i:3">${eventCard(evs[0],true)}</div>`:evs.length?`<div class="evg rise" style="--i:3">${evs.map(e=>eventCard(e)).join('')}</div>`:'<div class="empty">No tickets are on sale right now.</div>'}`+vendorsHTML('tickets');
 },
 feed(){
   const v=S.fview,dark=v==='reels';
@@ -226,7 +226,8 @@ shop(){
     btns:[['all','grid','All'],['jerseys','shirt','Jerseys'],['caps','capi','Caps'],['accessories','bag','Accessories']].map(([c,i,l])=>heroBtn(i,l,'cat',c,S.cat===c,{pick:1})).join('')})}
   ${secHead('bolt','Featured','','','','A closer look at the newest pieces')}${banners('merch')}
   ${secHead('bag',{all:'All pieces',jerseys:'Jerseys',caps:'Caps',accessories:'Accessories'}[S.cat],'','','','Tap a piece for photos, sizes and price')}
-  ${list.length?`<div class="prg rise" style="--i:2">${list.map(p=>`<div class="pr"><button class="pim" data-a="prod" data-v="${p.i}" aria-label="${esc(p.n)}">${bg(p.g,p.img,600)}</button>${prodMarks(p)}<b>${esc(p.n)}</b><span class="${p.p&&p.inStock?'prp':'mute'}">${!p.inStock?'Sold out':p.p?'$'+p.p:'Ask for the price'}</span></div>`).join('')}</div>`:'<div class="empty">Nothing here yet.</div>'}`;
+  ${list.length?`<div class="prg rise" style="--i:2">${list.map(p=>`<div class="pr"><button class="pim" data-a="prod" data-v="${p.i}" aria-label="${esc(p.n)}">${bg(p.g,p.img,600)}</button>${prodMarks(p)}<b>${esc(p.n)}</b><span class="${p.p&&p.inStock?'prp':'mute'}">${!p.inStock?'Sold out':p.p?'$'+p.p:'Ask for the price'}</span></div>`).join('')}</div>`:'<div class="empty">Nothing here yet.</div>'}
+  ${vendorsHTML('merch')}`;
 }
 };
 function exploreList(){const q=(S.q||'').trim().toLowerCase();return EVENTS.filter(e=>(S.genre==='all'||e.genre===S.genre||e.genre==='both')&&(!q||(e.name+' '+e.venue+' '+e.city+' '+COUNTRIES[e.cc].n).toLowerCase().includes(q))).sort((a,b)=>myCity(b)-myCity(a))}

@@ -30,9 +30,11 @@ struct MerchView: View {
                     ForEach(list) { p in Button { path.append(Route.product(p.id)) } label: { ProductCard(product: p) }.accessibilityLabel(p.name).overlay(alignment: .top) { ProductMarks(product: p).padding(10) } }
                 }
                 .padding(.horizontal, 16)
+                VendorsSection(path: $path, tickets: false)
             }
             .padding(.bottom, 130)
         }
+        .startsAtFootInTests()
         .background(Rdl.page)
         .refreshable { await model.refresh() }
         .sheet(item: $web) { SafariView(url: $0.url).ignoresSafeArea() }

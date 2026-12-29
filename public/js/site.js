@@ -37,11 +37,12 @@ function ownTiersOf(ev){
   return(ev.own_tiers||[]).map((t,i)=>({id:'o'+i,type:/vip/i.test(t.name)?'vip':/package|table/i.test(t.name)?'table':'ga',name:t.name,raw:t.name,
     price:(+t.price_cents||0)/100,left:t.left!=null?t.left:(t.sold_out?0:99),desc:[t.qty>1?t.qty+' tickets':'',t.note||''].filter(Boolean).join(' · '),cur:'USD',own:true}));
 }
+const VENDORS=[]; /* approved vendors and business accounts, from the website (vendors.js there) */
 function mapEvent(ev,i){
   const p=placeOf(ev),cc=p.cc,iso=shiftIso(ev.starts_at,cc),end=ev.ends_at?Date.parse(ev.ends_at):Date.parse(ev.starts_at)+8*3600000;
   const flyers=(ev.flyer_ids||[]).map(mk),all=(ev.photo_ids||[]).map(mk),photos=all.filter(k=>!flyers.includes(k));
   return{id:ev.id,name:cleanName(ev.title),iso,city:p.city,cc,venue:p.venue,lng:p.lng,lat:p.lat,approx:true,genre:'both',g:gOf(i),going:0,
-    img:flyers[0]||photos[0]||'',about:ev.description||'',reserve:!!ev.reserve,ticketUrl:ev.reserve?SITE_ORIGIN+'/events/'+ev.id:ev.ticket_url||'',tablesUrl:ev.tables_url||'',
+    img:flyers[0]||photos[0]||'',about:ev.description||'',reserve:!!ev.reserve,ticketUrl:ev.reserve?SITE_ORIGIN+'/events/'+ev.id:ev.ticket_url||'',tablesUrl:ev.tables_url||'',stall:ev.stall_from_cents>0?ev.stall_from_cents:0,
     flyers,photos,photoCount:ev.photo_count||photos.length,flyersAt:ev.flyers_at,photosAt:ev.photos_at,startMs:Date.parse(ev.starts_at),past:Date.now()>end,
     own:!ev.reserve&&(ev.own_tiers||[]).length>0,tiers:(ev.own_tiers||[]).length?ownTiersOf(ev):ev.ticket_url?tiersOf(ev):[]}
 }
@@ -110,6 +111,7 @@ function applySite(d){
   all.filter(e=>e.past).reverse().forEach(e=>PAST.push(e));
   Object.keys(SITE).forEach(k=>delete SITE[k]);Object.assign(SITE,d.site||{});
   siteReels(d.reels,(d.slots||{}).hero);
+  VENDORS.length=0;(Array.isArray(d.vendors)?d.vendors:[]).forEach(v=>{if(v&&v.key&&v.name)VENDORS.push(v)});
   PRODUCTS.length=0;buildProducts(d.products||[]).forEach(p=>PRODUCTS.push(p));
   SAMPLE_POSTS.length=0;buildPosts(all,d.gallery||[]).forEach(p=>SAMPLE_POSTS.push(p));
   buildMerchPosts(SAMPLE_POSTS).forEach(p=>SAMPLE_POSTS.push(p));SAMPLE_POSTS.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.ts-a.ts);

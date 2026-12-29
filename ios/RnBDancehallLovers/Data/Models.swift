@@ -10,7 +10,27 @@ struct AppFeed: Codable {
     var products: [ApiProduct]?
     /* TikTok, Instagram and YouTube links the client adds in the CRM: tt:id, ig:id or yt:id */
     var reels: [ApiReel]?
+    var vendors: [ApiVendor]?
 }
+
+/* A stall or business account our team approved. The website says which pages it belongs on. */
+struct ApiVendor: Codable, Hashable, Identifiable {
+    var key: String
+    var name: String
+    var kind, city, about, photo: String?
+    var eventIds, productIds: [Int]?
+    var items: [ApiVendorItem]?
+    var merch, tickets: Bool?
+    var id: String { key }
+    var line: String { [kind, city].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ") }
+}
+
+struct ApiVendorItem: Codable, Hashable {
+    var name: String?
+    var priceCents: Int?
+}
+
+func cash(_ cents: Int) -> String { cents % 100 == 0 ? "$\(cents / 100)" : String(format: "$%.2f", Double(cents) / 100) }
 
 struct ApiReel: Codable, Hashable {
     var key: String?
@@ -52,6 +72,8 @@ struct ApiEvent: Codable {
     var ownTiers: [ApiTier]?
     /* no codes left to sell: buyers reserve on the event page */
     var reserve: Bool?
+    /* the cheapest vendor package on sale for this night */
+    var stallFromCents: Int?
     var allTiers: [ApiTier] { (ownTiers ?? []).isEmpty ? (tiers ?? []) : ownTiers! }
     /* our own ticket page when we sell the tickets ourselves, otherwise the link the website gives */
     var buyUrl: String { (ownTiers ?? []).isEmpty ? (ticketUrl ?? "") : "\(Media.origin)/events/\(id)" }
@@ -109,6 +131,7 @@ struct Event: Identifiable, Hashable {
     let photoCount: Int
     let tiers: [ApiTier]
     var reserve = false
+    var stallFromCents: Int?
     let lat, lng: Double
     var cover: Int? { photos.first ?? flyers.first }
     var onSale: Bool { !past && !ticketUrl.isEmpty }
