@@ -69,7 +69,7 @@ fun MerchScreen(vm: AppViewModel, nav: NavController) {
         if (list.isNotEmpty()) item { SectionTitle(if (kind == "all") "All pieces" else kind.replaceFirstChar { it.uppercase() }, Ic.Bag, Rdl.Sky, sub = "Tap a piece for photos, sizes and price") }
         items(list.chunked(2), key = { it[0].id }) { two ->
             Row(Modifier.padding(16.dp, 0.dp, 16.dp, 12.dp).height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                two.forEach { p -> ProductCard(p, Modifier.weight(1f)) { nav.navigate("product/${p.id}") } }
+                two.forEach { p -> ProductCard(vm, p, c.isNew(p), Modifier.weight(1f)) { nav.navigate("product/${p.id}") } }
                 if (two.size == 1) Spacer(Modifier.weight(1f))
             }
         }
@@ -77,9 +77,9 @@ fun MerchScreen(vm: AppViewModel, nav: NavController) {
 }
 
 @Composable
-private fun ProductCard(p: Product, modifier: Modifier, onClick: () -> Unit) {
+private fun ProductCard(vm: AppViewModel, p: Product, isNew: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Column(modifier.fillMaxHeight().clip(RoundedCornerShape(22.dp)).background(Color.White).clickable(onClickLabel = "Open ${p.name}", onClick = onClick).padding(10.dp)) {
-        Photo(p.photos.firstOrNull(), Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(14.dp)))
+        Box { Photo(p.photos.firstOrNull(), Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(14.dp))); ProductMarks(vm, p, isNew) }
         Text(p.name, style = MaterialTheme.typography.titleMedium, fontSize = 15.sp, lineHeight = 19.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 9.dp))
         Text(p.priceLine, style = MaterialTheme.typography.bodyMedium, fontSize = 13.5.sp, color = if (p.priceCents != null && p.inStock) Rdl.Ink else Rdl.Mute, modifier = Modifier.padding(top = 3.dp, bottom = 8.dp))
         Spacer(Modifier.weight(1f))

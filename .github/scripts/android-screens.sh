@@ -23,7 +23,7 @@ for i in 1 2 3 4 5 6 7 8 9 10; do
 done
 sleep 20; shot home
 for s in Tickets Map Feed Merch Profile; do tap $s; sleep 14; shot $(echo $s | tr A-Z a-z); done
-tap Feed; sleep 6; tap Music; sleep 25; shot music0; tap Play; sleep 8; shot music1
+tap Feed; sleep 6; tap Music; sleep 25; shot music0; adb shell input swipe 540 1700 540 700 900; sleep 3; tap Play; sleep 9; shot music1
 for n in 2 3 4; do adb shell input swipe 540 1700 540 400 700; sleep 8; shot music$n; done
 for n in 1 2 3 4 5 6; do adb shell input swipe 540 500 540 1900 200; done; sleep 2; tap Posts; sleep 4; tap "RnB Dancehall Lovers, story"; sleep 3; shot story; adb shell input keyevent 4; sleep 2
 adb shell am start -W -a android.intent.action.VIEW -d "https://rnbdancehalllovers.co.zw/events/6" $P; sleep 10; shot event

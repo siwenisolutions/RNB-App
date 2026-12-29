@@ -11,6 +11,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -18,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -29,6 +33,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -42,9 +47,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import kotlinx.coroutines.delay
+import zw.co.rnbdancehalllovers.app.AppViewModel
 import zw.co.rnbdancehalllovers.app.R
 import zw.co.rnbdancehalllovers.app.data.Content
 import zw.co.rnbdancehalllovers.app.data.Event
+import zw.co.rnbdancehalllovers.app.data.Product
 import zw.co.rnbdancehalllovers.app.ui.theme.Rdl
 
 @Composable
@@ -110,7 +117,8 @@ fun Clock(dark: Boolean) {
 fun HeroTop(list: LazyListState, photo: Int, name: String, title: String, line: String, right: @Composable () -> Unit, buttons: @Composable RowScope.() -> Unit) {
     val gone by remember(list) { derivedStateOf { list.firstVisibleItemIndex > 0 } }
     Clock(dark = gone)
-    Box(Modifier.fillMaxWidth().background(Rdl.Ink)) {
+    // what follows sits up on the light curve, so there is no gap under it
+    Box(Modifier.layout { m, c -> val p = m.measure(c); layout(p.width, p.height - 22.dp.roundToPx()) { p.place(0, 0) } }.fillMaxWidth().background(Rdl.Ink)) {
         Photo(photo, Modifier.matchParentSize(), small = false, tint = Rdl.Ink)
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Color(0x8C0A0A0F), .45f to Color(0x660A0A0F), 1f to Color(0xB30A0A0F))))
         Column {
@@ -227,3 +235,19 @@ fun Empty(icon: ImageVector, title: String, body: String, modifier: Modifier = M
         Text(body, style = MaterialTheme.typography.bodyMedium, color = Rdl.Mute, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
+
+/* New in and the like on a piece of merch. A like here is the same one as on its post in the feed. */
+@Composable
+fun BoxScope.ProductMarks(vm: AppViewModel, p: Product, isNew: Boolean) {
+    val social by vm.social.state.collectAsState()
+    val key = "m${p.id}"
+    val liked = key in social.liked
+    val likes = social.likes[key] ?: 0
+    if (isNew) Text("New in", style = MaterialTheme.typography.labelLarge, fontSize = 12.sp, modifier = Modifier.align(Alignment.TopStart).padding(8.dp).clip(CircleShape).background(Rdl.Lime).padding(horizontal = 11.dp, vertical = 5.dp))
+    Row(Modifier.align(Alignment.TopEnd).padding(5.dp).height(44.dp).widthIn(min = 44.dp).clip(CircleShape).background(Color.White).clickable { vm.like(key) }.padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+        Icon(if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, if (liked) "Unlike ${p.name}" else "Like ${p.name}", tint = if (liked) Rdl.Heart else Rdl.Ink, modifier = Modifier.size(21.dp))
+        if (likes > 0) Text("$likes", style = MaterialTheme.typography.labelLarge, fontSize = 13.sp, modifier = Modifier.padding(start = 5.dp))
+    }
+}
+/* The last three pieces added to the shop are marked New in. */
+fun Content.isNew(p: Product) = products.map { it.id }.sortedDescending().take(3).contains(p.id)

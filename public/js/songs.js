@@ -42,7 +42,7 @@ const NAMES=['Usher','SZA','Beyoncé','Chris Brown','Mary J. Blige','Summer Walk
 S.msq='';S.msn=30;
 function musicHTML(){
   const M=RDLMusic,segs=[['all','All'],['rnb','R&B'],['dancehall','Dancehall']],mine=g=>S.mf==='all'||g===S.mf;
-  const head=`<label class="ask mus rise" style="--i:1">${svg('search')}<input id="musq" type="search" placeholder="Search songs and artists" aria-label="Search R&B and dancehall songs and artists" autocomplete="off" enterkeyhint="search" value="${esc(S.msq)}"></label>`;
+  const head=`${secHead('search','Search','','','','Look up any R&amp;B or dancehall song or artist')}<label class="ask mus rise" style="--i:1">${svg('search')}<input id="musq" type="search" placeholder="Search songs and artists" aria-label="Search R&B and dancehall songs and artists" autocomplete="off" enterkeyhint="search" value="${esc(S.msq)}"></label>`;
   if(S.msq.trim())return `<div class="spf">${head}<div id="musres">${findHTML()}</div></div>`;
   const lists=PLAYLISTS.filter(p=>mine(p.k)),T=M.top.map(songAt).filter(t=>mine(t.genre));
   const wait=(n,r)=>Array(n).fill(`<span class="skel scv ${r?'round':''}"><span class="sart"></span></span>`).join('');

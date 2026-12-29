@@ -64,6 +64,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                     HeroGo(Ic.Pin, "Map") { nav.openTab("map") }
                 }
             }
+            item { SectionTitle("Search", Ic.Search, Rdl.Sky, sub = "Look up an event, a venue or a city") }
             item { SearchBar(q, "Search events and venues", { q = it }, Modifier.padding(horizontal = 16.dp)) }
             item { SectionTitle("Find your night", Icons.Outlined.AutoAwesome, Rdl.Sky, sub = "Jump straight to a section") }
             item {
@@ -100,7 +101,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
             }
             if (c.products.isNotEmpty()) {
                 item { SectionTitle("Official merch", Ic.Bag, Rdl.Sky, sub = "Jerseys, caps and more, made by us") { nav.openTab("merch") } }
-                item { Rail { items(c.products, key = { "m${it.id}" }) { p -> Small(p.photos.firstOrNull(), p.name, p.priceLine) { nav.navigate("product/${p.id}") } } } }
+                item { Rail { items(c.products, key = { "m${it.id}" }) { p -> Box { Small(p.photos.firstOrNull(), p.name, p.priceLine) { nav.navigate("product/${p.id}") }; ProductMarks(vm, p, c.isNew(p)) } } } }
             }
             val nights = c.past.filter { it.photos.size >= 4 }
             if (nights.isNotEmpty()) {

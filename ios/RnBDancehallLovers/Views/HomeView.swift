@@ -18,6 +18,7 @@ struct HomeView: View {
                     HeroButton(icon: "camera", label: "See photos", on: false) { feed("posts") }
                     HeroGo(icon: "map", label: "Map") { tab = .map }
                 }
+                SectionTitle(title: "Search", icon: "magnifyingglass", tint: Rdl.sky, sub: "Look up an event, a venue or a city")
                 SearchBar(text: $q, hint: "Search events and venues").padding(.horizontal, 16)
                 SectionTitle(title: "Find your night", icon: "sparkles", tint: Rdl.sky, sub: "Jump straight to a section")
                 shortcuts
@@ -82,7 +83,7 @@ struct HomeView: View {
     @ViewBuilder private var more: some View {
         if !model.products.isEmpty {
             SectionTitle(title: "Official merch", icon: "bag", tint: Rdl.sky, sub: "Jerseys, caps and more, made by us") { tab = .merch }
-            Rail { ForEach(model.products) { p in Button { path.append(Route.product(p.id)) } label: { SmallCard(photo: p.photos.first, name: p.name, line: p.inStock ? p.priceText : "Sold out") } } }
+            Rail { ForEach(model.products) { p in Button { path.append(Route.product(p.id)) } label: { SmallCard(photo: p.photos.first, name: p.name, line: p.inStock ? p.priceText : "Sold out") }.overlay(alignment: .top) { ProductMarks(product: p) } } }
         }
         let nights = model.past.filter { $0.photos.count >= 4 }
         if !nights.isEmpty {

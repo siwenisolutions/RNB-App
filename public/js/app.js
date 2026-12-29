@@ -94,6 +94,10 @@ const heroTop=(o)=>`<header class="hero rise" style="--i:0"><div class="hbg">${b
 /* on: pink, the main button or the chosen part. Icon only when there is no word; the label is read out. */
 const heroBtn=(ic,l,a,v,on,o={})=>`<button class="hbtn ${on?'on':''} ${o.word===false?'ico':''}" data-a="${a}" ${v!=null?`data-v="${esc(String(v))}"`:''} ${o.pick?`aria-pressed="${!!on}"`:''} aria-label="${l}">${svg(ic)}${o.word===false?'':l}${o.n?`<u>${o.n}</u>`:''}</button>`;
 const heroGo=(ic,l,a,v)=>`<button class="hgo" data-a="${a}" ${v?`data-v="${v}"`:''} aria-label="${l}">${svg(ic)}</button>`;
+/* The last three pieces added to the shop are marked New in; the mark moves on by itself when another is added. */
+const newIn=p=>p.siteId&&PRODUCTS.map(x=>x.siteId).sort((a,b)=>b-a).slice(0,3).includes(p.siteId);
+/* the mark and the like on a piece; a like here is the same one as on its post in the feed */
+const prodMarks=p=>{const k='rdl-m'+p.siteId,on=isLiked(k),n=nLikes(k);return `${newIn(p)?'<i class="nwi">New in</i>':''}<button class="plk ${on?'on':''}" data-a="prodlike" data-v="${k}" aria-pressed="${on}" aria-label="${on?'Unlike':'Like'} ${esc(p.n)}">${svg('heart')}${n?`<b>${fmtN(n)}</b>`:''}</button>`};
 const pageTitle=(ic,t)=>`<h1 class="ptitle">${hIc(ic)}${(t)}</h1>`;
 /* p: the line under the heading, saying what the block is for */
 const secHead=(ic,t,a,v,l='View all',p='')=>`<div class="sech rise" style="--i:2"><div><h2>${hIc(ic)}${t}</h2>${p?`<p>${p}</p>`:''}</div>${a?`<button class="va" data-a="${a}" ${v?`data-v="${v}"`:''}>${l}</button>`:''}</div>`;
@@ -142,6 +146,7 @@ home(){
   const wants=x=>S.prefs.want.includes(x[3]||x[2].replace('go',''))?0:1;quick.sort((a,b)=>wants(a)-wants(b));
   return `${heroTop({name:'Home',img:HERO.home,right:bell()+meBtn(),t:e?esc(e.city)+'? Say less.':'Say less.',s:e?esc(e.name)+'<br>'+fmtDate(e.iso)+' · '+esc(e.venue):'New dates are on the way.',
     btns:(e?heroBtn('ticket','Get tickets','evinfo',e.id,true):heroBtn('ticket','See tickets','tab','tickets',true))+heroBtn('cam2','See photos','gofeed','')+heroGo('pin','Map','tab','map')})}
+  ${secHead('search','Search','','','','Look up an event, a venue or a city')}
   <label class="ask rise" style="--i:1">${svg('search')}<input id="exq" type="search" placeholder="Search events and venues" value="${esc(S.q||'')}" aria-label="Search events" autocomplete="off"><span class="go">${svg('go')}</span></label>
   ${secHead('sparkle','Find your night','','','','Pick a sound, or jump to a section')}
   <div class="cats rise" style="--i:2">${cats.map(([c,i,l])=>`<button class="cat ${S.genre===c?'on':''}" data-a="genre" data-v="${c}" aria-pressed="${S.genre===c}"><i>${svg(i)}</i>${l}</button>`).join('')}${quick.map(([i,l,a,v])=>`<button class="cat" data-a="${a}" ${v?`data-v="${v}"`:''}><i>${svg(i)}</i>${l}</button>`).join('')}</div>
@@ -149,7 +154,7 @@ home(){
   ${secHead('bolt','Right now','','','','The latest from us, swipe for more')}${banners('home')}
   ${secHead('ticket','What’s on',EVENTS.length?'tab':'','tickets',undefined,'Nights you can get tickets for')}
   <div class="rail rise" id="exlist" style="--i:3">${exCards(list)}</div>
-  ${PRODUCTS.length?secHead('bag','Official merch','tab','shop',undefined,'Jerseys, caps and more, made by us')+`<div class="rail rise" style="--i:4">${PRODUCTS.map((p,i)=>`<button class="pcol" data-a="prod" data-v="${i}"><span class="pim">${bg(p.g,p.img,480)}</span><b>${esc(p.n)}</b><span>${p.p?'$'+p.p:'Ask for the price'}</span></button>`).join('')}</div>`:''}
+  ${PRODUCTS.length?secHead('bag','Official merch','tab','shop',undefined,'Jerseys, caps and more, made by us')+`<div class="rail rise" style="--i:4">${PRODUCTS.map((p,i)=>`<div class="pwr"><button class="pcol" data-a="prod" data-v="${i}"><span class="pim">${bg(p.g,p.img,480)}</span><b>${esc(p.n)}</b><span>${p.p?'$'+p.p:'Ask for the price'}</span></button>${prodMarks(p)}</div>`).join('')}</div>`:''}
   ${nights.length?secHead('cam2','Past nights','gofeed','',undefined,'Photos from the nights you missed')+`<div class="rail rise" style="--i:4">${nights.map(nightCard).join('')}</div>`:''}
   ${secHead('music','Playlists','gomusic','',undefined,'R&amp;B and dancehall to play at home')}<div class="rail rise" style="--i:4">${PLAYLISTS.map(p=>`<button class="pcol" data-a="goplay" data-v="${p.id}"><span class="pim">${bg(p.g,p.img,420)}</span><b>${esc(p.n)}</b><span>${esc(p.d)}</span></button>`).join('')}</div>`;
 },
@@ -204,9 +209,10 @@ feed(){
   const mus=v==='music',head=heroTop({name:'Feed',img:mus?HERO.music:HERO.feed,right:acts,t:mus?'Get in the mood':'Relive the night',s:mus?'R&amp;B, dancehall and old school,<br>all in one place.':'Photos, reels and stories<br>from our nights.',
     btns:FPARTS.map(([c,i,l])=>heroBtn(i,l,'fview',c,v===c,{pick:1,word:false})).join('')+heroGo('userplus','Find people','pfind')});
   if(v==='music')return head+musicHTML();
-  return head+secHead('cam2','Stories','','','','Tap a circle to watch, or add your own')+`<div class="stries rise" style="--i:1">${STORIES.map(([n,g,im],i)=>`<button class="stry ${i===0&&!S.myStories.length?'me':''} ${storySeen(i)?'seen':''}" data-a="story" data-v="${i}" aria-label="${i===0?'Your story':'Story by '+esc(n)}"><span class="ringo"><span class="ringi">${bg(g,i===0&&S.myStories.length?storyPic(S.myStories[0]):im,200)}</span>${i===0?`<span class="plus" data-a="newstory" aria-label="Add to your story">${svg('plus','style="width:11px;height:11px;stroke-width:3.4"')}</span>`:''}</span><b>${esc(n)}</b></button>`).join('')}</div>
-  <button class="ask xbar rise" data-a="explore" style="--i:1">${svg('search')}<span>Search people, posts, reels, events</span></button>
-  ${S.who?`<div class="htags rise" style="--i:1">${[['all','All posts'],['following','Following']].map(([c,l])=>`<button class="${S.ffeed===c?'on':''}" data-a="ffeed" data-v="${c}" aria-pressed="${S.ffeed===c}">${l}</button>`).join('')}</div>`:''}  ${secHead('bolt','Highlights','','','','What to do next, swipe for more')}${banners('posts')}
+  return head+secHead('search','Search','','','','Find people, posts, reels and events')+`<button class="ask xbar rise" data-a="explore" style="--i:1">${svg('search')}<span>Search people, posts, reels, events</span></button>
+  ${S.who?`<div class="htags rise" style="--i:1">${[['all','All posts'],['following','Following']].map(([c,l])=>`<button class="${S.ffeed===c?'on':''}" data-a="ffeed" data-v="${c}" aria-pressed="${S.ffeed===c}">${l}</button>`).join('')}</div>`:''}
+  ${secHead('cam2','Stories','','','','Tap a circle to watch, or add your own')}<div class="stries rise" style="--i:1">${STORIES.map(([n,g,im],i)=>`<button class="stry ${i===0&&!S.myStories.length?'me':''} ${storySeen(i)?'seen':''}" data-a="story" data-v="${i}" aria-label="${i===0?'Your story':'Story by '+esc(n)}"><span class="ringo"><span class="ringi">${bg(g,i===0&&S.myStories.length?storyPic(S.myStories[0]):im,200)}</span>${i===0?`<span class="plus" data-a="newstory" aria-label="Add to your story">${svg('plus','style="width:11px;height:11px;stroke-width:3.4"')}</span>`:''}</span><b>${esc(n)}</b></button>`).join('')}</div>
+  ${secHead('bolt','Highlights','','','','What to do next, swipe for more')}${banners('posts')}
   ${secHead('grid',S.who&&S.ffeed==='following'?'Following':'Latest posts','','','',S.who&&S.ffeed==='following'?'Posts from people you follow':'Photos and videos from our nights')}
   ${(()=>{const fo=S.who&&S.ffeed==='following',vis=S.posts.filter(p=>!S.hidden[p.id]&&!S.blocked[p.u]&&(!fo||isMe(p)||follows(p.u))),sg=(S.sugs||[]).filter(n=>!follows(n)&&!S.sgx[n]&&!S.blocked[n]&&(canFollow(n)||!S.who)).slice(0,6).map(personOf);
    if(fo&&!vis.length)return `<div class="pempty"><div class="pcirc">${svg('userplus','style="width:26px;height:26px"')}</div><b>Nothing here yet</b><span>Posts from people you follow show up here.</span><button class="plink" data-a="pfind">Find people</button></div>`;
@@ -219,7 +225,7 @@ shop(){
     btns:[['all','grid','All'],['jerseys','shirt','Jerseys'],['caps','capi','Caps'],['accessories','bag','Accessories']].map(([c,i,l])=>heroBtn(i,l,'cat',c,S.cat===c,{pick:1})).join('')})}
   ${secHead('bolt','Featured','','','','A closer look at the newest pieces')}${banners('merch')}
   ${secHead('bag',{all:'All pieces',jerseys:'Jerseys',caps:'Caps',accessories:'Accessories'}[S.cat],'','','','Tap a piece for photos, sizes and price')}
-  ${list.length?`<div class="prg rise" style="--i:2">${list.map(p=>`<div class="pr"><button class="pim" data-a="prod" data-v="${p.i}" aria-label="${esc(p.n)}">${bg(p.g,p.img,600)}</button><b>${esc(p.n)}</b><span class="${p.p?'prp':'mute'}">${p.p?'$'+p.p:'Ask for the price'}</span><button class="btn" data-a="prod" data-v="${p.i}">${p.inStock?p.p?'Add':'Enquire':'Sold out'}</button></div>`).join('')}</div>`:'<div class="empty">Nothing here yet.</div>'}`;
+  ${list.length?`<div class="prg rise" style="--i:2">${list.map(p=>`<div class="pr"><button class="pim" data-a="prod" data-v="${p.i}" aria-label="${esc(p.n)}">${bg(p.g,p.img,600)}</button>${prodMarks(p)}<b>${esc(p.n)}</b><span class="${p.p?'prp':'mute'}">${p.p?'$'+p.p:'Ask for the price'}</span><button class="btn" data-a="prod" data-v="${p.i}">${p.inStock?p.p?'Add':'Enquire':'Sold out'}</button></div>`).join('')}</div>`:'<div class="empty">Nothing here yet.</div>'}`;
 }
 };
 function exploreList(){const q=(S.q||'').trim().toLowerCase();return EVENTS.filter(e=>(S.genre==='all'||e.genre===S.genre||e.genre==='both')&&(!q||(e.name+' '+e.venue+' '+e.city+' '+COUNTRIES[e.cc].n).toLowerCase().includes(q))).sort((a,b)=>myCity(b)-myCity(a))}
@@ -835,6 +841,7 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
     toast('Tickets for this event are not on sale yet. We will let you know when they are.');
   },
   ffeed:v=>{S.ffeed=v;rerender()},
+  prodlike:async k=>{if(await setLike(k,!isLiked(k)))rerender()},
   goreels:()=>{S.fview='reels';freshReels();tab('feed')},gomusic:()=>{S.fview='music';tab('feed')},gofeed:()=>{S.fview='posts';tab('feed')},
   goplay:v=>{A.gomusic();setTimeout(()=>A.plopen(v),350)},
   fview:v=>{if(v==='reels'){const again=S.fview==='reels';freshReels();if(again){const r=$('#reels');if(r)r.scrollTop=0;rerender();ok('New reels for you');return}}S.fview=v;rerender();const s=curEl;if(s)s.scrollTop=0},

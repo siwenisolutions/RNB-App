@@ -197,6 +197,7 @@ struct HeroTop<Trailing: View, Buttons: View>: View {
         }
         .overlay(alignment: .bottom) { UnevenRoundedRectangle(topLeadingRadius: 30, topTrailingRadius: 30).fill(Rdl.page).frame(height: 30) }
         .clipped()
+        .padding(.bottom, -22)   // what follows sits up on the light curve, so there is no gap under it
         // the phone's clock is white while the picture is behind it
         .background { GeometryReader { g in Color.clear.onChange(of: g.frame(in: .global).maxY > 90, initial: true) { _, up in model.pictureUp = up } } }
     }
@@ -381,4 +382,30 @@ extension AppModel {
 extension View {
     /* a pop-up stays light even while the clock behind it is white */
     func lightSheet() -> some View { environment(\.colorScheme, .light).presentationBackground(.white) }
+}
+
+/* New in and the like on a piece of merch. A like here is the same one as on its post in the feed. */
+struct ProductMarks: View {
+    @Environment(AppModel.self) private var model
+    let product: Product
+    var body: some View {
+        let key = "m\(product.id)", liked = model.social.liked.contains(key), likes = model.social.likes[key] ?? 0
+        HStack(alignment: .top) {
+            if model.isNew(product) { Text("New in").font(.rdl(12, .heavy)).foregroundStyle(Rdl.ink).padding(.horizontal, 11).frame(height: 26).background(Capsule().fill(Rdl.lime)).padding(3) }
+            Spacer(minLength: 0)
+            Button { model.social.like(key) } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: liked ? "heart.fill" : "heart").font(.system(size: 18, weight: .medium)).foregroundStyle(liked ? Rdl.heart : Rdl.ink)
+                    if likes > 0 { Text("\(likes)").font(.rdl(13, .bold)).foregroundStyle(Rdl.ink) }
+                }
+                .padding(.horizontal, 11).frame(minWidth: 44, minHeight: 44).background(Capsule().fill(.white)).contentShape(Capsule())
+            }
+            .buttonStyle(.plain).accessibilityLabel("\(liked ? "Unlike" : "Like") \(product.name)")
+        }
+        .padding(5)
+    }
+}
+extension AppModel {
+    /* the last three pieces added to the shop */
+    func isNew(_ p: Product) -> Bool { products.map(\.id).sorted(by: >).prefix(3).contains(p.id) }
 }

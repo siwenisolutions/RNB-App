@@ -668,8 +668,9 @@ html,body,button,a,[data-a],[role=button]{touch-action:manipulation}
 .circ{width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0002;display:flex;align-items:center;justify-content:center;position:relative;flex:none;color:#000}
 .circ .ic{width:20px;height:20px}
 .hey{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:0 0 14px}
-.hero{position:relative;isolation:isolate;margin:calc(-1*max(14px,env(safe-area-inset-top))) -16px 0;padding:max(14px,env(safe-area-inset-top)) 16px 48px;color:#fff;background:#0a0a0f}
+.hero{position:relative;isolation:isolate;margin:calc(-1*max(14px,env(safe-area-inset-top))) -16px -22px;padding:max(14px,env(safe-area-inset-top)) 16px 48px;color:#fff;background:#0a0a0f}
 .hero:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:31px;border-radius:30px 30px 0 0;background:var(--bg)}
+/* what follows sits up on the light curve, so there is no gap under it */.hero+*,.hero+*+*{position:relative;z-index:1}.spf>.sech:first-child{margin-top:18px}
 .hbg{position:absolute;inset:0;z-index:-1;overflow:hidden}.hbg:after{content:"";position:absolute;inset:0;background:linear-gradient(#0a0a0f8c,#0a0a0f66 45%,#0a0a0fb3)}
 .hname{font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1;padding-bottom:5px;border-bottom:3px solid var(--lime)}
 .hero h1{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.08;margin:26px 0 0}.hero p{margin:8px 0 0;font-size:15px;line-height:1.4;font-weight:500;min-height:2.8em}
@@ -685,7 +686,7 @@ html,body,button,a,[data-a],[role=button]{touch-action:manipulation}
 .cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:6px 16px 8px}.cats::-webkit-scrollbar{display:none}
 .cat{flex:0 0 76px;text-align:center;font-size:12px;font-weight:600;line-height:1.25;color:#000}
 .cat i{display:flex;align-items:center;justify-content:center;width:56px;height:56px;margin:0 auto 6px;border-radius:50%;background:#fff;transition:background .2s,color .2s}.cat:nth-child(6n+1) i{background:var(--yel)}.cat:nth-child(6n+2) i{background:var(--pink)}.cat:nth-child(6n+3) i{background:var(--sky)}.cat:nth-child(6n+4) i{background:var(--org)}.cat:nth-child(6n+5) i{background:var(--mint)}.cat:nth-child(6n) i{background:var(--lil)}.cat.on i{outline:2.5px solid #000;outline-offset:2px}
-.sech{display:flex;align-items:center;justify-content:space-between;margin:18px 0 6px;min-height:44px}.sech h2{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:800;letter-spacing:-.02em}.sech p{margin:3px 0 0;font-size:13.5px;line-height:1.35;color:var(--mute)}.sech:has(p){margin-bottom:10px;gap:12px}.sech .va{flex:none}
+.sech{display:flex;align-items:center;justify-content:space-between;margin:16px 0 6px;min-height:44px}.sech h2{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:800;letter-spacing:-.02em}.sech p{margin:3px 0 0;font-size:13.5px;line-height:1.35;color:var(--mute)}.sech:has(p){margin-bottom:10px;gap:12px}.sech .va{flex:none}
 .rail{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;scroll-snap-type:x proximity;scroll-padding-left:16px}.rail::-webkit-scrollbar{display:none}.rail>*{scroll-snap-align:start}
 .evc,.sc{position:relative;display:block;overflow:hidden;text-align:left;color:#fff;background:#d9d9de;border-radius:26px}
 .evc{flex:0 0 min(58vw,236px);aspect-ratio:3/4.4}.evg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.evg .evc{width:100%}
@@ -700,6 +701,8 @@ html,body,button,a,[data-a],[role=button]{touch-action:manipulation}
 .htags button{display:flex;align-items:center;gap:6px;height:44px;padding:0 16px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:700;white-space:nowrap;flex:none;color:#000}.htags .ic{width:16px;height:16px}
 .htags button.on{background:var(--yel);color:#000;border-color:#000}.htags u{min-width:18px;padding:0 5px;border-radius:99px;background:var(--lime);color:#000;font-size:11px;line-height:18px;text-decoration:none;text-align:center}.htags .on u{background:#fff;color:#000}
 .empty{text-align:center;padding:40px 24px;color:var(--mute)}
+.nwi{position:absolute;z-index:2;left:18px;top:18px;height:26px;padding:0 11px;border-radius:99px;background:var(--lime);color:#000;font-size:12px;font-weight:800;font-style:normal;line-height:26px;pointer-events:none}.plk{position:absolute;z-index:2;right:14px;top:14px;min-width:44px;height:44px;padding:0 11px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:5px;background:#fff;color:#000}.plk .ic{width:20px;height:20px}.plk b{font-size:13px}.plk.on .ic{fill:var(--red);color:var(--red)}
+.pr{position:relative}.pwr{position:relative;flex:0 0 150px}.pwr .pcol{width:100%}.pwr .nwi{left:8px;top:8px}.pwr .plk{right:6px;top:6px}
 .prg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pr{background:#fff;border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:5px}.pr .pim{height:auto;aspect-ratio:1;border-radius:14px}.pr>b{font-size:15px;line-height:1.25;margin-top:3px}.pr>span{font-size:13.5px}.pr .prp{font-weight:700;color:#000}.pr .btn{height:44px;margin-top:auto;font-size:14.5px}
 .btn{height:50px;border-radius:999px;background:var(--lime);color:#000;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:0 18px}
 .btn.sec{background:#e9e9ec;color:#000}.btn.inv{background:#fff;color:#000;flex:1;height:44px;font-size:14px;padding:0 10px}.btn[disabled]{opacity:.45;pointer-events:none}
@@ -792,7 +795,7 @@ html,body,button,a,[data-a],[role=button]{touch-action:manipulation}
 :root{--w1:#ff3d77;--w2:#ff8a1f;--w3:#12b866;--w4:#1e9bff;--w5:#9b4dff}
 .rtop,.create.dark{--w1:#ff5c7e;--w2:#ff9a2e;--w3:#a8ff60;--w4:#5cc8ff;--w5:#ffe95f}
 /* the feed's search bar and Explore */
-.xbar{width:100%;margin:14px 0 14px;color:#6b6b6b;font-size:16px;text-align:left}.xbar .ic{color:#000}.xbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xbar{width:100%;margin:0 0 12px;color:#6b6b6b;font-size:16px;text-align:left}.xbar .ic{color:#000}.xbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .xask{margin:0 16px 12px;background:#fff}.xask input{font:inherit;font-size:16px;height:48px}.htags.xk{margin:0 0 4px}
 .xh{display:flex;align-items:center;gap:8px;margin:16px 16px 10px;font-size:20px;font-weight:800;letter-spacing:-.02em}
 .xppl{margin:0}.xppl button{flex:none;width:78px;text-align:center}.xppl button>span{display:flex;align-items:center;justify-content:center;width:78px;height:78px;border-radius:50%;border:3px solid;background:#fff}.xppl b{display:block;margin-top:6px;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -800,7 +803,7 @@ html,body,button,a,[data-a],[role=button]{touch-action:manipulation}
 .xcap{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 7px;background:linear-gradient(#0000,#000c);color:#fff;font-size:12px;font-weight:700;line-height:1.2;text-align:left}
 #xres .gcol{flex:none;width:100%;min-width:0}#xres .evg{grid-template-columns:repeat(2,minmax(0,1fr))}.xg.tall .xr{grid-row:auto;aspect-ratio:9/15;min-height:0}
 /* music */
-.spf .htags{margin:16px -16px 14px}.mus{width:100%;margin:14px 0 0;background:#fff}.mus input{font:inherit;font-size:16px;height:48px;flex:1;min-width:0;border:0;background:none;outline:0;color:#000}#musres{padding-top:12px}.mwait{padding:26px 0;text-align:center}.mmore{margin-top:16px}.sgl{padding:6px 16px 0}.plb{gap:10px}.nms{display:flex;flex-wrap:wrap;gap:10px}.nms button{min-height:44px;padding:0 16px;border-radius:99px;background:#fff;font-size:14px;font-weight:600}
+.spf .htags{margin:16px -16px 14px}.mus{width:100%;margin:0;background:#fff}.mus input{font:inherit;font-size:16px;height:48px;flex:1;min-width:0;border:0;background:none;outline:0;color:#000}#musres{padding-top:12px}.mwait{padding:26px 0;text-align:center}.mmore{margin-top:16px}.sgl{padding:6px 16px 0}.plb{gap:10px}.nms{display:flex;flex-wrap:wrap;gap:10px}.nms button{min-height:44px;padding:0 16px;border-radius:99px;background:#fff;font-size:14px;font-weight:600}
 .sart{position:relative;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;background:#e2e2e6;color:#0006}.sart img,.sart .ph,.sart .phimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.sart>.ic{width:36%;height:36%}
 .scv{flex:none;width:148px;color:#000;text-align:left}.scv .sart{width:148px;height:148px;border-radius:16px}.scv.round .sart{border-radius:50%}.scv b{display:block;margin-top:9px;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scv em{display:block;margin-top:2px;font-style:normal;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.scv.round{text-align:center}
 /* featured playlists, words above the picture */
@@ -889,37 +892,37 @@ html,body,button,a,[data-a],[role=button]{touch-action:manipulation}
   <div id="layer"></div>
   <div id="splash" role="img" aria-label="RNB Dancehall Lovers"></div>
 </div>
-<script src="js/errors.js?v=20261229q"></script>
-<script src="js/season.js?v=20261229q"></script>
-<script src="js/security.js?v=20261229q"></script>
-<script src="vendor/qrcode.js?v=20261229q"></script>
-<script src="js/data.js?v=20261229q"></script>
-<script src="js/snapshot.js?v=20261229q"></script>
-<script src="js/site.js?v=20261229q"></script>
-<script src="js/qr.js?v=20261229q"></script>
-<script src="js/receipt.js?v=20261229q"></script>
-<script src="js/pay.js?v=20261229q"></script>
-<script src="js/music.js?v=20261229q"></script>
-<script src="js/map.js?v=20261229q"></script>
-<script src="js/onboarding.js?v=20261229q"></script>
-<script src="js/app.js?v=20261229q"></script>
-<script src="js/songs.js?v=20261229q"></script>
-<script src="js/games.js?v=20261229q"></script>
-<script src="js/banner.js?v=20261229q"></script>
-<script src="js/site-ui.js?v=20261229q"></script>
-<script src="js/create.js?v=20261229q"></script>
-<script src="js/notify.js?v=20261229q"></script>
-<script src="js/profile.js?v=20261229q"></script>
-<script src="js/social.js?v=20261229q"></script>
-<script src="js/posts.js?v=20261229q"></script>
-<script src="js/reels.js?v=20261229q"></script>
-<script src="js/users.js?v=20261229q"></script>
-<script src="js/player.js?v=20261229q"></script>
-<script src="js/business.js?v=20261229q"></script>
-<script src="js/organiser.js?v=20261229q"></script>
-<script src="js/auth.js?v=20261229q"></script>
-<script src="js/explore.js?v=20261229q"></script>
-<script src="js/popup.js?v=20261229q"></script>
-<script src="js/guard.js?v=20261229q"></script>
+<script src="js/errors.js?v=20261229r"></script>
+<script src="js/season.js?v=20261229r"></script>
+<script src="js/security.js?v=20261229r"></script>
+<script src="vendor/qrcode.js?v=20261229r"></script>
+<script src="js/data.js?v=20261229r"></script>
+<script src="js/snapshot.js?v=20261229r"></script>
+<script src="js/site.js?v=20261229r"></script>
+<script src="js/qr.js?v=20261229r"></script>
+<script src="js/receipt.js?v=20261229r"></script>
+<script src="js/pay.js?v=20261229r"></script>
+<script src="js/music.js?v=20261229r"></script>
+<script src="js/map.js?v=20261229r"></script>
+<script src="js/onboarding.js?v=20261229r"></script>
+<script src="js/app.js?v=20261229r"></script>
+<script src="js/songs.js?v=20261229r"></script>
+<script src="js/games.js?v=20261229r"></script>
+<script src="js/banner.js?v=20261229r"></script>
+<script src="js/site-ui.js?v=20261229r"></script>
+<script src="js/create.js?v=20261229r"></script>
+<script src="js/notify.js?v=20261229r"></script>
+<script src="js/profile.js?v=20261229r"></script>
+<script src="js/social.js?v=20261229r"></script>
+<script src="js/posts.js?v=20261229r"></script>
+<script src="js/reels.js?v=20261229r"></script>
+<script src="js/users.js?v=20261229r"></script>
+<script src="js/player.js?v=20261229r"></script>
+<script src="js/business.js?v=20261229r"></script>
+<script src="js/organiser.js?v=20261229r"></script>
+<script src="js/auth.js?v=20261229r"></script>
+<script src="js/explore.js?v=20261229r"></script>
+<script src="js/popup.js?v=20261229r"></script>
+<script src="js/guard.js?v=20261229r"></script>
 </body>
 </html>

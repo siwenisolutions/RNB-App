@@ -27,7 +27,7 @@ struct MerchView: View {
                 if !list.isEmpty { SectionTitle(title: kind == "all" ? "All pieces" : kind.capitalized, icon: "bag", tint: Rdl.sky, sub: "Tap a piece for photos, sizes and price") }
                 if model.products.isEmpty { Note(text: "Nothing here yet.") }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12, alignment: .top), GridItem(.flexible(), spacing: 12, alignment: .top)], spacing: 12) {
-                    ForEach(list) { p in Button { path.append(Route.product(p.id)) } label: { ProductCard(product: p) }.accessibilityLabel(p.name) }
+                    ForEach(list) { p in Button { path.append(Route.product(p.id)) } label: { ProductCard(product: p) }.accessibilityLabel(p.name).overlay(alignment: .top) { ProductMarks(product: p).padding(10) } }
                 }
                 .padding(.horizontal, 16)
             }
