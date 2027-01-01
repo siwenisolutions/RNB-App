@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 #if !DEBUG
 import Sentry
 #endif
@@ -161,4 +162,13 @@ struct TabBar: View {
         .background(Capsule().fill(.white).shadow(color: .black.opacity(0.14), radius: 16, y: 6))
         .padding(.bottom, 6)
     }
+}
+
+/* Swiping from the left edge goes back, as everywhere else on an iPhone. Hiding the phone's own bar turns that off. */
+extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
+    override open func viewDidLoad() {
+        super.viewDidLoad()
+        interactivePopGestureRecognizer?.delegate = self
+    }
+    public func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool { viewControllers.count > 1 }
 }
