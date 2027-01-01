@@ -50,13 +50,13 @@ jobs:
         run: ./gradlew :app:bundleRelease :app:assembleRelease --no-daemon
 
       - name: Upload AAB
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rdl-release-aab
           path: android/app/build/outputs/bundle/release/*.aab
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rdl-release-apk
           path: android/app/build/outputs/apk/release/*.apk
