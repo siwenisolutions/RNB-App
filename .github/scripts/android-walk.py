@@ -9,7 +9,7 @@ begin(); start(); check('Start screen opens', see('Get started', 30)); check('Th
 for _ in range(4): tap('Next', 3)
 check('The questions open', see('What do you play on repeat')); check('The clock is white on a dark photo', js('return __phone.dark') is True); tap('Both'); tap('Harare'); tap('Finish'); time.sleep(3); check('Sign up opens', see('Create account')); tap('Log in', 4); check('Sign up or log in, or look around', see('Look around')); check('Home opens', go('Look around', 'Find your night')); time.sleep(8)
 js('document.querySelector(".screen.cur").scrollTo?.(0,0)'); check('Home with its photo', now() == 'home')
-for w in ('Party games', 'Right now', 'Official merch', 'Past nights', 'Playlists'): check('Home has ' + w, js("const e=[...document.querySelectorAll('.cur h2,.cur b,.cur *')].find(x=>x.children.length===0&&x.textContent.trim()===%r);if(e)e.scrollIntoView({block:'start'});await new Promise(f=>setTimeout(f,900));return !!e" % w))
+for w in ('Party games', 'Right now', 'Official merch', 'Past nights', 'Playlists'): check('Home has ' + w, see(w, 6))
 tap('Notifications'); check('Notifications open', see('Notifications') and js("return !!document.querySelector('.sheet.ig')")); back(); check('Back closes notifications', not js("return !!document.querySelector('.sheet')"))
 js('A.games()'); time.sleep(2); check('Party games open', see('One person starts a room')); js("A.game('g2048')"); time.sleep(4); check('2048 opens', js("return !!document.querySelector('.gmf')")); back(); back()
 tab('tickets'); check('Tickets open', now() == 'tickets'); tap('My tickets'); check('My tickets open', see('No tickets yet') or see('QR', 2))

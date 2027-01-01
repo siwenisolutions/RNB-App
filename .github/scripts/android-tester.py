@@ -80,5 +80,7 @@ def begin():
     for k in ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale'): adb('shell', 'settings', 'put', 'global', k, '0')
     adb('install', '-r', 'android/app/build/outputs/apk/debug/app-debug.apk', wait=180)
     for _ in range(3): adb('emu', 'geo', 'fix', '31.052', '-17.829'); time.sleep(1)
+    # This test machine has no graphics card: ask for the lightest way of drawing.
+    adb('shell', "echo '_ --disable-gpu-rasterization --num-raster-threads=1 --disable-accelerated-2d-canvas' > /data/local/tmp/webview-command-line")
     adb('logcat', '-c'); time.sleep(8)
     open('shots/webview.txt', 'w').write(adb('shell', 'dumpsys', 'webviewupdate'))

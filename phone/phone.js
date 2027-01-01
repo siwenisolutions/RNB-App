@@ -66,10 +66,10 @@
     put(window, 'Notification', N);
   }
 
-  /* ----- the clock at the top: white over a dark picture, black over a light page ----- */
+  /* ----- the clock at the top and the phone's buttons at the bottom: white over a dark picture, black over a light page ----- */
   const shade = c => { const m = /rgba?\(([\d.]+), ?([\d.]+), ?([\d.]+)(?:, ?([\d.]+))?/.exec(c); return !m || (m[4] !== undefined && +m[4] < .5) ? null : (m[1] * 299 + m[2] * 587 + m[3] * 114) / 1000 < 140; };
-  const darkTop = () => {
-    for (const e of document.elementsFromPoint(innerWidth * .3, 6)) {
+  const darkAt = y => {
+    for (const e of document.elementsFromPoint(innerWidth * .3, y)) {
       if (/^(IMG|VIDEO|IFRAME)$/.test(e.tagName)) return true; if (e.tagName === 'CANVAS') return false;
       const s = getComputedStyle(e); if (+s.opacity < .5) continue;
       if (s.backgroundImage.includes('url(')) return true;
@@ -77,7 +77,7 @@
     }
     return false;
   };
-  let was = null; setInterval(() => { if (document.hidden || !document.body) return; const d = darkTop(); if (d !== was) { was = P.dark = d; tell({ a: 'clock', dark: d }); } }, 350);
+  let was = null; setInterval(() => { if (document.hidden || !document.body) return; const d = darkAt(6), f = darkAt(innerHeight - 6); if (was !== d + '|' + f) { was = d + '|' + f; P.dark = d; tell({ a: 'clock', dark: d, foot: f }); } }, 350);
 
   /* ----- Android's back button and the iPhone's swipe from the edge: press the Back or Close that is on top ----- */
   const seen = b => { const r = b.getBoundingClientRect(); if (!r.width || r.bottom < 1 || r.top > innerHeight - 1 || r.right < 1 || r.left > innerWidth - 1) return false; const t = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); return !!t && (b === t || b.contains(t)); };

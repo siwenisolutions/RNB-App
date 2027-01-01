@@ -138,7 +138,7 @@ class MainActivity : ComponentActivity() {
     private fun hear(m: JSONObject) {
         when (m.getString("a")) {
             "ready" -> { ready = true; js("window.__phone&&__phone.edges($top,$bottom)"); follow() }
-            "clock" -> WindowCompat.getInsetsController(window, root).apply { val light = !m.getBoolean("dark"); isAppearanceLightStatusBars = light; isAppearanceLightNavigationBars = light }
+            "clock" -> WindowCompat.getInsetsController(window, root).apply { isAppearanceLightStatusBars = !m.getBoolean("dark"); isAppearanceLightNavigationBars = !m.getBoolean("foot") }
             "share" -> startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, m.getString("t")), null))
             "open" -> Phone.openOutside(this, Uri.parse(m.getString("u")))
             "save" -> js("__phone.say(${JSONObject.quote(Phone.save(this, m.getString("n"), m.getString("t"), m.getString("d")))})")
