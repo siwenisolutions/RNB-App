@@ -5,7 +5,9 @@ import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.view.View
@@ -24,6 +26,7 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -67,7 +70,9 @@ class MainActivity : ComponentActivity() {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         splash.setKeepOnScreenCondition { !ready }
-        enableEdgeToEdge()
+        enableEdgeToEdge(SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { false }, SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { false })
+        /* The page is drawn behind the phone's buttons too, without a grey strip over it. */
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         root = FrameLayout(this); setContentView(root)
         link = intent?.data

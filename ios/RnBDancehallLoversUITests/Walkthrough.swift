@@ -24,9 +24,15 @@ final class Walkthrough: XCTestCase {
     /* A press can land while a page is still sliding in, so it is pressed again until the next page is there. */
     private func go(_ t: String, _ next: String) -> Bool { for _ in 0..<4 { sleep(1); tap(t, 6); if see(next, 5) { return true } }; return false }
     @discardableResult private func tap(_ t: String, _ wait: TimeInterval = 10) -> Bool {
-        let q = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "(elementType == 9 OR elementType == 39) AND label BEGINSWITH[c] %@", t))
-        guard q.firstMatch.waitForExistence(timeout: wait) else { return false }
-        let all = q.allElementsBoundByIndex, e = all.first { $0.label.lowercased() == t.lowercased() && $0.isHittable } ?? all.first { $0.isHittable } ?? q.firstMatch
+        /* The button itself, or the words on it: some buttons are only known by the words they hold. */
+        let q = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH[c] %@", t)), end = Date().addingTimeInterval(wait)
+        var found: XCUIElement?
+        repeat {
+            let all = q.allElementsBoundByIndex.suffix(20).filter { $0.exists && $0.isHittable }
+            found = all.first { $0.elementType == .button && $0.label.lowercased() == t.lowercased() } ?? all.first { $0.elementType == .button || $0.elementType == .link } ?? all.last
+            if found == nil { sleep(1) }
+        } while found == nil && Date() < end
+        guard let e = found else { return false }
         e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(2); return true
     }
     /* The bar at the bottom: the lowest button with that name. */

@@ -77,7 +77,7 @@
     }
     return false;
   };
-  let was = null; setInterval(() => { if (document.hidden || !document.body) return; const d = darkTop(); if (d !== was) { was = d; tell({ a: 'clock', dark: d }); } }, 350);
+  let was = null; setInterval(() => { if (document.hidden || !document.body) return; const d = darkTop(); if (d !== was) { was = P.dark = d; tell({ a: 'clock', dark: d }); } }, 350);
 
   /* ----- Android's back button and the iPhone's swipe from the edge: press the Back or Close that is on top ----- */
   const seen = b => { const r = b.getBoundingClientRect(); if (!r.width || r.bottom < 1 || r.top > innerHeight - 1 || r.right < 1 || r.left > innerWidth - 1) return false; const t = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); return !!t && (b === t || b.contains(t)); };
