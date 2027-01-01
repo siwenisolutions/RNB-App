@@ -137,7 +137,8 @@ function bell(){return `<button class="circ" data-a="notif" aria-label="Notifica
 
 /* ---------- screens ---------- */
 /* the photo of our nights behind each header */
-const HERO={home:'m:55',feed:'m:36',music:'m:24',tickets:'m:48',shop:'m:463'};
+/* Daytime photos of our own events behind the top of each section. */
+const HERO={home:'m:720',feed:'m:702',music:'m:653',tickets:'m:642',shop:'m:638'};
 const FPARTS=[['posts','grid','Posts'],['reels','reels','Reels'],['music','music','Music']];
 const SCREENS={
 home(){
@@ -233,7 +234,7 @@ shop(){
 function exploreList(){const q=(S.q||'').trim().toLowerCase();return EVENTS.filter(e=>(S.genre==='all'||e.genre===S.genre||e.genre==='both')&&(!q||(e.name+' '+e.venue+' '+e.city+' '+COUNTRIES[e.cc].n).toLowerCase().includes(q))).sort((a,b)=>myCity(b)-myCity(a))}
 const exCards=l=>l.map(x=>eventCard(x,l.length===1)).join('')||'<div class="mute" style="padding:20px 0">No events match. Try another search.</div>';
 /* times and distances only show once we know where the person is */
-const evPos=()=>S.me||[EVENTS[0].lng,EVENTS[0].lat];
+const evPos=()=>S.me||[heroEv().lng,heroEv().lat];
 const evMeters=e=>RDLMap.dist(evPos(),[e.lng,e.lat]);
 const fmtMin=n=>n>=60?Math.floor(n/60)+' h '+(n%60?(n%60)+' min':''):n+' min';
 const evMins=m=>Math.max(1,Math.round(m/(m<25000?7:18)/60));
@@ -375,7 +376,7 @@ function initExploreMap(el){
   el._map=true;
   RDLMap.load().then(()=>{
     if(!document.body.contains(el))return;
-    const c=S.me||[EVENTS[0].lng,EVENTS[0].lat];
+    const c=evPos();
     const map=RDLMap.create(el,{center:c,zoom:S.me?11.5:10});
     el._map=map;liveMaps.push(map);map._pins=[];map._key='';
     RDLMap.whenReady(map,()=>{const f=el.parentNode.querySelector('.mapfb');if(f)f.remove()});

@@ -36,7 +36,10 @@ const SHELVES=[
   ['p1503415633','dancehall','Reggae hits','Easy and warm'],['p888509571','rnb','R&B club jams','Turn it up'],['p3196481502','rnb','Chill R&B','Take it slow'],
   ['p2042023484','dancehall','New reggae','Just out'],['p1314725125','rnb','R&B essentials','Start here'],['p1786922822','rnb','R&B new gen','The next names'],
   ['p2448918882','dancehall','Reggae essentials','The classics'],['p2221494902','dancehall','80s reggae','Lovers rock and roots']];
-const NAMES=['Usher','SZA','Beyoncé','Chris Brown','Mary J. Blige','Summer Walker','Brent Faiyaz','H.E.R.','Aaliyah','TLC','Boyz II Men','Jodeci','SWV','Ashanti','Ne-Yo','Trey Songz','Jazmine Sullivan','Tems','Alicia Keys','Vybz Kartel','Popcaan','Sean Paul','Shenseea','Spice','Beenie Man','Buju Banton','Shaggy','Konshens','Busy Signal','Mavado','Koffee','Winky D','Killer T','Freeman HKD','Seh Calaz','Soul Jah Love','Enzo Ishall','Nutty O','Holy Ten'];
+/* the first ten are shown on the Music page, all of them on the View all page */
+const NAMES=['Usher','SZA','Beyoncé','Chris Brown','Tems','Vybz Kartel','Popcaan','Sean Paul','Winky D','Killer T','Mary J. Blige','Summer Walker','Brent Faiyaz','H.E.R.','Aaliyah','TLC','Boyz II Men','Jodeci','SWV','Ashanti','Ne-Yo','Trey Songz','Jazmine Sullivan','Alicia Keys','Shenseea','Spice','Beenie Man','Buju Banton','Shaggy','Konshens','Busy Signal','Mavado','Koffee','Freeman HKD','Seh Calaz','Soul Jah Love','Enzo Ishall','Nutty O','Holy Ten'];
+const nameBtns=l=>l.map(n=>`<button data-a="musfind" data-v="${esc(n)}">${esc(n)}</button>`).join('');
+const openArtists=()=>openPage('pnms',()=>({title:'Artists',html:`<div class="sgl">${secHead('user','All artists','','','','Tap a name to find their songs')}<div class="nms">${nameBtns([...NAMES].sort((a,b)=>a.localeCompare(b)))}</div></div>`}));
 
 /* ---------- the first page ---------- */
 S.msq='';S.msn=30;
@@ -56,13 +59,13 @@ function musicHTML(){
   return `<div class="spf rise" style="--i:1">${head}
   <div class="htags">${segs.map(([c,l])=>`<button class="${S.mf===c?'on':''}" data-a="mf" data-v="${c}" aria-pressed="${S.mf===c}">${esc(l)}</button>`).join('')}</div>
   ${secHead('sparkle','Made for our nights','','','','Playlists that play in full with Spotify')}<div class="rail ftr">${lists.map(featCard).join('')}</div>
+  ${secHead('user','More artists','artists','',undefined,'Tap a name to find their songs')}<div class="nms">${nameBtns(NAMES.slice(0,10))}</div>
   ${fanHTML(fresh)}
   ${secHead('bolt','Hot today','','','','Big playlists, kept fresh by music editors')}<div class="rail">${hot.map(roundCard).join('')}</div>
   ${T.length?secHead('heart','Our picks','','','','The songs we never leave out')+`<div class="rail">${T.map(pickCard).join('')}</div>`:''}
   ${artists}
   ${albs.length>5?secHead('disc','Albums','albums','',undefined,'Tap a cover to hear what is on it')+`<div class="alw rise">${albs.slice(0,9).map(albCard).join('')}</div>`:''}
   ${rows.map(row).join('')}
-  ${secHead('user','More artists','','','','Tap a name to find their songs')}<div class="nms">${NAMES.map(n=>`<button data-a="musfind" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>
   ${shelves.some(s=>M.shelf(s[0]).state!=='err')?'':`<div class="mnote"><b>Songs could not load</b><span>Check your connection and try again.</span><button class="btn" data-a="musicretry">${svg('refresh')}Try again</button></div>`}
   <p class="spn">Songs are 30-second previews from Apple Music and Deezer. Full songs play in Spotify, Apple Music or Deezer.</p></div>`;
 }
@@ -167,14 +170,14 @@ function openPlaylist(id){
 Object.assign(A,{
   fan:v=>{if(Date.now()-fanSwiped<350)return;v=+v;fanTo(v,v===S.fan||RDLMusic.playing)},
   fanstep:v=>fanTo(S.fan+ +v,RDLMusic.playing),
-  albums:openAlbums,albsort:()=>{alb.az=!alb.az;albFresh()},albbig:()=>{alb.big=!alb.big;albFresh()},
+  artists:openArtists,albums:openAlbums,albsort:()=>{alb.az=!alb.az;albFresh()},albbig:()=>{alb.big=!alb.big;albFresh()},
   albtab:v=>{alb.tab=v;if(v==='lists')SHELVES.forEach(s=>{if(RDLMusic.shelf(s[0]).state==='idle')RDLMusic.more(s[0],s[1],25)});albFresh()},
   album:id=>{const t=RDLMusic.tracks.find(x=>x.alb===+id);if(t)openSongs({key:'b'+t.alb,g:t.genre,t:t.album,d:t.artist,art:t.art.replace('250x250','500x500')})},
   plopen:openPlaylist,
   songs:k=>{const s=SHELVES.find(x=>x[0]===k);if(s)openSongs({key:k,g:s[1],t:s[2],d:s[3]})},
   artist:id=>{const t=RDLMusic.tracks.find(x=>x.aid===+id);if(t)openSongs({key:'a'+t.aid,g:t.genre,t:t.artist,d:'Artist',art:t.apic.replace('250x250','500x500')})},
   songsplay:v=>{const M=RDLMusic,l=M.shelf(songsPg.key).idx;if(!l.length)return;M.shuffle=v==='shuffle';const i=v==='shuffle'?l[Math.floor(Math.random()*l.length)]:l[0];M.cur===i?M.toggle():M.play(i,l)},
-  musfind:n=>{S.msq=n;S.msn=30;RDLMusic.more(findKey());rerender();curEl.scrollTop=0},
+  musfind:n=>{if(pages.length)closePage(true);S.msq=n;S.msn=30;RDLMusic.more(findKey());rerender();curEl.scrollTop=0},
   musmore:()=>{S.msn+=40;const r=document.getElementById('musres');if(r)r.innerHTML=findHTML()},
   musicretry:()=>{const M=RDLMusic;Object.values(M.shelves).forEach(s=>{if(s.state==='err'){s.state='idle';s.end=false}});if(S.msq.trim())M.more(findKey());if(M.state!=='ok'){M.state='idle';M.load()}rerender()}
 });

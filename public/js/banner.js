@@ -2,18 +2,18 @@
    They move on by themselves, stop while someone is touching them, and every one opens what it shows. */
 /* A night's first few pictures are often its posters, so the crowd photos after them are used. */
 const crowd=e=>e.photos.length>8?e.photos.slice(5):e.photos;
-const nightPhotos=()=>PAST.filter(e=>e.photos.length>8).flatMap(e=>crowd(e).slice(0,14).map(k=>({k,e})));
-const nightPic=n=>{const l=nightPhotos();return l.length?l[n*11%l.length].k:heroEv().img};
+/* Daytime photos of our own events for the banners. */
+const BPIC={ticket:'m:643',music:'m:649',post:'m:721',people:'m:679',next:'m:697'};
 /* img: photo key, ic + tag: the small label, t: title, s: line under it, a + v: what a tap does, b: button words */
 const BANNERS={
   home(){const e=EVENTS[0],p=PAST.find(x=>x.photos.length>=4);return[
-    e&&{img:nightPic(1),ic:'ticket',tag:'Next night',t:e.name,s:fmtDate(e.iso)+' · '+e.venue,a:'evinfo',v:e.id,b:'Get tickets'},
+    e&&{img:BPIC.ticket,ic:'ticket',tag:'Next night',t:e.name,s:fmtDate(e.iso)+' · '+e.venue,a:'evinfo',v:e.id,b:'Get tickets'},
     p&&{img:crowd(p)[2]||p.photos[0],ic:'cam2',tag:'Photos are up',t:p.name,s:p.photoCount+' photos from the night',a:'openpost',v:'rdl-p'+p.id,b:'See photos'},
-    {img:nightPic(4),ic:'music',tag:'Music',t:'Get in the mood',s:'R&B and dancehall playlists',a:'gomusic',b:'Press play'}]},
+    {img:BPIC.music,ic:'music',tag:'Music',t:'Get in the mood',s:'R&B and dancehall playlists',a:'gomusic',b:'Press play'}]},
   posts(){const e=EVENTS[0];return[
-    {img:nightPic(2),ic:'cam2',tag:'Your night',t:'Were you there?',s:'Share your photos and reels',a:'compose',b:'Post yours'},
-    {img:nightPic(5),ic:'userplus',tag:'People',t:'Find your people',s:'Follow fans, DJs and hosts',a:'explore',b:'Explore'},
-    e&&{img:nightPic(8),ic:'ticket',tag:fmtDate(e.iso),t:e.name,s:e.venue+', '+e.city,a:'evinfo',v:e.id,b:'Get tickets'}]},
+    {img:BPIC.post,ic:'cam2',tag:'Your night',t:'Were you there?',s:'Share your photos and reels',a:'compose',b:'Post yours'},
+    {img:BPIC.people,ic:'userplus',tag:'People',t:'Find your people',s:'Follow fans, DJs and hosts',a:'explore',b:'Explore'},
+    e&&{img:BPIC.next,ic:'ticket',tag:fmtDate(e.iso),t:e.name,s:e.venue+', '+e.city,a:'evinfo',v:e.id,b:'Get tickets'}]},
   merch(){return PRODUCTS.map((p,i)=>({...p,i})).filter(p=>p.img).slice(0,5).map(p=>({img:p.img,ic:'bag',tag:p.lbl,t:p.n,s:p.p?'$'+p.p:'Ask for the price',a:'prod',v:p.i,b:'Have a look'}))}
 };
 function banners(k){
