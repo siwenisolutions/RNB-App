@@ -18,7 +18,7 @@ final class Walkthrough: XCTestCase {
     /* Seen means in front, where a finger could touch it. Pages waiting behind another one do not count. */
     private func see(_ t: String, _ wait: TimeInterval = 15) -> Bool {
         let q = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", t)), end = Date().addingTimeInterval(wait)
-        repeat { for e in q.allElementsBoundByIndex.suffix(12).reversed() where e.exists && e.isHittable { return true }; sleep(1) } while Date() < end
+        repeat { for e in q.allElementsBoundByIndex.suffix(6).reversed() where e.exists && e.isHittable { return true }; sleep(1) } while Date() < end
         return false
     }
     /* A press can land while a page is still sliding in, so it is pressed again until the next page is there. */
