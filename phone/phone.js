@@ -1,0 +1,88 @@
+/* The bridge between the web app and the phone it runs on. Android and iPhone both run this file before the web app
+   starts, so the screens are the web app's own and only what a browser cannot do here is passed to the phone.
+   The same file is used in the R&B app and in Mukoto. Change it in one place and copy it to the other.
+   Web to phone: {a:'share'|'save'|'open'|'clock'|'news'|'notice'|'tickets'|'place'|'placeoff'|'ready', ...}
+   Phone to web: __phone.edges(top,bottom), .place(id,lat,lng,acc,err), .news(state), .back(), .say(text) */
+(() => {
+  if (window.top !== window || window.__phone) return;
+  const start = window.__phoneStart || {}, android = !!window.phoneApp;
+  const tell = m => { const t = JSON.stringify(m); try { android ? phoneApp.postMessage(t) : webkit.messageHandlers.phoneApp.postMessage(t); } catch (e) {} };
+  const put = (o, k, value) => { try { Object.defineProperty(o, k, { value, configurable: true, writable: true }); } catch (e) {} };
+  const P = put(window, '__phone', {}) || window.__phone;
+  put(navigator, 'standalone', true);
+  /* The files are inside the app already, so a second saved copy would only go out of date. */
+  try { delete Navigator.prototype.serviceWorker; } catch (e) {}
+
+  /* How much of the top and bottom the phone's own clock and buttons cover. */
+  P.edges = (t, b) => { const s = document.documentElement && document.documentElement.style; if (s) { s.setProperty('--sat', t + 'px'); s.setProperty('--sab', b + 'px'); } };
+  if (android) { P.edges(start.top || 0, start.bottom || 0); document.addEventListener('DOMContentLoaded', () => P.edges(start.top || 0, start.bottom || 0)); }
+
+  /* ----- sharing, saving and opening ----- */
+  if (android) {
+    put(navigator, 'canShare', d => !(d && d.files && d.files.length));
+    put(navigator, 'share', async d => { tell({ a: 'share', t: [d.title !== d.text && d.text ? '' : d.title, d.text, d.url].filter(Boolean).join(' ') }); });
+    const open = window.open.bind(window);
+    window.open = (u, ...r) => { if (!u) return open(u, ...r); tell({ a: 'open', u: new URL(u, location.href).href }); return null; };
+  }
+  const save = async a => {
+    const r = await fetch(a.href), b = await r.blob(), f = new FileReader();
+    f.onload = () => tell({ a: 'save', n: a.download || 'File', t: b.type || 'application/octet-stream', d: String(f.result).split(',')[1] }); f.readAsDataURL(b);
+  };
+  const ours = a => a.hasAttribute('download') && /^(blob|data):/.test(a.href), click = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () { return ours(this) ? void save(this) : click.call(this); };
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[download]'); if (a && ours(a)) { e.preventDefault(); save(a); } }, true);
+
+  /* ----- where the phone is: asked for once, by the phone itself (iPhone; Android's browser part asks the same way) ----- */
+  if (!android) {
+    const W = {}; let n = 0;
+    P.place = (id, lat, lng, acc, err) => {
+      const w = W[id]; if (!w) return; if (w.once) delete W[id];
+      if (err) w.no && w.no({ code: err, message: '', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 });
+      else w.ok({ coords: { latitude: lat, longitude: lng, accuracy: acc, altitude: null, altitudeAccuracy: null, heading: null, speed: null }, timestamp: Date.now() });
+    };
+    const ask = (once, ok, no) => { const id = ++n; W[id] = { once, ok, no }; tell({ a: 'place', id, once }); return id; };
+    put(navigator, 'geolocation', { getCurrentPosition: (ok, no) => void ask(true, ok, no), watchPosition: (ok, no) => ask(false, ok, no), clearWatch: id => { delete W[id]; tell({ a: 'placeoff', id }); } });
+  }
+
+  /* ----- notifications, where the app has them ----- */
+  if (start.news) {
+    let state = start.news, wait = [];
+    P.news = s => { state = s; wait.splice(0).forEach(f => f(s)); };
+    const N = function (title, o) { tell({ a: 'notice', t: title, d: (o && o.body) || '' }); };
+    Object.defineProperty(N, 'permission', { get: () => state });
+    N.requestPermission = () => new Promise(f => { wait.push(f); tell({ a: 'news' }); });
+    put(window, 'Notification', N);
+  }
+
+  /* ----- the clock at the top: white over a dark picture, black over a light page ----- */
+  const shade = c => { const m = /rgba?\(([\d.]+), ?([\d.]+), ?([\d.]+)(?:, ?([\d.]+))?/.exec(c); return !m || (m[4] !== undefined && +m[4] < .5) ? null : (m[1] * 299 + m[2] * 587 + m[3] * 114) / 1000 < 140; };
+  const darkTop = () => {
+    for (const e of document.elementsFromPoint(innerWidth * .3, 6)) {
+      if (/^(IMG|VIDEO|IFRAME)$/.test(e.tagName)) return true; if (e.tagName === 'CANVAS') return false;
+      const s = getComputedStyle(e); if (+s.opacity < .5) continue;
+      if (s.backgroundImage.includes('url(')) return true;
+      const k = shade(s.backgroundImage) ?? shade(s.backgroundColor); if (k !== null) return k;
+    }
+    return false;
+  };
+  let was = null; setInterval(() => { if (document.hidden || !document.body) return; const d = darkTop(); if (d !== was) { was = d; tell({ a: 'clock', dark: d }); } }, 350);
+
+  /* ----- Android's back button and the iPhone's swipe from the edge: press the Back or Close that is on top ----- */
+  const seen = b => { const r = b.getBoundingClientRect(); if (!r.width || r.bottom < 1 || r.top > innerHeight - 1 || r.right < 1 || r.left > innerWidth - 1) return false; const t = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); return !!t && (b === t || b.contains(t)); };
+  const all = s => [...document.querySelectorAll(s)], name = b => (b.getAttribute('aria-label') || b.textContent).trim();
+  P.back = () => {
+    const box = all('[role="alertdialog"],.dlg').filter(x => x.getBoundingClientRect().width).pop();
+    if (box) { const b = [...box.querySelectorAll('button')].filter(seen), no = b.find(x => /^(cancel|not now|go back|keep|no|later|close|ok|got it)/i.test(name(x))); if (no) { no.click(); return true; } }
+    const B = all('button,a,[role="button"]'), back = B.filter(b => /^(back|go back|back to .*)$/i.test(name(b))), close = B.filter(b => /^(close|close .*|dismiss)$/i.test(name(b)) && !/^dismiss$/i.test(name(b)));
+    const b = back.find(seen) || close.find(seen); if (b) { b.click(); return true; }
+    const scrim = all('.scrim[data-a="close"]').pop(); if (scrim) { scrim.click(); return true; }
+    /* The button can be scrolled out of sight: look for it in the page that fills the middle of the screen. */
+    for (let e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); e && e !== document.body; e = e.parentElement) { const x = back.find(y => e.contains(y) && y.offsetWidth) || (e.matches('[role="dialog"]') && close.find(y => e.contains(y) && y.offsetWidth)); if (x) { x.click(); return true; } }
+    const home = document.querySelector('#nav button'); if (home && home.offsetWidth && !home.matches('.on,[aria-current]')) { home.click(); return true; }
+    return false;
+  };
+  P.say = t => { try { toast(t); } catch (e) {} };
+
+  /* ----- this app's own extras, written by the app ----- */
+  addEventListener('load', () => { tell({ a: 'ready' }); if (window.__phoneApp) __phoneApp(tell); });
+})();
