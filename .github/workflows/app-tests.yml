@@ -13,7 +13,7 @@ permissions: { contents: write }
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 70
     steps:
       - name: Get the code
         # A plain clone: this repository uses the newer 64-character commit ids, which checkout@v4 cannot fetch.
@@ -49,7 +49,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -memory 4096 -noaudio -no-boot-anim
-          script: bash .github/scripts/android-screens.sh
+          script: python3 .github/scripts/android-tester.py
       - if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
         run: bash .github/scripts/keep.sh app-test-android
@@ -57,7 +57,7 @@ jobs:
   iphone:
     # Intel Macs: the Apple-chip ones had no free machine for a whole day.
     runs-on: macos-15-intel
-    timeout-minutes: 45
+    timeout-minutes: 70
     steps:
       - name: Get the code
         # A plain clone: this repository uses the newer 64-character commit ids, which checkout@v4 cannot fetch.
@@ -72,7 +72,7 @@ jobs:
           mkdir -p shots; xcodebuild -version | tee shots/facts.txt
           D=$(xcrun simctl list devices available | grep -E "iPhone 1[67]" | head -1 | grep -oE "[0-9A-F-]{36}"); echo "D=$D" >> $GITHUB_ENV
           cd ios; set +e
-          xcodebuild test -project RnBDancehallLovers.xcodeproj -scheme RnBDancehallLovers -destination "id=$D" -derivedDataPath build CODE_SIGNING_ALLOWED=NO > ../shots/build.txt 2>&1; R=$?
+          xcodebuild test -project RnBDancehallLovers.xcodeproj -scheme RnBDancehallLovers -only-testing:RnBDancehallLoversTests -destination "id=$D" -derivedDataPath build CODE_SIGNING_ALLOWED=NO > ../shots/build.txt 2>&1; R=$?
           grep -E "error:|warning: .*(deprecated|actor)|Executed|TEST |BUILD " ../shots/build.txt | sort -u | head -60; exit $R
       - name: Release build, as the App Store would get it
         run: |
@@ -95,6 +95,25 @@ jobs:
             xcrun simctl io $D screenshot shots/vendors-$s.png
           done
           ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i rnb > shots/crash.txt || true
+      # A tester's walk through the whole app, with a picture of every step.
+      - name: Use the app like a tester
+        timeout-minutes: 30
+        run: |
+          cd ios; xcrun simctl uninstall $D zw.co.rnbdancehalllovers.app || true
+          xcodebuild test -project RnBDancehallLovers.xcodeproj -scheme RnBDancehallLovers -only-testing:RnBDancehallLoversUITests -destination "id=$D" -derivedDataPath build -resultBundlePath walk.xcresult CODE_SIGNING_ALLOWED=NO > walk.txt 2>&1 || true
+          grep -E "^CHECK|error:|TEST (SUCC|FAIL)|Executed|Test Case.*(passed|failed)" walk.txt > ../shots/tester.txt || tail -60 walk.txt > ../shots/tester.txt
+          xcrun xcresulttool export attachments --path walk.xcresult --output-path walk || true
+          python3 - <<'P'
+          import json,re,shutil,os
+          try: m=json.load(open('walk/manifest.json'))
+          except Exception as e: m=[]; print(e)
+          for t in m:
+              for a in t.get('attachments',[]):
+                  n=a.get('suggestedHumanReadableName','x').split('_')[0]
+                  if not re.match(r'\d\d-[\w$-]+$',n): continue
+                  os.makedirs('../shots/tester',exist_ok=True); shutil.copy('walk/'+a['exportedFileName'],'../shots/tester/'+n+'.png')
+          P
+          for f in ../shots/tester/*.png; do sips -Z 1200 "$f" >/dev/null; done; cat ../shots/tester.txt; grep -q "CHECK|DONE" ../shots/tester.txt
       - if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
         run: bash .github/scripts/keep.sh app-test-iphone

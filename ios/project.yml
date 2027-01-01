@@ -26,7 +26,7 @@ targets:
     dependencies:
       - package: Sentry
     scheme:
-      testTargets: [RnBDancehallLoversTests]
+      testTargets: [RnBDancehallLoversTests, RnBDancehallLoversUITests]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: zw.co.rnbdancehalllovers.app
@@ -49,3 +49,13 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         BUNDLE_LOADER: $(TEST_HOST)
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/RnB Dancehall Lovers.app/RnB Dancehall Lovers
+  RnBDancehallLoversUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [RnBDancehallLoversUITests]
+    dependencies:
+      - target: RnBDancehallLovers
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: zw.co.rnbdancehalllovers.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
