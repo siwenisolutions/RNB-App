@@ -95,8 +95,9 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); link = intent.data; follow() }
-    override fun onResume() { super.onResume(); if (::web.isInitialized) { web.onResume(); news() } }
-    override fun onPause() { if (::web.isInitialized) web.onPause(); super.onPause() }
+    /* Rests only when the app is really left. Resting under one of the phone's own questions left the map blank. */
+    override fun onStart() { super.onStart(); if (::web.isInitialized) { web.onResume(); news() } }
+    override fun onStop() { if (::web.isInitialized) web.onPause(); super.onStop() }
     override fun onDestroy() { if (::web.isInitialized) { root.removeAllViews(); web.destroy() }; super.onDestroy() }
 
     private fun js(code: String) = web.evaluateJavascript(code, null)
