@@ -69,6 +69,7 @@ struct MainTabs: View {
     @Binding var link: URL?
     @State private var tab: Tab = .home
     @State private var path = NavigationPath()
+    @State private var clock: CGFloat = 54
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -86,6 +87,8 @@ struct MainTabs: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity).foregroundStyle(Rdl.ink)
                 TabBar(tab: $tab)
             }
+            // on a light screen the page does not slide through behind the clock
+            .overlay(alignment: .top) { if tab == .profile || (tab != .map && !model.pictureUp) { Rdl.page.frame(maxWidth: .infinity).frame(height: clock) } }
             .ignoresSafeArea(edges: .top)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self) { r in
@@ -103,6 +106,7 @@ struct MainTabs: View {
                 .toolbar(.hidden, for: .navigationBar)
             }
         }
+        .background { GeometryReader { g in Color.clear.onChange(of: g.safeAreaInsets.top, initial: true) { _, top in if top > 0 { clock = top } } } }
         #if DEBUG
         .task {
             let all: [String: Tab] = ["home": .home, "tickets": .tickets, "map": .map, "feed": .feed, "merch": .merch, "profile": .profile]

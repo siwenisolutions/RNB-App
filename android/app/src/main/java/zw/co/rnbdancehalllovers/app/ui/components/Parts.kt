@@ -1,5 +1,8 @@
 package zw.co.rnbdancehalllovers.app.ui.components
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import android.app.Activity
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -104,11 +107,14 @@ fun TopBar(right: @Composable () -> Unit = {}) {
 /* The photo of our nights behind each picture header, the same ones as in the web app. */
 object Hero { const val HOME = 55; const val FEED = 36; const val MUSIC = 24; const val TICKETS = 48; const val MERCH = 463 }
 
+/* On a light screen the page does not slide through behind the clock. */
+object ClockStrip { var on by mutableStateOf(false) }
+
 /* The clock at the top of the phone: black on light screens, white over pictures. */
 @Composable
 fun Clock(dark: Boolean) {
     val view = LocalView.current
-    LaunchedEffect(dark) { (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = dark } }
+    LaunchedEffect(dark) { ClockStrip.on = dark; (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = dark } }
 }
 
 /* The picture header of Home, Feed, Tickets and Merch: a night's photo, white words
@@ -134,10 +140,12 @@ fun HeroTop(list: LazyListState, photo: Int, title: String, line: String, right:
 /* A button in a picture header: pink when it is the main one or the chosen one, white otherwise. Without [word] only the icon shows. */
 @Composable
 fun HeroButton(icon: ImageVector, label: String, on: Boolean, modifier: Modifier = Modifier, word: Boolean = true, onClick: () -> Unit) {
+    // two buttons share one row, so their words grow only a little when someone uses large text
+    val grow = (LocalDensity.current.fontScale / 1.15f).coerceAtLeast(1f)
     Row(modifier.height(46.dp).clip(CircleShape).background(if (on) Rdl.Six[1] else Color.White).clickable(onClickLabel = label, onClick = onClick).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
         Icon(icon, if (word) null else label, Modifier.size(if (word) 18.dp else 22.dp))
-        if (word) { Spacer(Modifier.width(8.dp)); Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
+        if (word) { Spacer(Modifier.width(8.dp)); Text(label, style = MaterialTheme.typography.labelLarge, fontSize = MaterialTheme.typography.labelLarge.fontSize / grow, maxLines = 1) }
     }
 }
 

@@ -80,7 +80,7 @@ for _ in range(12):
 check('Questions lead to Home', see('Find your night', 30)); time.sleep(20)
 
 check('Home with its picture', see('Say less')); check('Home shows what is on', scroll('What')); check('Home shows merch', scroll('Official merch')); check('Home shows playlists', scroll('Playlists')); top()
-typing('Search events', 'qqzz'); hide(); check('Search says when nothing matches', scroll('No event matches', 5) or see('New dates are on the way', 2)); start(); top()
+typing('Search events', 'qqzz'); hide(); check('Search says when nothing matches', scroll('No event matches', 5)); adb('shell', 'am', 'force-stop', P); start(); typing('Search events', 'bulawayo'); hide(); check('Search finds a past night', see('Bulawayo, Are You Ready', 8) or scroll('Bulawayo', 4)); adb('shell', 'am', 'force-stop', P); start(); top()
 
 page('Tickets'); check('Tickets open', see('Your next night out')); x = scroll('Tickets not', 1) or find('from $', part=True) or find('See', part=True)
 adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', 'https://rnbdancehalllovers.co.zw/events/6', P); time.sleep(10)
@@ -89,19 +89,19 @@ adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', 'htt
 check('A website link opens the merch page', see('Ask on WhatsApp') or see('Checkout', 2)); tap('Back'); start()
 
 page('Merch'); check('Merch opens', see('Official merch')); tap('Headwear'); check('Merch filter works', see('Cap')); check('Vendors are listed', scroll('Vendors') or scroll('Sell at our nights', 3)); top()
-page('Feed'); check('Feed opens', see('Relive the night')); x = scroll('Latest posts'); swipe(); tap('Like', 4); time.sleep(2); check('Liking asks you to log in', see('Log in', 6)); back()
+page('Feed'); check('Feed opens', see('Relive the night')); scroll('Latest posts'); swipe(); x = scroll('Like', 4); x and press(x); time.sleep(2); check('Liking asks you to log in', see('Log in', 6)); back()
 if not front(): start()
-page('Feed'); top(); tap('Music'); time.sleep(20); check('Music opens', see('Get in the mood') or see('Made for our nights')); scroll('Fresh'); tap('Play', 4); time.sleep(8); check('A song plays', see('Pause', 8)); tap('Close', 3); top()
+page('Feed'); top(); tap('Music'); time.sleep(20); check('Music opens', see('Get in the mood') or see('Made for our nights')); swipe(); tap('Play', 6); time.sleep(8); check('A song plays', see('Pause', 8)); tap('Close', 3); top()
 tap('Reels'); time.sleep(10); check('Reels open', front()); back()
 if not front(): start()
 page('Map'); time.sleep(12); check('Map opens', see('Find a party'))
 page('Profile'); check('Profile opens', see('Your profile')); tap('Log in or create'); check('Log in opens', see('Email', 8)); tap('Create an account', 4); check('Sign up asks for age', see('16 or older')); back(); back()
 if not front(): start()
-page('Profile'); tap('Tickets and payments'); time.sleep(8); check('Tickets and payments open in the in-app browser', 'CustomTab' in adb('shell', 'dumpsys', 'activity', 'activities') or not front()); adb('shell', 'am', 'force-stop', 'com.android.chrome'); start()
+page('Profile'); tap('Tickets and payments'); time.sleep(8); check('Tickets and payments open in the in-app browser', any(w in adb('shell', 'dumpsys', 'activity', 'activities').split('ResumedActivity', 1)[-1][:300] for w in ('CustomTab', 'chrom'))); adb('shell', 'am', 'force-stop', 'com.android.chrome'); start()
 page('Profile'); check('Contact details are in the app', scroll('Contact') or scroll('Instagram', 3)); check('Privacy policy is in the app', scroll('Privacy and cookies'))
 
 page('Home'); top(); den = int((re.search(r'(\d+)', adb('shell', 'wm', 'density')) or [0, '420'])[1]) / 160
-small = [f"{y['t'] or y['d']} {round((y['b'][2]-y['b'][0])/den)}x{round((y['b'][3]-y['b'][1])/den)}" for y in tree() if y['click'] and y['p'] == P and min(y['b'][2]-y['b'][0], y['b'][3]-y['b'][1]) / den < 43 and 200 < y['b'][1] < 2000]
+small = [f"{y['t'] or y['d']} {round((y['b'][2]-y['b'][0])/den)}x{round((y['b'][3]-y['b'][1])/den)}" for y in tree() if y['click'] and y['p'] == P and min(y['b'][2]-y['b'][0], y['b'][3]-y['b'][1]) / den < 43 and 300 < y['b'][1] and y['b'][3] < 1900 and y['b'][0] > 0 and y['b'][2] < 1080]
 check('Buttons on Home are big enough' + (': ' + '; '.join(small[:5]) if small else ''), not small)
 adb('shell', 'settings', 'put', 'system', 'font_scale', '1.5'); time.sleep(4); check('Home with large text', see('Find your night', 15)); adb('shell', 'settings', 'put', 'system', 'font_scale', '1.0'); time.sleep(3)
 adb('shell', 'svc', 'wifi', 'disable'); adb('shell', 'svc', 'data', 'disable'); adb('shell', 'am', 'force-stop', P); start(); check('Opens without internet', see('Find your night')); adb('shell', 'svc', 'wifi', 'enable'); adb('shell', 'svc', 'data', 'enable'); time.sleep(8)

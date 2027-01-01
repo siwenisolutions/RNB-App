@@ -50,7 +50,8 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
     val refreshing by vm.refreshing.collectAsState()
     val ctx = LocalContext.current
     var q by rememberSaveable { mutableStateOf("") }
-    val found = c.upcoming.filter { q.isBlank() || "${it.name} ${it.venue} ${it.city}".contains(q.trim(), ignoreCase = true) }
+    /* A search also looks through past nights, so it still finds something between events. */
+    val found = (if (q.isBlank()) c.upcoming else c.upcoming + c.past).filter { q.isBlank() || "${it.name} ${it.venue} ${it.city}".contains(q.trim(), ignoreCase = true) }
     val list = rememberLazyListState()
     val feed = { view: String -> vm.feedView.value = view; nav.openTab("feed") }
     PullToRefreshBox(isRefreshing = refreshing, onRefresh = { vm.refresh() }) {
@@ -93,7 +94,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
             item { SectionTitle("What’s on", Ic.Ticket, sub = "Nights you can get tickets for") { nav.openTab("tickets") } }
             item {
                 when {
-                    c.upcoming.isEmpty() -> Note("New dates are on the way. Follow us so you hear first.")
+                    q.isBlank() && c.upcoming.isEmpty() -> Note("New dates are on the way. Follow us so you hear first.")
                     found.isEmpty() -> Note("No event matches that. Try a city or a venue.")
                     found.size == 1 -> EventCard(found[0], Modifier.padding(horizontal = 16.dp).fillMaxWidth(), big = true) { nav.navigate("event/${found[0].id}") }
                     else -> Rail { items(found, key = { "u${it.id}" }) { e -> EventCard(e, Modifier.width(228.dp)) { nav.navigate("event/${e.id}") } } }

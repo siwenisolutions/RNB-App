@@ -38,7 +38,17 @@ final class Walkthrough: XCTestCase {
         }
         return nil
     }
-    private func tab(_ name: String) { app.buttons.matching(identifier: name).allElementsBoundByIndex.last?.tap() }
+    /* The bar is at the very bottom. */
+    private func tab(_ name: String) { app.buttons.matching(NSPredicate(format: "label == %@", name)).allElementsBoundByIndex.max { $0.frame.midY < $1.frame.midY }?.tap() }
+    /* The in-app browser belongs to the phone, so its Done button is pressed by place, then checked. */
+    private func closeWeb() {
+        for _ in 0..<4 {
+            let b = app.buttons["Done"].exists ? app.buttons["Done"] : app.buttons["Close"]
+            guard b.exists else { return }
+            b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(2)
+            if b.exists { app.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.115)).tap(); sleep(2) }
+        }
+    }
     private func back() { tap("Back", 6) }
 
     func testEverything() throws {
@@ -74,7 +84,7 @@ final class Walkthrough: XCTestCase {
         tab("Profile"); check("Profile opens", has("Your profile")); tap("Log in or create")
         check("Log in opens", app.textFields.firstMatch.waitForExistence(timeout: 8)); tap("Create an account", 4); check("Sign up asks for age", has("16 or older") || app.switches.firstMatch.exists); app.swipeDown(velocity: 4000)
         if app.buttons["Close"].exists { app.buttons["Close"].tap() }
-        tap("Tickets and payments"); sleep(8); let done = app.buttons["Done"]; check("Tickets and payments open inside the app", done.waitForExistence(timeout: 10) || app.buttons["Close"].exists); if done.exists { done.tap() } else if app.buttons["Close"].exists { app.buttons["Close"].tap() }
+        tap("Tickets and payments"); sleep(8); let done = app.buttons["Done"]; check("Tickets and payments open inside the app", done.waitForExistence(timeout: 10) || app.buttons["Close"].exists); closeWeb()
         check("Privacy policy is in the app", find("Privacy and cookies") != nil)
         app.terminate(); app.launch(); check("Opens straight to Home the next time", has("Find your night"))
         print("CHECK|DONE|\(step) steps, \(failed.count) failed: \(failed.joined(separator: "; "))")

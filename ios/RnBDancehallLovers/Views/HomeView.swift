@@ -73,8 +73,9 @@ struct HomeView: View {
     }
 
     @ViewBuilder private var events: some View {
-        let found = model.upcoming.filter { q.isEmpty || "\($0.name) \($0.venue) \($0.city)".localizedCaseInsensitiveContains(q) }
-        if model.upcoming.isEmpty { Note(text: "New dates are on the way. Follow us so you hear first.") }
+        /* A search also looks through past nights, so it still finds something between events. */
+        let found = (q.isEmpty ? model.upcoming : model.upcoming + model.past).filter { q.isEmpty || "\($0.name) \($0.venue) \($0.city)".localizedCaseInsensitiveContains(q) }
+        if q.isEmpty && model.upcoming.isEmpty { Note(text: "New dates are on the way. Follow us so you hear first.") }
         else if found.isEmpty { Note(text: "No event matches that. Try a city or a venue.") }
         else if found.count == 1 { EventCard(event: found[0], big: true) { path.append(Route.event(found[0].id)) }.padding(.horizontal, 16) }
         else { Rail { ForEach(found) { e in EventCard(event: e) { path.append(Route.event(e.id)) }.frame(width: 228) } } }

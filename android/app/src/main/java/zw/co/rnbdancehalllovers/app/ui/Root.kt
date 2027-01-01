@@ -1,5 +1,10 @@
 package zw.co.rnbdancehalllovers.app.ui
 
+import zw.co.rnbdancehalllovers.app.ui.components.ClockStrip
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
@@ -132,6 +137,7 @@ private fun Main(vm: AppViewModel, link: OpenedLink?) {
             composable("product/{id}", listOf(navArgument("id") { type = NavType.IntType })) { ProductScreen(vm, nav, it.arguments?.getInt("id") ?: 0) }
             composable("post/{id}") { PostScreen(vm, nav, it.arguments?.getString("id").orEmpty()) }
         }
+        if (ClockStrip.on && route != "map" && TABS.any { it.route == route }) Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Rdl.Page))
         if (TABS.any { it.route == route }) BottomBar(route) { r ->
             if (r != route) nav.openTab(r)
         }
