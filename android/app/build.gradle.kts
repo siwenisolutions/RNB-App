@@ -80,5 +80,6 @@ dependencies {
     implementation(libs.androidx.browser)
     implementation(libs.androidx.webkit)
     implementation(libs.sentry.android)
+    implementation(libs.androidx.fragment) // notifications bring an older one that the store check refuses
     implementation(libs.firebase.messaging)
 }
