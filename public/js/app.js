@@ -136,7 +136,6 @@ const nightCard=x=>`<button class="gcol" data-a="openpost" data-v="rdl-p${x.id}"
 function bell(){return `<button class="circ" data-a="notif" aria-label="Notifications">${svg('bell')}${unread()?`<i class="nb">${unread()>9?'9+':unread()}</i>`:''}</button>`}
 
 /* ---------- screens ---------- */
-/* the photo of our nights behind each header */
 /* Daytime photos of our own events behind the top of each section. */
 const HERO={home:'m:720',feed:'m:702',music:'m:653',tickets:'m:642',shop:'m:638'};
 const FPARTS=[['posts','grid','Posts'],['reels','reels','Reels'],['music','music','Music']];
@@ -379,10 +378,9 @@ function initExploreMap(el){
     const c=evPos();
     const map=RDLMap.create(el,{center:c,zoom:S.me?11.5:10});
     el._map=map;liveMaps.push(map);map._pins=[];map._key='';
-    RDLMap.whenReady(map,()=>{const f=el.parentNode.querySelector('.mapfb');if(f)f.remove()});
+    /* The "Loading map" line stays behind the map. Taken out, the next refresh of the screen would replace the live map. */
     updatePins(map);
-    /* The phone's location question comes after the map is drawn: asked earlier, some Android phones leave the map blank. */
-    let asked=0;const ask=()=>{if(asked++||liveMaps.indexOf(map)<0)return;locateMe(map,false)};map.once('idle',ask);setTimeout(ask,8000);
+    locateMe(map,false);
   }).catch(()=>{el._map=null;mapFail(el,'Map unavailable offline')});
 }
 function updatePins(map){
