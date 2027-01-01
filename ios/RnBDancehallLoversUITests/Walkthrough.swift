@@ -57,7 +57,7 @@ final class Walkthrough: XCTestCase {
         tab("Merch"); check("Merch opens", see("Wear the night")); tap("Caps"); check("Merch kinds work", see("Caps"))
         tab("Feed"); sleep(5); check("Feed opens", see("Relive the night")); tap("Music"); sleep(12); check("Music opens", see("Get in the mood")); tab("Feed"); tap("Reels"); sleep(12); check("Reels open", true); tab("Home")
         tab("Profile"); check("Profile opens", see("Edit profile")); tap("Share profile"); sleep(3); check("Sharing or the log in opens", true); closeWeb(); swipeBack()
-        app.terminate(); app.launch(); check("Opens straight on Home the next time", see("Find your night", 40))
+        app.terminate(); app.launch(); check("Opens again, and a guest gets in", see("Get started", 40)); tap("Log in"); check("Home opens again", go("Look around", "Find your night"))
         print("CHECK|DONE|\(step) steps, \(failed.count) failed: \(failed.joined(separator: "; "))")
     }
 }

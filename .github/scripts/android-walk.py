@@ -5,6 +5,11 @@ g = globals(); [g.__setitem__(k, v) for k, v in vars(t).items() if callable(v) a
 now = lambda: js('return S.screen')
 def tab(name): js("document.querySelector('#nav [data-v=\"%s\"]').click()" % name); time.sleep(3)
 
+# Someone who has not logged in sees the welcome page each time the app starts, as in the web app.
+def again():
+    start()
+    if see('Get started', 4): go('Log in', 'Look around'); go('Look around', 'Find your night')
+
 begin(); start(); check('Start screen opens', see('Get started', 30)); check('The pages open', go('Get started', 'Your night out, sorted'))
 for _ in range(4): tap('Next', 3)
 check('The questions open', see('What do you play on repeat')); check('The clock is white on a dark photo', js('return __phone.dark') is True); tap('Both'); tap('Harare'); tap('Finish'); time.sleep(3); check('Sign up opens', see('Create account')); tap('Log in', 4); check('Sign up or log in, or look around', see('Look around')); check('Home opens', go('Look around', 'Find your night')); time.sleep(8)
@@ -22,10 +27,10 @@ js("const a=document.createElement('a');a.download='Ticket test.txt';a.href=URL.
 js("window.open('https://rnbdancehalllovers.co.zw/account?view=payments','_blank','noopener')"); time.sleep(8); check('Our website opens in the in-app browser', not front()); adb('shell', 'am', 'force-stop', 'com.android.chrome'); start()
 adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', 'https://rnbdancehalllovers.co.zw/shop?item=2', t.P); time.sleep(8); connect(); check('A merch link opens that piece', js('return S.sheet&&S.sheet.type') == 'product'); back()
 tab('home'); js("window.scrollTo(0,0)"); small = js("return [...document.querySelectorAll('.cur button')].filter(b=>{const r=b.getBoundingClientRect();return r.width&&r.top>0&&r.bottom<innerHeight&&Math.min(r.width,r.height)<43}).map(b=>(b.getAttribute('aria-label')||b.textContent).trim().slice(0,20)+' '+Math.round(b.offsetWidth)+'x'+Math.round(b.offsetHeight)).slice(0,6).join('; ')"); check('Buttons are big enough' + (': ' + small if small else ''), not small)
-adb('shell', 'svc', 'wifi', 'disable'); adb('shell', 'svc', 'data', 'disable'); adb('shell', 'am', 'force-stop', t.P); start(); check('Opens without internet', see('Find your night')); js("A.games();A.game('g2048')"); time.sleep(3); check('2048 plays without internet', js("const d=document.querySelector('.gmf').contentDocument;return !!(d&&d.querySelector('.tile'))")); adb('shell', 'svc', 'wifi', 'enable'); adb('shell', 'svc', 'data', 'enable'); back(); back(); time.sleep(4)
-check('Back on Home leaves the app', (js('return S.screen') == 'home', back(), not front())[-1]); start()
+adb('shell', 'svc', 'wifi', 'disable'); adb('shell', 'svc', 'data', 'disable'); adb('shell', 'am', 'force-stop', t.P); again(); check('Opens without internet', see('Find your night')); js("A.games();A.game('g2048')"); time.sleep(3); check('2048 plays without internet', js("const d=document.querySelector('.gmf').contentDocument;return !!(d&&d.querySelector('.tile'))")); adb('shell', 'svc', 'wifi', 'enable'); adb('shell', 'svc', 'data', 'enable'); back(); back(); time.sleep(4)
+check('Back on Home leaves the app', (js('return S.screen') == 'home', back(), not front())[-1]); again()
 # Last: pages drawn by other companies, video and the map. This test machine has no graphics card and sometimes stops on them.
 tab('map'); time.sleep(4); ok = system('While using the app|Only this time|Allow'); check('Asks for location in the phone’s own words', ok); time.sleep(20); check('Map opens', see('Find a party') and js('return !!document.querySelector("#exmap canvas")')); back(); check('Back goes home', now() == 'home')
 tab('feed'); js("A.fview('reels')"); time.sleep(12); check('Reels open', js('return S.fview') == 'reels'); js("A.fview('posts')")
-js('A.games()'); js("A.game('kahoot')"); time.sleep(8); check('Kahoot plays online', see('You are playing online')); tap('Download'); time.sleep(4); check('Download opens the Play Store or its page', not front()); start(); back(); back()
+js('A.games()'); js("A.game('kahoot')"); time.sleep(8); check('Kahoot plays online', see('You are playing online')); tap('Download'); time.sleep(4); check('Download opens the Play Store or its page', not front()); again()
 finish()
