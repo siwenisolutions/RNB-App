@@ -1,0 +1,44 @@
+CHECK|PASS|Start screen opens
+CHECK|PASS|The pages open
+CHECK|PASS|The questions open
+CHECK|PASS|The clock is white on a dark photo
+CHECK|PASS|Sign up opens
+CHECK|PASS|Sign up or log in, or look around
+CHECK|PASS|Home opens
+CHECK|PASS|Home with its photo
+CHECK|PASS|Home has Party games
+CHECK|PASS|Home has Right now
+CHECK|PASS|Home has Official merch
+CHECK|PASS|Home has Past nights
+CHECK|PASS|Home has Playlists
+CHECK|PASS|Notifications open
+CHECK|PASS|Back closes notifications
+CHECK|PASS|Party games open
+CHECK|PASS|2048 opens
+CHECK|PASS|Tickets open
+CHECK|PASS|My tickets open
+CHECK|PASS|Merch opens
+CHECK|PASS|Merch kinds work
+CHECK|PASS|A piece of merch opens
+CHECK|PASS|Feed opens
+CHECK|PASS|Music opens
+CHECK|PASS|Explore opens
+CHECK|PASS|Profile opens
+CHECK|PASS|Menu opens
+CHECK|PASS|Sharing opens the phone’s own list
+CHECK|PASS|A file is saved to Downloads
+CHECK|PASS|Our website opens in the in-app browser
+CHECK|PASS|A merch link opens that piece
+CHECK|PASS|Buttons are big enough
+CHECK|PASS|Opens without internet
+CHECK|PASS|2048 plays without internet
+CHECK|PASS|Back on Home leaves the app
+CHECK|PASS|Asks for location in the phone’s own words
+MAP {"roads":16,"ms":1046,"zoom":11.5,"at":{"lng":31.03867370632304,"lat":-17.8198198198198},"source":true,"tiles":true,"er":[]}
+COLOURS 1
+CHECK|FAIL|Map opens with its streets on the screen
+Traceback (most recent call last):
+  File "/home/runner/work/RNB-App/RNB-App/.github/scripts/android-walk.py", line 37, in <module>
+    tab('map'); time.sleep(12); ok = system('While using the app|Only this time|Allow'); check('Asks for location in the phone’s own words', ok); time.sleep(20); print('MAP', js("""const m=document.querySelector('#exmap')&&document.querySelector('#exmap')._map;if(!m||!m.on)return 'no map';const er=[];m.on('error',e=>er.push(String(e.error&&e.error.message||e.error).slice(0,160)));const n=()=>{try{return m.queryRenderedFeatures({layers:['road']}).length}catch(e){return 0}};const t=Date.now();window.__roads=0;while(Date.now()-t<30000&&!(window.__roads=n()))await new Promise(f=>setTimeout(f,1000));return JSON.stringify({roads:window.__roads,ms:Date.now()-t,zoom:m.getZoom(),at:m.getCenter(),source:m.isSourceLoaded('omt'),tiles:m.areTilesLoaded(),er})""")); check('Map opens with its streets on the screen', see('Find a party') and js('return window.__roads>0') and colours() > 60); adb('shell', 'input', 'keyevent', '3'); time.sleep(4); adb('shell', 'am', 'start', '-n', f'{P}/{A}'); time.sleep(6); check('The map is still there after leaving the app', colours() > 60); back(); check('Back goes home', now() == 'home')
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ^
+NameError: name 'P' is not defined
