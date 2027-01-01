@@ -36,9 +36,14 @@
     const open = window.open.bind(window);
     window.open = (u, ...r) => { if (!u) return open(u, ...r); tell({ a: 'open', u: new URL(u, location.href).href }); return null; };
   }
-  const save = async a => {
-    const r = await fetch(a.href), b = await r.blob(), f = new FileReader();
-    f.onload = () => tell({ a: 'save', n: a.download || 'File', t: b.type || 'application/octet-stream', d: String(f.result).split(',')[1] }); f.readAsDataURL(b);
+  /* A page may not read its own "blob:" address back (its safety rules), so the file itself is remembered for a while. */
+  const made = new Map(), give = URL.createObjectURL.bind(URL);
+  URL.createObjectURL = o => { const u = give(o); if (o instanceof Blob) { made.set(u, o); if (made.size > 30) made.delete(made.keys().next().value); } return u; };
+  const save = a => {
+    let b = made.get(a.href); const f = new FileReader();
+    if (!b && a.href.startsWith('data:')) { const [h, d] = a.href.split(/,(.*)/s), t = h.slice(5).split(';'); b = new Blob([h.endsWith(';base64') ? Uint8Array.from(atob(d), c => c.charCodeAt(0)) : decodeURIComponent(d)], { type: t[0] }); }
+    if (!b) return;
+    f.onload = () => tell({ a: 'save', n: a.download || 'File', t: (b.type || 'application/octet-stream').split(';')[0], d: String(f.result).split(',')[1] }); f.readAsDataURL(b);
   };
   const ours = a => a.hasAttribute('download') && /^(blob|data):/.test(a.href), click = HTMLAnchorElement.prototype.click;
   HTMLAnchorElement.prototype.click = function () { return ours(this) ? void save(this) : click.call(this); };
@@ -77,14 +82,32 @@
     }
     return false;
   };
-  let was = null; setInterval(() => { if (document.hidden || !document.body) return; const d = darkAt(6), f = darkAt(innerHeight - 6); if (was !== d + '|' + f) { was = d + '|' + f; P.dark = d; tell({ a: 'clock', dark: d, foot: f }); } }, 350);
+  /* A page that has been scrolled does not show through behind the clock. A picture header, a map or a video still fills the whole screen. */
+  const strip = document.createElement('div'); strip.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483000;pointer-events:none;display:none;height:' + (android ? 'var(--sat)' : 'env(safe-area-inset-top)'); strip.setAttribute('aria-hidden', 'true');
+  const cover = () => {
+    for (let e = document.elementFromPoint(innerWidth / 2, 6); e; e = e.parentElement) {
+      if (e.tagName === 'CANVAS' || e.tagName === 'VIDEO' || e.tagName === 'IFRAME') return '';
+      const s = getComputedStyle(e), page = e === document.documentElement || e === document.body, box = page ? document.scrollingElement : e;
+      if (page || /auto|scroll/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 4) {
+        if (box.scrollTop < 8 || box.scrollTop + box.clientHeight < innerHeight * .8 && box.clientHeight < innerHeight * .8) return '';
+        const h = box.querySelector(window.__phoneHero || '.hero'); if (h && h.getBoundingClientRect().bottom > 56) return '';
+        for (let b = page ? document.getElementById('app') || document.body : box; b; b = b.parentElement) { const c = getComputedStyle(b).backgroundColor, k = shade(c); if (k !== null) return k ? '' : c; }
+        return '#fff';
+      }
+      if (s.position === 'fixed') return '';
+    }
+    return '';
+  };
+  let was = null; setInterval(() => { if (document.hidden || !document.body) return; if (!strip.parentNode) document.body.appendChild(strip);
+    const c = cover(); strip.style.display = c ? 'block' : 'none'; strip.style.background = c;
+    const d = !c && darkAt(6), f = darkAt(innerHeight - 6); if (was !== d + '|' + f) { was = d + '|' + f; P.dark = d; tell({ a: 'clock', dark: d, foot: f }); } }, 350);
 
   /* ----- Android's back button and the iPhone's swipe from the edge: press the Back or Close that is on top ----- */
   const seen = b => { const r = b.getBoundingClientRect(); if (!r.width || r.bottom < 1 || r.top > innerHeight - 1 || r.right < 1 || r.left > innerWidth - 1) return false; const t = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); return !!t && (b === t || b.contains(t)); };
   const all = s => [...document.querySelectorAll(s)], name = b => (b.getAttribute('aria-label') || b.textContent).trim();
   P.back = () => {
     const box = all('[role="alertdialog"],.dlg').filter(x => x.getBoundingClientRect().width).pop();
-    if (box) { const b = [...box.querySelectorAll('button')].filter(seen), no = b.find(x => /^(cancel|not now|go back|keep|no|later|close|ok|got it)/i.test(name(x))); if (no) { no.click(); return true; } }
+    if (box) { const b = [...box.querySelectorAll('button')].filter(seen), no = b.find(x => /^(cancel|not now|go back|keep|no|later|close|ok|got it)/i.test(name(x))); if (no) no.click(); else if (b.length === 1) b[0].click(); return true; }
     const B = all('button,a,[role="button"]'), back = B.filter(b => /^(back|go back|back to .*)$/i.test(name(b))), close = B.filter(b => /^(close|close .*|dismiss)$/i.test(name(b)) && !/^dismiss$/i.test(name(b)));
     const b = back.find(seen) || close.find(seen); if (b) { b.click(); return true; }
     const scrim = all('.scrim[data-a="close"]').pop(); if (scrim) { scrim.click(); return true; }

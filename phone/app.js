@@ -1,5 +1,7 @@
 /* R&B Dancehall Lovers only: runs after phone.js, before the web app. */
 if (window.top === window) {
+  /* These fill the top of the screen, behind the clock. */
+  window.__phoneHero = '.hero,#evmap';
   /* Links to an event or a piece of merch on the website open the same page here. */
   window.__phoneLink = async u => {
     const x = new URL(u), e = /^\/events\/(\d+)/.exec(x.pathname), item = +x.searchParams.get('item');
