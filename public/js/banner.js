@@ -3,12 +3,12 @@
 /* A night's first few pictures are often its posters, so the crowd photos after them are used. */
 const crowd=e=>e.photos.length>8?e.photos.slice(5):e.photos;
 /* Daytime photos of our own events for the banners. */
-const BPIC={ticket:'m:643',music:'m:649',post:'m:721',people:'m:679',next:'m:697'};
+const BPIC={ticket:'m:643',music:'m:649',post:'m:721',people:'m:679',next:'m:697',photos:{2:'m:703'}};
 /* img: photo key, ic + tag: the small label, t: title, s: line under it, a + v: what a tap does, b: button words */
 const BANNERS={
   home(){const e=EVENTS[0],p=PAST.find(x=>x.photos.length>=4);return[
     e&&{img:BPIC.ticket,ic:'ticket',tag:'Next night',t:e.name,s:fmtDate(e.iso)+' · '+e.venue,a:'evinfo',v:e.id,b:'Get tickets'},
-    p&&{img:crowd(p)[2]||p.photos[0],ic:'cam2',tag:'Photos are up',t:p.name,s:p.photoCount+' photos from the night',a:'openpost',v:'rdl-p'+p.id,b:'See photos'},
+    p&&{img:BPIC.photos[p.id]||crowd(p)[2]||p.photos[0],ic:'cam2',tag:'Photos are up',t:p.name,s:p.photoCount+' photos from the night',a:'openpost',v:'rdl-p'+p.id,b:'See photos'},
     {img:BPIC.music,ic:'music',tag:'Music',t:'Get in the mood',s:'R&B and dancehall playlists',a:'gomusic',b:'Press play'}]},
   posts(){const e=EVENTS[0];return[
     {img:BPIC.post,ic:'cam2',tag:'Your night',t:'Were you there?',s:'Share your photos and reels',a:'compose',b:'Post yours'},
