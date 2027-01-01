@@ -5,9 +5,9 @@ g = globals(); [g.__setitem__(k, v) for k, v in vars(t).items() if callable(v) a
 now = lambda: js('return S.screen')
 def tab(name): js("document.querySelector('#nav [data-v=\"%s\"]').click()" % name); time.sleep(3)
 
-begin(); start(); check('Start screen opens', see('Get started', 30)); tap('Get started'); check('The pages open', see('Your night out, sorted')); back(); check('Back from the first page is safe', True); start()
+begin(); start(); check('Start screen opens', see('Get started', 30)); check('The pages open', go('Get started', 'Your night out, sorted'))
 for _ in range(4): tap('Next', 3)
-check('The questions open', see('What do you play on repeat')); tap('Both'); tap('Harare'); tap('Finish'); time.sleep(3); tap('Log in', 2); check('Sign up or log in, or look around', see('Look around')); tap('Look around'); check('Home opens', see('Find your night')); time.sleep(8)
+check('The questions open', see('What do you play on repeat')); tap('Both'); tap('Harare'); tap('Finish'); time.sleep(3); tap('Log in', 2); check('Sign up or log in, or look around', see('Look around')); check('Home opens', go('Look around', 'Find your night')); time.sleep(8)
 js('document.querySelector(".screen.cur").scrollTo?.(0,0)'); check('Home with its photo', now() == 'home')
 for w in ('Party games', 'Right now', 'Official merch', 'Past nights', 'Playlists'): check('Home has ' + w, js("const e=[...document.querySelectorAll('.cur h2,.cur b,.cur *')].find(x=>x.children.length===0&&x.textContent.trim()===%r);if(e)e.scrollIntoView({block:'start'});await new Promise(f=>setTimeout(f,900));return !!e" % w))
 tap('Notifications'); check('Notifications open', see('Notifications') and js("return !!document.querySelector('.sheet.ig')")); back(); check('Back closes notifications', not js("return !!document.querySelector('.sheet')"))

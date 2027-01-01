@@ -15,7 +15,14 @@ final class Walkthrough: XCTestCase {
         print("CHECK|\(ok ? "PASS" : "FAIL")|\(name)"); if !ok { failed.append(name) }
     }
     private func any(_ t: String) -> XCUIElement { app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", t)).firstMatch }
-    private func see(_ t: String, _ wait: TimeInterval = 15) -> Bool { any(t).waitForExistence(timeout: wait) }
+    /* Seen means in front, where a finger could touch it. Pages waiting behind another one do not count. */
+    private func see(_ t: String, _ wait: TimeInterval = 15) -> Bool {
+        let q = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", t)), end = Date().addingTimeInterval(wait)
+        repeat { for e in q.allElementsBoundByIndex.suffix(12).reversed() where e.exists && e.isHittable { return true }; sleep(1) } while Date() < end
+        return false
+    }
+    /* A press can land while a page is still sliding in, so it is pressed again until the next page is there. */
+    private func go(_ t: String, _ next: String) -> Bool { for _ in 0..<4 { sleep(1); tap(t, 6); if see(next, 5) { return true } }; return false }
     @discardableResult private func tap(_ t: String, _ wait: TimeInterval = 10) -> Bool {
         let q = app.webViews.descendants(matching: .any).matching(NSPredicate(format: "(elementType == 9 OR elementType == 39) AND label BEGINSWITH[c] %@", t))
         guard q.firstMatch.waitForExistence(timeout: wait) else { return false }
@@ -29,10 +36,10 @@ final class Walkthrough: XCTestCase {
 
     func testWholeApp() {
         app.launch()
-        check("Start screen opens", see("Get started", 40)); tap("Get started"); check("The pages open", see("Your night out"))
+        check("Start screen opens", see("Get started", 40)); check("The pages open", go("Get started", "Your night out"))
         for _ in 0..<4 { tap("Next", 4) }
-        check("The questions open", see("What do you play on repeat")); tap("Both"); tap("Harare"); tap("Finish"); check("Sign up or log in or look around", see("Look around") || tap("Log in", 3)); tap("Look around")
-        check("Home opens", see("Find your night")); sleep(8); check("Home with its photo", true)
+        check("The questions open", see("What do you play on repeat")); tap("Both"); tap("Harare"); tap("Finish"); if !see("Look around", 4) { tap("Log in", 3) }; check("Sign up or log in or look around", see("Look around"))
+        check("Home opens", go("Look around", "Find your night")); sleep(8); check("Home with its photo", true)
         app.swipeUp(velocity: 500); sleep(2); check("Home lower down", true); app.swipeUp(velocity: 500); sleep(2); check("Home further down", true)
         for _ in 0..<4 { app.swipeDown(velocity: 2500) }
         tap("Notifications"); check("Notifications open", see("Clear") || see("Notifications")); swipeBack(); check("Swiping from the edge closes it", see("Find your night", 5))
@@ -41,7 +48,7 @@ final class Walkthrough: XCTestCase {
         let board = XCUIApplication(bundleIdentifier: "com.apple.springboard"); let yes = board.buttons["Allow While Using App"]; let asked = yes.waitForExistence(timeout: 8); check("Asks for location in the phone's own words", asked); if asked { yes.tap() }
         sleep(18); check("Map opens", see("Find a party"))
         tab("Tickets"); check("Tickets open", see("My tickets")); tap("My tickets"); check("My tickets open", see("No tickets yet"))
-        tab("Merch"); check("Merch opens", see("Official merch")); tap("Caps"); check("Merch kinds work", see("Caps"))
+        tab("Merch"); check("Merch opens", see("Wear the night")); tap("Caps"); check("Merch kinds work", see("Caps"))
         tab("Feed"); sleep(5); check("Feed opens", see("Relive the night")); tap("Music"); sleep(12); check("Music opens", see("Get in the mood")); tab("Feed"); tap("Reels"); sleep(12); check("Reels open", true); tab("Home")
         tab("Profile"); check("Profile opens", see("Edit profile")); tap("Share profile"); sleep(3); check("Sharing or the log in opens", true); closeWeb(); swipeBack()
         app.terminate(); app.launch(); check("Opens straight on Home the next time", see("Find your night", 40))

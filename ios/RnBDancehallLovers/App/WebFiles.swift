@@ -32,8 +32,7 @@ enum WebFiles {
                 prints.append("'sha256-" + Data(SHA256.hash(data: Data(safe.utf8))).base64EncodedString() + "'")
                 out += "<script>" + safe + "</script>"
             } else if let r = Range(m.range(at: 2), in: index), let css = text(bare(String(index[r]))) {
-                let late = index[whole].contains("data-late") ? " media=\"print\" data-late" : ""
-                out += "<style\(late)>" + css + "</style>"
+                out += "<style>" + css + "</style>"
             } else { out += index[whole] }
         }
         out += index[at...]

@@ -31,10 +31,12 @@ def js(code, again=True):
         print('lost the page:', e)
         if again and connect(6): return js(code, False)
 FIND = "const vis=b=>{const r=b.getBoundingClientRect();if(!r.width||!r.height)return false;const s=getComputedStyle(b);return s.visibility!=='hidden'},nm=b=>(b.getAttribute('aria-label')||b.textContent||b.placeholder||'').replace(/\\s+/g,' ').trim().toLowerCase(),T=%s.toLowerCase(),all=[...document.querySelectorAll('button,a,input,[role=button],[data-a]')].filter(vis),el=all.find(b=>nm(b)===T)||all.find(b=>nm(b).startsWith(T));"
+# Seen means in front, where a finger could touch it. Pages waiting behind another one do not count.
+SEE = "const T=%s.toLowerCase(),E=[...document.querySelectorAll('body *')].filter(e=>{if(!e.getBoundingClientRect().width)return false;return [...e.childNodes].some(n=>n.nodeType===3&&n.textContent.toLowerCase().includes(T))||(e.children.length<6&&e.textContent.length<T.length+60&&e.textContent.toLowerCase().includes(T))||((e.getAttribute('aria-label')||'')+' '+(e.placeholder||'')).toLowerCase().includes(T)}).reverse().slice(0,14);for(const e of E){e.scrollIntoView({block:'center',inline:'center'});await new Promise(f=>setTimeout(f,120));const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(h&&(h===e||e.contains(h)||h.contains(e)&&h.textContent.length<e.textContent.length+80))return true}return false"
 def see(text, wait=12):
     end = time.time() + wait
     while True:
-        if js('return (document.body.innerText+" "+[...document.querySelectorAll("[aria-label],input")].filter(e=>e.offsetWidth).map(e=>(e.getAttribute("aria-label")||"")+" "+(e.placeholder||"")).join(" ")).toLowerCase().includes(%s)' % json.dumps(text.lower())): return True
+        if js(SEE % json.dumps(text)): return True
         if time.time() > end: return False
         time.sleep(.7)
 def spot(text): return js(FIND % json.dumps(text) + "if(!el)return null;el.scrollIntoView({block:'center',inline:'center'});await new Promise(f=>setTimeout(f,350));const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,devicePixelRatio,r.width,r.height]")
@@ -45,6 +47,11 @@ def tap(text, wait=10):          # a real finger on the real screen
         if r: adb('shell', 'input', 'tap', str(round(r[0] * r[2])), str(round(r[1] * r[2]))); time.sleep(1.6); return True
         if time.time() > end: return False
         time.sleep(.7)
+def go(text, after):             # pressed again if the page was still sliding in
+    for _ in range(4):
+        time.sleep(1); tap(text, 5)
+        if see(after, 4): return True
+    return False
 def typing(field, text): return tap(field, 6) and (adb('shell', 'input', 'text', text.replace(' ', '%s')), time.sleep(1), True)[-1]
 def hide():
     if 'mInputShown=true' in adb('shell', 'dumpsys', 'input_method'): adb('shell', 'input', 'keyevent', '4'); time.sleep(1)

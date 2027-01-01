@@ -51,7 +51,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           cores: 3
           ram-size: 4096M
-          script: pip install -q websocket-client && APP=zw.co.rnbdancehalllovers.app.debug ACTIVITY=zw.co.rnbdancehalllovers.app.MainActivity ORIGIN=https://app.rnbdancehalllovers.co.zw python3 .github/scripts/android-walk.py
+          script: pip install -q --break-system-packages websocket-client && APP=zw.co.rnbdancehalllovers.app.debug ACTIVITY=zw.co.rnbdancehalllovers.app.MainActivity ORIGIN=https://app.rnbdancehalllovers.co.zw python3 .github/scripts/android-walk.py
       - if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
         run: bash .github/scripts/keep.sh app-test-android

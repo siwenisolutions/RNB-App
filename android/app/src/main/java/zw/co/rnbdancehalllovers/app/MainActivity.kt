@@ -2,6 +2,7 @@ package zw.co.rnbdancehalllovers.app
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -32,6 +33,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import org.json.JSONObject
 import java.io.File
 
@@ -101,6 +103,7 @@ class MainActivity : ComponentActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun open() {
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) { tooOld(); return }
         web = WebView(this)
         web.settings.apply {
             javaScriptEnabled = true; domStorageEnabled = true; mediaPlaybackRequiresUserGesture = false
@@ -116,6 +119,14 @@ class MainActivity : ComponentActivity() {
         WebViewCompat.addDocumentStartJavaScript(web, "window.__phoneStart=$start;" + listOf("phone.js", "app.js").joinToString(";") { assets.open("phone/$it").bufferedReader().readText() }, here)
         root.addView(web, FrameLayout.LayoutParams(-1, -1))
         web.loadUrl(Phone.ORIGIN + "/")
+    }
+
+    /* Android draws the screens with its own browser part, which the Play Store keeps up to date. A phone that never updated it is told how. */
+    private fun tooOld() {
+        if (ready) return
+        ready = true
+        AlertDialog.Builder(this).setTitle("One update needed").setMessage("Please update Android System WebView in the Play Store, then open the app again.").setCancelable(false)
+            .setPositiveButton("Update") { _, _ -> Phone.openOutside(this, Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.webview")); finish() }.show()
     }
 
     /* What the web app asks the phone to do (phone.js). */
