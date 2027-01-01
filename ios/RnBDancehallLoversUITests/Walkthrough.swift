@@ -44,7 +44,7 @@ final class Walkthrough: XCTestCase {
         app.launch()
         check("Start screen opens", see("Get started", 40)); check("The pages open", go("Get started", "Your night out"))
         for _ in 0..<4 { tap("Next", 4) }
-        check("The questions open", see("What do you play on repeat")); tap("Both"); tap("Harare"); tap("Finish"); if !see("Look around", 4) { tap("Log in", 3) }; check("Sign up or log in or look around", see("Look around"))
+        check("The questions open", see("What do you play on repeat")); tap("Both"); tap("Harare"); tap("Finish"); check("Sign up opens", see("Your name")); app.swipeUp(velocity: 700); sleep(1); tap("Log in", 5); check("Sign up or log in or look around", see("Look around"))
         check("Home opens", go("Look around", "Find your night")); sleep(8); check("Home with its photo", true)
         app.swipeUp(velocity: 500); sleep(2); check("Home lower down", true); app.swipeUp(velocity: 500); sleep(2); check("Home further down", true)
         for _ in 0..<4 { app.swipeDown(velocity: 2500) }
