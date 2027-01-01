@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 #if !DEBUG
 import Sentry
 #endif
@@ -107,6 +106,7 @@ struct MainTabs: View {
                 .toolbar(.hidden, for: .navigationBar)
             }
         }
+        .overlay(alignment: .leading) { if !path.isEmpty { EdgeBack { path.removeLast() } } }
         .background { GeometryReader { g in Color.clear.onChange(of: g.safeAreaInsets.top, initial: true) { _, top in if top > 0 { clock = top } } } }
         #if DEBUG
         .task {
@@ -165,10 +165,11 @@ struct TabBar: View {
 }
 
 /* Swiping from the left edge goes back, as everywhere else on an iPhone. Hiding the phone's own bar turns that off. */
-extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
-    override open func viewDidLoad() {
-        super.viewDidLoad()
-        interactivePopGestureRecognizer?.delegate = self
+struct EdgeBack: View {
+    let back: () -> Void
+    var body: some View {
+        Color.clear.frame(width: 18).frame(maxHeight: .infinity).contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 12).onEnded { d in if d.translation.width > 70, d.translation.width > abs(d.translation.height) { back() } })
+            .accessibilityHidden(true)
     }
-    public func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool { viewControllers.count > 1 }
 }

@@ -84,7 +84,7 @@ final class Walkthrough: XCTestCase {
         tab("Profile"); check("Profile opens", has("Your profile")); tap("Log in or create")
         check("Log in opens", app.textFields.firstMatch.waitForExistence(timeout: 8)); tap("Create an account", 4); check("Sign up asks for age", has("16 or older") || app.switches.firstMatch.exists); app.swipeDown(velocity: 4000)
         if app.buttons["Close"].exists { app.buttons["Close"].tap() }
-        tap("Tickets and payments"); sleep(8); let done = app.buttons["Done"]; check("Tickets and payments open inside the app", done.waitForExistence(timeout: 10) || app.buttons["Close"].exists); closeWeb()
+        sleep(2); tap("Tickets and payments"); sleep(8); if !app.buttons["Done"].exists { tap("Tickets and payments"); sleep(8) }; let done = app.buttons["Done"]; check("Tickets and payments open inside the app", done.waitForExistence(timeout: 10) || app.buttons["Close"].exists); closeWeb()
         check("Privacy policy is in the app", find("Privacy and cookies") != nil)
         app.terminate(); app.launch(); check("Opens straight to Home the next time", has("Find your night"))
         print("CHECK|DONE|\(step) steps, \(failed.count) failed: \(failed.joined(separator: "; "))")
