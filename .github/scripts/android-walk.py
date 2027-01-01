@@ -3,6 +3,10 @@ s = importlib.util.spec_from_file_location('t', os.path.join(os.path.dirname(__f
 from types import SimpleNamespace
 g = globals(); [g.__setitem__(k, v) for k, v in vars(t).items() if callable(v) and not k.startswith('_')]
 now = lambda: js('return S.screen')
+# How many colours the top of the real screen shows: a map has many, a blank page a few.
+def colours():
+    import io; from PIL import Image
+    i = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', raw=True))).convert('RGB'); i = i.crop((0, 400, i.width, 1100)); c = len(i.getcolors(1 << 24)); print('COLOURS', c); return c
 def tab(name): js("document.querySelector('#nav [data-v=\"%s\"]').click()" % name); time.sleep(3)
 
 # Someone who has not logged in sees the welcome page each time the app starts, as in the web app.
@@ -30,7 +34,7 @@ tab('home'); js("window.scrollTo(0,0)"); small = js("return [...document.querySe
 adb('shell', 'svc', 'wifi', 'disable'); adb('shell', 'svc', 'data', 'disable'); adb('shell', 'am', 'force-stop', t.P); again(); check('Opens without internet', see('Find your night')); js("A.games();A.game('g2048')"); time.sleep(3); check('2048 plays without internet', js("const d=document.querySelector('.gmf').contentDocument;return !!(d&&d.querySelector('.tile'))")); adb('shell', 'svc', 'wifi', 'enable'); adb('shell', 'svc', 'data', 'enable'); back(); back(); time.sleep(4)
 check('Back on Home leaves the app', (js('return S.screen') == 'home', back(), not front())[-1]); again()
 # Last: pages drawn by other companies, video and the map. This test machine has no graphics card and sometimes stops on them.
-tab('map'); time.sleep(4); ok = system('While using the app|Only this time|Allow'); check('Asks for location in the phone’s own words', ok); time.sleep(20); print('MAP', js("""const m=document.querySelector('#exmap')&&document.querySelector('#exmap')._map;if(!m||!m.on)return 'no map';const er=[];m.on('error',e=>er.push(String(e.error&&e.error.message||e.error).slice(0,160)));const n=()=>{try{return m.queryRenderedFeatures({layers:['road']}).length}catch(e){return 0}};const t=Date.now();window.__roads=0;while(Date.now()-t<30000&&!(window.__roads=n()))await new Promise(f=>setTimeout(f,1000));return JSON.stringify({roads:window.__roads,ms:Date.now()-t,zoom:m.getZoom(),at:m.getCenter(),source:m.isSourceLoaded('omt'),tiles:m.areTilesLoaded(),er})""")); check('Map opens with its streets', see('Find a party') and js('return window.__roads>0')); back(); check('Back goes home', now() == 'home')
+tab('map'); time.sleep(12); ok = system('While using the app|Only this time|Allow'); check('Asks for location in the phone’s own words', ok); time.sleep(20); print('MAP', js("""const m=document.querySelector('#exmap')&&document.querySelector('#exmap')._map;if(!m||!m.on)return 'no map';const er=[];m.on('error',e=>er.push(String(e.error&&e.error.message||e.error).slice(0,160)));const n=()=>{try{return m.queryRenderedFeatures({layers:['road']}).length}catch(e){return 0}};const t=Date.now();window.__roads=0;while(Date.now()-t<30000&&!(window.__roads=n()))await new Promise(f=>setTimeout(f,1000));return JSON.stringify({roads:window.__roads,ms:Date.now()-t,zoom:m.getZoom(),at:m.getCenter(),source:m.isSourceLoaded('omt'),tiles:m.areTilesLoaded(),er})""")); check('Map opens with its streets on the screen', see('Find a party') and js('return window.__roads>0') and colours() > 60); back(); check('Back goes home', now() == 'home')
 tab('feed'); js("A.fview('reels')"); time.sleep(12); check('Reels open', js('return S.fview') == 'reels'); js("A.fview('posts')")
 js('A.games()'); js("A.game('kahoot')"); time.sleep(8); check('Kahoot plays online', see('You are playing online')); tap('Download'); time.sleep(4); check('Download opens the Play Store or its page', not front()); again()
 finish()

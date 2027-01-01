@@ -381,7 +381,8 @@ function initExploreMap(el){
     el._map=map;liveMaps.push(map);map._pins=[];map._key='';
     RDLMap.whenReady(map,()=>{const f=el.parentNode.querySelector('.mapfb');if(f)f.remove()});
     updatePins(map);
-    locateMe(map,false);
+    /* The phone's location question comes after the map is drawn: asked earlier, some Android phones leave the map blank. */
+    let asked=0;const ask=()=>{if(asked++||liveMaps.indexOf(map)<0)return;locateMe(map,false)};map.once('idle',ask);setTimeout(ask,8000);
   }).catch(()=>{el._map=null;mapFail(el,'Map unavailable offline')});
 }
 function updatePins(map){
