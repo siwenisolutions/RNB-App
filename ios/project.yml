@@ -11,8 +11,8 @@ packages:
     exactVersion: 9.38.0
 settings:
   base:
-    MARKETING_VERSION: "1.12.2"
-    CURRENT_PROJECT_VERSION: "18"
+    MARKETING_VERSION: "2.0.0"
+    CURRENT_PROJECT_VERSION: "19"
     SWIFT_VERSION: "5.0"
     SWIFT_STRICT_CONCURRENCY: minimal
     DEVELOPMENT_TEAM: ""            # set your Apple Developer Team ID
@@ -23,10 +23,17 @@ targets:
     platform: iOS
     sources:
       - path: RnBDancehallLovers
+      # The web app itself, and the bridge between it and the phone: copied in as they are.
+      - path: ../public
+        type: folder
+        buildPhase: resources
+      - path: ../phone
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: Sentry
     scheme:
-      testTargets: [RnBDancehallLoversTests, RnBDancehallLoversUITests]
+      testTargets: [RnBDancehallLoversUITests]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: zw.co.rnbdancehalllovers.app
@@ -37,18 +44,6 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_USER_SCRIPT_SANDBOXING: YES
         CODE_SIGN_ENTITLEMENTS: RnBDancehallLovers/Resources/RnBDancehallLovers.entitlements
-  RnBDancehallLoversTests:
-    type: bundle.unit-test
-    platform: iOS
-    sources: [RnBDancehallLoversTests]
-    dependencies:
-      - target: RnBDancehallLovers
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: zw.co.rnbdancehalllovers.app.tests
-        GENERATE_INFOPLIST_FILE: YES
-        BUNDLE_LOADER: $(TEST_HOST)
-        TEST_HOST: $(BUILT_PRODUCTS_DIR)/RnB Dancehall Lovers.app/RnB Dancehall Lovers
   RnBDancehallLoversUITests:
     type: bundle.ui-testing
     platform: iOS

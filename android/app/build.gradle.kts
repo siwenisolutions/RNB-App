@@ -3,8 +3,6 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.kotlin.serialization)
 }
 
 // Release signing comes from android/keystore.properties (never committed) or environment variables in CI.
@@ -25,8 +23,8 @@ android {
         applicationId = "zw.co.rnbdancehalllovers.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 18
-        versionName = "1.12.2"
+        versionCode = 19
+        versionName = "2.0.0"
         buildConfigField("String", "FIREBASE_KEY", "\"$firebaseKey\"")
         buildConfigField("String", "SITE_ORIGIN", "\"https://rnbdancehalllovers.co.zw\"")
     }
@@ -61,38 +59,26 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures {
-        compose = true
         buildConfig = true
     }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
 
+// The web app's own files, packed into the app, and the bridge between it and the phone.
+val webFiles by tasks.registering(Sync::class) {
+    from("../../public") { exclude("_headers") }
+    from("../../phone") { into("phone") }
+    into(layout.buildDirectory.dir("web"))
+}
+android.sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("web"))
+tasks.named("preBuild") { dependsOn(webFiles) }
+
 dependencies {
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.lifecycle.runtime)
-    implementation(libs.androidx.lifecycle.viewmodel)
-    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.activity)
     implementation(libs.androidx.splashscreen)
     implementation(libs.androidx.browser)
-    implementation(libs.androidx.datastore)
     implementation(libs.androidx.webkit)
-    implementation(platform(libs.compose.bom))
-    implementation(libs.compose.ui)
-    implementation(libs.compose.ui.text.google.fonts)
-    implementation(libs.compose.foundation)
-    implementation(libs.compose.material3)
-    implementation(libs.compose.material.icons)
-    implementation(libs.compose.ui.tooling.preview)
-    debugImplementation(libs.compose.ui.tooling)
-    implementation(libs.kotlinx.serialization.json)
-    implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.okhttp)
-    implementation(libs.coil.compose)
-    implementation(libs.media3.exoplayer)
-    implementation(libs.media3.ui)
-    implementation(libs.maplibre)
     implementation(libs.sentry.android)
     implementation(libs.firebase.messaging)
-    testImplementation(libs.junit)
 }

@@ -19,12 +19,28 @@
 		<key>UIImageName</key><string>Logo</string>
 	</dict>
 	<key>UIApplicationSceneManifest</key>
-	<dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key><false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array><dict>
+				<key>UISceneConfigurationName</key><string>Main</string>
+				<key>UISceneDelegateClassName</key><string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+			</dict></array>
+		</dict>
+	</dict>
 	<key>UISupportedInterfaceOrientations</key>
 	<array><string>UIInterfaceOrientationPortrait</string></array>
 	<key>UIUserInterfaceStyle</key><string>Light</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your location is used only to show the nights closest to you on the map.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera is used when you take a photo or video for a post, a story or your profile.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The microphone is used when you film a video for a post or a story.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Photos are added only when you choose to save one.</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array><string>spotify</string><string>whatsapp</string><string>youtube</string></array>
 	<!-- HTTPS only (App Transport Security defaults); no exceptions. -->

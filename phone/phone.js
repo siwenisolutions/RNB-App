@@ -17,6 +17,18 @@
   P.edges = (t, b) => { const s = document.documentElement && document.documentElement.style; if (s) { s.setProperty('--sat', t + 'px'); s.setProperty('--sab', b + 'px'); } };
   if (android) { P.edges(start.top || 0, start.bottom || 0); document.addEventListener('DOMContentLoaded', () => P.edges(start.top || 0, start.bottom || 0)); }
 
+  /* iPhone only: files the page asks for later (the map, the logo, icons) are inside the app and handed over here. */
+  if (window.__phoneFiles) {
+    const F = window.__phoneFiles, made = {}; delete window.__phoneFiles;
+    const mine = v => { let u; try { u = new URL(v, location.href); } catch (e) { return v; } const f = u.origin === location.origin && F[u.pathname]; if (!f) return v; return made[u.pathname] = made[u.pathname] || URL.createObjectURL(new Blob([Uint8Array.from(atob(f[1]), c => c.charCodeAt(0))], { type: f[0] })); };
+    for (const C of [HTMLScriptElement, HTMLImageElement]) { const d = Object.getOwnPropertyDescriptor(C.prototype, 'src'); Object.defineProperty(C.prototype, 'src', { ...d, set(v) { d.set.call(this, mine(v)); } }); }
+    /* A stylesheet is put into the page itself: the page's own rules allow that, and not a stylesheet from elsewhere. */
+    const add = Node.prototype.appendChild, css = n => { if (!(n instanceof HTMLLinkElement) || n.rel !== 'stylesheet') return null; const f = F[new URL(n.href, location.href).pathname]; if (!f) return null; const s = document.createElement('style'); s.textContent = new TextDecoder().decode(Uint8Array.from(atob(f[1]), c => c.charCodeAt(0))); setTimeout(() => n.onload && n.onload()); return s; };
+    Node.prototype.appendChild = function (n) { const s = css(n); return s ? (add.call(this, s), n) : add.call(this, n); };
+    const swap = e => e.querySelectorAll && [e, ...e.querySelectorAll('img[src]')].forEach(i => { if (i.tagName !== 'IMG') return; const v = i.getAttribute('src'); if (v && !/^(https?|data|blob):/.test(v)) i.src = v; });
+    new MutationObserver(l => l.forEach(m => m.type === 'attributes' ? swap(m.target) : m.addedNodes.forEach(swap))).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+  }
+
   /* ----- sharing, saving and opening ----- */
   if (android) {
     put(navigator, 'canShare', d => !(d && d.files && d.files.length));

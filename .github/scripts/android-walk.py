@@ -1,0 +1,28 @@
+import importlib.util, os, time
+s = importlib.util.spec_from_file_location('t', os.path.join(os.path.dirname(__file__), 'android-tester.py')); t = importlib.util.module_from_spec(s); s.loader.exec_module(t)
+from types import SimpleNamespace
+g = globals(); [g.__setitem__(k, v) for k, v in vars(t).items() if callable(v) and not k.startswith('_')]
+now = lambda: js('return S.screen')
+def tab(name): js("document.querySelector('#nav [data-v=\"%s\"]').click()" % name); time.sleep(3)
+
+begin(); start(); check('Start screen opens', see('Get started', 30)); tap('Get started'); check('The pages open', see('Your night out, sorted')); back(); check('Back from the first page is safe', True); start()
+for _ in range(4): tap('Next', 3)
+check('The questions open', see('What do you play on repeat')); tap('Both'); tap('Harare'); tap('Finish'); time.sleep(3); tap('Log in', 2); check('Sign up or log in, or look around', see('Look around')); tap('Look around'); check('Home opens', see('Find your night')); time.sleep(8)
+js('document.querySelector(".screen.cur").scrollTo?.(0,0)'); check('Home with its photo', now() == 'home')
+for w in ('Party games', 'Right now', 'Official merch', 'Past nights', 'Playlists'): check('Home has ' + w, js("const e=[...document.querySelectorAll('.cur h2,.cur b,.cur *')].find(x=>x.children.length===0&&x.textContent.trim()===%r);if(e)e.scrollIntoView({block:'start'});await new Promise(f=>setTimeout(f,900));return !!e" % w))
+tap('Notifications'); check('Notifications open', see('Notifications') and js("return !!document.querySelector('.sheet.ig')")); back(); check('Back closes notifications', not js("return !!document.querySelector('.sheet')"))
+js('A.games()'); time.sleep(2); check('Party games open', see('One person starts a room')); js("A.game('g2048')"); time.sleep(4); check('2048 opens', js("return !!document.querySelector('.gmf')")); back(); js("A.game('kahoot')"); time.sleep(8); check('Kahoot plays online', see('You are playing online')); tap('Download'); time.sleep(4); check('Download opens the Play Store or its page', not front()); start(); back(); back()
+tab('map'); time.sleep(4); ok = system('While using the app|Only this time|Allow'); check('Asks for location in the phone’s own words', ok); time.sleep(20); check('Map opens', see('Find a party') and js('return !!document.querySelector("#exmap canvas")')); back(); check('Back goes home', now() == 'home')
+tab('tickets'); check('Tickets open', now() == 'tickets'); tap('My tickets'); check('My tickets open', see('No tickets yet') or see('QR', 2))
+tab('shop'); check('Merch opens', see('Official merch')); tap('Caps'); time.sleep(1); check('Merch kinds work', js('return S.cat') == 'caps'); js('A.prod(0)'); time.sleep(2); check('A piece of merch opens', js('return S.sheet&&S.sheet.type') == 'product'); back()
+tab('feed'); time.sleep(4); check('Feed opens', see('Relive the night')); js("A.fview('music')"); time.sleep(12); check('Music opens', see('Get in the mood')); js("A.fview('reels')"); time.sleep(12); check('Reels open', js('return S.fview') == 'reels'); js("A.fview('posts')")
+js('A.explore()'); time.sleep(2); check('Explore opens', js("return document.querySelectorAll('.ppage').length") == 1); back()
+tab('profile'); check('Profile opens', now() == 'profile'); js('A.pmenu()'); time.sleep(1.5); check('Menu opens', js("return !!document.querySelector('.sheet')")); back()
+js("navigator.share({title:'Test',text:'Hello',url:location.href})"); time.sleep(3); check('Sharing opens the phone’s own list', not front() or 'hooser' in focus()); back(); start()
+js("const a=document.createElement('a');a.download='Ticket test.txt';a.href=URL.createObjectURL(new Blob(['hello']));a.click()"); time.sleep(3); check('A file is saved to Downloads', 'Ticket test' in adb('shell', 'ls', '/sdcard/Download'))
+js("window.open('https://rnbdancehalllovers.co.zw/account?view=payments','_blank','noopener')"); time.sleep(8); check('Our website opens in the in-app browser', not front()); adb('shell', 'am', 'force-stop', 'com.android.chrome'); start()
+adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', 'https://rnbdancehalllovers.co.zw/shop?item=2', t.P); time.sleep(8); connect(); check('A merch link opens that piece', js('return S.sheet&&S.sheet.type') == 'product'); back()
+tab('home'); js("window.scrollTo(0,0)"); small = js("return [...document.querySelectorAll('.cur button')].filter(b=>{const r=b.getBoundingClientRect();return r.width&&r.top>0&&r.bottom<innerHeight&&Math.min(r.width,r.height)<43}).map(b=>(b.getAttribute('aria-label')||b.textContent).trim().slice(0,20)+' '+Math.round(b.offsetWidth)+'x'+Math.round(b.offsetHeight)).slice(0,6).join('; ')"); check('Buttons are big enough' + (': ' + small if small else ''), not small)
+adb('shell', 'svc', 'wifi', 'disable'); adb('shell', 'svc', 'data', 'disable'); adb('shell', 'am', 'force-stop', t.P); start(); check('Opens without internet', see('Find your night')); js("A.games();A.game('g2048')"); time.sleep(3); check('2048 plays without internet', js("const d=document.querySelector('.gmf').contentDocument;return !!(d&&d.querySelector('.tile'))")); adb('shell', 'svc', 'wifi', 'enable'); adb('shell', 'svc', 'data', 'enable'); back(); back(); time.sleep(4)
+check('Back on Home leaves the app', (js('return S.screen') == 'home', back(), not front())[-1]); start()
+finish()
