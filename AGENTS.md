@@ -26,7 +26,7 @@ These are the **R&B Dancehall Lovers** apps: the web app in `public/`, Android i
 
 ## Seasonal themes
 
-`season.js` picks the theme from the date in Zimbabwe (New Year, Christmas, Valentine's, Easter, Independence Day, Halloween). It only adds decoration; it never changes layout or brand colours. The same file is used in the website, the R&B app and Mukoto. Change it in one place and copy it to the others. Preview any season with `?season=christmas`.
+`season.js` picks the theme from the date in Zimbabwe (Christmas, Valentine's, Easter, Independence Day, Halloween). It only adds decoration; it never changes layout or brand colours. The same file is used in the website, the R&B app and Mukoto. Change it in one place and copy it to the others. Preview any season with `?season=christmas`.
 
 ## This project
 
