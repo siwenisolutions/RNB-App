@@ -75,7 +75,7 @@ const nameOf=a=>{if(a.official){const q=PEOPLE[0];q[4]=a.id;q[1]=a.handle||q[1];
   q[3]=a.photo?SITE_ORIGIN+a.photo:'';return q[0]};
 
 /* ---- the feed ---- */
-const mediaOf=m=>({url:SITE_ORIGIN+'/media/'+m.id+(m.mime.startsWith('image/')?'.webp':''),type:m.mime.startsWith('video/')?'video':'image',css:m.filter||''});
+const mediaOf=m=>({url:SITE_ORIGIN+'/media/'+m.id+(m.mime.startsWith('image/')?'.webp':'')+(m.k?'?k='+m.k:''),type:m.mime.startsWith('video/')?'video':'image',css:m.filter||''});
 function fromServer(p){
   const ms=p.media.map(mediaOf),f=ms[0]||{},e=p.event_id?EVENTS.concat(PAST).find(x=>x.id===p.event_id):null,pr=p.product_id?PRODUCTS.find(x=>x.siteId===p.product_id):null;
   return{id:p.key,kind:p.kind,u:p.mine?'You':nameOf(p.author),ts:Date.parse(p.at),loc:p.place,g:[G.a,G.b,G.c,G.d][p.id%4],cap:p.caption,track:p.track||undefined,

@@ -36,7 +36,7 @@
   window.BIZ_CATS=['Event organiser','Venue','Artist','DJ','Brand'];
   function openOrgForm(){
     const pg=openPage('orgnew',()=>({title:'Business',right:`<button class="btn sm" data-a="orgsave">Open</button>`,html:`<div style="padding:8px 20px 120px">
-      <div style="text-align:center;margin:6px 0 18px"><span class="orgav big"><img src="logo.png" alt=""></span><p class="mute" style="font-size:14px;line-height:1.45;margin:12px 10px 0">You are invited to run a business account. It has its own name, photo and followers, apart from your personal account. You can change these details later.</p></div>
+      <div style="text-align:center;margin:6px 0 18px"><span class="orgav big"><img src="logo.webp" alt=""></span><p class="mute" style="font-size:14px;line-height:1.45;margin:12px 10px 0">You are invited to run a business account. It has its own name, photo and followers, apart from your personal account. You can change these details later.</p></div>
       <div class="efl"><label for="og-n">Business or stage name</label><input id="og-n" maxlength="60" autocomplete="organization"></div>
       <div class="efl"><label for="og-c">Category</label><select id="og-c">${BIZ_CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
       <div class="efl"><label for="og-b">Bio</label><textarea id="og-b" maxlength="150" placeholder="What you run, where and when"></textarea></div>

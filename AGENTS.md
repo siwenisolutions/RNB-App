@@ -57,3 +57,8 @@ These are the **R&B Dancehall Lovers** apps: the web app in `public/`, Android i
 - **Picture banners** are in banner.js, one list per screen, with real photos only.
 - **Reels must play inside the app.** Instagram does not allow that, so its links are left out. The start screen (onboarding.js) is drifting photos of our nights with the logo, no slogan; it stays up with Get started and Log in until someone is logged in. After it come four bright pages, then three questions whose answers (`S.prefs`) order Home and pick the music. Build new screens from `topBar`, `pageTitle`, `secHead`, `roundBtn` (app.js), `.htags`, `.hc`, `.evc`, `.pr`.
 - Items without a price open WhatsApp. Items with a price open the checkout.
+
+## Added 2 January 2027
+- Every `<script>` in `public/index.html` has `defer`, so they download together instead of one after the other. Keep it, and keep their order.
+- Browsers keep `/js/*` for a year. A change only reaches people when every `?v=` in `public/index.html` is raised.
+- Any text from the website or from another person goes through `esc()` where it is shown. Post media sends `k`; add it to the picture's address (`mediaOf` in `social.js`).

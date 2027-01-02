@@ -166,7 +166,7 @@ function crStory(){
   ${cr.track?`<button class="crlink mus" data-a="crtrackx" aria-label="Remove music">${svg('music','style="width:16px;height:16px"')}${esc(cr.track.title)} · ${esc(cr.track.artist)}</button>`:''}
   <div class="crsbot">${cr.showFilters&&it.type!=='text'?`<div class="crfs sm">${FILTERS.map(f=>crThumb(f,it)).join('')}</div>`:''}
     <div class="row" style="gap:10px;padding:0 16px">
-      <button class="crpost" data-a="crshare" style="flex:1"><span class="crav"><img src="logo.png" alt=""></span>Your story</button>
+      <button class="crpost" data-a="crshare" style="flex:1"><span class="crav"><img src="logo.webp" alt=""></span>Your story</button>
       <button class="crpost go" data-a="crshare" aria-label="Share story">${svg('arrow','style="width:22px;height:22px"')}</button>
     </div></div></div>`;
 }

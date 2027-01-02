@@ -12,9 +12,9 @@ S.follow={}; /* name: 1, from the server (social.js) */
 S.pset=load('rdl_pset',{private:false,sound:true});
 S.prof=Object.assign({cat:'',link:'',photo:''},S.prof);
 const fmtN=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e4?Math.round(n/1e3)+'K':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+'K':String(n);
-const avatar=(sz,ring,extra='')=>{const P=S.prof,inner=P.photo?`<img src="${P.photo}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:S.as?`<img src="logo.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;background:#000">`:svg('user',`style="width:${Math.round(sz*.42)}px;height:${Math.round(sz*.42)}px;color:#fff"`);
+const avatar=(sz,ring,extra='')=>{const P=S.prof,inner=P.photo?`<img src="${P.photo}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:S.as?`<img src="logo.webp" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;background:#000">`:svg('user',`style="width:${Math.round(sz*.42)}px;height:${Math.round(sz*.42)}px;color:#fff"`);
   return `<span class="pav2 ${ring?'ring':''}" style="width:${sz}px;height:${sz}px;${extra}"><span class="pnn">${inner}</span></span>`};
-const pAv=(g,n,sz=48)=>`<span class="pa" style="width:${sz}px;height:${sz}px;background:${isOfficial(n)?'#000':g};font-size:${Math.round(sz/2.7)}px;position:relative;overflow:hidden">${esc(n.slice(0,1))}${(src=>src?`<img src="${esc(src)}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" data-rm>`:'')((PEOPLE.find(x=>x[0]===n)||[])[3]||(isOfficial(n)?'logo.png':''))}</span>`;
+const pAv=(g,n,sz=48)=>`<span class="pa" style="width:${sz}px;height:${sz}px;background:${isOfficial(n)?'#000':g};font-size:${Math.round(sz/2.7)}px;position:relative;overflow:hidden">${esc(n.slice(0,1))}${(src=>src?`<img src="${esc(src)}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" data-rm>`:'')((PEOPLE.find(x=>x[0]===n)||[])[3]||(isOfficial(n)?'logo.webp':''))}</span>`;
 const myItems=()=>S.posts.filter(p=>(p.u==='You'||S.as&&!p.ad&&isOfficial(p.u))&&p.kind!=='reel') /* the R&B account also has the website's posts */.map(p=>({id:p.id,kind:'post',p})).concat(S.reels.filter(r=>r.u==='You').map(r=>({id:r.id,kind:'reel',p:r}))).sort((a,b)=>b.p.ts-a.p.ts);
 
 /* ---- page overlays ---- */
