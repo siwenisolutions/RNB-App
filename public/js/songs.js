@@ -45,7 +45,7 @@ const openArtists=()=>openPage('pnms',()=>({title:'Artists',html:`<div class="sg
 S.msq='';S.msn=30;
 function musicHTML(){
   const M=RDLMusic,segs=[['all','All'],['rnb','R&B'],['dancehall','Dancehall']],mine=g=>S.mf==='all'||g===S.mf;
-  const head=`${secHead('search','Search','','','','Look up any R&amp;B or dancehall song or artist')}${askBar('musq','Search songs and artists','Search R&B and dancehall songs and artists',S.msq,'enterkeyhint="search"')}`;
+  const head=`${secHead('search','Search','','','','Look up any R&amp;B or dancehall song or artist')}${askBar('musq','Search songs and artists','Search R&B and dancehall songs and artists',S.msq,'enterkeyhint="search"')}${feedBtns()}`;
   if(S.msq.trim())return `<div class="spf">${head}<div id="musres">${findHTML()}</div></div>`;
   const lists=PLAYLISTS.filter(p=>mine(p.k)),T=M.top.map(songAt).filter(t=>mine(t.genre));
   const wait=(n,r)=>Array(n).fill(`<span class="skel scv ${r?'round':''}"><span class="sart"></span></span>`).join('');

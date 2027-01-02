@@ -89,7 +89,9 @@ const hIc=n=>I[n]?svg(n,`data-hi style="width:20px;height:20px;flex:none"`):'';
 /* The parts every screen is built from: the bar with the logo, a page title, and a section heading. */
 const topBar=(right,left='')=>`<div class="row between tbar rise" style="--i:0"><div class="row" style="gap:12px;min-width:0">${logo(LOGO_H)}${left}</div><div class="row" style="gap:8px;flex:none">${right}</div></div>`;
 /* The picture header of Home, Feed, Tickets and Merch: a night's photo, white words and round-ended buttons, with the light page curving over its foot. */
-const heroTop=(o)=>`<header class="hero rise" style="--i:0"><div class="hbg">${bg(G.b,o.img,900)}</div>${topBar(o.right)}<h1>${o.t}</h1><p>${o.s}</p><div class="hbtns">${o.btns}</div></header>`;
+const heroTop=(o)=>`<header class="hero rise" style="--i:0"><div class="hbg">${bg(G.b,o.img,900)}</div>${topBar(o.right)}<h1>${o.t}</h1><p>${o.s}</p>${o.btns?`<div class="hbtns">${o.btns}</div>`:''}</header>`;
+/* The same round-ended buttons on the light page, under a search bar or a heading. */
+const pageBtns=h=>`<div class="hbtns low rise" style="--i:1">${h}</div>`;
 /* on: pink, the main button or the chosen part. Icon only when there is no word; the label is read out. */
 const heroBtn=(ic,l,a,v,on,o={})=>`<button class="hbtn ${on?'on':''} ${o.word===false?'ico':''}" data-a="${a}" ${v!=null?`data-v="${esc(String(v))}"`:''} ${o.pick?`aria-pressed="${!!on}"`:''} aria-label="${l}">${svg(ic)}${o.word===false?'':l}${o.n?`<u>${o.n}</u>`:''}</button>`;
 const heroGo=(ic,l,a,v)=>`<button class="hgo" data-a="${a}" ${v?`data-v="${v}"`:''} aria-label="${l}">${svg(ic)}</button>`;
@@ -139,14 +141,15 @@ function bell(){return `<button class="circ" data-a="notif" aria-label="Notifica
 /* Daytime photos of our own events behind the top of each section. */
 const HERO={home:'m:720',feed:'m:702',music:'m:653',tickets:'m:642',shop:'m:638'};
 const FPARTS=[['posts','grid','Posts'],['reels','reels','Reels'],['music','music','Music']];
+/* Posts, Reels, Music and Find people, under the search bar of Feed and Music */
+const feedBtns=()=>pageBtns(FPARTS.map(([c,i,l])=>heroBtn(i,l,'fview',c,S.fview===c,{pick:1,word:false})).join('')+heroGo('userplus','Find people','pfind'));
 const SCREENS={
 home(){
   const list=exploreList(),e=EVENTS.find(myCity)||EVENTS[0],nights=PAST.filter(x=>x.photos.length>=4).slice(0,8),
    cats=[['all','grid','All'],['rnb','music','R&amp;B'],['dancehall','wave','Dancehall']],
    quick=[['ticket','Tickets','tab','tickets'],['reels','Reels','goreels',''],['disc','Music','gomusic',''],['bag','Merch','tab','shop'],['game','Games','games',''],['sparkle','Plan my night','vibe','']];
   const wants=x=>S.prefs.want.includes(x[3]||x[2].replace('go',''))?0:1;quick.sort((a,b)=>wants(a)-wants(b));
-  return `${heroTop({img:HERO.home,right:bell()+meBtn(),t:e?esc(e.city)+'? Say less.':'Say less.',s:e?esc(e.name)+'<br>'+fmtDate(e.iso)+' · '+esc(e.venue):'New dates are on the way.',
-    btns:(e?heroBtn('ticket','Get tickets','evinfo',e.id,true):heroBtn('ticket','See tickets','tab','tickets',true))+heroBtn('cam2','See photos','gofeed','')+heroGo('pin','Map','tab','map')})}
+  return `${heroTop({img:HERO.home,right:bell()+meBtn(),t:e?esc(e.city)+'? Say less.':'Say less.',s:e?esc(e.name)+'<br>'+fmtDate(e.iso)+' · '+esc(e.venue):'New dates are on the way.',btns:heroGo('pin','Map','tab','map')})}
   ${secHead('search','Search','','','','Look up an event, a venue or a city')}
   ${askBar('exq','Search events and venues','Search events',S.q||'')}
   ${secHead('sparkle','Find your night','','','','Pick a sound, or jump to a section')}
@@ -207,10 +210,9 @@ feed(){
     return `<div class="rtop">${topBar(acts,tabs)}</div>
     <div class="reels" id="reels">${pageReels().map(r=>reelHTML(r)).join('')||'<p class="rnone">New videos from our nights appear here.</p>'}</div>`;
   }
-  const mus=v==='music',head=heroTop({img:mus?HERO.music:HERO.feed,right:acts,t:mus?'Get in the mood':'Relive the night',s:mus?'R&amp;B, dancehall and old school,<br>all in one place.':'Photos, reels and stories<br>from our nights.',
-    btns:FPARTS.map(([c,i,l])=>heroBtn(i,l,'fview',c,v===c,{pick:1,word:false})).join('')+heroGo('userplus','Find people','pfind')});
+  const mus=v==='music',head=heroTop({img:mus?HERO.music:HERO.feed,right:acts,t:mus?'Get in the mood':'Relive the night',s:mus?'R&amp;B, dancehall and old school,<br>all in one place.':'Photos, reels and stories<br>from our nights.',});
   if(v==='music')return head+musicHTML();
-  return head+secHead('search','Search','','','','Find people, posts, reels and events')+`<button class="ask xbar rise" data-a="explore" style="--i:1">${svg('search')}<span>Search people, posts, reels</span><i class="go">${svg('go')}</i></button>
+  return head+secHead('search','Search','','','','Find people, posts, reels and events')+`<button class="ask xbar rise" data-a="explore" style="--i:1">${svg('search')}<span>Search people, posts, reels</span><i class="go">${svg('go')}</i></button>${feedBtns()}
   ${S.who?`<div class="htags rise" style="--i:1">${[['all','All posts'],['following','Following']].map(([c,l])=>`<button class="${S.ffeed===c?'on':''}" data-a="ffeed" data-v="${c}" aria-pressed="${S.ffeed===c}">${l}</button>`).join('')}</div>`:''}
   ${secHead('cam2','Stories','','','','Tap a circle to watch, or add your own')}<div class="stries rise" style="--i:1">${STORIES.map(([n,g,im],i)=>`<button class="stry ${i===0&&!S.myStories.length?'me':''} ${storySeen(i)?'seen':''}" data-a="story" data-v="${i}" aria-label="${i===0?'Your story':'Story by '+esc(n)}"><span class="ringo"><span class="ringi">${bg(g,i===0&&S.myStories.length?storyPic(S.myStories[0]):im,200)}</span>${i===0?`<span class="plus" data-a="newstory" aria-label="Add to your story">${svg('plus','style="width:11px;height:11px;stroke-width:3.4"')}</span>`:''}</span><b>${esc(n)}</b></button>`).join('')}</div>
   ${secHead('bolt','Highlights','','','','What to do next, swipe for more')}${banners('posts')}
@@ -222,8 +224,8 @@ feed(){
 },
 shop(){
   const list=PRODUCTS.map((p,i)=>({...p,i})).filter(p=>S.cat==='all'||p.k===S.cat);
-  return `${heroTop({img:HERO.shop,right:bell()+roundBtn('bag','cart','Cart, '+cartCount()+' items','',cartCount()),t:'Official merch',s:'Wear the night.<br>'+PRODUCTS.length+' pieces from R&amp;B Dancehall Lovers.',
-    btns:[['all','grid','All'],['jerseys','shirt','Jerseys'],['caps','capi','Caps'],['accessories','bag','Accessories']].map(([c,i,l])=>heroBtn(i,l,'cat',c,S.cat===c,{pick:1})).join('')})}
+  return `${heroTop({img:HERO.shop,right:bell()+roundBtn('bag','cart','Cart, '+cartCount()+' items','',cartCount()),t:'Official merch',s:'Wear the night.<br>'+PRODUCTS.length+' pieces from R&amp;B Dancehall Lovers.',})}
+  ${secHead('shirt','Shop by type','','','','Pick what you are looking for')}${pageBtns([['all','grid','All'],['jerseys','shirt','Jerseys'],['caps','capi','Caps'],['accessories','bag','Accessories']].map(([c,i,l])=>heroBtn(i,l,'cat',c,S.cat===c,{pick:1})).join(''))}
   ${secHead('bolt','Featured','','','','A closer look at the newest pieces')}${banners('merch')}
   ${secHead('bag',{all:'All pieces',jerseys:'Jerseys',caps:'Caps',accessories:'Accessories'}[S.cat],'','','','Tap a piece for photos, sizes and price')}
   ${list.length?`<div class="prg rise" style="--i:2">${list.map(p=>`<div class="pr"><button class="pim" data-a="prod" data-v="${p.i}" aria-label="${esc(p.n)}">${bg(p.g,p.img,600)}</button>${prodMarks(p)}<b>${esc(p.n)}</b><span class="${p.p&&p.inStock?'prp':'mute'}">${!p.inStock?'Sold out':p.p?'$'+p.p:'Ask for the price'}</span></div>`).join('')}</div>`:'<div class="empty">Nothing here yet.</div>'}
@@ -323,7 +325,7 @@ function mount(name,dir){
   const a=el.animate(na,opt);
   a.onfinish=()=>{old.remove();el.style.zIndex='';el.style.boxShadow='';a.cancel();gcMaps()};
 }
-function tab(n){if(typeof closeAllPages==='function'&&document.querySelector('.ppage'))closeAllPages();if(S.sheet)closeSheet(true);if(typeof dr!=='undefined'&&dr)closeDirections();if(typeof tk!=='undefined'&&tk)closeTrack();if(n==='tickets'&&typeof syncOwnOrders==='function')syncOwnOrders();if(n===S.screen&&S.stack.length<=1)return;S.stack=[n];mount(n,'tab')}
+function tab(n){if(cr&&cr.mode==='merch')closeCreate();if(typeof closeAllPages==='function'&&document.querySelector('.ppage'))closeAllPages();if(S.sheet)closeSheet(true);if(typeof dr!=='undefined'&&dr)closeDirections();if(typeof tk!=='undefined'&&tk)closeTrack();if(n==='tickets'&&typeof syncOwnOrders==='function')syncOwnOrders();if(n===S.screen&&S.stack.length<=1)return;S.stack=[n];mount(n,'tab')}
 function push(n){S.stack.push(n);history.pushState({d:S.stack.length},'');mount(n,'push')}
 function back(){if(S.stack.length>1)history.back()}
 addEventListener('popstate',()=>{if(S.stack.length>1){S.stack.pop();mount(S.stack[S.stack.length-1],'pop')}});

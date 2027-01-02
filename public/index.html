@@ -662,6 +662,8 @@ html,body,button,a,[data-a],[role=button]{touch-action:manipulation}
 .hbtns{display:flex;gap:8px;margin:18px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none}.hbtns::-webkit-scrollbar{display:none}
 .hbtn{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 16px;border-radius:99px;background:#fff;color:#000;font-size:15px;font-weight:700;white-space:nowrap}.hbtn.on{background:var(--pink)}.hbtn .ic{width:18px;height:18px;flex:none}.hbtn.ico .ic{width:22px;height:22px}
 .hbtn u{min-width:18px;padding:0 5px;border-radius:99px;background:var(--lime);color:#000;font-size:11px;line-height:18px;text-decoration:none}
+.hbtns.low{margin:0 -16px 12px;padding:2px 16px}.hbtns>.hgo:only-child{margin-left:auto}
+.ofbody{padding:14px 16px 120px}.ofbody .efl{margin:12px 0 0}.ofrow{display:flex;gap:10px}.ofrow .efl{flex:1;min-width:0}.orgimg{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:190px;border-radius:26px;overflow:hidden;background:#fff;border:1px solid var(--line);color:#000;cursor:pointer;font-size:13px}.orgimg b{font-size:17px}.orgimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hgo{flex:none;width:46px;height:46px;border-radius:50%;background:var(--lime);color:#000;display:flex;align-items:center;justify-content:center}.hgo .ic{width:20px;height:20px}
 .ptitle{display:flex;align-items:center;gap:9px;margin:0;font-size:30px;font-weight:800;letter-spacing:-.03em}.ptitle .ic{width:24px;height:24px}
 .va{font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;min-height:44px;color:#000}
@@ -698,7 +700,7 @@ html,body,button,a,[data-a],[role=button]{touch-action:manipulation}
 #nav{position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:6px;padding:7px;border-radius:999px;background:#fff;box-shadow:0 8px 26px #0003;z-index:20}
 #nav button{position:relative;width:46px;height:46px;border-radius:50%;color:#000;display:flex;align-items:center;justify-content:center;transition:background-color .25s,color .25s,transform .16s}#nav button.on{background:var(--lime)}#nav button:active{transform:scale(.88)}#nav .ic{width:22px;height:22px}
 #nav .cbadge{top:0;right:-1px}
-#app:has(.ppage):not(:has(.sheet-wrap)) #nav{z-index:64}
+#app:has(.ppage):not(:has(.sheet-wrap)) #nav,#app:has(.create .ofbody):not(:has(.sheet-wrap)) #nav{z-index:64}
 /* feed */
 .ftxt{display:flex;gap:4px;align-items:center}.ftxt button{position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#8a8a8f}.ftxt .ic{width:25px;height:25px}.ftxt button.on{color:#000}.ftxt button.on::after{content:'';position:absolute;left:12px;right:12px;bottom:2px;height:3px;border-radius:3px;background:currentColor}.rtop .ftxt button.on{color:#fff}
 .rtop{position:absolute;left:0;right:0;top:0;z-index:3;padding:max(14px,env(safe-area-inset-top)) 16px 30px;background:linear-gradient(#000c,#0000);pointer-events:none}.rtop button{pointer-events:auto}.rtop .ftxt button{color:#ffffffa6}.rtop .circ{background:#0009;color:#fff;box-shadow:none}
@@ -878,39 +880,39 @@ html,body,button,a,[data-a],[role=button]{touch-action:manipulation}
   <div id="layer"></div>
   <div id="splash" role="img" aria-label="RNB Dancehall Lovers"></div>
 </div>
-<script defer src="js/errors.js?v=20270102c"></script>
-<script defer src="js/season.js?v=20270102c"></script>
-<script defer src="js/security.js?v=20270102c"></script>
-<script defer src="vendor/qrcode.js?v=20270102c"></script>
-<script defer src="js/data.js?v=20270102c"></script>
-<script defer src="js/snapshot.js?v=20270102c"></script>
-<script defer src="js/site.js?v=20270102c"></script>
-<script defer src="js/links.js?v=20270102c"></script>
-<script defer src="js/qr.js?v=20270102c"></script>
-<script defer src="js/receipt.js?v=20270102c"></script>
-<script defer src="js/pay.js?v=20270102c"></script>
-<script defer src="js/music.js?v=20270102c"></script>
-<script defer src="js/map.js?v=20270102c"></script>
-<script defer src="js/onboarding.js?v=20270102c"></script>
-<script defer src="js/app.js?v=20270102c"></script>
-<script defer src="js/songs.js?v=20270102c"></script>
-<script defer src="js/games.js?v=20270102c"></script>
-<script defer src="js/banner.js?v=20270102c"></script>
-<script defer src="js/site-ui.js?v=20270102c"></script>
-<script defer src="js/create.js?v=20270102c"></script>
-<script defer src="js/notify.js?v=20270102c"></script>
-<script defer src="js/profile.js?v=20270102c"></script>
-<script defer src="js/social.js?v=20270102c"></script>
-<script defer src="js/posts.js?v=20270102c"></script>
-<script defer src="js/reels.js?v=20270102c"></script>
-<script defer src="js/users.js?v=20270102c"></script>
-<script defer src="js/player.js?v=20270102c"></script>
-<script defer src="js/business.js?v=20270102c"></script>
-<script defer src="js/organiser.js?v=20270102c"></script>
-<script defer src="js/vendors.js?v=20270102c"></script>
-<script defer src="js/auth.js?v=20270102c"></script>
-<script defer src="js/explore.js?v=20270102c"></script>
-<script defer src="js/popup.js?v=20270102c"></script>
-<script defer src="js/guard.js?v=20270102c"></script>
+<script defer src="js/errors.js?v=20270102d"></script>
+<script defer src="js/season.js?v=20270102d"></script>
+<script defer src="js/security.js?v=20270102d"></script>
+<script defer src="vendor/qrcode.js?v=20270102d"></script>
+<script defer src="js/data.js?v=20270102d"></script>
+<script defer src="js/snapshot.js?v=20270102d"></script>
+<script defer src="js/site.js?v=20270102d"></script>
+<script defer src="js/links.js?v=20270102d"></script>
+<script defer src="js/qr.js?v=20270102d"></script>
+<script defer src="js/receipt.js?v=20270102d"></script>
+<script defer src="js/pay.js?v=20270102d"></script>
+<script defer src="js/music.js?v=20270102d"></script>
+<script defer src="js/map.js?v=20270102d"></script>
+<script defer src="js/onboarding.js?v=20270102d"></script>
+<script defer src="js/app.js?v=20270102d"></script>
+<script defer src="js/songs.js?v=20270102d"></script>
+<script defer src="js/games.js?v=20270102d"></script>
+<script defer src="js/banner.js?v=20270102d"></script>
+<script defer src="js/site-ui.js?v=20270102d"></script>
+<script defer src="js/create.js?v=20270102d"></script>
+<script defer src="js/notify.js?v=20270102d"></script>
+<script defer src="js/profile.js?v=20270102d"></script>
+<script defer src="js/social.js?v=20270102d"></script>
+<script defer src="js/posts.js?v=20270102d"></script>
+<script defer src="js/reels.js?v=20270102d"></script>
+<script defer src="js/users.js?v=20270102d"></script>
+<script defer src="js/player.js?v=20270102d"></script>
+<script defer src="js/business.js?v=20270102d"></script>
+<script defer src="js/organiser.js?v=20270102d"></script>
+<script defer src="js/vendors.js?v=20270102d"></script>
+<script defer src="js/auth.js?v=20270102d"></script>
+<script defer src="js/explore.js?v=20270102d"></script>
+<script defer src="js/popup.js?v=20270102d"></script>
+<script defer src="js/guard.js?v=20270102d"></script>
 </body>
 </html>

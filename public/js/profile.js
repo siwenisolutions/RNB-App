@@ -51,8 +51,7 @@ SCREENS.profile=function(){
   if(tab==='posts')body=posts.length?`<div class="pgrid">${posts.map(i=>tile(i)).join('')}</div>`:empty('cam2','Share photos','When you share photos, they appear on your profile.',`<button class="plink" data-a="compose">Share your first photo</button>`);
   else if(tab==='reels')body=reels.length?`<div class="pgrid">${reels.map(i=>tile(i,true)).join('')}</div>`:empty('reels','Share reels','Short videos you share appear here.',`<button class="plink" data-a="compose">Create your first reel</button>`);
   else{const t=(S.pcache.You||{}).tagged||[];body=t.length?`<div class="pgrid">${t.map(p=>tileU(p).replace('data-a="upview"','data-a="openpost"')).join('')}</div>`:empty('tag','Photos and videos of you','When people tag you in photos and videos, they appear here.')}
-  const biz=bizChips();
-  return `${topBar(roundBtn('plus','compose','Create')+roundBtn('menu','pmenu','Menu'))}${biz}
+  return `${topBar(roundBtn('plus','compose','Create')+roundBtn('menu','pmenu','Menu'))}
   <div class="pfh rise" style="--i:1"><button data-a="pavatar" class="pfa" aria-label="${has?'View your story':'Add a story'}">${avatar(88,has)}<i class="pplus">${svg('plus')}</i></button><div style="flex:1;min-width:0"><b class="pfn">${S.pset.private?svg('lock','style="width:15px;height:15px"'):''}${esc(P.name)}${tick('You')}</b><div class="pfs">${stat(fmtN(items.length),'posts')}${stat(fmtN(S.who?S.who.followers:0),'followers','followers')}${stat(fmtN(S.who?S.who.following:0),'following','following')}</div></div></div>
   <div class="pfb rise" style="--i:2"><div>@${esc(P.handle)}</div>${P.cat?`<div class="mute">${esc(P.cat)}</div>`:''}${P.bio?`<div style="white-space:pre-line">${rich(P.bio)}</div>`:`<button class="mute" data-a="editprof">Add a bio</button>`}${P.link?linkOf(P.link):''}</div>${socialRow(socialsOf(P.links,S.as))}
   <div class="row rise" style="--i:2;gap:8px;margin-top:14px"><button class="pbtn" data-a="editprof">Edit profile</button><button class="pbtn" data-a="sharemine">Share profile</button><button class="pbtn sq1" data-a="pfind" aria-label="Find people">${svg('userplus')}</button></div>
@@ -103,6 +102,7 @@ Object.assign(A,{
     pay:()=>openSiteWindow(SITE_ORIGIN+'/account?view=payments'),
     notif:()=>A.notif(),
     biz:()=>A.biz(),
+    switch:()=>A.switchacct(),
     invite:()=>A.shareprof(),
     about:()=>openPage('pabt',aboutPage),
     logout:async()=>{const y=await confirmDlg({title:'Log out of this device?',body:'Your tickets stay saved on this device.',ok:'Log out',danger:true});if(y){RDLAuth.logout();closeAllPages();ok('Logged out');setTimeout(()=>location.reload(),900)}}
@@ -149,7 +149,7 @@ const _sh=sheetHTML;sheetHTML=function(){
   if(S.sheet&&S.sheet.type==='delacct')return `<h2 class="sh-title">Delete my account</h2><div style="font-size:14px;line-height:1.4;margin-bottom:12px">Your account, posts, comments and likes are removed for good. Tickets you already bought still work.</div><input id="dapw" type="password" placeholder="Your password" aria-label="Your password" autocomplete="current-password" style="width:100%;height:50px;border-radius:25px;border:0;background:var(--fill);padding:0 18px;font:inherit;font-size:16px;outline:0"><button class="btn" data-a="delacctgo" style="margin-top:12px;background:#d70015;color:#fff">Delete my account</button>`;
   if(S.sheet&&S.sheet.type==='pmenu'){
     const it=(ic,l,v)=>`<button class="mrow" data-a="pitem" data-v="${v}">${svg(ic,'style="width:22px;height:22px"')}<span>${l}</span></button>`;
-    return `${it('gear','Settings and privacy','settings')}${it('clock','Your activity','activity')}${it('arch','Archive','archive')}${it('bookmark','Saved','saved')}${it('ticket','Your tickets','tickets')}${it('lock','Tickets and payments','pay')}${it('bell','Notifications','notif')}${S.org||S.as?it('store','My business','biz'):S.invited?it('store','Open your business account','biz'):''}${it('userplus','Invite friends','invite')}${it('flag','About','about')}${it('logout','Log out','logout')}`;
+    return `${S.org||S.team||S.as?it('refresh','Switch accounts','switch'):''}${it('gear','Settings and privacy','settings')}${it('clock','Your activity','activity')}${it('arch','Archive','archive')}${it('bookmark','Saved','saved')}${it('ticket','Your tickets','tickets')}${it('lock','Tickets and payments','pay')}${it('bell','Notifications','notif')}${S.org||S.as?it('store','My business','biz'):S.invited?it('store','Open your business account','biz'):''}${it('userplus','Invite friends','invite')}${it('flag','About','about')}${it('logout','Log out','logout')}`;
   }
   return _sh.apply(this,arguments);
 };

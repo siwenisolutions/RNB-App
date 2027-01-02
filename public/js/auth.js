@@ -53,6 +53,7 @@ const RDLAuth=(function(){
   function view(){
     const err=st.err?`<div class="aerr" role="alert">${esc(st.err)}</div>`:'<div class="aerr" role="alert" hidden></div>',hp='<input id="a-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">';
     const main=(u,t)=>`${err}<button class="btn" data-u="${u}" ${st.busy?'disabled':''}>${st.busy?'Please wait…':t}</button>`,swap=(q,t)=>`<p class="asw">${q} <button class="va" data-u="swap">${t}</button></p>`;
+    if(st.first)return `<h1>Choose your password</h1><p class="aterms">You logged in with a one-time password. Choose your own now. Only you will know it.</p>${pwField('a-npw','New password (10 characters or more)','new-password')}${pwField('a-npw2','Confirm password','new-password')}${hp}${main('go','Save and log in')}<p class="aterms">By continuing you agree to the Terms and Privacy Policy.</p>`;
     if(st.mode==='in')return `<h1>Log in</h1>${field('a-id','Username or email','text','autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="254"')}${pwField('a-pw','Password','current-password')}${hp}
       ${st.code?field('a-code','Code from your authenticator app, or a recovery code','text','autocomplete="one-time-code" autocapitalize="off" maxlength="12"')+'<div class="arow"><span></span><button data-u="sendcode">Email me a code instead</button></div>':''}
       <div class="arow"><span></span><button data-u="forgot">Forgot password?</button></div>${main('go','Log in')}${swap('New here?','Sign up')}<button class="va" data-u="guest">Look around as a guest</button>`;
@@ -61,33 +62,39 @@ const RDLAuth=(function(){
     return `<h1>Sign up</h1>${you+login}${main('go','Create account')}<p class="aterms">By signing up you agree to the Terms and Privacy Policy.</p>${swap('Already have an account?','Log in')}`;
   }
   const val=id=>{const e=w&&w.querySelector('#'+id);return e?e.type==='checkbox'?e.checked:e.value.trim():D[id]||''};
-  const keep=()=>w.querySelectorAll('input[id],select[id],textarea[id]').forEach(e=>{if(!/^a-(pw|hp|code)/.test(e.id))D[e.id]=val(e.id)});
+  const keep=()=>w.querySelectorAll('input[id],select[id],textarea[id]').forEach(e=>{if(!/^a-(n?pw|hp|code)/.test(e.id))D[e.id]=val(e.id)});
   function paint(){if(!w)return;$('.abody',w).innerHTML=view();$('.apanel',w).scrollTop=0}
   function go(x){keep();Object.assign(st,{err:'',busy:''},x);paint()}
   /* Shown without redrawing, so nothing typed is lost. */
-  function say(m,id){st.busy='';const e=$('.aerr',w),b=$('.btn',w);e.textContent=m;e.hidden=!m;b.disabled=false;b.textContent=st.mode==='in'?'Log in':'Create account';const f=id&&w.querySelector('#'+id);if(f)f.focus();e.scrollIntoView({block:'nearest'})}
+  function say(m,id){st.busy='';const e=$('.aerr',w),b=$('.btn',w);e.textContent=m;e.hidden=!m;b.disabled=false;b.textContent=st.first?'Save and log in':st.mode==='in'?'Log in':'Create account';const f=id&&w.querySelector('#'+id);if(f)f.focus();e.scrollIntoView({block:'nearest'})}
   function wait(){st.busy=1;const b=$('.btn',w);b.disabled=true;b.textContent='Please wait…';$('.aerr',w).hidden=true}
   const needs={
     you:()=>val('a-name').length<2?['Enter your name.','a-name']:!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(val('a-email'))?['Enter a valid email address.','a-email']:null,
+    own:(id,pw)=>{const p=RDLSec.pwIssue(pw,id,'');return p?[p,'a-npw']:pw!==$('#a-npw2',w).value?['The two passwords are not the same.','a-npw2']:null},
     login:()=>{const u=val('a-user').replace(/^@/,'').toLowerCase(),pw=$('#a-pw',w).value;if(!/^[a-z0-9._]{3,30}$/.test(u))return['Pick a username of 3 or more letters, numbers, dots or underscores.','a-user'];
       const p=RDLSec.pwIssue(pw,val('a-email').toLowerCase(),val('a-name'));return p?[p,'a-pw']:pw!==$('#a-pw2',w).value?['The two passwords are not the same.','a-pw2']:!val('a-age')?['Please confirm that you are 16 or older.','a-age']:null}
   };
   function close(){if(!w)return;const x=w;w=null;if(REDUCED)x.remove();else x.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease-out',fill:'both'}).onfinish=()=>x.remove()}
   async function submit(sendCode){
-    if(st.busy)return;const up=st.mode==='up',id=RDLSec.clean(up?val('a-email'):val('a-id'),254).toLowerCase().replace(/^@/,''),pw=$('#a-pw',w).value||'';
-    const m=up?needs.you()||needs.login():!id?['Enter your username or email.','a-id']:!pw?['Enter your password.','a-pw']:null;if(m)return say(...m);
+    if(st.busy)return;const up=st.mode==='up',id=RDLSec.clean(up?val('a-email'):val('a-id'),254).toLowerCase().replace(/^@/,''),pw=st.first||$('#a-pw',w).value||'';
+    const np=st.first?$('#a-npw',w).value:'';
+    const m=st.first?needs.own(id,np):up?needs.you()||needs.login():!id?['Enter your username or email.','a-id']:!pw?['Enter your password.','a-pw']:null;if(m)return say(...m);
     if(RDLSec.looksLikeBot('auth',$('#a-hp',w)))return say('Please try again.');
     const hold=RDLSec.lockedFor('e:'+id);if(hold)return say('Too many attempts. Try again in '+Math.ceil(hold/1000)+' seconds.');
     if(!RDLSec.limit('auth',10,60000))return say('Too many attempts. Wait a minute and try again.');
     const code=val('a-code');keep();wait();
-    const r=await api(up?'/register':'/login',up?{name:RDLSec.clean(val('a-name'),40),email:id,phone:RDLSec.clean(val('a-phone'),30),username:val('a-user').replace(/^@/,'').toLowerCase(),password:pw,news:!!val('a-news')}:{email:id,password:pw,code,send_code:sendCode===true});
+    const r=await api(up?'/register':'/login',up?{name:RDLSec.clean(val('a-name'),40),email:id,phone:RDLSec.clean(val('a-phone'),30),username:val('a-user').replace(/^@/,'').toLowerCase(),password:pw,news:!!val('a-news')}:{email:id,password:pw,code,send_code:sendCode===true,...(np?{new_password:np}:{})});
     if(!w)return;
     if(r.ok&&r.json&&r.json.token){
       RDLSec.succeeded('e:'+id);const a=r.json.account||{};
+      /* A login the team made for running the R&B account opens that account. */
+      if(a.opens_official){S.as=true;store('rdl_as',1)}
       signIn({method:'email',id:a.email||id,name:a.name||'',email:a.email||'',phone:a.phone||'',token:r.json.token});
       close();ok(up?'Welcome, '+(a.name||'').split(' ')[0]:'Logged in');return}
     if(r.offline)return say('You need a connection for this. Please try again once you are online.');
     const two=!!(r.json&&r.json.code==='need_2fa'),msg=apiErr(r.json,up?'Could not create your account. Please try again.':'Wrong username, email or password.');
+    /* A one-time password: nobody is logged in until they choose their own. It is kept only here, until then. */
+    if(r.json&&r.json.code==='must_change'&&!st.first){go({first:pw,code:false});const n=$('#a-npw',w);if(n)n.focus();return}
     if(r.status===401&&!(two&&!code))RDLSec.failed('e:'+id);
     if(two&&!st.code){st.code=true;st.busy='';st.err=msg;paint();$('#a-pw',w).value=pw;const c=$('#a-code',w);if(c)c.focus();return}
     say(msg,/username is/i.test(msg)?'a-user':'');

@@ -1,6 +1,7 @@
 /* Business accounts, by invitation from the team (CRM, Vendors). A business posts, shares reels and stories, and has
-   its own profile. Events and merch are added by the R&B team only, in the CRM; what a business already has on sale
-   shows here. Everything is kept on the server (/api/app/organiser). */
+   its own profile. An approved business sends in its own products from the + button: the team checks each one and puts it
+   live in the CRM (Vendors), and it then shows in Merch. Events are added by the R&B team only. Everything is kept on
+   the server (/api/app/organiser). */
 (function(){
   'use strict';
   ['rdl_acct','rdl_org','rdl_orgev','rdl_orgmerch'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
@@ -21,6 +22,7 @@
   Object.assign(A,{
     acctuse:v=>{const on=v==='rnb';closeSheet();if(on!==S.as)actAs(on);else if(!on&&S.biz)leaveBusiness('profile')},
     switchacct:()=>{openSheet('acct');loadOrg().then(()=>{if(S.sheet&&S.sheet.type==='acct')refreshSheet()})},
+    orgmerch:()=>S.org&&S.org.status==='yes'?openCreate('merch'):A.bnew(),
     orgnew:()=>{if(S.sheet)closeSheet();if(needAccount())return;setTimeout(openOrgForm,240)},
     orgitem:v=>{const i=S.orgItems.find(x=>x.id===+v);if(!i)return;if(i.status==='live'&&i.event_id&&EVENTS.some(e=>e.id===i.event_id))return A.evinfo(i.event_id);S.orgv=i.id;openSheet('orgitem')},
     orgdrop:async v=>{
@@ -54,6 +56,42 @@
     S.org=r.organiser;S.invited=false;closePage(true);openBusiness();ok('Your business account is open');
   };
 
+  /* ---------- a product of their own ---------- */
+  const _crR=crRender;
+  crRender=function(){
+    if(!cr||cr.mode!=='merch')return _crR.apply(this,arguments);
+    const f=cr.f||(cr.f={title:'',about:'',price:'',category:'clothing',sizes:'',file:null,img:''}),fld=(id,l,inner)=>`<div class="efl"><label for="${id}">${l}</label>${inner}</div>`;
+    cr.w.className='create';
+    cr.w.innerHTML=`${crBar(`<button class="crb" data-a="crclose" aria-label="Close">${svg('x','style="width:26px;height:26px"')}</button>`,'New product','<span class="crb"></span>')}
+      <div class="crbody ofbody"><label class="orgimg" aria-label="Add a photo">${f.img?`<img src="${f.img}" alt="">`:`${svg('cam2','style="width:28px;height:28px"')}<b>Add a product photo</b><span>JPG, PNG, WebP or HEIC</span>`}<input id="of-img" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden></label>
+      ${fld('of-title','Product name',`<input id="of-title" maxlength="80" value="${esc(f.title)}">`)}
+      <div class="ofrow">${fld('of-price','Price ($)',`<input id="of-price" inputmode="decimal" value="${esc(f.price)}">`)}${fld('of-category','Category',`<select id="of-category">${[['clothing','Clothing'],['headwear','Caps and hats'],['accessories','Accessories'],['drinkware','Cups and bottles']].map(([v,n])=>`<option value="${v}" ${v===f.category?'selected':''}>${n}</option>`).join('')}</select>`)}</div>
+      ${fld('of-sizes','Sizes, if it has any',`<input id="of-sizes" maxlength="120" value="${esc(f.sizes)}" placeholder="S, M, L, XL">`)}
+      ${fld('of-about','Description',`<textarea id="of-about" maxlength="1000">${esc(f.about)}</textarea>`)}
+      <button class="btn" data-a="ofsend" style="margin-top:18px">Post</button>
+      <p class="mute" style="font-size:13px;line-height:1.45;margin:12px 2px 0;text-align:center">Our team checks it, then it shows in Merch with your business name.</p></div>`;
+  };
+  const keep=()=>{if(cr&&cr.f)['title','about','price','category','sizes'].forEach(k=>{const x=cr.w.querySelector('#of-'+k);if(x)cr.f[k]=x.value})};
+  document.addEventListener('input',e=>{if(cr&&e.target.id&&e.target.id.startsWith('of-'))keep()},true);
+  document.addEventListener('change',e=>{
+    if(!cr||e.target.id!=='of-img')return;const file=e.target.files[0];e.target.value='';if(!file)return;
+    const bad=RDLSec.checkFile(file,'image');if(bad)return fail(bad);
+    keep();if(cr.f.img)URL.revokeObjectURL(cr.f.img);cr.f.file=file;cr.f.img=URL.createObjectURL(file);crRender();
+  });
+  A.ofsend=async()=>{
+    if(busy)return;keep();const f=cr.f,b=cr.w.querySelector('[data-a=ofsend]');
+    if(!f.file)return fail('Add a photo.');
+    if(f.title.trim().length<2)return fail('Give the product a name.');
+    if(!(parseFloat(f.price)>0))return fail('Add the price in dollars.');
+    busy=true;b.disabled=true;b.textContent='Posting...';
+    try{
+      const d=new FormData();d.append('photo',await photoFor(f.file,'',1600),'photo.jpg');['title','about','price','category','sizes'].forEach(k=>d.append(k,f[k]));
+      const r=await social('/organiser/items',d);
+      if(r){S.orgItems.unshift(r.item);URL.revokeObjectURL(f.img);closeCreate();S.screen==='bhome'?rerender():openBusiness();ok('Sent to our team to check')}
+    }catch(e){fail('That photo could not be read. Try a JPG or PNG.')}
+    busy=false;if(cr&&b){b.disabled=false;b.textContent='Post'}
+  };
+
   /* ---------- sheets ---------- */
   const _sh=sheetHTML;
   sheetHTML=function(){
@@ -74,9 +112,6 @@
     return _sh.apply(this,arguments);
   };
 
-  /* ---------- the way between the personal and the business account, on the profile of those who have both ---------- */
-  window.bizChips=()=>{if(!RDLAuth.token()||!(S.org||S.invited||S.team||S.as))return '';const b=inBiz(),me=S.as?OFFICIAL.name:'Me';
-    return `<div class="htags rise" style="--i:1"><button class="${b?'':'on'}" data-a="${b?'bizme':'noop'}">${svg(S.as?'check':'user')}${esc(me)}</button>${S.org||S.invited||S.as?`<button class="${b?'on':''}" data-a="${b?'noop':'biz'}">${svg('store')}${S.as?'Business side':S.org?esc(S.org.name):'Open your business account'}</button>`:''}${S.team?`<button data-a="switchacct">${svg('refresh')}Switch account</button>`:''}</div>`};
   /* from the R&B account straight to your own business */
   A.bizown=()=>{closeSheet(true);actAs(false,true);openBusiness()};
   A.bizcrm=()=>openSiteWindow(SITE_ORIGIN+'/admin');
