@@ -1,0 +1,31 @@
+CHECK|PASS|Start screen opens
+CHECK|PASS|The pages open
+CHECK|PASS|The questions open
+CHECK|PASS|Sign up opens
+CHECK|PASS|Sign up or log in or look around
+CHECK|PASS|Home opens
+CHECK|PASS|Home with its photo
+CHECK|PASS|Home lower down
+CHECK|PASS|Home further down
+CHECK|PASS|Notifications open
+CHECK|PASS|Swiping from the edge closes it
+CHECK|PASS|Party games open
+CHECK|PASS|Kahoot plays online
+CHECK|PASS|Asks for location in the phone's own words
+CHECK|PASS|Map opens
+CHECK|PASS|Tickets open
+CHECK|PASS|My tickets open
+CHECK|PASS|Merch opens
+CHECK|PASS|Merch kinds work
+CHECK|PASS|Feed opens
+CHECK|PASS|Music opens
+CHECK|PASS|Reels open
+CHECK|PASS|Profile opens
+CHECK|PASS|Sharing or the log in opens
+CHECK|PASS|Opens again, and a guest gets in
+CHECK|PASS|Home opens again
+CHECK|DONE|26 steps, 0 failed: 
+Test Case '-[RnBDancehallLoversUITests.Walkthrough testWholeApp]' passed (274.450 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 274.450 (274.451) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 274.450 (274.452) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 274.450 (274.452) seconds

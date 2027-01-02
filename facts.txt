@@ -1,0 +1,13 @@
+Xcode 26.3
+Build version 17C529
+  "CFBundleShortVersionString" => "2.0.0"
+  "DTSDKName" => "iphoneos26.2"
+  "ITSAppUsesNonExemptEncryption" => 0
+  "MinimumOSVersion" => "17.0"
+  "NSCameraUsageDescription" => "The camera is used when you take a photo or video for a post, a story or your profile."
+  "NSLocationWhenInUseUsageDescription" => "Your location is used only to show the nights closest to you on the map."
+  "NSMicrophoneUsageDescription" => "The microphone is used when you film a video for a post or a story."
+  "NSPhotoLibraryAddUsageDescription" => "Photos are added only when you choose to save one."
+Assets.car
+PrivacyInfo.xcprivacy
+9.3M	rel/Build/Products/Release-iphoneos/RnB Dancehall Lovers.app
