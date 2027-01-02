@@ -13,7 +13,7 @@ const CITIES=[                 /* city centres: the website has no venue coordin
 const TZ_H={ZW:2,ZA:2,GB:0,XX:2};
 const mk=id=>'m:'+id;
 const titleCase=s=>s===s.toUpperCase()?s.toLowerCase().replace(/(^|[\s(-])([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase()):s;
-const cleanName=s=>titleCase(String(s||'').replace(/[*_`<>]+/g,' ').replace(/"/g,'”').replace(/^[\s\-–—,]+|[\s\-–—,]+$/g,'').replace(/\s+/g,' ').trim());
+const cleanName=s=>titleCase(String(s||'').replace(/[*_`<>]+/g,' ').replace(/"([^"]*)"/g,'“$1”').replace(/"/g,'”').replace(/^[\s\-–—,]+|[\s\-–—,]+$/g,'').replace(/\s+/g,' ').trim());
 function shiftIso(iso,cc){const t=Date.parse(iso);if(isNaN(t))return '2026-01-01T00:00:00';return new Date(t+(TZ_H[cc]||0)*3600000).toISOString().slice(0,19)}
 function placeOf(ev){
   const hit=s=>CITIES.find(c=>new RegExp('\\b'+c[0]+'\\b','i').test(s||''));
