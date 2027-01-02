@@ -25,13 +25,13 @@ async function social(path,body,method){
 /* ---- people ---- */
 /* S.who: this person on the server (id, followers, following). S.as: acting as the R&B account. S.team: may switch to it.
    On the business side (S.biz, business.js) the business is an account of its own, and everything below is that account's. */
-S.who=null;S.team=false;S.as=load('rdl_as',0)===1;S.saves={};S.alerts=[];S.pinfo={};S.sugs=null;S.ffeed='all';
+S.who=null;S.team=false;S.as=load('rdl_as',0)===1;S.saves={};S.alerts=[];S.pinfo={};S.sugs=null;
 const actingAs=()=>S.as?'official':S.biz?'business':'';
 /* The R&B or business account is no longer yours to run: back to yourself. */
 function leftTeam(r){if(!(r.status===403&&r.json&&r.json.code==='not_team'))return false;fail(r.json.error);if(S.as)actAs(false,true);else if(S.biz)leaveBusiness();return true}
 /* Everything on screen belongs to one account, so changing account starts it again. */
 function changeSelf(){
-  Object.assign(S,{who:null,alerts:[],saves:{},follow:{},blocked:{},stories:[],raw:[],myStories:[],oldStories:[],likes:{},ffeed:'all',sugs:null,ptab:'posts'});feedSig='';closeAllPages();placeStories();placeFeed([]);
+  Object.assign(S,{who:null,alerts:[],saves:{},follow:{},blocked:{},stories:[],raw:[],myStories:[],oldStories:[],likes:{},close:{},why:{},sugs:null,ptab:'posts'});feedSig='';closeAllPages();placeStories();placeFeed([]);
   return loadSocial().then(()=>{rerender();refreshBadges()});
 }
 function actAs(on,quiet){
@@ -107,7 +107,7 @@ function placeStories(){
 const storyPic=f=>f&&f.type==='image'?'m:'+/\/media\/(\d+)/.exec(f.url)[1]:'';
 const storySeen=i=>{const fr=i===0?S.myStories:STORY_FR[i]||[],l=fr[fr.length-1];return !!(l&&S.seen[l.id])};
 async function removeStory(id){const r=await social('/posts/'+String(id).slice(1),null,'DELETE');if(!r)return false;S.stories=S.stories.filter(p=>p.key!==id);feedSig='';placeStories();return true}
-const takeProfile=p=>{S.who={id:p.id,official:p.official,followers:p.followers,following:p.following,tags:p.tags,links:p.links};S.prof={name:p.name,handle:p.handle,bio:p.bio,cat:p.category,link:p.link,links:p.links||{},photo:p.photo?SITE_ORIGIN+p.photo:''};store('rdl_prof',S.prof)};
+const takeProfile=p=>{S.who={id:p.id,official:p.official,followers:p.followers,following:p.following,tags:p.tags,taste:p.taste,links:p.links};S.prof={name:p.name,handle:p.handle,bio:p.bio,cat:p.category,link:p.link,links:p.links||{},photo:p.photo?SITE_ORIGIN+p.photo:''};store('rdl_prof',S.prof);if(!actingAs())RDLAuth.note({handle:p.handle,name:p.name,photo:S.prof.photo})};
 let feedBusy=false,feedSig='';
 async function loadSocial(){
   if(feedBusy)return;feedBusy=true;if(window.loadOrg)loadOrg();const as=actingAs(),r=await RDLAuth.call('/feed');feedBusy=false;
@@ -117,13 +117,13 @@ async function loadSocial(){
   const sig=JSON.stringify(d);if(sig===feedSig)return;feedSig=sig;
   S.likes=Object.fromEntries(d.liked.map(k=>[k,true]));S.count={likes:d.likes,comments:d.comments};S.commented=d.commented;if(d.me&&S.pset.private!==d.private){S.pset.private=d.private;store('rdl_pset',S.pset)}
   if(d.official)nameOf(d.official);
-  S.team=d.team;S.follow={};d.following.forEach(a=>S.follow[nameOf(a)]=1);S.blocked={};d.blocked.forEach(a=>S.blocked[nameOf(a)]=1);S.saves=Object.fromEntries(d.saved.map(k=>[k,true]));S.alerts=d.alerts;S.pcache={};
+  S.team=d.team;S.follow={};d.following.forEach(a=>S.follow[nameOf(a)]=1);S.blocked={};d.blocked.forEach(a=>S.blocked[nameOf(a)]=1);S.saves=Object.fromEntries(d.saved.map(k=>[k,true]));S.alerts=d.alerts;S.pcache={};S.close=d.close||{};
   S.alertsSeen=false;if(d.profile)takeProfile(d.profile);else S.who=null;
   refreshBadges();if(S.sheet&&S.sheet.type==='notif')refreshSheet();
   S.stories=d.stories||[];placeStories();
   placeFeed(d.posts);
   if(['feed','profile','bhome'].includes(S.screen)&&S.fview!=='reels'&&!S.sheet&&!cr&&!pages.some(p=>p.key==='pedit')){rerender();repage()}
-  if(!S.sugs){S.sugs=[];RDLAuth.call('/people').then(r=>{if(r.ok&&r.json){S.sugs=r.json.people.map(nameOf);exploreFresh();if(S.screen==='feed'&&S.fview==='posts'&&!S.sheet&&!cr)rerender()}})}
+  if(!S.sugs){S.sugs=[];RDLAuth.call('/people').then(r=>{if(r.ok&&r.json){S.sugs=r.json.people.map(a=>{const n=nameOf(a);if(a.why)S.why[n]=esc(a.why);return n});exploreFresh();if(S.screen==='feed'&&S.fview==='posts'&&!S.sheet&&!cr)rerender()}})}
 }
 /* A shared link goes straight to what it points to, without the intro: #u-name a profile, #post-id a post. */
 function openLinked(){

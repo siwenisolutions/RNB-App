@@ -29,7 +29,7 @@ function placeOf(ev){
 function tiersOf(ev){
   const list=(ev.tiers||[]).map((t,i)=>({id:'t'+i,type:/vip/i.test(t.name)?'vip':/package|table/i.test(t.name)?'table':'ga',name:cleanName(t.name),
     price:+t.price||0,left:t.sold_out?0:99,desc:t.note||'',cur:t.currency||'USD'}));
-  return list.length?list:[{id:'mt',type:'ga',name:'Tickets on Megaticket',price:0,left:99,desc:'Prices are shown at checkout.',unknown:true}]
+  return list.length?list:[{id:'mt',type:'ga',name:'Tickets',price:0,left:99,desc:'Prices are shown at checkout.',unknown:true}]
 }
 const gOf=i=>[G.a,G.b,G.c,G.d][i%4];
 /* Ticket types sold on our own checkout (set in the website admin: Events, Sell tickets here). */

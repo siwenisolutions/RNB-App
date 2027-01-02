@@ -19,9 +19,9 @@ function openSiteWindow(url,title){
   w.querySelector('[data-x]').onclick=()=>w.remove();
   document.body.appendChild(w);
 }
-/* The feed: the post you just shared, then upcoming nights, then everyone's posts and the official ones, newest first. */
+/* The feed: the post you just shared, then upcoming nights, then everyone's posts and the official ones, in the order of taste.js. */
 function refreshPosts(){if(typeof S==='undefined'||!S.posts)return;const top=p=>p.id===S.fresh?2:p.pin?1:0;
-  S.posts=(S.mposts||[]).concat(SAMPLE_POSTS).sort((a,b)=>top(b)-top(a)||b.ts-a.ts)}
+  S.posts=byTaste((S.mposts||[]).concat(SAMPLE_POSTS)).sort((a,b)=>top(b)-top(a))}
 async function syncSite(){
   try{
     const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);

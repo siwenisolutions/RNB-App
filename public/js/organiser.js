@@ -10,16 +10,33 @@
   async function loadOrg(){
     if(!RDLAuth.token()){if(S.org||S.invited){S.org=null;S.invited=false;S.orgItems=[];S.orders=[]}return}
     const r=await RDLAuth.call('/organiser');if(!r.ok||!r.json)return;
-    const all=()=>JSON.stringify([S.org,S.invited,S.orgItems,S.orders]),sig=all();S.org=r.json.organiser;S.invited=r.json.invited===true;S.orgItems=r.json.items;S.orders=r.json.orders||[];
+    const all=()=>JSON.stringify([S.org,S.invited,S.orgItems,S.orders]),sig=all();S.org=r.json.organiser;S.invited=r.json.invited===true;S.orgItems=r.json.items;S.orders=r.json.orders||[];sameDetails(r.json.same||[]);
     if(S.biz&&!S.as&&!S.org)return leaveBusiness(); /* the team closed it */
     if(sig!==all()&&['profile','bhome','borders','bhub'].includes(S.screen)&&!S.sheet&&!cr)rerender();
     if(S.biz&&S.screen==='home'&&S.org&&!loadOrg.done&&!S.sheet&&!cr&&!pages.length)openBusiness();if(S.screen)loadOrg.done=1; /* a business opens on its own side */
+  }
+  /* The same email or number on two profiles: asked once, in the middle of the screen. */
+  let asking=false,askT=0;
+  async function sameDetails(list){
+    const no=load('rdl_same',[]),s=list.find(x=>!no.includes(x.kind+x.id)),who=(RDLAuth.user()||{}).id;clearTimeout(askT);if(!s||asking)return;
+    /* never on top of something else: it waits until the person is just looking around */
+    if(S.sheet||cr||pages.length||document.getElementById('splash')||document.querySelector('.onb,.auth,.dlg')){askT=setTimeout(()=>{if((RDLAuth.user()||{}).id===who)sameDetails(list)},2500);return}
+    asking=true;const ven=s.kind==='vendor';
+    const y=await confirmDlg({title:'You already have a profile',body:ven?s.name+' has the same '+s.by+' as '+S.org.name+'. Do you want to use that profile instead? Your posts, products and followers stay.':'The profile '+s.name+' has the same '+s.by+' as this one. Do you want to use that profile instead?',ok:'Use that profile',cancel:'Keep this one'});
+    asking=false;
+    if(!y||ven)store('rdl_same',no.concat(s.kind+s.id));
+    if(!y)return;
+    if(!ven)return RDLAuth.show({add:true});
+    const r=await social('/organiser/join',{vendor:s.id});if(!r)return;
+    if(r.joined){ok('You are now using '+r.name);feedSig='';loadSocial()}else toast('We asked our team to join them. They will check and do it.');
   }
   window.loadOrg=loadOrg; /* social.js calls it whenever the feed is loaded */
   const WORDS={waiting:'Waiting for the team',live:'Live',no:'Not approved',removed:'No longer on sale'};
   const when=i=>new Date(i.starts_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 
   Object.assign(A,{
+    acctadd:()=>{closeSheet();setTimeout(()=>RDLAuth.show({add:true}),240)},
+    acctgo:v=>{closeSheet();if(!RDLAuth.use(v))return fail('Please log in to that account again.');S.as=false;S.biz=false;S.org=null;S.orgItems=[];S.orders=[];changeSelf().then(()=>{A.tab('profile');ok('You are now '+(S.prof.handle?'@'+S.prof.handle:S.prof.name))})},
     acctuse:v=>{const on=v==='rnb';closeSheet();if(on!==S.as)actAs(on);else if(!on&&S.biz)leaveBusiness('profile')},
     switchacct:()=>{openSheet('acct');loadOrg().then(()=>{if(S.sheet&&S.sheet.type==='acct')refreshSheet()})},
     orgmerch:()=>S.org&&S.org.status==='yes'?openCreate('merch'):A.bnew(),
@@ -100,7 +117,9 @@
       const me=S.prof,o=S.org,own=!S.as&&!S.biz,u=RDLAuth.user()||{},row=(on,to,av,b,s)=>`<button class="acrow ${on?'on':''}" data-a="acctuse" data-v="${to}" aria-pressed="${on}">${av}<span style="flex:1;min-width:0;text-align:left"><b>${b}</b><span class="mute">${s}</span></span>${on?svg('check','style="width:20px;height:20px;flex:none"'):''}</button>`;
       return `${row(own,'me',own?avatar(44,false):pAv(G.a,u.name||'Me',44),esc(own?me.handle:u.name||'Your account'),(own?esc(me.name)+' · ':'')+'Personal')}
       ${S.team?row(S.as,'rnb',pAv(G.b,OFFICIAL.name,44),esc(OFFICIAL.name)+tick(OFFICIAL.name),'Post, reply and share stories as R&amp;B'):''}
-      ${o?`<button class="acrow ${S.biz&&!S.as?'on':''}" data-a="${S.as?'bizown':'biz'}">${o.photo?`<span class="orgav"><img src="${esc(SITE_ORIGIN+o.photo)}" alt="" style="object-fit:cover"></span>`:pAv(G.c,o.name,44)}<span style="flex:1;min-width:0;text-align:left"><b>${esc(o.name)}</b><span class="mute">${esc(o.category)} · ${o.status==='yes'?'Business':WORDS[o.status]}</span></span></button>`:''}`;
+      ${o?`<button class="acrow ${S.biz&&!S.as?'on':''}" data-a="${S.as?'bizown':'biz'}">${o.photo?`<span class="orgav"><img src="${esc(SITE_ORIGIN+o.photo)}" alt="" style="object-fit:cover"></span>`:pAv(G.c,o.name,44)}<span style="flex:1;min-width:0;text-align:left"><b>${esc(o.name)}</b><span class="mute">${esc(o.category)} · ${o.status==='yes'?'Business':WORDS[o.status]}</span></span></button>`:''}
+      ${RDLAuth.accounts().filter(a=>a.id!==u.id).map(a=>`<button class="acrow" data-a="acctgo" data-v="${esc(a.id)}"><span class="orgav">${a.photo?`<img src="${esc(a.photo)}" alt="" style="object-fit:cover">`:`<b class="acin">${esc((a.name||'M').charAt(0).toUpperCase())}</b>`}</span><span style="flex:1;min-width:0;text-align:left"><b>${esc(a.handle||a.name||'Account')}</b><span class="mute">${esc(a.name||'')} · Personal</span></span></button>`).join('')}
+      <button class="acrow" data-a="acctadd"><span class="orgav acpl">${svg('plus')}</span><span style="flex:1;text-align:left"><b>Add account</b><span class="mute">Log in to another one, or make a new one</span></span></button>`;
     }
     if(t==='orgitem'){
       const i=S.orgItems.find(x=>x.id===S.orgv);if(!i)return '';

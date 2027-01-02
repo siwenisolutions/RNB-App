@@ -89,7 +89,7 @@ const hIc=n=>I[n]?svg(n,`data-hi style="width:20px;height:20px;flex:none"`):'';
 /* The parts every screen is built from: the bar with the logo, a page title, and a section heading. */
 const topBar=(right,left='')=>`<div class="row between tbar rise" style="--i:0"><div class="row" style="gap:12px;min-width:0">${logo(LOGO_H)}${left}</div><div class="row" style="gap:8px;flex:none">${right}</div></div>`;
 /* The picture header of Home, Feed, Tickets and Merch: a night's photo, white words and round-ended buttons, with the light page curving over its foot. */
-const heroTop=(o)=>`<header class="hero rise" style="--i:0"><div class="hbg">${bg(G.b,o.img,900)}</div>${topBar(o.right)}<h1>${o.t}</h1><p>${o.s}</p>${o.btns?`<div class="hbtns">${o.btns}</div>`:''}</header>`;
+const heroTop=(o)=>`<header class="hero rise" style="--i:0"><div class="hbg">${bg(G.b,o.img,900)}</div>${topBar(o.right)}<div class="hrow"><div><h1>${o.t}</h1><p>${o.s}</p></div>${o.go||''}</div></header>`;
 /* The same round-ended buttons on the light page, under a search bar or a heading. */
 const pageBtns=h=>`<div class="hbtns low rise" style="--i:1">${h}</div>`;
 /* on: pink, the main button or the chosen part. Icon only when there is no word; the label is read out. */
@@ -149,7 +149,7 @@ home(){
    cats=[['all','grid','All'],['rnb','music','R&amp;B'],['dancehall','wave','Dancehall']],
    quick=[['ticket','Tickets','tab','tickets'],['reels','Reels','goreels',''],['disc','Music','gomusic',''],['bag','Merch','tab','shop'],['game','Games','games',''],['sparkle','Plan my night','vibe','']];
   const wants=x=>S.prefs.want.includes(x[3]||x[2].replace('go',''))?0:1;quick.sort((a,b)=>wants(a)-wants(b));
-  return `${heroTop({img:HERO.home,right:bell()+meBtn(),t:e?esc(e.city)+'? Say less.':'Say less.',s:e?esc(e.name)+'<br>'+fmtDate(e.iso)+' · '+esc(e.venue):'New dates are on the way.',btns:heroGo('pin','Map','tab','map')})}
+  return `${heroTop({img:HERO.home,right:bell()+meBtn(),t:e?esc(e.city)+'? Say less.':'Say less.',s:e?esc(e.name)+'<br>'+fmtDate(e.iso)+' · '+esc(e.venue):'New dates are on the way.',go:heroGo('pin','Map','tab','map')})}
   ${secHead('search','Search','','','','Look up an event, a venue or a city')}
   ${askBar('exq','Search events and venues','Search events',S.q||'')}
   ${secHead('sparkle','Find your night','','','','Pick a sound, or jump to a section')}
@@ -189,18 +189,18 @@ event(){
   ${e.about?`<div style="font-size:14px;line-height:1.5;margin-top:14px;white-space:pre-line">${esc(e.about)}</div>`:''}
   ${(e.ticketUrl||e.own)?`<div style="display:grid;gap:8px;margin-top:16px">${e.tiers.map(x=>`<div class="trow" style="cursor:default"><div style="flex:1"><div style="font-weight:800;font-size:16px;letter-spacing:-.02em">${esc(x.name)}</div><div class="mute" style="font-size:12px;margin-top:2px">${esc(x.desc||'')}</div></div><div style="text-align:right"><div style="font-weight:800;font-size:18px;letter-spacing:-.02em">${tierPrice(e,x)}</div><div style="font-size:11px;font-weight:700;color:${x.left<1?'var(--red)':'var(--mute)'}">${tierState(x)}</div></div></div>`).join('')}</div>
   ${!allSold(e)?`<button class="btn" data-a="paydirect" data-v="${e.id}" style="margin-top:16px;background:var(--lime);color:#000">${svg('lock','data-tg style="width:17px;height:17px;flex:none"')}Checkout</button>`:''}
-  ${e.ticketUrl?`<button class="btn sec" data-a="buy" style="margin-top:10px;background:var(--fill);color:#000">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}${e.reserve?'Reserve my ticket':allSold(e)?'Sold out. See on Megaticket':'Checkout on Megaticket'}</button>`:''}
+  ${e.ticketUrl?`<button class="btn sec" data-a="buy" style="margin-top:10px;background:var(--fill);color:#000">${svg('ticket','data-tg style="width:17px;height:17px;flex:none"')}${e.reserve?'Reserve my ticket':'Get tickets'}</button>`:''}
   ${e.tablesUrl?`<button class="btn sec" data-a="sitetables" data-v="${e.id}" style="margin-top:10px;background:var(--fill)">Book a table</button>`:''}
-  <div class="mute row" style="justify-content:center;gap:6px;margin-top:10px;font-size:12px">${svg('lock','style="width:13px;height:13px"')}${e.own?'Tickets are sold securely by RnB Dancehall Lovers':'Tickets are sold securely on Megaticket'}</div>`
+  <div class="mute row" style="justify-content:center;gap:6px;margin-top:10px;font-size:12px">${svg('lock','style="width:13px;height:13px"')}Tickets are sold securely by RnB Dancehall Lovers</div>`
   :`<div class="mute" style="margin-top:16px;font-size:14px">Tickets for this night are not on sale in the app.</div>`}</div>`;
 },
 tickets(){
   const mine=S.tview==='mine',mineN=activeTix(),tags=[['buy','What’s on',0],['mine','My tickets',mineN]];
-  const nx=EVENTS[0],head=heroTop({img:HERO.tickets,right:bell()+meBtn(),t:mine?'Your tickets':'Your next night out',s:mine?'Show the QR code at the door.':nx?esc(nx.name)+'<br>'+fmtDate(nx.iso)+' · '+esc(nx.venue):'New dates are on the way.',
-    btns:tags.map(([v,l,n])=>heroBtn(v==='mine'?'user':'ticket',l,'tview',v,(v==='mine')===mine,{pick:1,n})).join('')+heroGo('pin','Map','tab','map')});
-  if(mine)return head+myTickets();
+  const nx=EVENTS[0],head=heroTop({img:HERO.tickets,right:bell()+meBtn(),t:mine?'Your tickets':'Your next night out',s:mine?'Show the QR code at the door.':nx?esc(nx.name)+'<br>'+fmtDate(nx.iso)+' · '+esc(nx.venue):'New dates are on the way.'}),
+    btns=pageBtns(tags.map(([v,l,n])=>heroBtn(v==='mine'?'user':'ticket',l,'tview',v,(v==='mine')===mine,{pick:1,n})).join('')+heroGo('pin','Map','tab','map'));
+  if(mine)return head+btns+myTickets();
   const evs=EVENTS.filter(e=>e.tiers.length);
-  return head+secHead('ticket','On sale now','','','','Tap a night for the details and prices')+`${evs.length===1?`<div class="rise" style="--i:3">${eventCard(evs[0],true)}</div>`:evs.length?`<div class="evg rise" style="--i:3">${evs.map(e=>eventCard(e)).join('')}</div>`:'<div class="empty">No tickets are on sale right now.</div>'}`+vendorsHTML('tickets');
+  return head+btns+secHead('ticket','On sale now','','','','Tap a night for the details and prices')+`${evs.length===1?`<div class="rise" style="--i:3">${eventCard(evs[0],true)}</div>`:evs.length?`<div class="evg rise" style="--i:3">${evs.map(e=>eventCard(e)).join('')}</div>`:'<div class="empty">No tickets are on sale right now.</div>'}`+vendorsHTML('tickets');
 },
 feed(){
   const v=S.fview,dark=v==='reels';
@@ -213,13 +213,11 @@ feed(){
   const mus=v==='music',head=heroTop({img:mus?HERO.music:HERO.feed,right:acts,t:mus?'Get in the mood':'Relive the night',s:mus?'R&amp;B, dancehall and old school,<br>all in one place.':'Photos, reels and stories<br>from our nights.',});
   if(v==='music')return head+musicHTML();
   return head+secHead('search','Search','','','','Find people, posts, reels and events')+`<button class="ask xbar rise" data-a="explore" style="--i:1">${svg('search')}<span>Search people, posts, reels</span><i class="go">${svg('go')}</i></button>${feedBtns()}
-  ${S.who?`<div class="htags rise" style="--i:1">${[['all','All posts'],['following','Following']].map(([c,l])=>`<button class="${S.ffeed===c?'on':''}" data-a="ffeed" data-v="${c}" aria-pressed="${S.ffeed===c}">${l}</button>`).join('')}</div>`:''}
   ${secHead('cam2','Stories','','','','Tap a circle to watch, or add your own')}<div class="stries rise" style="--i:1">${STORIES.map(([n,g,im],i)=>`<button class="stry ${i===0&&!S.myStories.length?'me':''} ${storySeen(i)?'seen':''}" data-a="story" data-v="${i}" aria-label="${i===0?'Your story':'Story by '+esc(n)}"><span class="ringo"><span class="ringi">${bg(g,i===0&&S.myStories.length?storyPic(S.myStories[0]):im,200)}</span>${i===0?`<span class="plus" data-a="newstory" aria-label="Add to your story">${svg('plus','style="width:11px;height:11px;stroke-width:3.4"')}</span>`:''}</span><b>${esc(n)}</b></button>`).join('')}</div>
   ${secHead('bolt','Highlights','','','','What to do next, swipe for more')}${banners('posts')}
-  ${secHead('grid',S.who&&S.ffeed==='following'?'Following':'Latest posts','','','',S.who&&S.ffeed==='following'?'Posts from people you follow':'Photos and videos from our nights')}
-  ${(()=>{const fo=S.who&&S.ffeed==='following',vis=S.posts.filter(p=>!S.hidden[p.id]&&!S.blocked[p.u]&&(!fo||isMe(p)||follows(p.u))),sg=(S.sugs||[]).filter(n=>!follows(n)&&!S.sgx[n]&&!S.blocked[n]&&(canFollow(n)||!S.who)).slice(0,6).map(personOf);
-   if(fo&&!vis.length)return `<div class="pempty"><div class="pcirc">${svg('userplus','style="width:26px;height:26px"')}</div><b>Nothing here yet</b><span>Posts from people you follow show up here.</span><button class="plink" data-a="pfind">Find people</button></div>`;
-   const sug=sg.length?`<section class="sugg rise" style="--i:4"><div class="row between"><b class="hico">${hIc('userplus')}Suggested for you</b><button data-a="pfind" class="seeall">See all</button></div><div class="hs" style="gap:12px;margin:12px -20px 0 0;padding:0 20px 2px 0">${sg.map(q=>{const I=uinfo(q),ver=isOfficial(q[0]);return `<div class="suc"><button class="suo" data-a="puser" data-v="${esc(q[0])}" aria-label="Open ${esc(q[0])}">${q[3]?`<img src="${esc(q[3])}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:bg(q[2],isOfficial(q[0])?'m:24':'',700)}<span class="sus"></span></button><button class="sux" data-a="sux" data-v="${esc(q[0])}" aria-label="Dismiss">${svg('x','style="width:14px;height:14px"')}</button><div class="sut"><div class="sun"><b>${esc(q[0])}</b>${ver?`<i class="suv">${svg('check','style="width:11px;height:11px;stroke-width:3.4"')}</i>`:''}</div><div class="sud">${I.cat?esc(I.cat)+' · ':''}${esc(q[1])}</div><div class="row sur"><span class="sum">${svg('user','style="width:15px;height:15px"')}${fmtN(I.fol)}</span><span class="sum">${svg('grid','style="width:15px;height:15px"')}${userPosts(q[0]).length}</span><button class="suf" data-a="pfbtn" data-v="${esc(q[0])}">Follow ${svg('plus','style="width:15px;height:15px;stroke-width:2.6"')}</button></div></div></div>`}).join('')}</div></section>`:'';
+  ${secHead('grid','Posts for you','','','','Everyone’s posts, with the people you follow and your taste first')}
+  ${(()=>{const vis=S.posts.filter(p=>!S.hidden[p.id]&&!S.blocked[p.u]),sg=(S.sugs||[]).filter(n=>!follows(n)&&!S.sgx[n]&&!S.blocked[n]&&(canFollow(n)||!S.who)).slice(0,6).map(personOf);
+   const sug=sg.length?`<section class="sugg rise" style="--i:4"><div class="row between"><b class="hico">${hIc('userplus')}Suggested for you</b><button data-a="pfind" class="seeall">See all</button></div><div class="hs" style="gap:12px;margin:12px -20px 0 0;padding:0 20px 2px 0">${sg.map(q=>{const I=uinfo(q),ver=isOfficial(q[0]);return `<div class="suc"><button class="suo" data-a="puser" data-v="${esc(q[0])}" aria-label="Open ${esc(q[0])}">${q[3]?`<img src="${esc(q[3])}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:bg(q[2],isOfficial(q[0])?'m:24':'',700)}<span class="sus"></span></button><button class="sux" data-a="sux" data-v="${esc(q[0])}" aria-label="Dismiss">${svg('x','style="width:14px;height:14px"')}</button><div class="sut"><div class="sun"><b>${esc(q[0])}</b>${ver?`<i class="suv">${svg('check','style="width:11px;height:11px;stroke-width:3.4"')}</i>`:''}</div><div class="sud">${S.why[q[0]]||`${I.cat?esc(I.cat)+' · ':''}${esc(q[1])}`}</div><div class="row sur"><span class="sum">${svg('user','style="width:15px;height:15px"')}${fmtN(I.fol)}</span><span class="sum">${svg('grid','style="width:15px;height:15px"')}${userPosts(q[0]).length}</span><button class="suf" data-a="pfbtn" data-v="${esc(q[0])}">Follow ${svg('plus','style="width:15px;height:15px;stroke-width:2.6"')}</button></div></div></div>`}).join('')}</div></section>`:'';
    const shown=vis.slice(0,S.feedN||8);return shown.map((p,i)=>postHTML(p,i)+(i===1?sug:'')).join('')+(shown.length<2?sug:'')+`<div id="feedend" data-more="${vis.length>shown.length?1:0}" style="height:60px"></div>`})()}`;
 },
 shop(){
@@ -416,9 +414,10 @@ let reelGen=0;
 const reelMix=()=>shuf(SAMPLE_REELS);
 /* What the Reels page shows: R&B's own videos, and the one someone opened from a profile. */
 const isRnbReel=r=>r.off||isOfficial(r.u)||S.as&&r.u==='You';
-const pageReels=()=>S.reels.filter(r=>isRnbReel(r)||r.id===S.rpick);
+/* The reel you tapped stays first; the rest follow your taste (taste.js). */
+const pageReels=()=>{const l=S.reels.filter(r=>isRnbReel(r)||r.id===S.rpick),p=l.filter(r=>r.id===S.rpick);return p.concat(l.filter(r=>r.id!==S.rpick))};
 const shuf=l=>{const x=l.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
-function freshReels(){reelGen++;S.rpick='';S.reels=(S.mreels||[]).concat(reelMix().map(r=>({...r,id:r.id+'~'+reelGen})))}
+function freshReels(){reelGen++;S.rpick='';S.reels=byTaste(S.mreels||[]).concat(tasteMix(reelMix()).map(r=>({...r,id:r.id+'~'+reelGen})))}
 function moreReels(){reelGen++;const add=reelMix().map(r=>({...r,id:r.id+'~'+reelGen}));S.reels.push(...add);const root=$('#reels');if(!root)return;root.insertAdjacentHTML('beforeend',add.map(r=>reelHTML(r)).join(''));root.querySelectorAll('.reel').forEach(x=>reelIO&&reelIO.observe(x))}
 function observeReels(){
   const root=$('#reels');if(!root)return;
@@ -468,7 +467,7 @@ function sheetHTML(){
     const selT=tiers.find(t=>t.id===d.tier)||tiers[0];
     const amt=selT?money(e.cc,selT.price*(d.qty||1)):'';
     return `<h2 class="sh-title">Checkout</h2><div class="mute" style="font-size:14px;margin:-6px 0 12px">${esc(e.name)} · ${fmtDate(e.iso)}</div>
-    ${e.own?'':`<div style="padding:14px;border-radius:16px;background:var(--fill);font-size:14px;line-height:1.45;margin-top:4px">Direct payment for this night is not open yet. Prices are being set by the organiser. You can still get tickets on Megaticket.</div><button class="btn sec" data-a="buy" style="margin-top:12px;background:var(--fill);color:#000">Checkout on Megaticket</button>`}
+    ${e.own?'':`<div style="padding:14px;border-radius:16px;background:var(--fill);font-size:14px;line-height:1.45;margin-top:4px">Direct payment for this night is not open yet. Prices are being set by the organiser. You can still get tickets from the seller.</div><button class="btn sec" data-a="buy" style="margin-top:12px;background:var(--fill);color:#000">Get tickets</button>`}
     ${tiers.length?`<div class="row" style="gap:8px;flex-wrap:wrap">${tiers.map(t=>`<button class="chip ${d.tier===t.id?'on':''}" data-a="pdtier" data-v="${t.id}" ${t.left<1?'disabled style="opacity:.45"':''}>${esc(t.name)} · ${tierPrice(e,t)}</button>`).join('')}</div>`:''}
     ${e.own?`<div class="row" style="gap:10px;margin-top:14px;align-items:center"><b style="flex:1">Tickets</b><button class="circ" data-a="pdqty" data-v="-1" aria-label="One less">${svg('minus')}</button><b aria-live="polite" style="min-width:24px;text-align:center">${d.qty||1}</b><button class="circ" data-a="pdqty" data-v="1" aria-label="One more">${svg('plus')}</button></div>
     
@@ -845,7 +844,6 @@ locateme:()=>{const m=$('#exmap')&&$('#exmap')._map;if(m&&m.easeTo)locateMe(m,fa
     /* Tickets are only sold through the real ticket system. No ticket link yet means no sales yet. */
     toast('Tickets for this event are not on sale yet. We will let you know when they are.');
   },
-  ffeed:v=>{S.ffeed=v;rerender()},
   prodlike:async k=>{if(await setLike(k,!isLiked(k)))rerender()},
   goreels:()=>{S.fview='reels';freshReels();tab('feed')},gomusic:()=>{S.fview='music';tab('feed')},gofeed:()=>{S.fview='posts';tab('feed')},
   goplay:v=>{A.gomusic();setTimeout(()=>A.plopen(v),350)},

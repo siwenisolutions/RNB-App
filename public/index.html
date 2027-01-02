@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2f2f2">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://itunes.apple.com https://api.deezer.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rnbdancehalllovers.co.zw https://images.unsplash.com https://*.mzstatic.com https://*.dzcdn.net https://*.deezer.com https://i.ytimg.com https://tiles.openfreemap.org; media-src 'self' blob: https://rnbdancehalllovers.co.zw https://*.apple.com https://*.mzstatic.com https://*.dzcdn.net https://*.deezer.com; connect-src 'self' https://rnbdancehalllovers.co.zw wss://rnbdancehalllovers.co.zw https://en.wikipedia.org https://fonts.googleapis.com https://fonts.gstatic.com https://itunes.apple.com https://api.deezer.com https://api.country.is https://tiles.openfreemap.org https://router.project-osrm.org https://o4512679584137216.ingest.de.sentry.io; frame-src 'self' https://rnbdancehalllovers.co.zw https://www.rnbdancehalllovers.co.zw https://www.tiktok.com https://*.megaticket.africa https://megaticket.africa https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com https://garticphone.com https://skribbl.io https://codenames.game https://letterjam.game https://jklm.fun https://*.jklm.fun https://kahoot.it https://jackbox.tv https://musiclab.chromeexperiments.com https://littlealchemy2.com; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://itunes.apple.com https://api.deezer.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://rnbdancehalllovers.co.zw https://images.unsplash.com https://*.mzstatic.com https://*.dzcdn.net https://*.deezer.com https://i.ytimg.com https://tiles.openfreemap.org; media-src 'self' blob: https://rnbdancehalllovers.co.zw https://*.apple.com https://*.mzstatic.com https://*.dzcdn.net https://*.deezer.com; connect-src 'self' https://rnbdancehalllovers.co.zw wss://rnbdancehalllovers.co.zw https://en.wikipedia.org https://fonts.googleapis.com https://fonts.gstatic.com https://itunes.apple.com https://api.deezer.com https://api.country.is https://tiles.openfreemap.org https://router.project-osrm.org https://o4512679584137216.ingest.de.sentry.io; frame-src 'self' https://rnbdancehalllovers.co.zw https://www.rnbdancehalllovers.co.zw https://www.tiktok.com https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com https://garticphone.com https://skribbl.io https://codenames.game https://letterjam.game https://jklm.fun https://*.jklm.fun https://kahoot.it https://jackbox.tv https://musiclab.chromeexperiments.com https://littlealchemy2.com; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="format-detection" content="telephone=no">
 <title>RNB Dancehall Lovers</title>
@@ -654,15 +654,18 @@ html,body,button,a,[data-a],[role=button]{touch-action:manipulation}
 .circ{width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0002;display:flex;align-items:center;justify-content:center;position:relative;flex:none;color:#000}
 .circ .ic{width:20px;height:20px}
 .hey{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:0 0 14px}
-.hero{position:relative;isolation:isolate;margin:calc(-1*max(14px,env(safe-area-inset-top))) -16px -22px;padding:max(14px,env(safe-area-inset-top)) 16px 48px;color:#fff;background:#0a0a0f}
+.hero{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:calc(max(14px,env(safe-area-inset-top)) + 269px);margin:calc(-1*max(14px,env(safe-area-inset-top))) -16px -22px;padding:max(14px,env(safe-area-inset-top)) 16px 48px;color:#fff;background:#0a0a0f}
 .hero:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:31px;border-radius:30px 30px 0 0;background:var(--bg)}
 /* what follows sits up on the light curve, so there is no gap under it */.hero+*,.hero+*+*{position:relative;z-index:1}.spf>.sech:first-child{margin-top:18px}
 .hbg{position:absolute;inset:0;z-index:-1;overflow:hidden}.hbg:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0a0a0f8c,#0a0a0f66 55%,#0a0a0f0d)}
-.hero h1{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.08;margin:26px 0 0}.hero p{margin:8px 0 0;font-size:15px;line-height:1.4;font-weight:500;min-height:2.8em}
-.hbtns{display:flex;gap:8px;margin:18px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none}.hbtns::-webkit-scrollbar{display:none}
+.hero h1{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.08;margin:0}.hero p{margin:8px 0 0;font-size:15px;line-height:1.4;font-weight:500}
+/* the words end level with the green button, at the foot of every picture header */.hrow{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:auto;padding-top:26px}.hrow>div{min-width:0}.hero+.hbtns.low{margin-top:18px}
+.unote,.auth .unote{margin:6px 4px 0;text-align:left;font-size:13px;line-height:1.5}.unote:empty{display:none}.unote.ok{color:#0f7a3d}.unote.no{color:#c5221f}.unote button{min-height:36px;margin:4px 6px 0 0;padding:0 12px;border-radius:99px;background:#f1f1f4;color:#000;font-size:13px;font-weight:700}
+.acpl{display:flex;align-items:center;justify-content:center;background:var(--lime)!important}.acin{font-size:17px!important}
+.hbtns{display:flex;gap:8px;padding:0 16px;overflow-x:auto;scrollbar-width:none}.hbtns::-webkit-scrollbar{display:none}
 .hbtn{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 16px;border-radius:99px;background:#fff;color:#000;font-size:15px;font-weight:700;white-space:nowrap}.hbtn.on{background:var(--pink)}.hbtn .ic{width:18px;height:18px;flex:none}.hbtn.ico .ic{width:22px;height:22px}
 .hbtn u{min-width:18px;padding:0 5px;border-radius:99px;background:var(--lime);color:#000;font-size:11px;line-height:18px;text-decoration:none}
-.hbtns.low{margin:0 -16px 12px;padding:2px 16px}.hbtns>.hgo:only-child{margin-left:auto}
+.hbtns.low{margin:0 -16px 12px;padding:2px 16px}
 .ofbody{padding:14px 16px 120px}.ofbody .efl{margin:12px 0 0}.ofrow{display:flex;gap:10px}.ofrow .efl{flex:1;min-width:0}.orgimg{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:190px;border-radius:26px;overflow:hidden;background:#fff;border:1px solid var(--line);color:#000;cursor:pointer;font-size:13px}.orgimg b{font-size:17px}.orgimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hgo{flex:none;width:46px;height:46px;border-radius:50%;background:var(--lime);color:#000;display:flex;align-items:center;justify-content:center}.hgo .ic{width:20px;height:20px}
 .ptitle{display:flex;align-items:center;gap:9px;margin:0;font-size:30px;font-weight:800;letter-spacing:-.03em}.ptitle .ic{width:24px;height:24px}
@@ -744,8 +747,8 @@ html,body,button,a,[data-a],[role=button]{touch-action:manipulation}
 .dbtn{display:flex;flex-direction:column-reverse;gap:8px}.dbtn button{height:50px;border-radius:99px;font-weight:700;font-size:16px;background:#f1f1f4}.dbtn .pri{background:var(--lime);color:#000}.dbtn .dng{background:#d70015;color:#fff}
 /* first pages and log in */
 #splash{position:absolute;inset:0;z-index:100;background:#0a0a0f;color:#fff;display:flex;flex-direction:column;overflow:hidden;cursor:pointer}#splash .logo{animation:splash 1.8s ease-in-out both}@keyframes splash{from{opacity:0;transform:scale(.92)}45%,to{opacity:1;transform:none}}
-.stcols{position:absolute;inset:-12% -14%;display:flex;gap:12px;transform:rotate(-9deg)}.stcols>div{flex:1;min-width:0;height:max-content;display:flex;flex-direction:column;gap:12px;animation:stup 40s linear infinite}.stcols>div:nth-child(2){animation-direction:reverse;animation-duration:48s}.stcols img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:22px;background:#1e1e26}@keyframes stup{to{transform:translateY(calc(-50% - 6px))}}
-.stshade{position:absolute;inset:0;background:linear-gradient(to top,#0a0a0f 12%,#0a0a0fd9 36%,#0a0a0f59 66%,#0a0a0f73)}.stmid{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.stcols{filter:blur(0);animation:stblur 1.6s .2s ease-out both;position:absolute;inset:-12% -14%;display:flex;gap:12px;transform:rotate(-9deg)}.stcols>div{flex:1;min-width:0;height:max-content;display:flex;flex-direction:column;gap:12px;animation:stup 40s linear infinite}.stcols>div:nth-child(2){animation-direction:reverse;animation-duration:48s}.stcols img{display:block;width:100%;aspect-ratio:3/4;min-height:37vh;object-fit:cover;border-radius:22px;background:#1e1e26}@keyframes stblur{to{filter:blur(5px)}}@keyframes stup{to{transform:translateY(calc(-50% - 6px))}}
+.stshade{position:absolute;inset:0;background:linear-gradient(to top,#0a0a0f 10%,#0a0a0fcc 34%,#0a0a0f26 62%,#0a0a0f33)}.stmid{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 .stgo{position:relative;padding:0 22px max(24px,env(safe-area-inset-bottom));text-align:center;animation:stin .5s cubic-bezier(.32,.72,0,1) both}@keyframes stin{from{opacity:0;transform:translateY(24px)}}.stgo h1{font-size:33px;font-weight:800;letter-spacing:-.03em;line-height:1.08}.stgo p{margin:10px 0 22px;font-size:16px;color:#ffffffd0}.stgo .stin{margin-top:12px;background:#fff}
 .onb{position:absolute;inset:0;z-index:90;overflow:hidden;background:var(--lime);color:#000}.onb .track{display:flex;height:100%;transition:transform .5s cubic-bezier(.32,.72,0,1)}
 .sl{position:relative;flex:0 0 100%;min-width:0;height:100%;overflow:hidden;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) 22px calc(max(20px,env(safe-area-inset-bottom)) + 28px)}.sl.dk{color:#fff}.sl>*{position:relative}.sl h1{font-size:clamp(32px,10.4vw,42px);font-weight:800;letter-spacing:-.045em;line-height:1}.sl>p{margin:12px 0 22px;font-size:16px;line-height:1.4;font-weight:500}
@@ -758,7 +761,7 @@ html,body,button,a,[data-a],[role=button]{touch-action:manipulation}
 .obcards{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px}.obcards span{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px;border-radius:22px;background:#fff;font-size:14px;font-weight:700}.obcards i{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 #obq{flex:1;min-height:0;display:flex;flex-direction:column;align-items:flex-start}.obtag{margin-top:auto;padding:7px 14px;border-radius:99px;background:var(--lime);color:#000;font-size:13px;font-weight:800}#obq h1{margin:14px 0 24px}.obcard{width:100%;display:grid;gap:10px;padding:20px 16px 16px;border-radius:30px;background:#fff;color:#000}.obcard .row{margin-bottom:4px}.obcard .row b{font-size:19px;letter-spacing:-.02em}.obcard .row .mute{font-size:13px;font-weight:700}
 .obmany{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}.obmany button{min-height:48px;padding:0 18px;border-radius:99px;background:#f1f1f4;font-size:15px;font-weight:700}.obmany [aria-pressed=true]{background:var(--yel)}
-@media (prefers-reduced-motion:reduce){.stcols>div,.stgo,#splash .logo{animation:none}.onb .track{transition:none}}
+@media (prefers-reduced-motion:reduce){.stcols>div,.stgo,#splash .logo{animation:none}.stcols{animation:none;filter:blur(5px)}.onb .track{transition:none}}
 .auth{position:absolute;inset:0;z-index:70;background:#fff;color:#000;display:flex;flex-direction:column;overflow:hidden}.apanel{flex:1;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 22px max(22px,env(safe-area-inset-bottom));scrollbar-width:none}
 .ahero{display:flex;justify-content:center;margin-bottom:22px}.abody{position:relative;display:flex;flex-direction:column;gap:14px}.auth h1{font-size:28px;font-weight:800;letter-spacing:-.03em;text-align:center}.auth p{margin:0 0 8px;color:var(--mute);font-size:15px;line-height:1.45;text-align:center}
 .aback{align-self:flex-start;background:#f1f1f4;box-shadow:none}.auth .va{align-self:center}.aterms{font-size:13px!important}.aor{text-align:center;font-size:13px;color:var(--mute)}
@@ -880,39 +883,40 @@ html,body,button,a,[data-a],[role=button]{touch-action:manipulation}
   <div id="layer"></div>
   <div id="splash" role="img" aria-label="RNB Dancehall Lovers"></div>
 </div>
-<script defer src="js/errors.js?v=20270102d"></script>
-<script defer src="js/season.js?v=20270102d"></script>
-<script defer src="js/security.js?v=20270102d"></script>
-<script defer src="vendor/qrcode.js?v=20270102d"></script>
-<script defer src="js/data.js?v=20270102d"></script>
-<script defer src="js/snapshot.js?v=20270102d"></script>
-<script defer src="js/site.js?v=20270102d"></script>
-<script defer src="js/links.js?v=20270102d"></script>
-<script defer src="js/qr.js?v=20270102d"></script>
-<script defer src="js/receipt.js?v=20270102d"></script>
-<script defer src="js/pay.js?v=20270102d"></script>
-<script defer src="js/music.js?v=20270102d"></script>
-<script defer src="js/map.js?v=20270102d"></script>
-<script defer src="js/onboarding.js?v=20270102d"></script>
-<script defer src="js/app.js?v=20270102d"></script>
-<script defer src="js/songs.js?v=20270102d"></script>
-<script defer src="js/games.js?v=20270102d"></script>
-<script defer src="js/banner.js?v=20270102d"></script>
-<script defer src="js/site-ui.js?v=20270102d"></script>
-<script defer src="js/create.js?v=20270102d"></script>
-<script defer src="js/notify.js?v=20270102d"></script>
-<script defer src="js/profile.js?v=20270102d"></script>
-<script defer src="js/social.js?v=20270102d"></script>
-<script defer src="js/posts.js?v=20270102d"></script>
-<script defer src="js/reels.js?v=20270102d"></script>
-<script defer src="js/users.js?v=20270102d"></script>
-<script defer src="js/player.js?v=20270102d"></script>
-<script defer src="js/business.js?v=20270102d"></script>
-<script defer src="js/organiser.js?v=20270102d"></script>
-<script defer src="js/vendors.js?v=20270102d"></script>
-<script defer src="js/auth.js?v=20270102d"></script>
-<script defer src="js/explore.js?v=20270102d"></script>
-<script defer src="js/popup.js?v=20270102d"></script>
-<script defer src="js/guard.js?v=20270102d"></script>
+<script defer src="js/errors.js?v=20270102e"></script>
+<script defer src="js/season.js?v=20270102e"></script>
+<script defer src="js/security.js?v=20270102e"></script>
+<script defer src="vendor/qrcode.js?v=20270102e"></script>
+<script defer src="js/data.js?v=20270102e"></script>
+<script defer src="js/snapshot.js?v=20270102e"></script>
+<script defer src="js/site.js?v=20270102e"></script>
+<script defer src="js/links.js?v=20270102e"></script>
+<script defer src="js/qr.js?v=20270102e"></script>
+<script defer src="js/receipt.js?v=20270102e"></script>
+<script defer src="js/pay.js?v=20270102e"></script>
+<script defer src="js/music.js?v=20270102e"></script>
+<script defer src="js/map.js?v=20270102e"></script>
+<script defer src="js/onboarding.js?v=20270102e"></script>
+<script defer src="js/app.js?v=20270102e"></script>
+<script defer src="js/songs.js?v=20270102e"></script>
+<script defer src="js/games.js?v=20270102e"></script>
+<script defer src="js/banner.js?v=20270102e"></script>
+<script defer src="js/site-ui.js?v=20270102e"></script>
+<script defer src="js/create.js?v=20270102e"></script>
+<script defer src="js/notify.js?v=20270102e"></script>
+<script defer src="js/profile.js?v=20270102e"></script>
+<script defer src="js/taste.js?v=20270102e"></script>
+<script defer src="js/social.js?v=20270102e"></script>
+<script defer src="js/posts.js?v=20270102e"></script>
+<script defer src="js/reels.js?v=20270102e"></script>
+<script defer src="js/users.js?v=20270102e"></script>
+<script defer src="js/player.js?v=20270102e"></script>
+<script defer src="js/business.js?v=20270102e"></script>
+<script defer src="js/organiser.js?v=20270102e"></script>
+<script defer src="js/vendors.js?v=20270102e"></script>
+<script defer src="js/auth.js?v=20270102e"></script>
+<script defer src="js/explore.js?v=20270102e"></script>
+<script defer src="js/popup.js?v=20270102e"></script>
+<script defer src="js/guard.js?v=20270102e"></script>
 </body>
 </html>
