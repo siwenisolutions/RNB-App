@@ -1,0 +1,187 @@
+/home/runner/work/RNB-App/RNB-App/android/app/src/main/java/zw/co/rnbdancehalllovers/app/util/Push.kt:62: Warning: Apps that use Firebase Cloud Messaging should implement onNewToken() in order to observe token changes [MissingFirebaseInstanceTokenRefresh]
+class PushService : FirebaseMessagingService() {
+      ~~~~~~~~~~~
+
+   Explanation for issues of type "MissingFirebaseInstanceTokenRefresh":
+   Apps that use Firebase Cloud Messaging should implement the
+   FirebaseMessagingService#onNewToken() callback in order to observe token
+   changes.
+
+   https://firebase.google.com/docs/cloud-messaging/android/client#monitor-token-generation
+
+/home/runner/work/RNB-App/RNB-App/android/app/build.gradle.kts:25: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
+        targetSdk = 36
+        ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "OldTargetApi":
+   When your application or sdk runs on a version of Android that is more
+   recent than your targetSdkVersion specifies that it has been tested with,
+   various compatibility modes kick in. This ensures that your application
+   continues to work, but it may look out of place. For example, if the
+   targetSdkVersion is less than 14, your app may get an option button in the
+   UI.
+
+   To fix this issue, set the targetSdkVersion to the highest available value.
+   Then test your app to make sure everything works correctly. You may want to
+   consult the compatibility notes to see what changes apply to each version
+   you are adding support for:
+   https://developer.android.com/reference/android/os/Build.VERSION_CODES.html
+   as well as follow this guide:
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.
+   html
+
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.html
+
+/home/runner/work/RNB-App/RNB-App/android/app/src/main/java/zw/co/rnbdancehalllovers/app/MainActivity.kt:122: Warning: addWebMessageListener should only be called if the feature WEB_MESSAGE_LISTENER is present; to check call androidx.webkit.WebViewFeature#isFeatureSupported [RequiresFeature]
+        WebViewCompat.addWebMessageListener(web, "phoneApp", here) { _, m, from, main, _ -> if (main && from.toString() == Phone.ORIGIN) m.data?.let { runCatching { hear(JSONObject(it)) } } }
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/RNB-App/RNB-App/android/app/src/main/java/zw/co/rnbdancehalllovers/app/MainActivity.kt:124: Warning: addDocumentStartJavaScript should only be called if the feature DOCUMENT_START_SCRIPT is present; to check call androidx.webkit.WebViewFeature#isFeatureSupported [RequiresFeature]
+        WebViewCompat.addDocumentStartJavaScript(web, "window.__phoneStart=$start;" + listOf("phone.js", "app.js").joinToString(";") { assets.open("phone/$it").bufferedReader().readText() }, here)
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "RequiresFeature":
+   Some APIs require optional features to be present. This check makes sure
+   that calls to these APIs are surrounded by a check which enforces this.
+
+/home/runner/work/RNB-App/RNB-App/android/gradle/wrapper/gradle-wrapper.properties:3: Warning: A newer version of Gradle than 8.14.3 is available: 8.14.9 [AndroidGradlePluginVersion]
+distributionUrl=https\://services.gradle.org/distributions/gradle-8.14.3-bin.zip
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/RNB-App/RNB-App/android/gradle/libs.versions.toml:2: Warning: A newer version of com.android.application than 8.13.2 is available: 9.5.3 [AndroidGradlePluginVersion]
+agp = "8.13.2"
+      ~~~~~~~~
+
+   Explanation for issues of type "AndroidGradlePluginVersion":
+   This detector looks for usage of the Android Gradle Plugin where the
+   version you are using is not the current stable release. Using older
+   versions is fine, and there are cases where you deliberately want to stick
+   with an older version. However, you may simply not be aware that a more
+   recent version is available, and that is what this lint check helps find.
+
+/home/runner/work/RNB-App/RNB-App/android/gradle/libs.versions.toml:4: Warning: A newer version of androidx.activity:activity-ktx than 1.9.3 is available: 1.13.1 [GradleDependency]
+activity = "1.9.3"
+           ~~~~~~~
+/home/runner/work/RNB-App/RNB-App/android/gradle/libs.versions.toml:5: Warning: A newer version of androidx.core:core-ktx than 1.15.0 is available: 1.20.0 [GradleDependency]
+coreKtx = "1.15.0"
+          ~~~~~~~~
+/home/runner/work/RNB-App/RNB-App/android/gradle/libs.versions.toml:6: Warning: A newer version of androidx.core:core-splashscreen than 1.0.1 is available: 1.2.0 [GradleDependency]
+splash = "1.0.1"
+         ~~~~~~~
+/home/runner/work/RNB-App/RNB-App/android/gradle/libs.versions.toml:7: Warning: A newer version of androidx.browser:browser than 1.8.0 is available: 1.10.0 [GradleDependency]
+browser = "1.8.0"
+          ~~~~~~~
+/home/runner/work/RNB-App/RNB-App/android/gradle/libs.versions.toml:8: Warning: A newer version of androidx.webkit:webkit than 1.12.1 is available: 1.18.0 [GradleDependency]
+webkit = "1.12.1"
+         ~~~~~~~~
+/home/runner/work/RNB-App/RNB-App/android/gradle/libs.versions.toml:9: Warning: A newer version of androidx.fragment:fragment than 1.8.5 is available: 1.9.2 [GradleDependency]
+fragment = "1.8.5"
+           ~~~~~~~
+/home/runner/work/RNB-App/RNB-App/android/gradle/libs.versions.toml:11: Warning: A newer version of com.google.firebase:firebase-messaging than 25.0.2 is available: 26.0.3 [GradleDependency]
+firebase = "25.0.2"
+           ~~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+/home/runner/work/RNB-App/RNB-App/android/gradle/libs.versions.toml:3: Warning: A newer version of org.jetbrains.kotlin.android than 2.1.0 is available: 2.5.0 [NewerVersionAvailable]
+kotlin = "2.1.0"
+         ~~~~~~~
+
+   Explanation for issues of type "NewerVersionAvailable":
+   This detector checks with a central repository to see if there are newer
+   versions available for the dependencies used by this project. This is
+   similar to the GradleDependency check, which checks for newer versions
+   available in the Android SDK tools and libraries, but this works with any
+   MavenCentral dependency, and connects to the library every time, which
+   makes it more flexible but also much slower.
+
+/home/runner/work/RNB-App/RNB-App/android/app/src/main/res/mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
+
+   Explanation for issues of type "ObsoleteSdkInt":
+   This check flags version checks that are not necessary, because the
+   minSdkVersion (or surrounding known API level) is already at least as high
+   as the version checked for.
+
+   Similarly, it also looks for resources in -vNN folders, such as values-v14
+   where the version qualifier is less than or equal to the minSdkVersion,
+   where the contents should be merged into the best folder.
+
+/home/runner/work/RNB-App/RNB-App/android/app/src/main/java/zw/co/rnbdancehalllovers/app/MainActivity.kt:134: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+            .setPositiveButton("Update") { _, _ -> Phone.openOutside(this, Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.webview")); finish() }.show()
+                                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/RNB-App/RNB-App/android/app/src/main/java/zw/co/rnbdancehalllovers/app/MainActivity.kt:143: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+            "open" -> Phone.openOutside(this, Uri.parse(m.getString("u")))
+                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/RNB-App/RNB-App/android/app/src/main/java/zw/co/rnbdancehalllovers/app/Phone.kt:62: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        val on = { kept(a).edit().putBoolean("news", true).apply(); Push.join("news", true); done() }
+                   ~~~~~~~~~~~~~~
+/home/runner/work/RNB-App/RNB-App/android/app/src/main/java/zw/co/rnbdancehalllovers/app/Phone.kt:64: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        ask(Manifest.permission.POST_NOTIFICATIONS) { ok -> if (ok) on() else { if (!a.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) && kept(a).getBoolean("asked", false)) a.startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, a.packageName)); kept(a).edit().putBoolean("asked", true).apply(); done() } }
+                                                                                                                                                                                                                                                                                                                                                                     ~~~~~~~~~~~~~~
+/home/runner/work/RNB-App/RNB-App/android/app/src/main/java/zw/co/rnbdancehalllovers/app/Phone.kt:72: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        kept(c).edit().putStringSet("reminders", now).apply()
+        ~~~~~~~~~~~~~~
+/home/runner/work/RNB-App/RNB-App/android/app/src/main/java/zw/co/rnbdancehalllovers/app/util/Push.kt:54: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        if (url.startsWith(BuildConfig.SITE_ORIGIN + "/")) open.setAction(Intent.ACTION_VIEW).setData(Uri.parse(url))
+                                                                                                      ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseKtx":
+   The Android KTX libraries decorates the Android platform SDK as well as
+   various libraries with more convenient extension functions available from
+   Kotlin, allowing you to use default parameters, named parameters, and
+   more.
+
+   Available options:
+
+   **remove-defaults** (default is true):
+   Whether to skip arguments that match the defaults provided by the extension.
+
+   Extensions often provide default values for some of the parameters. For example:
+   ```kotlin
+   fun Path.readLines(charset: Charset = Charsets.UTF_8): List<String> { return Files.readAllLines(this, charset) }
+   ```
+   This lint check will by default automatically omit parameters that match the default, so if your code was calling
+
+   ```kotlin
+   Files.readAllLines(file, Charset.UTF_8)
+   ```
+   lint would replace this with
+   ```kotlin
+   file.readLines()
+   ```
+   rather than
+
+   ```kotlin
+   file.readLines(Charset.UTF_8
+   ```
+   You can turn this behavior off using this option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="remove-defaults" value="true" />
+       </issue>
+   </lint>
+   ```
+
+   **require-present** (default is true):
+   Whether to only offer extensions already available.
+
+   This option lets you only have lint suggest extension replacements if those extensions are already available on the class path (in other words, you're already depending on the library containing the extension method.)
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="require-present" value="true" />
+       </issue>
+   </lint>
+   ```
+
+0 errors, 21 warnings

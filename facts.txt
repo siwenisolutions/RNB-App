@@ -1,0 +1,14 @@
+package: name='zw.co.rnbdancehalllovers.app' versionCode='19' versionName='2.0.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'26'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.ACCESS_COARSE_LOCATION'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='com.google.android.c2dm.permission.RECEIVE'
+uses-permission: name='zw.co.rnbdancehalllovers.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+ 5353748 resources.arsc (OK)
+Verification successful
+-rw-r--r-- 1 runner runner 5527343 Jan  2 21:23 android/app/build/outputs/apk/release/app-release-unsigned.apk
